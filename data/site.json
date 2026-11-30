@@ -108,7 +108,16 @@
           "title": "PnP Tools",
           "icon": "🧰",
           "desc": "Hilfsmittel für jedes Spielsystem – egal ob D&D, DSA oder etwas ganz anderes.",
-          "children": []
+          "children": [
+            {
+              "id": "token-werkstatt",
+              "title": "Token-Werkstatt",
+              "icon": "🪙",
+              "logo": "assets/logo-token-werkstatt.png",
+              "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, als PNG exportieren – direkt im Browser, nichts wird hochgeladen.",
+              "file": "pages/token-werkstatt/token-werkstatt.html"
+            }
+          ]
         }
       ]
     }
@@ -152,6 +161,21 @@
             "title": "DSA-Schicksalsfeder",
             "desc": "Helden & NSC für Aventurien – zufällig oder nach deinen Vorgaben",
             "file": "downloads/dsa-schicksalsfeder.html"
+          }
+        ]
+      },
+      {
+        "title": "PnP Tools",
+        "items": [
+          {
+            "title": "Token-Werkstatt (Einzeldatei)",
+            "desc": "Offline nutzbar per Doppelklick – mit Formen-Rahmen und eigenen Frames.",
+            "file": "downloads/token-werkstatt.html"
+          },
+          {
+            "title": "Token-Werkstatt – Paket mit Frame-Baukasten (ZIP)",
+            "desc": "Tool, Anleitung und Skript, um eine eigene Frame-Bibliothek zu bauen.",
+            "file": "downloads/token-werkstatt.zip"
           }
         ]
       }
