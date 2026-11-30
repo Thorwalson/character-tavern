@@ -51,7 +51,8 @@
             }
           ]
         }
-      ]
+      ],
+      "logo": "assets/logo-game-tools.png"
     },
     {
       "id": "pnp",
