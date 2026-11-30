@@ -71,7 +71,8 @@
               "id": "die-namensschmiede-dnd-namensgenerator",
               "title": "Die Namensschmiede",
               "desc": "Namen für alle D&D-Klassen und Völker – mit Beinamen, Favoriten und Verlauf.",
-              "file": "pages/dnd-namensgenerator.html"
+              "file": "pages/dnd-namensgenerator.html",
+              "logo": "assets/logo-dnd-namensschmiede.png"
             },
             {
               "id": "dnd-schicksalsfeder",
@@ -92,7 +93,8 @@
               "id": "aventurische-namensschmiede-dsa-namensgenerator",
               "title": "Aventurische Namensschmiede",
               "desc": "Namen für alle Professionen, Spezies und Kulturen Aventuriens.",
-              "file": "pages/dsa-namensgenerator.html"
+              "file": "pages/dsa-namensgenerator.html",
+              "logo": "assets/logo-dsa-namensschmiede.png"
             },
             {
               "id": "dsa-schicksalsfeder",
