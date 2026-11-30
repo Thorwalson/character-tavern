@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schicksalsfeder – Helden & NSC für DSA</title>
+<!--
+  SCHICKSALSFEDER (DSA) – Charakter- und NSC-Randomizer
+  Läuft komplett offline als einzelne Datei.
+  EINBINDEN IN EINE WEBSITE
+  Variante A (am einfachsten): Datei hochladen und per iframe einbinden:
+      <iframe src="dsa-schicksalsfeder.html" style="width:100%;height:1400px;border:0"></iframe>
+  Variante B (direkt in die Seite): diese drei Teile kopieren
+      1. den <style>-Block ab dem Kommentar "KOMPONENTE"
+      2. das <div id="dsa-heldengen" ...> ... </div>
+      3. den <script>-Block am Ende
+     Danach das Attribut data-standalone am div entfernen.
+  Alle Klassen beginnen mit "sf-". Keine externen Dateien oder Schriften nötig.
+  Inoffizielles Fanprojekt. "Das Schwarze Auge" und Aventurien sind Marken der jeweiligen Rechteinhaber.
+-->
+<style>
+/* Nur für die Standalone-Seite: Seitenhintergrund */
+html,body{margin:0}
+body:has(#dsa-heldengen[data-standalone]){background:#e9dcc0}
+body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
+
+/* ===================== KOMPONENTE ===================== */
+.sf{--bg:#f3e8cf;--panel:#fbf4e2;--panel2:#efe2c4;--line:#c9ad7d;--ink:#2e1d10;--muted:#7a6248;--accent:#7d1a14;--accent2:#9b2a1c;--gold:#b8862b;--ok:#3d7a3a;--shadow:0 6px 18px rgba(60,35,10,.18);
+ font-family:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;color:var(--ink);
+ background:var(--bg) radial-gradient(ellipse at 20% 0%,rgba(255,250,235,.9),transparent 60%);
+ max-width:1180px;margin:0 auto;padding:clamp(12px,3vw,28px);box-sizing:border-box;border-radius:14px;line-height:1.4;font-size:16px;outline:none}
+.sf.sf-dark{--bg:#1c1510;--panel:#271d15;--panel2:#30241a;--line:#5a4430;--ink:#efe2c8;--muted:#b39c7c;--accent:#d0563f;--accent2:#e06a4c;--gold:#e0b25a;--ok:#7cc07a;--shadow:0 6px 18px rgba(0,0,0,.45);
+ background:var(--bg) radial-gradient(ellipse at 20% 0%,rgba(208,86,63,.12),transparent 60%)}
+.sf *,.sf *::before,.sf *::after{box-sizing:border-box}
+.sf[data-standalone]{margin:18px auto}
+.sf button,.sf input,.sf select,.sf textarea{font:inherit;color:inherit}
+.sf [hidden]{display:none!important}
+
+/* Kopf */
+.sf-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sf-brand{display:flex;align-items:center;gap:12px;flex:1;min-width:240px}
+.sf-logo{width:88px;height:88px;object-fit:contain;flex:none}
+.sf h1{margin:0;font-size:clamp(1.6rem,4vw,2.3rem);color:var(--accent);letter-spacing:.03em;line-height:1.1}
+.sf-sub{margin:2px 0 0;color:var(--muted);font-style:italic}
+.sf-switch{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--muted)}
+.sf-switch input{position:absolute;opacity:0;pointer-events:none}
+.sf-track{width:46px;height:24px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);position:relative;transition:.2s}
+.sf-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--accent);transition:.2s}
+.sf-switch input:checked+.sf-track .sf-thumb{left:24px}
+.sf-switch input:focus-visible+.sf-track{outline:2px solid var(--gold)}
+
+/* Modus */
+.sf-modes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sf-mode{flex:1;min-width:200px;padding:12px 14px;border:2px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;text-align:left;transition:.15s}
+.sf-mode b{display:block;font-size:1.12rem}
+.sf-mode span{color:var(--muted);font-size:.9rem}
+.sf-mode:not(.on){opacity:.72}
+.sf-mode.on{border-color:var(--accent);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--accent)}
+.sf-mode:hover{border-color:var(--accent2)}
+
+/* Leiste */
+.sf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow)}
+.sf-bar label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:3px}
+.sf-bar select{min-width:150px}
+.sf-grow{flex:1}
+.sf-btn{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:.15s;white-space:nowrap}
+.sf-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sf-btn.sf-main{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff6e6;border-color:transparent;font-weight:700;font-size:1.08rem;padding:11px 20px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.sf-btn.sf-main:hover{filter:brightness(1.08);color:#fff}
+.sf-btn.sf-main:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.sf-hint{font-size:.88rem;color:var(--muted);margin:-4px 2px 12px}
+.sf select,.sf input[type=text],.sf input[type=number],.sf textarea{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+.sf select:focus,.sf input:focus,.sf textarea:focus{outline:2px solid var(--gold);outline-offset:0}
+
+/* Bogen */
+.sf-sheet{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:14px;align-items:start}
+.sf-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.sf-card h2{margin:0 0 10px;font-size:1.12rem;color:var(--accent);display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.sf-card h2 .sf-r{margin-left:auto;display:flex;gap:4px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 12px}
+.sf-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sf-f>label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sf-in{display:flex;gap:4px;align-items:center}
+.sf-in>select,.sf-in>input{flex:1}
+.sf-ic{flex:none;width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:grid;place-items:center;font-size:.95rem;padding:0;transition:.15s;line-height:1}
+.sf-ic:hover{border-color:var(--accent)}
+.sf-lock.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sf-f.locked select,.sf-f.locked input{border-color:var(--accent)}
+.sf-grid[data-fields="soul"]{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.sf-wide{grid-column:1/-1}
+.sf-name{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sf-full{font-size:1.45rem;font-weight:700;color:var(--accent);margin:0 0 10px;min-height:1.6em;word-break:break-word}
+.sf-line{color:var(--muted);margin:-6px 0 12px;font-style:italic}
+
+/* Portrait */
+.sf-portrait{position:relative;border:3px double var(--line);border-radius:10px;overflow:hidden;background:var(--panel2);aspect-ratio:4/5;touch-action:none}
+.sf-portrait canvas{width:100%;height:100%;display:block;cursor:pointer}
+.sf-portrait.has canvas{cursor:grab}
+.sf-portrait.drag{outline:3px dashed var(--accent);outline-offset:-6px}
+.sf-prow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.sf-prow input[type=range]{flex:1;accent-color:var(--accent)}
+.sf-small{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+
+/* Eigenschaften */
+.sf-attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sf-a{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 4px}
+.sf-a small{display:block;font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+.sf-a b{display:block;font-size:.9rem;color:var(--accent)}
+.sf-a input{text-align:center;font-size:1.35rem;font-weight:700;padding:2px;border:0;background:transparent;width:100%;-moz-appearance:textfield}
+.sf-a input::-webkit-inner-spin-button{opacity:.4}
+.sf-a.key{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.sf-derived{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.sf-d{text-align:center;border:1px dashed var(--line);border-radius:8px;padding:4px 2px}
+.sf-d small{display:block;font-size:.7rem;color:var(--muted)}
+.sf-d b{font-size:1.1rem}
+
+.sf textarea{min-height:130px;resize:vertical;line-height:1.5}
+.sf-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sf-check{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--muted);cursor:pointer}
+.sf-check input{accent-color:var(--accent)}
+
+/* Listen */
+.sf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sf-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);display:flex;flex-direction:column;gap:4px}
+.sf-item b{color:var(--accent);font-size:1.05rem}
+.sf-item span{font-size:.88rem;color:var(--muted)}
+.sf-item .sf-actions{margin-top:4px}
+.sf-item .sf-btn{padding:5px 10px;font-size:.88rem}
+.sf-empty{color:var(--muted);font-style:italic}
+
+/* Fuß */
+.sf-foot{text-align:center;color:var(--muted);font-size:.85rem;margin-top:8px}
+.sf-made{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}
+.sf-made a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-weight:700}
+.sf-made a:hover{text-decoration:underline}
+.sf-made img{width:48px;height:48px;object-fit:contain}
+.sf-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+.sf-toast.show{opacity:1;transform:translateX(-50%)}
+.sf-pop{animation:sfpop .45s ease}
+@keyframes sfpop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
+@media (max-width:600px){.sf-mode span{display:none}.sf-mode{min-width:0}}
+@media (max-width:860px){.sf-sheet{grid-template-columns:1fr}.sf-name{grid-template-columns:1fr}.sf-bar .sf-grow{display:none}}
+@media (prefers-reduced-motion:reduce){.sf *{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="dsa-heldengen" class="sf" data-standalone tabindex="-1">
+  <header class="sf-head">
+    <div class="sf-brand">
+      <img class="sf-logo" src="data:image/png;base64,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" alt="DSA-Schicksalsfeder Logo" width="88" height="88">
+      <div>
+        <h1>Schicksalsfeder</h1>
+        <p class="sf-sub">Helden &amp; NSC für Aventurien – ganz zufällig oder nach deinen Vorgaben</p>
+      </div>
+    </div>
+    <label class="sf-switch" title="Hell / Dunkel umschalten">
+      <span aria-hidden="true">☀</span>
+      <input type="checkbox" role="switch" data-sf="theme" aria-label="Darkmode">
+      <span class="sf-track"><span class="sf-thumb"></span></span>
+      <span aria-hidden="true">☾</span>
+    </label>
+  </header>
+
+  <div class="sf-modes" role="tablist">
+    <button class="sf-mode on" data-mode="held" role="tab"><b>⚔ Held erschaffen</b><span>Spielercharakter mit Profession, Werten und Vorgeschichte</span></button>
+    <button class="sf-mode" data-mode="nsc" role="tab"><b>📜 NSC für den Spielleiter</b><span>Schnell ein glaubwürdiger Wirt, Händler oder Schurke</span></button>
+  </div>
+
+  <div class="sf-bar">
+    <label>Erfahrung <select data-sf="level"></select></label>
+    <label>Professionsart <select data-sf="pfilter"></select></label>
+    <label>Berufsfeld <select data-sf="bfilter"></select></label>
+    <span class="sf-grow"></span>
+    <button class="sf-btn" data-sf="unlock" title="Alle Sperren aufheben">🔓 Sperren lösen</button>
+    <button class="sf-btn" data-sf="batch" data-nsc>📜 6 NSC würfeln</button>
+    <button class="sf-btn sf-main" data-sf="roll">🎲 Alles würfeln</button>
+  </div>
+  <p class="sf-hint">Tipp: Was du selbst auswählst oder einträgst, wird mit 🔒 gesperrt und bleibt beim Würfeln erhalten. 🎲 neben einem Feld würfelt nur dieses Feld neu.</p>
+
+  <div class="sf-sheet">
+    <div class="sf-col">
+      <section class="sf-card">
+        <h2>🖼 Charakterbild</h2>
+        <div class="sf-portrait" data-sf="portrait"><canvas width="480" height="600" aria-label="Charakterbild – tippen zum Hochladen"></canvas></div>
+        <div class="sf-prow">
+          <button class="sf-btn" data-sf="upload">📷 Bild wählen</button>
+          <input type="range" min="1" max="5" step="0.01" value="1" data-sf="zoom" aria-label="Zoom" disabled>
+          <button class="sf-ic" data-sf="noimg" title="Bild entfernen">✕</button>
+          <input type="file" accept="image/*" data-sf="file" hidden>
+        </div>
+        <p class="sf-small">Bild hineinziehen, einfügen (Strg+V) oder antippen. Verschieben per Ziehen, Zoom per Regler oder Mausrad.</p>
+      </section>
+      <section class="sf-card">
+        <h2>🎯 Eigenschaften <span class="sf-r"><button class="sf-ic" data-roll="attr" title="Werte neu würfeln">🎲</button><button class="sf-ic sf-lock" data-lock="attr" title="Werte sperren">🔓</button></span></h2>
+        <div class="sf-attrs" data-sf="attrs"></div>
+        <div class="sf-derived" data-sf="derived"></div>
+        <p class="sf-small">Abgeleitete Werte nach DSA5 berechnet. Ork, Achaz und Goblin sind angenähert.</p>
+      </section>
+    </div>
+
+    <div class="sf-col">
+      <section class="sf-card">
+        <p class="sf-full" data-sf="fullname">–</p>
+        <p class="sf-line" data-sf="summary"></p>
+        <div class="sf-name" data-fields="name"></div>
+      </section>
+      <section class="sf-card">
+        <h2>🧭 Herkunft &amp; Profession</h2>
+        <div class="sf-grid" data-fields="ident"></div>
+      </section>
+      <section class="sf-card">
+        <h2>👁 Erscheinung</h2>
+        <div class="sf-grid" data-fields="look"></div>
+      </section>
+      <section class="sf-card">
+        <h2>🎭 Persönlichkeit</h2>
+        <div class="sf-grid" data-fields="soul"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="sf-card">
+    <h2>📖 Vorgeschichte &amp; Notizen <span class="sf-r"><button class="sf-btn" data-sf="story">💡 Vorschlag würfeln</button></span></h2>
+    <textarea data-v="notes" placeholder="Hier ist Platz für die Vorgeschichte, Notizen, Kontakte, Ziele …"></textarea>
+  </section>
+
+  <section class="sf-card">
+    <div class="sf-actions">
+      <button class="sf-btn sf-main" data-sf="png">🖼 Charakterbogen als Bild</button>
+      <label class="sf-check"><input type="checkbox" data-sf="hidesecret"> Geheimnis im Bild ausblenden</label>
+      <span class="sf-grow"></span>
+      <button class="sf-btn" data-sf="copy">📋 Als Text kopieren</button>
+      <button class="sf-btn" data-sf="keep">⭐ Merken</button>
+      <button class="sf-btn" data-sf="save">💾 Datei speichern</button>
+      <button class="sf-btn" data-sf="load">📂 Datei laden</button>
+      <input type="file" accept=".json,application/json" data-sf="loadfile" hidden>
+    </div>
+  </section>
+
+  <section class="sf-card" data-sf="batchbox" hidden>
+    <h2>📜 NSC-Stapel <span class="sf-r"><button class="sf-btn" data-sf="batchcopy">📋 Alle kopieren</button><button class="sf-btn" data-sf="batch2">🎲 Neu würfeln</button></span></h2>
+    <div class="sf-list" data-sf="batchlist"></div>
+  </section>
+
+  <section class="sf-card">
+    <h2>⭐ Gemerkte Charaktere</h2>
+    <div class="sf-list" data-sf="keeplist"></div>
+  </section>
+
+  <footer class="sf-foot">
+    <div>Inoffizielles Fanprojekt. „Das Schwarze Auge“ und Aventurien sind Marken der jeweiligen Rechteinhaber. Alles läuft lokal im Browser.</div>
+    <div class="sf-made">
+      <span>made by</span>
+      <a href="https://8bithorizon.de" target="_blank" rel="noopener" title="8bithorizon.de besuchen"><img src="data:image/png;base64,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" alt="8-Bit Horizon Logo" width="48" height="48"><strong>8bithorizon.de</strong></a>
+    </div>
+  </footer>
+  <div class="sf-toast" data-sf="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ===== Namensdaten (aus der Aventurischen Namensschmiede) ===== */
+var W=function(s){return s.trim().split(/\s+/);};
+var L=function(s){return s.split('|').map(function(x){return x.trim();}).filter(Boolean);};
+/* Silben-Baukasten: Anfang, optionale Mitte (+Wahrscheinlichkeit), Endungen je Geschlecht */
+var G=function(s,m,mp,em,ef,en){return {s:W(s),m:W(m||'a e o i'),mp:mp==null?.3:mp,e:(function(){em=em||'win bert mar ric hard mund wald old';ef=ef||'linde gard trud hild burg a ine wina';return {m:W(em),f:W(ef),n:W(en||(em+' '+ef))};})()};};
+
+/* ---------- Spezies ---------- */
+var SPECIES=[
+ {k:'mensch',n:'Mensch'},{k:'elf',n:'Elf'},{k:'halbelf',n:'Halbelf'},{k:'zwerg',n:'Zwerg'},
+ {k:'ork',n:'Ork'},{k:'achaz',n:'Achaz'},{k:'goblin',n:'Goblin'}
+];
+var SPN={};SPECIES.forEach(function(s){SPN[s.k]=s.n;});
+
+/* ---------- Kulturen ---------- */
+var CU={};
+function C(k,sp,n,o){o.sp=sp;o.n=n;CU[k]=o;}
+
+/* --- Menschen --- */
+C('mittelreicher','mensch','Mittelreicher',{
+ first:{m:W('Ansgar Berengar Dankwart Dietmar Eilhart Gerold Hagen Immerich Jost Kunibert Lutz Marbod Notker Odo Reichard Sigmar Tassilo Waldemar Wolfram Ulfried Answin Bernfried Garwin Halmar Eberhelm Alrik Raul'),
+        f:W('Adelinde Alruna Berta Cäcilia Dorothea Elsa Frauke Gunhild Hildegunde Irmgard Jorinde Kunigunde Linde Mechthild Notburga Rahel Silvana Thea Walburga Yolande Alara Gerlind Odelinde Reinhild Isida Wunnemar'),
+        n:W('Ansel Briar Corin Dietlind Emmeran Jorin Linus Marlen Rowan Sigi Tilmar Wendel')},
+ gen:G('al ber dan ger hal ing jo kun leo mar ot rei sig tas ul wal wol eg fri hu ro'),
+ cur:.65,
+ last:{list:L('Müller|Schmied|Weber|Kessler|Brandt|Falkner|Hartmann|Wegener|Zimmermann|Vogt|Reinhart|Sattler|Lindner|Gerber|Köhler|Winzer|Bader|Fischer|Förster|Walker'),
+  comp:[W('Eichen Linden Birken Stein Rot Grün Schwarz Weiß Hoch Tal Berg Wald Feld Bach Mühlen Brunnen Rosen Falken Wolfs Adler Raben Königs Eisen Silber Kupfer Hirsch Fuchs'),W('hain berg bach wald feld hof stein schmied furt hagen mark heim burg wacht bruch holz kamp au dorn')],
+  von:L('Wehrheim|Elenvina|Havena|Perricum|Greifenfurt|Gareth|Honingen|Rommilys|Ferdok|Weidenau|Rosenhain|Eichental|Falkenstein|Rabenmark|Silberbach|Nebelstein|Hohenfels|Lindenau|Schwarzenberg|Adlerhorst')}});
+
+C('andergaster','mensch','Andergaster',{
+ first:{m:W('Brendan Corwin Duncan Eber Fergal Gawain Hamish Ivar Kilian Liam Morcant Niall Orrin Rory Torvald Uthred Bran Cormac Dougal Eogan'),
+        f:W('Aileen Brigid Caitlin Deirdre Eilidh Fiona Gwen Isla Maeve Niamh Orla Rhona Sorcha Tamsin Bridie Morag Una Ailis Senga Eithne'),
+        n:W('Ciar Dara Finlay Rhys Taran Kerr')},
+ gen:G('bran cor dun fin gal mor ro tor kil ar ea fer gwy ni','a e o',.25,'an mac ach in gan ric ull ard','a ag ra ine een wen ith','an in ach en'),
+ cur:.6,
+ last:{comp:[W('Eber Bär Keiler Wolf Moor Nebel Hügel Stein Eisen Rot Grau Hirsch Fels Heide Birken Torf'),W('stein hammer schädel brecher fell bruch mähne klinge hag horn pfad faust tal')],
+  list:L('Eberhard|Grauwolf|Moorländer|Hügelsohn|Nebelwart|Steinbrecher|Keilerblut|Bärenfaust|Heidemann|Torfstecher')}});
+
+C('nostrier','mensch','Nostrier',{
+ first:{m:W('Radomir Bogdan Dragan Milos Zoran Stefan Mirko Lazar Vlad Goran Branimir Dusan Jovan Nenad Srecko Velimir Tomislav'),
+        f:W('Mirela Ilinka Danica Branka Zlata Vesna Jelka Milica Radmila Snezana Biljana Dragana Ljuba Tamara Vera'),
+        n:W('Sasha Mladen Zlatko Jovan Rada Dara')},
+ gen:G('rad bog dra mil zor ste mir laz vla gor bran dus jov nen vel','a o e i',.25,'mir slav dan ko vic jan mil','ka na jka ja mila ana ica','ko mir an'),
+ cur:.6,
+ last:{stem:{stems:W('Petrov Novak Markov Jovan Bogdan Vukas Stanis Radul Lazar Milos Dragan Zoran Pavl Mihal Tomas Kosti'),sfx:{m:'itsch',f:'itsch',n:'itsch'}},
+  comp:[W('Schwarz Blut Nacht Nebel Wolf Rabe Eisen Grab Mond Fledermaus Dorn'),W('wald burg stein fels hain moor wacht berg')]}});
+
+C('bornlaender','mensch','Bornländer',{
+ first:{m:W('Boris Dimitri Fjodor Gawrilo Igor Jewgeni Konstantin Leonid Nikolai Pawel Sergej Wladimir Jaroslaw Anatol Arkadi Juri Stanislaw Timofei Wassili Ilja'),
+        f:W('Anastasija Daria Jelena Katja Larissa Marfa Natascha Olga Swetlana Tatjana Walentina Xenija Irina Galina Ludmilla Nadeschda Polina Raissa Sofija Warwara'),
+        n:W('Sascha Schenja Walja Nika Mischa Slawa')},
+ gen:G('bor di fjo gaw ig jew kon leo nik paw ser wla jar ana ark jur sta tim was ilj','a o i e',.2,'is mir ej an ow ij','ka ja ina ia ana ika','ej ik a'),
+ cur:.65,
+ last:{stem:{stems:W('Iwan Petr Nikol Wassil Alexand Dmitr Sergej Fjodor Bor Igor Mich Pawl Andre Kostja Maksim Jegor Orlow Wolk Medwed Sokol'),sfx:{m:'ow',f:'owa',n:'owsk'}},
+  stem2:{stems:W('Iwan Petr Nikola Alexei Dimitri Sergej Boris Fjodor Wladimir Pawel'),sfx:{m:'ewitsch',f:'ewna',n:'ewitsch'}}}});
+
+C('horasier','mensch','Horasier',{
+ first:{m:W('Alessandro Cordovan Dario Fabrizio Gaetano Lucio Marcello Nicolo Orsino Raffael Sebastiano Tiberio Vittorio Ludovigo Amando Lucardus Fidelio Giacomo Leandro Massimo Rinaldo Silvio'),
+        f:W('Amene Beatrice Bianca Carlotta Domitilla Elisa Fiorella Giulia Isabella Ludovica Marcella Nerina Ottilia Paola Rosalia Viola Alinora Benedetta Cassandra Donatella Lucrezia'),
+        n:W('Andrea Dante Gabri Luca Nicola Sandro')},
+ gen:G('ales cor dar fab gae luc mar nic ors raf seb tib vit amen bea car dom eli fio giu isa','a o i e',.3,'ro io ardo ello eto ino ano ucio','ina ella etta ia ara ea issa','io ano ello ino'),
+ cur:.6,
+ last:{comp:[W('Cas Mon Val Bel Ros Cor Fal Orsi Bar Cat Lun Sol Mar Fior Vil Tor Gri Pal'),W('ini etti ano ello ardi oni esi ucci ario elli ovan atti')],
+  ya:L('Marcello ya Mandrano|ya Belcanto|ya Montefiore|ya Rosalinde|ya Vinsalt|ya Torrem|ya Lunastra|ya Cassino|ya Valdoria|ya Silberstern|ya Kusliko|ya Arivor|ya Fiorenzo')}});
+
+C('thorwaler','mensch','Thorwaler',{
+ first:{m:W('Asgrimm Bjarne Egil Fridleif Gunnar Hjaldar Ingvar Knut Leif Ottar Raldor Sigurd Thorn Ulfhart Asleif Eiril Hakon Orm Rune Stigr Tjalf Vigdar Wulf Torgrim'),
+        f:W('Asgrid Birgit Freyja Gudrun Helga Ingrid Jorun Ragna Sigrun Thora Ulla Yrsa Ylva Aldis Brynja Eira Gerda Hildr Liv Solveig Tyra Vigdis Skadi'),
+        n:W('Aske Bergljot Eirik Frey Hjalte Runa Sten Tore')},
+ gen:G('as bjar egil frid gun hja ing kni lei ott ral sig tho ulf hak orm run sti tjal vig tor','a o u i',.25,'mar gar ald vind mund bjorn grim ulf','a rid gund run hild lis dis ey','ar un ing'),
+ cur:.65,
+ last:{patro:{m:'sson',f:'sdottir',n:'sbarn'},
+  comp:[W('Eisen Sturm Wellen Raben Wolfs Bären Donner Blut Nebel Axt Speer Schiff Fjord Sturmwind Walfisch Hammer'),W('brecher bart fell zahn spalter bringer faust kiel segler jäger herz auge wacht mähne')]}});
+
+C('nivese','mensch','Nivese',{
+ first:{m:W('Anyok Tokan Rojak Nukko Kojan Teljok Arnak Uajok Balak Nakru Sirkan Tolok Jarnak Ronuk'),
+        f:W('Anyra Tokra Liaka Nunai Kaira Teljna Sirka Ulara Naiku Rojana Ayla Jukra Mikna Tayra'),
+        n:W('Aku Nuka Taju Kiri Ilu Jora')},
+ gen:G('ka to nu a ro te ko lu ba si ja uk ny mi','a i u',.25,'k jok nak rok rak nuk tok','ra ka na ia ya la','k ka na'),
+ cur:.55,
+ last:{comp:[W('Weiß Eis Schnee Mond Wolfs Rentier Nordlicht Bären Karen Sturm Raben Frost Tundra Fell Eulen'),W('fänger läufer jäger tänzer hirte pfad nacht ruf wind spur atem geist')]}});
+
+C('norbarde','mensch','Norbarde',{
+ first:{m:W('Aurel Dragos Florin Grigore Iancu Marko Nicolae Rudo Sandor Tamas Vasile Zoltan Costin Gabor Lajos Miklos Radu Toma'),
+        f:W('Ana Bella Carmen Dalia Esmeralda Floarea Ilona Luminita Mara Rosa Sabina Zita Alina Csilla Mirela Ramona Tibora Viorica'),
+        n:W('Csaba Dori Luca Miki Noa Tibi')},
+ gen:G('au dra flo gri ian mar nic rud san tam vas zol cos gab laj rad tom ana bel car dal','a o e i',.25,'el os in an ic or u','a ina ica ita ela ora ia','el i a'),
+ cur:.6,
+ last:{comp:[W('Raben Fuchs Pfeil Mond Funken Wander Feuer Kessel Sternen Pferde Geigen Würfel Karten Silber'),W('wagen fiedel tänzer feuer reiter pfad sänger händler seher kind blut hand')]}});
+
+C('svellttaler','mensch','Svellttaler',{
+ first:{m:W('Hinnerk Klaas Detlev Jens Torben Arne Henning Sönke Broder Matthes Ole Reimer Volker Gerrit Hauke Jochen Rolf Uwe'),
+        f:W('Antje Birte Gesa Hilke Insa Jorinde Maike Rieke Telse Wiebke Ulrike Frauke Dörte Anke Imke Silke Tjorven'),
+        n:W('Fiete Jelle Merle Taade Wencke Eske')},
+ gen:G('hin kla det jen tor ar hen sön bro mat ole rei vol ger hau joc gre','a e o',.25,'ke rich ert nes mer old bert','ke ke tje lin ske ine a','ke ert'),
+ cur:.6,
+ last:{comp:[W('Eis Tal Berg Bach Moor Nord See Dünen Schnee Sturm Gletscher Fels Torf Brand Wal'),W('hagen sen stedt mann kamp loh warf deich fang wiek hude')]}});
+
+C('ferkina','mensch','Ferkina',{
+ first:{m:W('Gorsch Hrukan Kurak Marog Rugor Tugan Brokkar Dargur Skorn Vulk'),
+        f:W('Gruna Hilgra Karga Morka Ragna Skarla Tugra Bruna Dorka Urga'),n:W('Grok Skarn Dru Brak')},
+ gen:G('gor hru kur mar rug tug bro dar sko vul gro hil kar mor','a o u',.2,'ak ok ur ag ush un ar','a ra ga ka ra ula','ak ush ug'),
+ cur:.4,
+ last:{comp:[W('Blut Schädel Fels Eisen Bären Wolfs Donner Knochen Sturm Hunger Rauch Krähen'),W('brecher fresser zahn faust fell schlund jäger töter hauer mähne reißer')]}});
+
+C('gjalsker','mensch','Gjalskerländer',{
+ first:{m:W('Aodh Brannoc Cathal Donnchad Eoghan Fionn Gorm Kieran Lorcan Murchad Ronan Tadhg Cullen Daire Ruarc'),
+        f:W('Aine Bronagh Caoimhe Dervla Eilis Fenella Grainne Maire Neasa Oonagh Roisin Siobhan Treasa Sileas Muirne'),
+        n:W('Cael Ciar Rory Sloane Tiernan Shea')},
+ gen:G('ao bra cat don eog fio gor kie lor mur ron tad cul dai rua ain bro cae der eil','a o e i',.25,'ach an og ain ull ghal ric','a ach ag een ine ra','ach an ag'),
+ cur:.55,
+ last:{poem:[W('Rabe Wolf Hirsch Nebel Fels Adler Sturm Eiche Moor Schatten'),W('der Hügel vom Moor des Nordens der Steine am See der alten Eiche vom Tal')]}});
+
+C('tulamide','mensch','Tulamide',{
+ first:{m:W('Achmad Basil Dschelef Fahed Ghazal Hakim Jussuf Kassim Malik Nasir Omar Rashid Selim Tarek Zahir Hasaban Khalid Mustafa Yussuf Zulfikar'),
+        f:W('Aischa Dschamila Farah Habiba Jasmin Kalila Layla Mirhiban Nadira Rahima Samira Soraya Zahida Yasmin Amina Fatima Leyla Nuri Sulaika Tahira'),
+        n:W('Amal Dschihan Nur Rafi Sami Taj')},
+ gen:G('ach bas dsche fah ghaz hak juss kas mal nas om ras sel tar zah has khal mus aisch fara hab jas kal lay mir nad','a i u',.25,'id im ar an in ir ur ib ab','a ina ira ima eh ia','i an ir'),
+ cur:.65,
+ last:{pre:{m:'ibn ',f:'saba ',n:'ben '},
+  comp:[W('Sand Wüsten Sonnen Mond Sternen Silber Gold Falken Skorpion Dünen Palmen Oasen Basar Löwen'),W('wanderer sucher reiter hüter wind sturm schatten händler singer herz klinge flamme')]}});
+C('novadi','mensch','Novadi',{ext:'tulamide',cur:.7,last:{pre:{m:'ben ',f:'saba ',n:'ben '},comp:[W('Wüsten Sand Skorpion Sturm Khôm Ehre Sonnen Dünen Falken Glut Salz Wind'),W('reiter krieger wind speer klinge zorn schatten sohn ruf stolz durst fels')]}});
+C('mhanadistani','mensch','Mhanadistani',{ext:'tulamide',cur:.65,last:{pre:{m:'ibn ',f:'saba ',n:'ibn '},comp:[W('Mhanadi Fluss Schilf Wasser Silber Perlen Lotus Reis Delta Lilien Pfau Seiden'),W('händler schiffer fischer tänzer garten wasser lied schatten bote seher kind')]}});
+C('aranier','mensch','Aranier',{ext:'tulamide',cur:.65,last:{pre:{m:'ibn ',f:'saba ',n:'ben '},comp:[W('Zauber Gelehrten Turm Sternen Mond Kristall Weisheit Papier Tinten Bibliotheks Salon Magie'),W('weber schreiber sucher hüter seher wirker kenner schüler meister auge hand')]}});
+
+C('suedlaender','mensch','Südländer (Al\'Anfaner)',{
+ first:{m:W('Alonso Bartolome Diego Esteban Francisco Gonzalo Hernan Ignacio Joaquin Manuel Pedro Rodrigo Alrico Cristobal Emilio Fernando Gaspar Hector Miguel Ramon'),
+        f:W('Carmen Dolores Esperanza Ines Juana Lucia Marisol Paloma Rosario Teresa Valentina Amalia Catalina Elvira Graciela Isabela Leonor Pilar Rafaela Soledad'),
+        n:W('Alex Cruz Jesu Luz Marcel Sol')},
+ gen:G('alo bar die est fran gon her ign joa man ped rod cris emi fer gas hec mig ram car dol','a o e i',.25,'ro ando io ero ito ano ardo','ita ela ina ia ana etta','io ero ia'),
+ cur:.65,
+ last:{comp:[W('Mon Gar Lo Her Ro Sal Ra Var Cas Ben Mar Gue Alva Cor Fer'),W('ez ero ada illa ona es ado ante eda ano ares ales')]}});
+
+C('mohas','mensch','Moha',{
+ gen:G('ta ha ku wa ma ni yo ke sa to ap shi lo ne','a o i u',.25,'wak ani oka ewa ata unk','ya wa ni mi le na','ak ewa unk'),
+ first:{},
+ last:{poem:[W('Adler Bär Büffel Wolf Falke Hirsch Schlange Otter Bison Rabe'),W('im Wind am Fluss der Steppe unter Sternen im Morgentau der Hügel im Nebel')]}});
+C('utulu','mensch','Utulu (Waldmensch)',{
+ gen:G('uta lum ba ka nja ola tum zu mba sa ki ndu lwa','a o u i',.3,'lu mba ngo tu so ka mbe','ya la ni wa ma sa','lu ka ni'),
+ first:{},
+ last:{poem:[W('Leopard Elefant Regenbogen Trommel Papagei Schlange Fluss Mond Löwe Baobab'),W('im Dschungel am Wasser unter Blättern der Nacht vom Berg im Regen des Waldes')]}});
+C('tocamuyac','mensch','Tocamuyac',{
+ gen:G('to ca mu ya pa chi nu qui ru ata hua ma ko','a o u i',.3,'tl tec chuc ma pan quil lac','la tzin ya ixa na mi','tli pan'),
+ first:{},
+ last:{poem:[W('Jaguar Kolibri Adler Schlange Sonne Obsidian Quetzal Jaguarfell Maisfeld Nebelwald'),W('der Berge des Himmels vom Gipfel am See im Dschungel der Tiefe des Windes')]}});
+
+/* --- Elfen --- */
+C('auelf','elf','Auelf',{
+ first:{m:W('Alriel Fenwyr Jaron Lariel Naburel Rasiel Taleron Eliador Wendiel Silvan Caerion Ilrandur Merenil Thandor'),
+        f:W('Aljeniel Eloise Fenia Lethlil Nuianna Shaya Yasiel Alwenna Caelira Meriel Lorina Sunniel Eilawyn Tarisha'),
+        n:W('Aell Elwyn Fael Ilis Nael Syl')},
+ gen:G('ael ali eli fen jar lar nae ras tal ely wen sil cae ilr mer tha lor eil sun tar ye','a e i o',.35,'iel or wyn ion is orn iar andur','ia iel ina enna ira ishia ila','iel is yn el'),
+ cur:.5,
+ last:{poem:[W('Tau Wind Lied Licht Tanz Hauch Flüstern Lächeln Schatten Blüte Regen Glanz'),W('im Weidenhain am klaren Quell im Morgenrot über stillem Wasser unter alten Eichen im Frühlingsnebel auf der Wiese in der Dämmerung')]}});
+C('firnelf','elf','Firnelf',{
+ first:{m:W('Arvael Fjorin Gelyr Hiriel Iskrian Kaelar Nivarion Sirael Tavion Wintar Yrinel Zephiron Corvael Ilmarin'),
+        f:W('Aivelina Brisael Caelwen Frysa Isilwen Kirsana Linnea Nyriel Reiflyn Sneyra Tauriel Wilmara Eisara Hoarwyn'),
+        n:W('Fenn Isel Nyr Rimel Skai Vael')},
+ gen:G('arv fjo gel hir isk kae niv sir tav win yri zep cor ilm ais bri frys nyr rei sne eis hoar','a e i y',.3,'ael orin yr ion ar ael ian','wen elina yra ana ysa ila','ael yr in'),
+ cur:.5,
+ last:{poem:[W('Frost Eis Schnee Nordlicht Reif Stille Schatten Wolf Glanz Hauch Wind Stern'),W('im ewigen Eis auf dem Gletscher unter Nordlichtern im Schneetreiben am gefrorenen See im Sternenlicht über der Tundra im Winterwald')]}});
+C('waldelf','elf','Waldelf',{
+ first:{m:W('Alderon Brannel Cerwyn Dunwar Elrynn Faelar Lorthil Rowanis Sylvaen Thaldrun Varyn Caeldrin Hasael Moriel'),
+        f:W('Aelara Briolyn Caerwen Elowen Fenna Ivyra Lirael Mirelle Nimue Rhosyn Sylvaine Wylla Efeua Thalwen'),
+        n:W('Ash Brin Fenn Linde Moss Sorrel Tamsin Wisp')},
+ gen:G('ald bran cer dun elr fae lor row syl thal var cael has mor aela bri ela fen ivy lir nim','a e i y',.3,'on el wyn dren lor ven an','wen ae ira ielle ana lia','yn el en ae'),
+ cur:.5,
+ last:{poem:[W('Moos Efeu Eichenblatt Nebel Tau Farn Rindenhaut Hirsch Fuchs Pilz Dornenranke Waldgeist'),W('im Dickicht unter dem Blätterdach am Bach im Unterholz der alten Wurzeln im Mondlicht auf der Lichtung zwischen den Stämmen')]}});
+
+/* --- Halbelfen --- */
+C('halb_aue','halbelf','Halbelf (Auelfisch erzogen)',{ext:'auelf',cur:.55,last:{poem:[W('Tau Wind Lied Licht Tanz Hauch Schatten Blüte Regen Glanz'),W('zwischen den Welten im Morgenrot am Waldrand unter dem Mond im Frühlingsnebel auf der Wiese')],list:L('Zweifach-Geboren|Zwischen-den-Pfaden|Halbmond|Wandererkind|Brückenschlag')}});
+C('halb_firn','halbelf','Halbelf (Firnelfisch erzogen)',{ext:'firnelf',cur:.55,last:{poem:[W('Frost Eis Schnee Nordlicht Reif Stille Schatten Wolf Glanz Wind'),W('zwischen den Welten im Schneetreiben am Gletschersaum unter Nordlichtern im Sternenlicht')],list:L('Halbfrost|Zwischen-den-Feuern|Wintergast|Schneebrücke|Doppelherz')}});
+C('halb_mensch','halbelf','Halbelf (Menschlich erzogen)',{mix:['mittelreicher','horasier','nivese','thorwaler','tulamide','bornlaender','andergaster','svellttaler','norbarde']});
+
+/* --- Zwerge --- */
+C('ambosszwerg','zwerg','Ambosszwerg',{
+ first:{m:W('Arbosch Boindil Bragosch Ganzin Gundosch Harbosch Imrik Corbosch Kalosch Rumbosch Thorgrimm Xarbosch Zorbosch Agrim Dwarosch Hirgan Borgrimm Eldrik Falgrimm Vondal'),
+        f:W('Dagmara Gerda Hilda Ingra Kilda Maruscha Odara Sigrin Thordis Ulfrid Vilda Brunhild Aldrun Bralda Ragna Torbera Gunnhild Eldis Hjalda Mardred'),
+        n:W('Brann Dwin Hrim Rune Skald Torli Ingar Hjalm')},
+ gen:G('ar boi bra gan gun har im cor kal rum thor xar zor agr dwa hir bor eld fal von dag ger hil ing kil mar','a o u i',.2,'osch grim bosch din rik gar in dur mir rim','a hild dis gund run bera lda dra','osch in im ar'),
+ cur:.55,
+ last:{pre:{m:'Sohn des ',f:'Tochter des ',n:'Kind des '},
+  comp:[W('Amboss Hammer Eisen Stahl Erz Schmiede Esse Kohle Feuer Glut Bergwerks Schmiede'),W('schlag faust herz bart hand schild schmied bräu helm trutz zorn bein krone')]}});
+C('brillantzwerg','zwerg','Brillantzwerg',{ext:'ambosszwerg',cur:.55,last:{pre:{m:'Sohn des ',f:'Tochter des ',n:'Kind des '},comp:[W('Edelstein Kristall Diamant Rubin Smaragd Glanz Funkel Gold Silber Juwelen Schliff Perlmutt'),W('schliff glanz hand herz auge bart schatz feuer krone licht kunst kern')]}});
+C('erzzwerg','zwerg','Erzzwerg',{ext:'ambosszwerg',cur:.5,last:{pre:{m:'Sohn des ',f:'Tochter des ',n:'Kind des '},comp:[W('Erz Eisen Kupfer Silber Zinn Blei Fels Stollen Schacht Granit Basalt Tiefen'),W('hauer gräber bohrer bart bruch spalter faust ader kern stein herz schacht')]}});
+C('huegelzwerg','zwerg','Hügelzwerg',{ext:'ambosszwerg',cur:.55,last:{pre:{m:'Sohn des ',f:'Tochter des ',n:'Kind des '},comp:[W('Hügel Pilz Honig Bier Brot Wiesen Kräuter Pfeifen Käse Kessel Fass Tannen'),W('bräu bauch kessel bart topf hof fass braten schmaus stolz zapfen korn')]}});
+
+/* --- Orks --- */
+C('ork_stamm','ork','Ork (Stammesork)',{
+ first:{},
+ gen:G('gro gru kra mor dur ug zug rak gash ur skar brak vor hark ogr naz bul dro gor krul','a u o',.2,'gar nak ash ok uk thok dak mash gor zug rog','sha ka za gra ula ra ush ma gha','ug ak ush ik'),
+ last:{pre:{m:'Sohn der ',f:'Tochter der ',n:'Kind der '},
+  comp:[W('Schädel Blut Knochen Eisen Kriegs Zahn Dorn Schlacht Aschen Sturm Stumpf Rauch Hunger Krähen'),W('brecher spalter fresser hauer faust zahn klinge mähne schlund treter schlächter gräber')]}});
+C('ork_stadt','ork','Ork (Stadtork)',{
+ first:{m:W('Garok Ugdosch Rogash Dargor Mukhar Brakosch Hurgan Tugar'),f:W('Grushka Magra Urzha Dasha Borga Skaga Kurza Gazra'),n:W('Gruk Dru Skar')},
+ gen:G('gro gru kra mor dur ug zug rak gash ur skar brak','a u o',.2,'gar nak ash ok uk thok dak mash gor','sha ka za gra ula ra ush ma','ug ak ush'),
+ cur:.6,
+ last:{list:L('Schmied|Brandt|Falkner|Wegener|Kessler|Vogt|Gerber|Zimmermann|Köhler'),comp:[W('Eisen Stein Schlacht Hammer Berg Eber Wolfs Bären Hallen Mauer'),W('hauer brecher bart faust schmied wacht schild bruch tor')]}});
+
+/* --- Achaz --- */
+C('achaz_wald','achaz','Achaz (Wald & Sumpf)',{
+ first:{},
+ gen:G('ach ker sis tha zar vash rax ik kes sek isk thex rrak ssa sha','a i e u ess ara',.3,'ak esk ath uk ek ox ash ssh','issa ess ara ika ysh asa ihl','esh ik ass ek'),
+ last:{poem:[W('Schuppe Schilf Mond Sumpf Klaue Zahn Regen Nebel Schlamm Echse Sonne Moor'),W('vom Stamm der Sümpfe aus dem Nebelwald vom Flussdelta der warmen Steine vom Schilfmeer der Regenzeit des Dschungels')]}});
+C('achaz_stamm','achaz','Achaz (Stammes-Achaz)',{ext:'achaz_wald',last:{comp:[W('Sonnen Felsen Wüsten Steppen Gift Dornen Sand Klippen Rost Glut Blut Stein'),W('schuppe schwanz klaue jäger läufer blick zahn lauerer schwimmer biss kamm')],poem:[W('Schuppe Klaue Zahn Schatten Sand Glut Regen Fels'),W('vom heißen Fels aus den Salzebenen der Dürrezeit der Klippen vom Sonnenstein')]}});
+
+/* --- Goblins --- */
+C('goblin_rot','goblin','Goblin (Rotpelz)',{
+ first:{},
+ gen:G('snik gro nog zik krik mug snag rik plik gnarl boz fiz skrit tik wug','a i o u',.2,'le rak nik bo zit ok ix ik ub','la ka zi ix ma bi','it ik ub'),
+ last:{comp:[W('Ratten Dreck Pilz Schleim Stinke Rost Krumm Kessel Zahn Flick Knack Funken Beeren Ohr'),W('fänger finger nase ohr schleicher fresser zahn gabel topf beißer stecher kopf schwanz')]}});
+C('goblin_stadt','goblin','Goblin (Stadtgoblin)',{ext:'goblin_rot',first:{m:W('Fiddo Nibbs Snorri Pip Tuck Bodo Fizzel Gundo'),f:W('Pimpa Nessa Fidda Lotta Wimpa Bibi Kiki Nuppa'),n:W('Bit Nip Tick Zip')},cur:.5,last:{list:L('Krämer|Flickschuster|Dachrutscher|Kellerhocker|Brotdieb|Gassenfeger|Kehricht|Pfandleiher'),comp:[W('Gassen Keller Dach Markt Hafen Müll Kanal Pfand Kerzen Wirts'),W('huscher rutscher fresser sammler läufer flicker krabbler späher')]}});
+
+/* Poetische Nachnamen: Wortgruppen korrekt zusammensetzen */
+(function(){
+  var PREP={im:1,am:1,auf:1,unter:1,'über':1,'in':1,zwischen:1,vom:1,aus:1,der:1,des:1};
+  function regroup(a){
+    var out=[],cur=[];
+    a.forEach(function(w){
+      var hasNoun=cur.some(function(x){return /^[A-ZÄÖÜ]/.test(x);});
+      if(PREP[w]&&hasNoun){out.push(cur.join(' '));cur=[];}
+      cur.push(w);
+    });
+    if(cur.length) out.push(cur.join(' '));
+    return out;
+  }
+  Object.keys(CU).forEach(function(k){var l=CU[k].last;if(l&&l.poem&&!l.poem._ok){l.poem=[l.poem[0],regroup(l.poem[1])];l.poem._ok=1;}});
+})();
+/* ext auflösen */
+Object.keys(CU).forEach(function(k){
+  var c=CU[k];
+  if(c.ext){var b=CU[c.ext];var m={};for(var x in b)m[x]=b[x];for(var y in c)m[y]=c[y];delete m.ext;CU[k]=m;}
+});
+var NICK={
+ kampf:L('Eisenfaust|Schildbrecher|Narbengesicht|Blutklinge|der Unbeugsame|Schlachtenglück|Grimmwacht|Stahlherz|Speerhand|Klingentänzer|der Standhafte|Kriegsdonner|Mauerbrecher|Rotschwert'),
+ wild:L('Fährtenleser|Falkenauge|Wolfsfreund|Grünmantel|Nebelschritt|Hirschpfad|Weitblick|Dornenpfeil|Moosschuh|Bärenbezwinger|Stille Spur|Windläufer|Eichenhand|Pirschwind'),
+ gauner:L('Nachtfinger|Samtpfote|Schattenhand|Leises Messer|Glückskind|Falschspiel|Rabenschwarz|Flinke Finger|Schlüsselgeist|Kalte Augen|Dunkles Lächeln|Beutelschneider|Mondscheinfuchs|Zwielicht'),
+ spiel:L('Silberzunge|Lautenherz|Federkiel|Narrenkappe|Honigstimme|Spottdrossel|Bunter Vogel|Liedweber|Schelmenlächeln|Tausendstimme|Rosenmund|Zungenfertig|Glückspfeifer|Saitenwind'),
+ handwerk:L('Goldfinger|Feuerhand|Hammerschlag|Ambossherz|Kupferfleiß|Meisterhand|Rußwange|der Ehrbare|Eichenspan|Zunftehre|Ölfleck|Sägeblatt|Feinschliff|Schweißperle'),
+ handel:L('Silbermünze|Goldwaage|Feilscher|Schnelle Zunge|Warenkenner|der Redliche|Beutelwächter|Lange Strecke|Marktschreier|Kaufmannsglück|Seidenpfad|Dukatenauge|Zahlenmeister|Fassanstich'),
+ see:L('Salzbart|Sturmgraue|Wellenreiter|Kielwasser|Ankerherz|Gischtmähne|Seewolf|Möwenruf|Tiefseeblick|Kapitänsglück|Windfang|Rudergänger|Salzhaut|Teerjacke'),
+ heil:L('Sanfte Hand|Kräuterkundig|Trostspender|Lindernde Hand|Salbenfinger|Nadel und Faden|Klare Augen|Wundenheiler|Mondblüte|Lebensfunke|Fiebersenker|Tinkturmeister|Ruhige Hand|Beinschiene'),
+ gelehrt:L('Tintenfinger|Folianten-Freund|Wissensdurst|Buchstaub|Weiser Blick|Siegelwahrer|Kartenleser|Pergamentstaub|Fragensteller|Federschneider|Bibliotheksschatten|Sternenleser|Zirkelkenner|Schriftgelehrt'),
+ magie:L('Funkenhand|Sternendeuter|Arkanflamme|Runenschreiber|Astralglanz|Flammenblick|Irrlicht|Mondgeboren|Wortweber|Formelmeister|Schattenblick|Zirkelweber|Aschenzirkel|Kristallblick'),
+ geweiht:L('Segenshand|Glaubensschild|Gnadenhand|Morgenlicht|Heiliger Eifer|Tempelwacht|Trostwort|Gebetsfeuer|Unbeugsamer Glaube|Lichtträger|Demütiger Diener|Kerzenflamme'),
+ allg:L('der Wanderer|Glückspilz|Zweifler|Eisenwille|Heimatlos|Weitgereist|Spätzünder|der Unscheinbare|Grauer Mantel|Kupferpfennig|Hoffnungsschimmer|Sturkopf|Federleicht|Lachender Dritter')
+};
+var GODNICK={
+ praios:L('Sonnenwacht|Wahrheitsfinder|Goldener Blick|Eidwächter|Strenges Licht'),
+ rondra:L('Löwenherz|Sturmschwur|Donnerklinge|Ehrenwacht|Schwertschwur'),
+ efferd:L('Wogenruf|Meeresgnade|Salzgesegnet|Strömungsdeuter|Gischtsegen'),
+ travia:L('Herdfeuer|Gastlicher|Wärmespender|Bundeshüter|Offene Tür'),
+ boron:L('Stille Nacht|Totenwacht|Traumhüter|Schweigsam|Letzte Ruhe'),
+ hesinde:L('Weisheitsflamme|Wissensschlange|Kluger Blick|Klarer Geist|Lehrmeister'),
+ firun:L('Schneewacht|Eisjäger|Winterherz|Weißer Pfeil|Stiller Pirsch'),
+ tsa:L('Neubeginn|Frühlingsblüte|Wandelbar|Regenbogen|Erstes Licht'),
+ phex:L('Glückspfad|Mondscheinfinger|Leise Münze|Feine Finger|Schattenhandel'),
+ peraine:L('Erntesegen|Saatenhand|Heilende Erde|Fruchtbar|Gute Ernte'),
+ ingerimm:L('Esse und Amboss|Funkenschlag|Hammerherz|Glutschmied|Feuertaufe'),
+ rahja:L('Rosenblüte|Tanzender Schritt|Roter Wein|Feuriger Kuss|Sinnenfreude')
+};
+function P(a){return a[Math.floor(Math.random()*a.length)];}
+function chance(p){return Math.random()<p;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function clean(s){return s.replace(/(.)\1{2,}/g,'$1$1').replace(/(a|i|u)\1/g,'$1').replace(/([aeiou])([aeiou])\2/g,'$1$2');}
+function join(a,b){
+  var V='aeiouyäöü',la=a.charAt(a.length-1).toLowerCase(),fb=b.charAt(0).toLowerCase();
+  if(V.indexOf(la)>=0&&V.indexOf(fb)>=0){
+    if(la===fb) return a+b.slice(1);
+    if(a.length>2) return a.slice(0,-1)+b;
+  }
+  return a+b;
+}
+function syl(g,gen){
+  var n='',t=0;
+  do{
+    n=P(gen.s);
+    if(gen.m&&chance(gen.mp!=null?gen.mp:.3)) n=join(n,P(gen.m));
+    n=join(n,P(gen.e[g]||gen.e.n));
+    n=clean(n.toLowerCase());t++;
+  }while(n.length>13&&t<6);
+  return cap(n);
+}
+function comp(parts){
+  var a,b,t=0;
+  do{a=P(parts[0]);b=P(parts[1]);t++;}
+  while((a.toLowerCase().indexOf(b)===0||a.toLowerCase().slice(-b.length)===b)&&t<8);
+  return a+b;
+}
+function parentName(cu){
+  var f=cu.first||{};
+  if(f.m&&f.m.length&&(!cu.gen||chance(.7))) return P(f.m);
+  if(cu.gen) return syl('m',cu.gen);
+  return 'Namenloser';
+}
+function genFirst(cu,g){
+  var f=cu.first||{},pool=f[g]||[];
+  if(g==='n'&&!pool.length&&!cu.gen) pool=(f.m||[]).concat(f.f||[]);
+  if(pool.length&&(!cu.gen||chance(cu.cur!=null?cu.cur:.6))) return P(pool);
+  if(cu.gen) return syl(g,cu.gen);
+  return P((f.m||[]).concat(f.f||[]));
+}
+function genLast(cu,g){
+  var Lm=cu.last,m=[];
+  if(Lm.list) m.push(function(){return P(Lm.list);});
+  if(Lm.comp){m.push(function(){return comp(Lm.comp);});m.push(function(){return comp(Lm.comp);});}
+  if(Lm.von) m.push(function(){return 'von '+P(Lm.von);});
+  if(Lm.ya) m.push(function(){return P(Lm.ya);});
+  if(Lm.poem) m.push(function(){return P(Lm.poem[0])+' '+P(Lm.poem[1]);});
+  if(Lm.stem) m.push(function(){return P(Lm.stem.stems)+Lm.stem.sfx[g];});
+  if(Lm.stem2) m.push(function(){return P(Lm.stem2.stems)+Lm.stem2.sfx[g];});
+  if(Lm.patro) m.push(function(){
+    var p=parentName(cu),s=Lm.patro[g];
+    if(/s$/i.test(p)&&s.charAt(0)==='s') p=p.slice(0,-1);
+    return p+s;});
+  if(Lm.pre) m.push(function(){return Lm.pre[g]+parentName(cu);});
+  return P(m)();
+}
+var usedF={},usedL={},usedN={},usedCount=0;
+function uniq(fn,set){
+  var s,t=0;
+  do{s=fn();t++;}while(set[s]&&t<40);
+  set[s]=1;usedCount++;
+  if(usedCount>1500){usedF={};usedL={};usedN={};usedCount=0;}
+  return s;
+}
+
+/* ===== Charakterdaten ===== */
+var ATTR=['MU','KL','IN','CH','FF','GE','KO','KK'];
+var ATTRN={MU:'Mut',KL:'Klugheit',IN:'Intuition',CH:'Charisma',FF:'Fingerfertigkeit',GE:'Gewandtheit',KO:'Konstitution',KK:'Körperkraft'};
+
+/* Spezieswerte (DSA5-angelehnt; Ork, Achaz, Goblin als Näherung) */
+var SPX={
+ mensch: {le:5,sk:-5,zk:-5,gs:8,mod:{},anyPlus:1,wH:50,wN:62,age:[16,40,14,78],h:[158,195],hairL:'Haare'},
+ elf:    {le:2,sk:-4,zk:-6,gs:8,mod:{IN:1,GE:1,KK:-2},wH:12,wN:5,age:[18,160,18,420],h:[165,198],hairL:'Haare'},
+ halbelf:{le:5,sk:-4,zk:-6,gs:8,mod:{},anyPlus:1,wH:12,wN:5,age:[16,60,14,140],h:[160,192],hairL:'Haare'},
+ zwerg:  {le:8,sk:-4,zk:-4,gs:6,mod:{KO:1,KK:1,CH:-2},wH:14,wN:10,age:[30,120,25,300],h:[128,150],hairL:'Haare & Bart'},
+ ork:    {le:7,sk:-5,zk:-3,gs:8,mod:{KO:1,KK:1,KL:-1,CH:-1},wH:5,wN:8,age:[14,32,12,45],h:[155,190],hairL:'Fell'},
+ achaz:  {le:3,sk:-5,zk:-4,gs:8,mod:{GE:1,IN:1,KK:-1,CH:-1},wH:3,wN:4,age:[15,60,12,110],h:[150,182],hairL:'Schuppen'},
+ goblin: {le:4,sk:-6,zk:-4,gs:8,mod:{GE:1,IN:1,KK:-1,CH:-1},wH:4,wN:6,age:[10,28,8,40],h:[118,145],hairL:'Fell'}
+};
+
+/* Erfahrungsgrade: Schnitt je Eigenschaft und Obergrenze */
+var LEVELS=[
+ {k:'u',n:'Unerfahren',avg:10.6,max:12},
+ {k:'d',n:'Durchschnittlich',avg:11.4,max:13},
+ {k:'e',n:'Erfahren',avg:12.1,max:14},
+ {k:'k',n:'Kompetent',avg:12.7,max:15},
+ {k:'m',n:'Meisterlich',avg:13.3,max:16},
+ {k:'b',n:'Brillant',avg:13.9,max:17}
+];
+
+/* Professionen: Name m|f, Kategorie, Schwerpunkt-Eigenschaften, Leiteigenschaft, erlaubte Spezies */
+var PROF={},PROFGROUPS=[];
+function defP(group,cat,list){
+  var keys=[];
+  list.forEach(function(d){
+    var p=d[0].split('|'),k=p[0].toLowerCase().replace(/[^a-zäöüß]/g,'');
+    PROF[k]={m:p[0],f:p[1],cat:cat,key:d[1].split(' '),leit:d[2]||'',sp:d[3]?d[3].split(' '):null,god:d[4]||''};
+    keys.push(k);
+  });
+  PROFGROUPS.push({n:group,keys:keys});
+}
+var MH='mensch halbelf';
+defP('Kämpfer','kampf',[
+ ['Krieger|Kriegerin','MU KK KO GE'],['Söldner|Söldnerin','KO KK MU'],['Ritter|Ritterin','MU KK CH','',MH+' zwerg'],
+ ['Stadtgardist|Stadtgardistin','MU KO IN'],['Gladiator|Gladiatorin','GE KK MU'],['Kopfgeldjäger|Kopfgeldjägerin','IN GE MU'],
+ ['Leibwächter|Leibwächterin','MU IN KO'],['Stammeskrieger|Stammeskriegerin','MU KK KO','','mensch ork goblin achaz'],
+ ['Zwergischer Axtkämpfer|Zwergische Axtkämpferin','KK KO MU','','zwerg']
+]);
+defP('Reisende & Wildnis','wild',[
+ ['Jäger|Jägerin','IN FF GE'],['Kundschafter|Kundschafterin','IN GE KO'],['Fährtensucher|Fährtensucherin','IN KO GE'],
+ ['Seefahrer|Seefahrerin','GE KO KK'],['Pirat|Piratin','MU GE KK'],['Karawanenführer|Karawanenführerin','IN CH KO'],
+ ['Elfischer Wildnisläufer|Elfische Wildnisläuferin','IN GE KO','','elf halbelf'],['Hügelzwergischer Prospektor|Hügelzwergische Prospektorin','KL KO FF','','zwerg']
+]);
+defP('Gesellschaft & Halbwelt','gesell',[
+ ['Streuner|Streunerin','IN CH GE'],['Dieb|Diebin','FF GE IN'],['Einbrecher|Einbrecherin','FF GE KL'],['Spion|Spionin','IN KL GE'],
+ ['Gaukler|Gauklerin','GE CH FF'],['Barde|Bardin','CH IN FF'],['Händler|Händlerin','KL CH IN'],['Höfling|Höfling','CH KL IN'],
+ ['Kurtisan|Kurtisane','CH IN GE'],['Handwerker|Handwerkerin','FF KK KO'],['Hausierer|Hausiererin','CH IN KO']
+]);
+defP('Gelehrte & Heiler','gelehrt',[
+ ['Gelehrter|Gelehrte','KL IN CH'],['Medicus|Medica','KL FF IN'],['Alchimist|Alchimistin','KL FF IN'],
+ ['Kartograph|Kartographin','KL FF IN'],['Kräuterkundiger|Kräuterkundige','IN KL FF']
+]);
+defP('Zauberkundige','magie',[
+ ['Gildenmagier|Gildenmagierin','KL IN CH','KL',MH],['Hexer|Hexe','CH IN KL','CH',MH],['Druide|Druidin','KL IN KO','KL',MH],
+ ['Geode|Geodin','KL KO IN','KL','zwerg'],['Scharlatan|Scharlatanin','CH KL FF','CH',MH],['Schelm|Schelmin','IN CH GE','IN',MH+' zwerg'],
+ ['Zaubertänzer|Zaubertänzerin','CH GE IN','CH',MH],['Zauberbarde|Zauberbardin','CH IN FF','CH',MH],
+ ['Elfischer Legendensänger|Elfische Legendensängerin','IN CH GE','IN','elf halbelf'],
+ ['Elfischer Zauberweber|Elfische Zauberweberin','IN KL GE','IN','elf halbelf'],
+ ['Kristallomant|Kristallomantin','KL IN FF','KL','achaz'],['Schamane|Schamanin','IN CH MU','IN','ork goblin achaz mensch']
+]);
+defP('Geweihte der Zwölfgötter','geweiht',[
+ ['Praios-Geweihter|Praios-Geweihte','MU KL CH','',MH,'praios'],['Rondra-Geweihter|Rondra-Geweihte','MU KK GE','',MH,'rondra'],
+ ['Efferd-Geweihter|Efferd-Geweihte','KO IN GE','',MH,'efferd'],['Travia-Geweihter|Travia-Geweihte','CH IN KO','',MH,'travia'],
+ ['Boron-Geweihter|Boron-Geweihte','MU IN KL','',MH,'boron'],['Hesinde-Geweihter|Hesinde-Geweihte','KL IN CH','',MH,'hesinde'],
+ ['Firun-Geweihter|Firun-Geweihte','IN KO GE','',MH,'firun'],['Tsa-Geweihter|Tsa-Geweihte','CH IN GE','',MH,'tsa'],
+ ['Phex-Geweihter|Phex-Geweihte','IN FF CH','',MH,'phex'],['Peraine-Geweihter|Peraine-Geweihte','IN FF KO','',MH,'peraine'],
+ ['Ingerimm-Geweihter|Ingerimm-Geweihte','FF KO KK','',MH+' zwerg','ingerimm'],['Rahja-Geweihter|Rahja-Geweihte','CH GE IN','',MH,'rahja']
+]);
+var GODS={praios:'Praios',rondra:'Rondra',efferd:'Efferd',travia:'Travia',boron:'Boron',hesinde:'Hesinde',firun:'Firun',tsa:'Tsa',phex:'Phex',peraine:'Peraine',ingerimm:'Ingerimm',rahja:'Rahja'};
+
+/* Berufe (Alltag, vor allem für NSC): m|f */
+var BER={},BERGROUPS=[];
+var BERKEY={handwerk:'FF KK KO',nahrung:'CH FF KO',handel:'KL CH IN',land:'KO KK IN',see:'GE KO KK',wache:'MU KO KK',obrig:'KL CH MU',kunst:'KL IN CH',halbwelt:'FF GE IN',tempel:'IN CH KL'};
+function defB(group,cat,s){
+  var keys=[];
+  s.split(';').forEach(function(x){
+    x=x.trim();if(!x)return;
+    var p=x.split('|');if(p.length<2)p[1]=p[0]+'in';
+    var k='b_'+p[0].toLowerCase().replace(/[^a-zäöüß]/g,'');
+    BER[k]={m:p[0],f:p[1],cat:cat};keys.push(k);
+  });
+  BERGROUPS.push({n:group,keys:keys});
+}
+defB('Handwerk & Bau','handwerk','Zimmermann|Zimmerin;Tischler|Tischlerin;Schmied|Schmiedin;Waffenschmied|Waffenschmiedin;Rüstungsschmied|Rüstungsschmiedin;Hufschmied|Hufschmiedin;Goldschmied|Goldschmiedin;Messerschmied|Messerschmiedin;Steinmetz|Steinmetzin;Maurer|Maurerin;Dachdecker|Dachdeckerin;Böttcher|Böttcherin;Wagner|Wagnerin;Seiler|Seilerin;Gerber|Gerberin;Schuster|Schusterin;Sattler|Sattlerin;Schneider|Schneiderin;Weber|Weberin;Färber|Färberin;Töpfer|Töpferin;Glasbläser|Glasbläserin;Kerzenzieher|Kerzenzieherin;Seifensieder|Seifensiederin;Bogner|Bognerin;Pfeilmacher|Pfeilmacherin;Buchbinder|Buchbinderin;Kürschner|Kürschnerin;Drechsler|Drechslerin;Zinngießer|Zinngießerin;Feinmechaniker|Feinmechanikerin;Kesselflicker|Kesselflickerin;Korbflechter|Korbflechterin;Bürstenbinder|Bürstenbinderin;Brunnenbauer|Brunnenbauerin');
+defB('Speis, Trank & Herberge','nahrung','Wirt|Wirtin;Schankknecht|Schankmagd;Herbergsvater|Herbergsmutter;Koch|Köchin;Bäcker|Bäckerin;Zuckerbäcker|Zuckerbäckerin;Metzger|Metzgerin;Brauer|Brauerin;Winzer|Winzerin;Müller|Müllerin;Imker|Imkerin;Käser|Käserin;Mundschenk|Mundschenkin;Garkoch|Garköchin;Teehausbesitzer|Teehausbesitzerin');
+defB('Handel & Verkehr','handel','Händler|Händlerin;Krämer|Krämerin;Hausierer|Hausiererin;Tuchhändler|Tuchhändlerin;Gewürzhändler|Gewürzhändlerin;Pferdehändler|Pferdehändlerin;Weinhändler|Weinhändlerin;Geldwechsler|Geldwechslerin;Pfandleiher|Pfandleiherin;Gildenkaufmann|Gildenkauffrau;Marktschreier|Marktschreierin;Karawanenführer|Karawanenführerin;Fuhrmann|Fuhrfrau;Bote|Botin;Fährmann|Fährfrau;Sänftenträger|Sänftenträgerin;Kutscher|Kutscherin;Lagerverwalter|Lagerverwalterin');
+defB('Land, Wald & Berg','land','Bauer|Bäuerin;Knecht|Magd;Hirte|Hirtin;Schäfer|Schäferin;Ziegenhirte|Ziegenhirtin;Jäger|Jägerin;Fallensteller|Fallenstellerin;Holzfäller|Holzfällerin;Köhler|Köhlerin;Fischer|Fischerin;Förster|Försterin;Gärtner|Gärtnerin;Kräutersammler|Kräutersammlerin;Pferdeknecht|Pferdemagd;Stallbursche|Stallmagd;Bergmann|Bergfrau;Torfstecher|Torfstecherin;Salzsieder|Salzsiederin;Falkner|Falknerin;Hundeführer|Hundeführerin');
+defB('See & Hafen','see','Seemann|Seefrau;Matrose|Matrosin;Kapitän|Kapitänin;Steuermann|Steuerfrau;Schiffszimmermann|Schiffszimmerin;Hafenarbeiter|Hafenarbeiterin;Lotse|Lotsin;Netzflicker|Netzflickerin;Walfänger|Walfängerin;Flussschiffer|Flussschifferin;Hafenmeister|Hafenmeisterin;Schiffskoch|Schiffsköchin;Perlentaucher|Perlentaucherin');
+defB('Wache & Waffen','wache','Stadtgardist|Stadtgardistin;Torwächter|Torwächterin;Büttel|Büttelin;Söldner|Söldnerin;Leibwächter|Leibwächterin;Kopfgeldjäger|Kopfgeldjägerin;Waffenknecht|Waffenmagd;Kerkermeister|Kerkermeisterin;Henker|Henkerin;Rausschmeißer|Rausschmeißerin;Fechtlehrer|Fechtlehrerin;Grenzreiter|Grenzreiterin;Nachtwächter|Nachtwächterin;Veteran|Veteranin');
+defB('Obrigkeit & Adel','obrig','Steuereintreiber|Steuereintreiberin;Amtmann|Amtfrau;Dorfschulze|Dorfschulzin;Richter|Richterin;Zöllner|Zöllnerin;Herold|Heroldin;Ratsherr|Ratsfrau;Vogt|Vögtin;Hofbeamter|Hofbeamtin;Junker|Junkerin;Baron|Baronin;Gesandter|Gesandte;Gildenmeister|Gildenmeisterin;Bürgermeister|Bürgermeisterin;Kammerdiener|Kammerzofe');
+defB('Wissen, Heilkunst & Kunst','kunst','Schreiber|Schreiberin;Gelehrter|Gelehrte;Bibliothekar|Bibliothekarin;Kartograph|Kartographin;Hauslehrer|Hauslehrerin;Astrologe|Astrologin;Alchimist|Alchimistin;Apotheker|Apothekerin;Medicus|Medica;Bader|Baderin;Barbier|Barbierin;Geburtshelfer|Hebamme;Maler|Malerin;Bildhauer|Bildhauerin;Musikus|Musika;Barde|Bardin;Gaukler|Gauklerin;Schauspieler|Schauspielerin;Tänzer|Tänzerin;Geschichtenerzähler|Geschichtenerzählerin;Spielmann|Spielfrau;Puppenspieler|Puppenspielerin');
+defB('Halbwelt & Randgestalten','halbwelt','Dieb|Diebin;Taschendieb|Taschendiebin;Bettler|Bettlerin;Hehler|Hehlerin;Schmuggler|Schmugglerin;Falschspieler|Falschspielerin;Fälscher|Fälscherin;Wilderer|Wildererin;Wegelagerer|Wegelagerin;Spitzel|Spitzelin;Rattenfänger|Rattenfängerin;Totengräber|Totengräberin;Abdecker|Abdeckerin;Wahrsager|Wahrsagerin;Quacksalber|Quacksalberin;Kurtisan|Kurtisane;Schlepper|Schlepperin;Kanalreiniger|Kanalreinigerin');
+defB('Tempel & Glaube','tempel','Tempeldiener|Tempeldienerin;Novize|Novizin;Pilger|Pilgerin;Einsiedler|Einsiedlerin;Bettelmönch|Bettelnonne;Glöckner|Glöcknerin;Reliquienhändler|Reliquienhändlerin;Sterndeuter|Sterndeuterin');
+
+/* Gruppen-Schnellwahl für NSC (Spielleiter) */
+var BERCAT_N={handwerk:'Handwerk',nahrung:'Gastlichkeit',handel:'Handel',land:'Land',see:'See',wache:'Wache',obrig:'Obrigkeit',kunst:'Wissen & Kunst',halbwelt:'Halbwelt',tempel:'Tempel'};
+
+/* Aussehen */
+var HAIR={
+ nord:L('blond|flachsblond|aschblond|rotblond|rot|kupferrot|hellbraun|braun|dunkelbraun|strohblond'),
+ mitte:L('braun|dunkelbraun|kastanienbraun|schwarz|blond|aschblond|rotblond|hellbraun|mittelbraun|rotbraun'),
+ sued:L('schwarz|blauschwarz|dunkelbraun|braun|schwarz gelockt|dunkel gelockt|rabenschwarz'),
+ wald:L('schwarz|blauschwarz|schwarz und kraus|dunkelbraun|schwarz mit Federn geschmückt'),
+ elf:L('silberblond|goldblond|weißblond|kupferrot|hellbraun|honigblond|rotgolden|schwarz (selten)'),
+ firn:L('schneeweiß|silberweiß|weißblond|silberblond|hellgrau schimmernd'),
+ zwerg:L('rot mit Zopfbart|braun mit Vollbart|schwarz mit geflochtenem Bart|rotblond mit Kinnbart|kastanienbraun mit Rauschebart|dunkelbraun mit Doppelzopf-Bart|schwarzgrau mit Bart|feuerrot mit Bart'),
+ zwergf:L('rot, kunstvoll geflochten|braun mit Zöpfen|schwarz, hochgesteckt|rotblond mit Perlen|kastanienbraun, lang|dunkelbraun mit Bartflaum'),
+ ork:L('schwarz|dunkelbraun|rotbraun|grauschwarz|graubraun|struppig schwarz'),
+ goblin:L('rot|rotbraun|orangerot|fuchsrot|rostrot|zottelig rot'),
+ achaz:L('grün|olivgrün|braungrün|gelbgrün|blaugrün|graugrün|smaragdgrün gesprenkelt'),
+ alt:L('grau|ergraut|silbergrau|weiß|schütter und grau|kahl mit grauem Kranz')
+};
+var EYES={
+ mensch:L('braun|dunkelbraun|grün|blau|grau|graublau|haselnussbraun|bernsteinfarben|graugrün|eisblau'),
+ sued:L('dunkelbraun|schwarzbraun|braun|bernsteinfarben|haselnussbraun|grünbraun'),
+ elf:L('grün|blau|violett|golden|silbergrau|meergrün|bernsteinfarben'),
+ zwerg:L('braun|grau|dunkelbraun|blau|stahlgrau|grün'),
+ ork:L('gelb|braun|rötlich|dunkel|bernsteinfarben'),
+ goblin:L('gelb|orange|grünlich|bernsteinfarben'),
+ achaz:L('gelb mit Schlitzpupillen|golden mit Schlitzpupillen|orange mit Schlitzpupillen|grünlich mit Schlitzpupillen')
+};
+var BUILD=L('schlank|drahtig|kräftig|stämmig|untersetzt|hager|muskulös|rundlich|zierlich|breitschultrig|schlaksig|durchschnittlich|gedrungen|sehnig|wohlgenährt|athletisch');
+var MARKS=L('Narbe über der Augenbraue|fehlender Schneidezahn|Tätowierung am Unterarm|Sommersprossen|auffälliger Ohrring|altes Brandmal am Hals|schiefe, einmal gebrochene Nase|großes Muttermal auf der Wange|fehlender kleiner Finger|lange, geflochtene Zöpfe|kahl rasierter Kopf|Augenklappe|stets schmutzige Fingernägel|leichtes Hinken|ein Silberzahn|zwei verschiedenfarbige Augen|buschige Augenbrauen|tiefe Lachfalten|Schmucknarben auf den Armen|auffälliger, zerbeulter Hut|ungewöhnlich gepflegte Hände|Perlen im Haar|zitternde Hände|Narbe quer über der Lippe|Ohr mit abgerissener Spitze|Pockennarben|riecht stets nach Kräutern|trägt immer einen roten Schal|tintenbefleckte Finger|wettergegerbte Haut|auffallend tiefe Stimme|ein Tattoo des eigenen Schutzgottes|Verband an der Hand|sehr helle, fast durchscheinende Haut|Ringe an jedem Finger');
+
+/* Persönlichkeit */
+var TRAITS=L('hilfsbereit|misstrauisch|neugierig|gutmütig|aufbrausend|verschlossen|redselig|ehrgeizig|abergläubisch|großzügig|geizig|stolz|bescheiden|ängstlich|tollkühn|zynisch|fromm|pragmatisch|verträumt|launisch|loyal|eitel|gerissen|ehrlich bis zur Grobheit|höflich|faul|fleißig|nachtragend|leichtgläubig|humorvoll|melancholisch|ungeduldig|geduldig|rechthaberisch|schüchtern|charmant|mürrisch|abenteuerlustig|pflichtbewusst|gierig|warmherzig|kühl berechnend|sprunghaft|besonnen');
+var QUIRKS=L('summt bei der Arbeit vor sich hin|zählt ständig seine Münzen|spricht mit seinem Reittier|sammelt Knöpfe|klopft vor jeder Tür dreimal|kaut ständig auf einem Halm|verwechselt gern Namen|flucht bei jeder Gelegenheit bei Praios|trägt immer einen Glücksbringer|lacht über die eigenen Witze|traut keinem Elfen|isst nichts Grünes|schreibt alles in ein kleines Büchlein|erzählt jedem von seiner Großmutter|hat panische Angst vor Katzen|kann keinen Wein ablehnen|riecht an allem, bevor er es anfasst|redet im Schlaf|wettet um alles|zitiert ständig alte Sprichwörter|verbeugt sich übertrieben tief|hasst Regen|pfeift schief|knackt mit den Fingerknöcheln|vergisst nie eine Schuld|spuckt vor Fremden aus|duzt jeden|rückt alles gerade|sieht überall böse Omen|trägt bei jedem Wetter einen Mantel');
+var MOTIVE=L('will genug Geld für ein eigenes Haus|sucht ein verschollenes Familienmitglied|will Rache an einem alten Feind|sucht Ruhm und Anerkennung|will eine alte Schuld begleichen|träumt von fernen Ländern|möchte die eigene Familie beschützen|will in eine Gilde aufgenommen werden|sucht ein legendäres Artefakt|will einen Fluch loswerden|möchte die Gunst der Götter gewinnen|will Wissen um jeden Preis|sucht einen Neuanfang|will die eigene Ehre wiederherstellen|will einfach nur in Ruhe gelassen werden|möchte einen Adelstitel erlangen|will verbotene Liebe leben|sucht den Mörder des Mentors|will die Heimat von Unterdrückern befreien|möchte das beste Bier Aventuriens brauen|will die Welt ein wenig besser machen|will einen Pakt rückgängig machen|sucht das Abenteuer um seiner selbst willen|will einem Orakelspruch entkommen');
+var SECRET=L('ist in Wahrheit von adligem Blut|schuldet der Unterwelt viel Geld|hat einmal einen Menschen getötet|ist heimlich in einen Gast verliebt|arbeitet als Spitzel für die Obrigkeit|besitzt eine gestohlene Reliquie|hat einen Paktvertrag unterschrieben|ist von seiner Familie verstoßen worden|kennt den Weg zu einem verborgenen Schatz|ist eigentlich ein entflohener Sklave|verbirgt eine magische Begabung|hat eine zweite Familie in einer anderen Stadt|trinkt heimlich viel zu viel|hat einen Freund an die Inquisition verraten|wird von einem Geist heimgesucht|ist nicht der, für den er sich ausgibt|hortet verbotene Schriften|steht auf einer Fahndungsliste|hat ein Mal, das ihn als Erwählten zeigt|hat Angst vor der Dunkelheit|weiß von einer geplanten Verschwörung|ist Mitglied eines Geheimbunds|verkauft gepanschte Waren|ist hoch verschuldet beim Tempel|hat ein Kind, von dem niemand weiß');
+var SPEECH=L('spricht leise und bedächtig|redet ohne Punkt und Komma|nuschelt stark|spricht mit starkem Dialekt|wählt gestelzte, höfische Worte|spricht in kurzen Sätzen|lacht nach jedem Satz|stottert, wenn nervös|flucht viel|redet von sich in der dritten Person|spricht laut, als wären alle schwerhörig|singt fast beim Sprechen|verwendet ständig Fremdwörter|flüstert verschwörerisch|bellt Befehle|spricht gemächlich und warm|wiederholt die letzten Worte anderer|seufzt vor jeder Antwort');
+var ATTITUDE=L('freundlich|misstrauisch|neugierig|gleichgültig|abweisend|unterwürfig|geschäftstüchtig|hilfsbereit|ängstlich|herablassend|feindselig|überschwänglich|verschlagen|vorsichtig interessiert');
+var ITEMS=L('ein abgegriffenes Würfelpaar|ein Medaillon mit verblasstem Bild|ein rostiger Schlüssel unbekannter Herkunft|ein Säckchen mit Glücksbohnen|eine Flöte aus Knochen|ein zerknittertes Liebesgedicht|eine Karte mit einem roten Kreuz|ein Dolch mit Wappen|ein Fläschchen unbekannter Tinktur|ein kleines Götterbild|ein Buch mit fehlenden Seiten|eine alte Münze aus Bosparan|ein Brief, der nie abgeschickt wurde|ein Stück Bernstein mit Insekt|ein Beutel voller Knöpfe|eine Schuldverschreibung|ein zerbrochener Ring|eine Feder eines seltenen Vogels|ein Kartenspiel mit gezinkten Karten|ein handgeschnitzter Holzwolf|ein Kompass, der nicht nach Norden zeigt|ein Siegelring ohne Besitzer|ein Fläschchen Premer Feuer|ein Gebetsband|eine Locke in einem Tüchlein');
+
+/* Vorgeschichte-Bausteine */
+var PLACES={
+ mittelreicher:L('Gareth|Ferdok|Rommilys|Wehrheim|Angbar|Greifenfurt|Trallop|Perricum|Elenvina|einem Dorf im Kosch|einem Weiler in den Nordmarken'),
+ andergaster:L('Andergast|Joborn|einem Dorf am Thuran-See|einem Holzfällerdorf im Steineichenwald'),
+ nostrier:L('Nostria|Salza|einem Fischerdorf an der Küste|einem Dorf im Seenland'),
+ bornlaender:L('Festum|Norburg|Neersand|einem Gut im Bornland|einem Leibeigenendorf an der Born'),
+ horasier:L('Vinsalt|Kuslik|Grangor|Belhanka|Methumis|einem Weingut im Yaquirtal'),
+ thorwaler:L('Thorwal|Prem|Olport|Waskir|einem Ottajasko-Hof an der Küste'),
+ nivese:L('der Tundra des hohen Nordens|einer Karenherde im Norden|einem Lager am Rande des Ewigen Eises'),
+ norbarde:L('einer Norbarden-Sippe im Bornland|einem Wagenzug der Norbarden|Festum'),
+ svellttaler:L('Lowangen|Tjolmar|Gashok|einem Hof im Svellttal'),
+ ferkina:L('den Bergen des Raschtulswalls|einem Ferkina-Clan im Hochland'),
+ gjalsker:L('dem Gjalskerland|einem Clan im Hochland des Nordens'),
+ tulamide:L('Khunchom|Fasar|Rashdul|Mherwed|einer Karawanserei'),
+ novadi:L('Unau|Keft|einer Oase in der Khôm|einem Beni-Novad-Zelt'),
+ mhanadistani:L('Rashdul|Fasar|einem Dorf am Mhanadi'),
+ aranier:L('Zorgan|Baburin|Elburum|einem Gut in Aranien'),
+ suedlaender:L('Al\'Anfa|Brabak|Mengbilla|Sylla|einem Plantagengut im Süden'),
+ mohas:L('den Regenwäldern des Südens|einem Moha-Dorf am Fluss'),
+ utulu:L('einem Dorf auf den Waldinseln|dem dichten Regenwald'),
+ tocamuyac:L('einer Floßsiedlung an der Südküste'),
+ auelf:L('einer Sippe in den Auen am Salamanderstein|einem Elfendorf am Fluss'),
+ firnelf:L('dem Ewigen Eis|einer Firnelfensippe im hohen Norden'),
+ waldelf:L('den Salamandersteinen|einer Waldelfensippe tief im Wald'),
+ zwerg:L('Xorlosch|Angbar|den Hallen des Amboss-Gebirges|einer Binge im Koschgebirge|den Ingrakuppen|einer kleinen Hügelzwergensiedlung'),
+ ork:L('dem Orkland|einem Stammeslager am Rande des Svellttals|der Stadt Phexcaer'),
+ achaz:L('den Echsensümpfen|einem Achaz-Dorf im Dschungel|den Sümpfen der Südküste'),
+ goblin:L('den Wäldern des Bornlands|den Gassen von Festum|einer Rotpelz-Sippe im Sumpf')
+};
+var FAMILY=L('als Kind einer kinderreichen Bauernfamilie|als Kind einer angesehenen Handwerkerfamilie|als Spross einer verarmten Adelsfamilie|als Kind einer reichen Händlerfamilie|als Kind einer Fischerfamilie|in einer Familie von Söldnern|als Kind von Tempeldienern|in einer fahrenden Gauklertruppe|als Waise in einem Tempelhaus|in einer Schmugglerfamilie|in einer strengen, frommen Familie|als Kind von Wirtsleuten|bei den Großeltern, nachdem die Eltern früh starben');
+var EVENTS=L('ein Brand das Elternhaus zerstörte|ein Orküberfall die Heimat verwüstete|der Vater beim falschen Mann Schulden machte|ein Fremder ein rätselhaftes Geschenk hinterließ|die beste Freundin spurlos verschwand|eine schwere Seuche das Dorf heimsuchte|man der Familie einen Diebstahl anhängte|ein Traum von einer fremden Stadt nicht mehr losließ|die Familie in eine Fehde zweier Adelshäuser geriet|ein Lehrmeister das besondere Talent erkannte|eine Flut die Felder fortriss|ein Duell mit tödlichem Ausgang alles veränderte|eine verbotene Liebe aufflog|ein Komet am Himmel als Zeichen gedeutet wurde');
+var TURN={
+ kampf:L('lernte das Kämpfen in einer Söldnertruppe|wurde von einer alten Veteranin im Schwertkampf unterrichtet|diente einige Jahre in der Garde|schlug sich bei Turnieren und Faustkämpfen durch'),
+ wild:L('lernte das Überleben in der Wildnis|zog mit Jägern und Fallenstellern durch die Wälder|heuerte auf einem Schiff an und sah fremde Küsten|führte Reisende über gefährliche Pässe'),
+ gesell:L('schlug sich auf den Straßen der Stadt durch|zog mit Händlern und Gauklern über die Märkte|lernte, mit Worten mehr zu erreichen als mit Waffen|diente einem einflussreichen Gönner'),
+ gelehrt:L('verbrachte Jahre zwischen Büchern und Schriftrollen|ging bei einer klugen Lehrmeisterin in die Lehre|lernte die Heilkunst bei einer Kräuterfrau|reiste von Bibliothek zu Bibliothek'),
+ magie:L('wurde wegen der astralen Begabung einer Akademie übergeben|lernte bei einer Hexe im Wald die Geheimnisse der Magie|entdeckte die eigene Zauberkraft in einem Moment großer Not|wurde von einem Meister des Zirkels aufgenommen'),
+ geweiht:L('fand Halt im Glauben an {GOTT} und trat in den Tempel ein|hörte den Ruf von {GOTT} und folgte ihm|wurde von Geweihten des {GOTT} aufgenommen und erzogen'),
+ none:L('übernahm schließlich das Handwerk der Familie|fand Arbeit als {BERUF}|richtete sich ein ruhiges Leben als {BERUF} ein|ließ sich als {BERUF} nieder')
+};
+
+/* Gewichtete Auswahl */
+function WP(obj,key){var t=0,k;for(k in obj)t+=obj[k][key];var r=Math.random()*t;for(k in obj){r-=obj[k][key];if(r<=0)return k;}return k;}
+function gl(o,g){return !o?'':(g==='m'?o.m:(g==='f'?o.f:neut(o.m,o.f)));}
+function neut(m,f){
+  if(m===f) return m;
+  if(f.indexOf(m)===0) return m+'*'+f.slice(m.length);
+  if(m.slice(-1)==='r'&&f===m.slice(0,-1)) return f+'*r';
+  if(m.slice(-2)==='er'&&f===m.slice(0,-2)+'e') return m.slice(0,-2)+'e*r';
+  if(m.slice(-1)==='e'&&f===m.slice(0,-1)+'in') return m+'*in';
+  return m+'/'+f;
+}
+
+/* ===================== OBERFLÄCHE ===================== */
+var root=document.getElementById('dsa-heldengen');
+if(!root) return;
+var Q=function(s){return root.querySelector(s);};
+var QA=function(s){return Array.prototype.slice.call(root.querySelectorAll(s));};
+var $=function(k){return Q('[data-sf="'+k+'"]');};
+var CUKEYS=Object.keys(CU);
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pickN(a,n){var c=a.slice(),o=[];while(o.length<n&&c.length)o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);return o;}
+
+/* ---------- Felder ---------- */
+var FIELDS={
+ name:[['first','Vorname','text'],['last','Nachname','text'],['nick','Beiname','text']],
+ ident:[['gender','Geschlecht','select'],['species','Spezies','select'],['culture','Kultur','select'],['prof','Profession','select'],['beruf','Beruf','select'],['level','Erfahrung','ro']],
+ look:[['age','Alter (Jahre)','number'],['height','Größe (cm)','number'],['hair','Haare','text'],['eyes','Augen','text'],['build','Statur','text'],['mark','Besonderes Merkmal','text']],
+ soul:[['traits','Charakterzüge','text'],['quirk','Eigenart / Macke','text'],['motive','Antrieb & Ziel','text'],['secret','Geheimnis','text'],['speech','Sprechweise','text',1],['attitude','Haltung gegenüber den Helden','text',1],['item','Besonderer Besitz','text']]
+};
+var LABELS={};
+Object.keys(FIELDS).forEach(function(grp){
+  var box=Q('[data-fields="'+grp+'"]');
+  FIELDS[grp].forEach(function(f){
+    LABELS[f[0]]=f[1];
+    if(f[2]==='ro') return;
+    var d=document.createElement('div');d.className='sf-f';d.setAttribute('data-key',f[0]);
+    if(f[3]) d.setAttribute('data-nsc','');
+    var ctl=f[2]==='select'?'<select data-v="'+f[0]+'"></select>':
+      '<input data-v="'+f[0]+'" type="'+(f[2]==='number'?'number':'text')+'" autocomplete="off"'+(f[2]==='number'?' min="1" max="999"':'')+'>';
+    d.innerHTML='<label>'+f[1]+'</label><div class="sf-in">'+ctl+
+      '<button class="sf-ic" data-roll="'+f[0]+'" title="Neu würfeln" aria-label="'+f[1]+' neu würfeln">🎲</button>'+
+      '<button class="sf-ic sf-lock" data-lock="'+f[0]+'" title="Sperren" aria-label="'+f[1]+' sperren">🔓</button></div>';
+    box.appendChild(d);
+  });
+});
+var ATTRBOX=$('attrs');
+ATTR.forEach(function(a){
+  var d=document.createElement('div');d.className='sf-a';d.setAttribute('data-attr',a);
+  d.innerHTML='<small>'+ATTRN[a]+'</small><b>'+a+'</b><input type="number" min="1" max="25" data-attr-in="'+a+'" aria-label="'+ATTRN[a]+'">';
+  ATTRBOX.appendChild(d);
+});
+
+/* ---------- Zustand ---------- */
+var S=blank();
+function blank(){return {mode:'held',level:'e',pfilter:'',bfilter:'',gender:'m',species:'mensch',culture:'mittelreicher',nameCu:'mittelreicher',prof:'',beruf:'',
+  first:'',last:'',nick:'',age:'',height:'',hair:'',eyes:'',build:'',mark:'',traits:'',quirk:'',motive:'',secret:'',speech:'',attitude:'',item:'',
+  attr:{},notes:'',img:'',pz:1,px:0,py:0,locks:{}};}
+
+/* ---------- Würfel-Logik ---------- */
+function profOk(pk,sp){var p=PROF[pk];return !p||!p.sp||p.sp.indexOf(sp)>=0;}
+function lvl(k){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].k===k)return LEVELS[i];return LEVELS[2];}
+var R={
+ gender:function(s){var r=Math.random();s.gender=r<.48?'m':(r<.96?'f':'n');},
+ species:function(s){
+   if(s.locks.culture&&CU[s.culture]){s.species=CU[s.culture].sp;return;}
+   var w={},k;for(k in SPX){if(s.locks.prof&&s.prof&&!profOk(s.prof,k))continue;w[k]={w:SPX[k][s.mode==='nsc'?'wN':'wH']};}
+   if(!Object.keys(w).length)for(k in SPX)w[k]={w:1};
+   s.species=WP(w,'w');
+ },
+ culture:function(s){
+   var keys=CUKEYS.filter(function(k){return CU[k].sp===s.species;});
+   if(!(s.locks.culture&&CU[s.culture]&&CU[s.culture].sp===s.species)) s.culture=P(keys);
+   s.nameCu=CU[s.culture].mix?P(CU[s.culture].mix):s.culture;
+ },
+ prof:function(s,force){
+   var keys=Object.keys(PROF).filter(function(k){return profOk(k,s.species)&&(!s.pfilter||PROF[k].cat===s.pfilter);});
+   if(s.mode==='nsc'&&!s.pfilter&&!force&&Math.random()<.75){s.prof='';return;}
+   s.prof=keys.length?P(keys):'';
+ },
+ beruf:function(s,force){
+   var keys=Object.keys(BER).filter(function(k){return !s.bfilter||BER[k].cat===s.bfilter;});
+   var need=force||s.bfilter||(s.mode==='nsc'?(!s.prof||Math.random()<.35):Math.random()<.55);
+   s.beruf=need?P(keys):'';
+ },
+ first:function(s){s.first=uniq(function(){return genFirst(CU[s.nameCu],s.gender);},usedF);},
+ last:function(s){s.last=uniq(function(){return genLast(CU[s.nameCu],s.gender);},usedL);},
+ nick:function(s){
+   var pool=NICK.allg;
+   var map={kampf:'kampf',wild:'wild',gesell:Math.random()<.5?'gauner':'spiel',gelehrt:Math.random()<.5?'gelehrt':'heil',magie:'magie',geweiht:'geweiht'};
+   var bmap={handwerk:'handwerk',nahrung:'handel',handel:'handel',land:'wild',see:'see',wache:'kampf',obrig:'allg',kunst:'spiel',halbwelt:'gauner',tempel:'geweiht'};
+   if(s.prof){pool=NICK[map[PROF[s.prof].cat]];if(PROF[s.prof].god)pool=pool.concat(GODNICK[PROF[s.prof].god]);}
+   else if(s.beruf) pool=NICK[bmap[BER[s.beruf].cat]];
+   s.nick=P(pool);
+ },
+ age:function(s){var a=SPX[s.species].age,lo=s.mode==='nsc'?a[2]:a[0],hi=s.mode==='nsc'?a[3]:a[1];
+   var r=(Math.random()+Math.random())/2;if(s.mode==='nsc')r=Math.pow(Math.random(),1.25);
+   s.age=Math.round(lo+(hi-lo)*r);},
+ height:function(s){var h=SPX[s.species].h,v=rnd(h[0],h[1]);if(s.gender==='f')v-=rnd(3,8);s.height=Math.max(h[0]-6,v);},
+ hair:function(s){
+   var sp=s.species,c=s.culture,pool;
+   var grp={thorwaler:'nord',gjalsker:'nord',nivese:'nord',svellttaler:'nord',andergaster:'nord',
+     tulamide:'sued',novadi:'sued',mhanadistani:'sued',aranier:'sued',suedlaender:'sued',ferkina:'sued',
+     mohas:'wald',utulu:'wald',tocamuyac:'wald'};
+   if(sp==='elf'||sp==='halbelf') pool=(c==='firnelf'||c==='halb_firn')?HAIR.firn:(sp==='halbelf'&&Math.random()<.5?HAIR.mitte:HAIR.elf);
+   else if(sp==='zwerg') pool=s.gender==='f'?HAIR.zwergf:HAIR.zwerg;
+   else if(sp==='ork') pool=HAIR.ork; else if(sp==='goblin') pool=HAIR.goblin; else if(sp==='achaz') pool=HAIR.achaz;
+   else pool=HAIR[grp[c]||'mitte'];
+   var a=SPX[sp].age,old=+s.age>a[1]+(a[3]-a[1])*.35;
+   if(old&&sp!=='achaz'&&sp!=='elf'&&Math.random()<.65) pool=HAIR.alt;
+   var v=P(pool);
+   if(sp==='mensch'&&Math.random()<.6) v+=P([', kurz',', lang',', schulterlang',', zum Zopf gebunden',', zerzaust',', gelockt',', streng gescheitelt',', glatt']);
+   s.hair=v;
+ },
+ eyes:function(s){var sp=s.species,sued={tulamide:1,novadi:1,mhanadistani:1,aranier:1,suedlaender:1,ferkina:1,mohas:1,utulu:1,tocamuyac:1};
+   s.eyes=P(sp==='mensch'?(sued[s.culture]?EYES.sued:EYES.mensch):(sp==='halbelf'?(Math.random()<.5?EYES.elf:EYES.mensch):EYES[sp]));},
+ build:function(s){s.build=P(BUILD);},
+ mark:function(s){s.mark=P(MARKS);},
+ traits:function(s){s.traits=pickN(TRAITS,2).join(', ');},
+ quirk:function(s){s.quirk=P(QUIRKS);},
+ motive:function(s){s.motive=P(MOTIVE);},
+ secret:function(s){s.secret=P(SECRET);},
+ speech:function(s){s.speech=P(SPEECH);},
+ attitude:function(s){s.attitude=P(ATTITUDE);},
+ item:function(s){s.item=P(ITEMS);},
+ attr:function(s){
+   var L0=lvl(s.level),key;
+   if(s.prof) key=PROF[s.prof].key; else if(s.beruf) key=BERKEY[BER[s.beruf].cat].split(' '); else key=pickN(ATTR,3);
+   var v={},w={};ATTR.forEach(function(a){v[a]=8;w[a]=1;});
+   key.forEach(function(a,i){w[a]=[5,3.5,2.5,1.8][i]||1;});
+   var left=Math.round(L0.avg*8+rnd(-2,2))-64,guard=0;
+   while(left>0&&guard++<500){
+     var cand={};ATTR.forEach(function(a){if(v[a]<L0.max)cand[a]={w:w[a]};});
+     if(!Object.keys(cand).length)break;
+     v[WP(cand,'w')]++;left--;
+   }
+   var sx=SPX[s.species];
+   for(var a in sx.mod) v[a]+=sx.mod[a];
+   if(sx.anyPlus) v[key[0]]+=1;
+   ATTR.forEach(function(a){v[a]=Math.max(7,Math.min(L0.max+1,v[a]));});
+   s.attr=v;
+ }
+};
+var ORDER=['gender','species','culture','prof','beruf','first','last','nick','age','height','hair','eyes','build','mark','traits','quirk','motive','secret','speech','attitude','item','attr'];
+function rollAll(s){
+  ORDER.forEach(function(k){
+    if(s.locks[k]) {if(k==='culture'&&CU[s.culture])s.nameCu=CU[s.culture].mix?(s.nameCu&&CU[s.nameCu]&&!CU[s.nameCu].mix?s.nameCu:P(CU[s.culture].mix)):s.culture;return;}
+    if(k==='nick'){ if(Math.random()<(s.mode==='nsc'?.3:.4)) R.nick(s); else s.nick=''; return; }
+    R[k](s);
+  });
+  // Spezies durch gesperrte Kultur festgelegt? Dann konsistent halten
+  if(s.locks.culture&&CU[s.culture]) s.species=CU[s.culture].sp;
+  return s;
+}
+
+/* ---------- Abhängigkeiten nach Änderungen ---------- */
+function after(k,s){
+  var re=function(list){list.forEach(function(x){if(!s.locks[x]){if(x==='nick'){if(s.nick)R.nick(s);}else R[x](s);}});};
+  if(k==='species'){
+    if(!CU[s.culture]||CU[s.culture].sp!==s.species){delete s.locks.culture;R.culture(s);}
+    if(s.prof&&!profOk(s.prof,s.species)){if(!s.locks.prof)R.prof(s,s.mode==='held');else toast('Hinweis: '+gl(PROF[s.prof],s.gender)+' ist für diese Spezies unüblich.');}
+    re(['first','last','age','height','hair','eyes','attr']);
+  } else if(k==='culture'){
+    s.species=CU[s.culture].sp;s.nameCu=CU[s.culture].mix?P(CU[s.culture].mix):s.culture;
+    if(s.prof&&!profOk(s.prof,s.species)&&!s.locks.prof)R.prof(s,s.mode==='held');
+    re(['first','last','hair','eyes']);
+  } else if(k==='gender'){re(['first','height','hair']);}
+  else if(k==='prof'){
+    if(s.prof&&!profOk(s.prof,s.species)){
+      if(!s.locks.species&&!s.locks.culture){R.species(s);R.culture(s);re(['first','last','age','height','hair','eyes']);}
+      else toast('Hinweis: '+gl(PROF[s.prof],s.gender)+' ist für diese Spezies unüblich.');
+    }
+    re(['attr','nick']);
+  } else if(k==='beruf'){ if(!s.prof) re(['attr']); re(['nick']); }
+  else if(k==='level'){re(['attr']);}
+}
+
+/* ---------- Darstellung ---------- */
+function opt(v,t,sel){return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';}
+function cultName(k){return CU[k]?CU[k].n:'';}
+function fullName(s){
+  var n=[s.first,s.nick?'„'+s.nick+'“':'',s.last].filter(Boolean).join(' ');
+  return n||'Namenlos';
+}
+function summary(s){
+  var parts=[SPN[s.species]];
+  var c=cultName(s.culture);if(c&&c!==SPN[s.species])parts.push(c.replace(/^(Halbelf|Ork|Achaz|Goblin) \((.*)\)$/,'$2'));
+  if(s.prof) parts.push(gl(PROF[s.prof],s.gender));
+  if(s.beruf) parts.push((s.prof?'gelernt: ':'')+gl(BER[s.beruf],s.gender));
+  if(s.age) parts.push(s.age+' Jahre');
+  return parts.join(' · ');
+}
+function derived(s){
+  var a=s.attr,x=SPX[s.species],p=PROF[s.prof];
+  if(!a||a.MU==null) return [];
+  var r=function(v){return Math.round(v);};
+  var out=[['LeP','Lebensenergie',x.le+2*a.KO],
+    ['AsP','Astralenergie',p&&p.cat==='magie'?20+(a[p.leit]||0):'–'],
+    ['KaP','Karmaenergie',p&&p.cat==='geweiht'?20:'–'],
+    ['SK','Seelenkraft',x.sk+r((a.MU+a.KL+a.IN)/6)],
+    ['ZK','Zähigkeit',x.zk+r((a.KO+a.KO+a.KK)/6)],
+    ['AW','Ausweichen',r(a.GE/2)],
+    ['INI','Initiative',r((a.MU+a.GE)/2)],
+    ['GS','Geschwindigkeit',x.gs]];
+  if(s.mode==='held') out.push(['SchiP','Schicksalspunkte',3]);
+  return out;
+}
+function render(anim){
+  var s=S;
+  root.setAttribute('data-mode',s.mode);
+  QA('.sf-mode').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===s.mode);b.setAttribute('aria-selected',b.classList.contains('on'));});
+  QA('[data-nsc]').forEach(function(n){n.hidden=s.mode!=='nsc';});
+  // Auswahllisten
+  sel('level',LEVELS.map(function(l){return opt(l.k,l.n,l.k===s.level);}).join(''));
+  sel('pfilter',opt('','Beliebig',!s.pfilter)+PROFGROUPS.map(function(g){var c=PROF[g.keys[0]].cat;return opt(c,g.n,s.pfilter===c);}).join(''));
+  sel('bfilter',opt('','Beliebig',!s.bfilter)+BERGROUPS.map(function(g){var c=BER[g.keys[0]].cat;return opt(c,g.n,s.bfilter===c);}).join(''));
+  selV('gender',opt('m','männlich',s.gender==='m')+opt('f','weiblich',s.gender==='f')+opt('n','divers',s.gender==='n'));
+  selV('species',SPECIES.map(function(x){return opt(x.k,x.n,x.k===s.species);}).join(''));
+  selV('culture',CUKEYS.filter(function(k){return CU[k].sp===s.species;}).map(function(k){return opt(k,CU[k].n,k===s.culture);}).join(''));
+  selV('prof',opt('','— keine —',!s.prof)+PROFGROUPS.map(function(g){
+    var o=g.keys.filter(function(k){return profOk(k,s.species)||k===s.prof;}).map(function(k){return opt(k,gl(PROF[k],s.gender)+(profOk(k,s.species)?'':' (unüblich)'),k===s.prof);}).join('');
+    return o?'<optgroup label="'+esc(g.n)+'">'+o+'</optgroup>':'';}).join(''));
+  selV('beruf',opt('','— keiner —',!s.beruf)+BERGROUPS.map(function(g){
+    return '<optgroup label="'+esc(g.n)+'">'+g.keys.map(function(k){return opt(k,gl(BER[k],s.gender),k===s.beruf);}).join('')+'</optgroup>';}).join(''));
+  ['first','last','nick','age','height','hair','eyes','build','mark','traits','quirk','motive','secret','speech','attitude','item','notes'].forEach(function(k){
+    var el=Q('[data-v="'+k+'"]');if(el&&document.activeElement!==el)el.value=s[k]==null?'':s[k];
+  });
+  var hl=Q('[data-key="hair"] label');if(hl)hl.textContent=SPX[s.species].hairL;
+  // Sperren
+  QA('[data-lock]').forEach(function(b){var k=b.getAttribute('data-lock'),on=!!s.locks[k];b.classList.toggle('on',on);b.textContent=on?'🔒':'🔓';b.setAttribute('aria-pressed',on);
+    var f=b.closest('.sf-f');if(f)f.classList.toggle('locked',on);});
+  // Werte
+  var key=s.prof?PROF[s.prof].key:(s.beruf?BERKEY[BER[s.beruf].cat].split(' '):[]);
+  ATTR.forEach(function(a){var i=Q('[data-attr-in="'+a+'"]');if(document.activeElement!==i)i.value=s.attr[a]==null?'':s.attr[a];
+    Q('[data-attr="'+a+'"]').classList.toggle('key',key.slice(0,3).indexOf(a)>=0);});
+  $('derived').innerHTML=derived(s).map(function(d){return '<div class="sf-d" title="'+d[1]+'"><small>'+d[0]+'</small><b>'+d[2]+'</b></div>';}).join('');
+  $('fullname').textContent=fullName(s);
+  $('summary').textContent=summary(s);
+  drawPortraitCanvas();
+  if(anim){QA('.sf-col .sf-card').forEach(function(c){c.classList.remove('sf-pop');void c.offsetWidth;c.classList.add('sf-pop');});}
+}
+function sel(k,html){$(k).innerHTML=html;}
+function selV(k,html){Q('[data-v="'+k+'"]').innerHTML=html;}
+
+/* ---------- Ereignisse ---------- */
+var lastBatch=[];
+root.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!root.contains(b))return;
+  var mode=b.getAttribute('data-mode'),roll=b.getAttribute('data-roll'),lock=b.getAttribute('data-lock'),act=b.getAttribute('data-sf');
+  if(mode){if(S.mode!==mode){S.mode=mode;S.level=mode==='nsc'?'d':'e';if(!S.locks.attr)R.attr(S);
+    if(mode==='nsc'){if(!S.locks.speech&&!S.speech)R.speech(S);if(!S.locks.attitude&&!S.attitude)R.attitude(S);}
+    render();}return;}
+  if(roll){
+    if(roll==='nick')R.nick(S);
+    else if(roll==='prof'||roll==='beruf')R[roll](S,true);
+    else R[roll](S);
+    if(roll==='species'){R.culture(S);}
+    after(roll,S);render();return;}
+  if(lock){if(S.locks[lock])delete S.locks[lock];else S.locks[lock]=1;
+    if(lock==='culture'&&S.locks.culture)S.locks.species=1;render();return;}
+  switch(act){
+    case 'roll': rollAll(S);render(true);break;
+    case 'unlock': S.locks={};render();toast('Alle Sperren gelöst.');break;
+    case 'batch':case 'batch2': batch();break;
+    case 'batchcopy': copyText(lastBatch.map(textOf).join('\n\n———\n\n'),'Alle NSC kopiert.');break;
+    case 'story': story();break;
+    case 'upload': $('file').click();break;
+    case 'noimg': S.img='';IMG=null;S.pz=1;S.px=S.py=0;render();break;
+    case 'png': exportPNG();break;
+    case 'copy': copyText(textOf(S),'Charakter kopiert.');break;
+    case 'save': saveFile();break;
+    case 'load': $('loadfile').click();break;
+    case 'keep': keep();break;
+  }
+  var li=b.getAttribute('data-take');if(li!=null){S=clone(lastBatch[+li]);S.locks={};IMG=null;loadImg();render(true);root.scrollIntoView({behavior:'smooth'});toast('NSC übernommen.');}
+  var kl=b.getAttribute('data-kload');if(kl!=null){var L2=getKeep();if(L2[+kl]){S=fix(clone(L2[+kl]));IMG=null;loadImg();render(true);toast('Charakter geladen.');}}
+  var kd=b.getAttribute('data-kdel');if(kd!=null){var L3=getKeep();L3.splice(+kd,1);setKeep(L3);renderKeep();}
+});
+root.addEventListener('change',function(e){
+  var t=e.target,k=t.getAttribute('data-v'),sf=t.getAttribute('data-sf');
+  if(k&&t.tagName==='SELECT'){S[k]=t.value;S.locks[k]=1;if(k==='culture')S.locks.species=1;after(k,S);render();return;}
+  if(sf==='level'){S.level=t.value;after('level',S);render();}
+  else if(sf==='pfilter'){S.pfilter=t.value;delete S.locks.prof;R.prof(S,!!t.value||S.mode==='held');after('prof',S);render();}
+  else if(sf==='bfilter'){S.bfilter=t.value;delete S.locks.beruf;R.beruf(S,!!t.value);after('beruf',S);render();}
+  else if(sf==='theme'){root.classList.toggle('sf-dark',t.checked);try{localStorage.setItem('sf-theme',t.checked?'dark':'light');}catch(x){}}
+  else if(sf==='file'){if(t.files[0])readImage(t.files[0]);t.value='';}
+  else if(sf==='loadfile'){if(t.files[0])loadFile(t.files[0]);t.value='';}
+});
+root.addEventListener('input',function(e){
+  var t=e.target,k=t.getAttribute('data-v'),a=t.getAttribute('data-attr-in');
+  if(k&&t.tagName!=='SELECT'){S[k]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(k!=='notes')S.locks[k]=1;
+    var lb=Q('[data-lock="'+k+'"]');if(lb){lb.classList.add('on');lb.textContent='🔒';lb.closest('.sf-f').classList.add('locked');}
+    $('fullname').textContent=fullName(S);$('summary').textContent=summary(S);}
+  if(a){var v=parseInt(t.value,10);if(!isNaN(v)){S.attr[a]=v;S.locks.attr=1;var b=Q('[data-lock="attr"]');b.classList.add('on');b.textContent='🔒';
+    $('derived').innerHTML=derived(S).map(function(d){return '<div class="sf-d" title="'+d[1]+'"><small>'+d[0]+'</small><b>'+d[2]+'</b></div>';}).join('');}}
+  if(t.getAttribute('data-sf')==='zoom'){S.pz=+t.value;drawPortraitCanvas();}
+});
+
+/* ---------- Vorgeschichte ---------- */
+function story(){
+  var s=S,g=s.gender,he=g==='f'?'sie':(g==='m'?'er':'sie*er'),He=he.charAt(0).toUpperCase()+he.slice(1);
+  var name=s.first||'Die Figur';
+  var pk=CU[s.culture]&&PLACES[s.culture]?s.culture:(PLACES[s.species]?s.species:'mittelreicher');
+  if(s.species==='zwerg')pk='zwerg';if(s.species==='ork')pk='ork';if(s.species==='achaz')pk='achaz';if(s.species==='goblin')pk='goblin';
+  if(s.species==='halbelf'&&!PLACES[s.culture])pk=PLACES[s.nameCu]?s.nameCu:'auelf';
+  var place=P(PLACES[pk]);
+  var cat=s.prof?PROF[s.prof].cat:'none';
+  var turn=P(TURN[cat]).replace('{GOTT}',s.prof&&PROF[s.prof].god?GODS[PROF[s.prof].god]:'den Zwölfen').replace('{BERUF}',s.beruf?gl(BER[s.beruf],g):'einfacher Mensch');
+  var tw=turn.split(' ');tw.splice(1,0,he);turn=tw.join(' ');
+  var txt=name+' wuchs in '+place+' auf, '+P(FAMILY)+'. '+
+    'Alles änderte sich, als '+P(EVENTS)+'. '+
+    'Danach '+turn+'. '+
+    (s.motive?'Heute '+(s.motive.replace(/^will /,'will '+he+' ').replace(/^möchte /,'möchte '+he+' ').replace(/^sucht /,'sucht '+he+' ').replace(/^träumt /,'träumt '+he+' ').replace(/^hat /,'hat '+he+' '))+'.':'')+
+    (s.secret&&s.mode==='nsc'?' Was kaum jemand weiß: '+He+' '+s.secret+'.':'');
+  var ta=Q('[data-v="notes"]');
+  S.notes=(S.notes&&S.notes.trim()?S.notes.trim()+'\n\n':'')+txt;
+  ta.value=S.notes;ta.scrollTop=ta.scrollHeight;
+}
+
+/* ---------- Portrait ---------- */
+var IMG=null,PC=Q('[data-sf="portrait"] canvas'),PBOX=$('portrait');
+function loadImg(cb){if(!S.img){IMG=null;render();return;}var i=new Image();i.onload=function(){IMG=i;drawPortraitCanvas();if(cb)cb();};i.src=S.img;}
+function readImage(file){
+  if(!/^image\//.test(file.type)){toast('Bitte eine Bilddatei wählen.');return;}
+  var fr=new FileReader();
+  fr.onload=function(){var i=new Image();i.onload=function(){
+    var m=1000,sc=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    S.img=file.type==='image/png'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);
+    if(S.img.length>1500000)S.img=c.toDataURL('image/jpeg',.85);
+    S.pz=1;S.px=S.py=0;loadImg(function(){render();});
+  };i.onerror=function(){toast('Das Bild konnte nicht gelesen werden.');};i.src=fr.result;};
+  fr.readAsDataURL(file);
+}
+function drawPortrait(ctx,x,y,w,h,paper){
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  if(IMG){
+    var sc=Math.max(w/IMG.width,h/IMG.height)*S.pz,iw=IMG.width*sc,ih=IMG.height*sc;
+    ctx.fillStyle=paper||'#000';ctx.fillRect(x,y,w,h);
+    ctx.drawImage(IMG,x+(w-iw)/2+S.px*w,y+(h-ih)/2+S.py*h,iw,ih);
+  } else {
+    var dark=root.classList.contains('sf-dark')&&!paper;
+    ctx.fillStyle=paper||(dark?'#30241a':'#efe2c4');ctx.fillRect(x,y,w,h);
+    ctx.fillStyle=dark?'#5a4430':'#c9ad7d';
+    ctx.beginPath();ctx.arc(x+w/2,y+h*.38,w*.17,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+w/2,y+h*.92,w*.36,h*.3,0,Math.PI,0);ctx.fill();
+    if(!paper){ctx.fillStyle=dark?'#b39c7c':'#7a6248';ctx.font='600 '+Math.round(w*.05)+'px Georgia,serif';ctx.textAlign='center';
+      ctx.fillText('Bild hierher ziehen',x+w/2,y+h*.08+w*.04);ctx.fillText('oder antippen',x+w/2,y+h*.08+w*.1);}
+  }
+  ctx.restore();
+}
+function drawPortraitCanvas(){
+  var ctx=PC.getContext('2d');ctx.clearRect(0,0,PC.width,PC.height);drawPortrait(ctx,0,0,PC.width,PC.height);
+  PBOX.classList.toggle('has',!!IMG);var z=$('zoom');z.disabled=!IMG;z.value=S.pz;
+}
+(function(){
+  var drag=null;
+  PC.addEventListener('pointerdown',function(e){if(!IMG){return;}drag={x:e.clientX,y:e.clientY,px:S.px,py:S.py,moved:false};PC.setPointerCapture(e.pointerId);});
+  PC.addEventListener('pointermove',function(e){if(!drag)return;var r=PC.getBoundingClientRect();
+    var dx=(e.clientX-drag.x)/r.width,dy=(e.clientY-drag.y)/r.height;if(Math.abs(dx)+Math.abs(dy)>.01)drag.moved=true;
+    S.px=drag.px+dx;S.py=drag.py+dy;drawPortraitCanvas();});
+  PC.addEventListener('pointerup',function(){drag=null;});
+  PC.addEventListener('click',function(){if(!IMG)$('file').click();});
+  PC.addEventListener('wheel',function(e){if(!IMG)return;e.preventDefault();S.pz=Math.max(1,Math.min(5,S.pz*(e.deltaY<0?1.08:1/1.08)));drawPortraitCanvas();},{passive:false});
+  ['dragenter','dragover'].forEach(function(n){PBOX.addEventListener(n,function(e){e.preventDefault();PBOX.classList.add('drag');});});
+  ['dragleave','drop'].forEach(function(n){PBOX.addEventListener(n,function(e){e.preventDefault();PBOX.classList.remove('drag');});});
+  PBOX.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)readImage(f);});
+  root.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];for(var i=0;i<it.length;i++){if(it[i].type.indexOf('image')===0){readImage(it[i].getAsFile());e.preventDefault();return;}}});
+})();
+
+/* ---------- Bild-Export ---------- */
+function wrap(ctx,text,maxW){
+  var out=[];String(text||'').split('\n').forEach(function(par){
+    var words=par.split(/\s+/),line='';
+    if(!par.trim()){out.push('');return;}
+    words.forEach(function(w){var t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;});
+    if(line)out.push(line);
+  });return out;
+}
+function fit(ctx,text,maxW,size,weight){var s=size;do{ctx.font=(weight||'')+' '+s+'px '+FONT;s--;}while(ctx.measureText(text).width>maxW&&s>12);}
+var FONT='"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';
+function exportPNG(){
+  var s=S,W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var INK='#2e1d10',RED='#7d1a14',MUT='#7a6248',LINE='#b8996a',PAPER='#f6ecd4';
+  var g=x.createRadialGradient(W*.3,H*.2,100,W*.5,H*.5,H*.8);g.addColorStop(0,'#fbf4e2');g.addColorStop(1,'#e8d5ac');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(var n=0;n<5000;n++){x.fillStyle='rgba(120,80,30,'+(Math.random()*.05)+')';x.fillRect(Math.random()*W,Math.random()*H,2,2);}
+  x.strokeStyle=RED;x.lineWidth=4;x.strokeRect(28,28,W-56,H-56);x.lineWidth=1.5;x.strokeRect(40,40,W-80,H-80);
+  var M=70,R=W-M;
+  // Kopf
+  x.fillStyle=RED;x.textAlign='left';x.textBaseline='alphabetic';fit(x,fullName(s),W-2*M-190,58,'bold');x.fillText(fullName(s),M,118);
+  x.fillStyle=MUT;fit(x,summary(s),W-2*M-190,27,'italic');x.fillText(summary(s),M,160);
+  x.textAlign='center';x.fillStyle=RED;x.font='bold 22px '+FONT;
+  var badge=s.mode==='nsc'?'NSC':'HELD';x.strokeStyle=RED;x.lineWidth=2.5;x.strokeRect(R-150,78,150,50);x.fillText(badge,R-75,111);
+  x.font='16px '+FONT;x.fillStyle=MUT;x.fillText(lvl(s.level).n,R-75,150);
+  x.strokeStyle=LINE;x.lineWidth=2;x.beginPath();x.moveTo(M,190);x.lineTo(R,190);x.stroke();
+  // Bild
+  var px=M,py=215,pw=420,ph=525;drawPortrait(x,px,py,pw,ph,PAPER);
+  x.strokeStyle=RED;x.lineWidth=3;x.strokeRect(px,py,pw,ph);x.strokeStyle=LINE;x.lineWidth=1.5;x.strokeRect(px-8,py-8,pw+16,ph+16);
+  // Erscheinung
+  var cx=px+pw+46,cw=R-cx,yy=232;
+  function head(t,yp,xp){x.textAlign='left';x.fillStyle=RED;x.font='bold 28px '+FONT;x.fillText(t,xp||M,yp);x.strokeStyle=LINE;x.lineWidth=1.5;x.beginPath();x.moveTo(xp||M,yp+10);x.lineTo(R,yp+10);x.stroke();}
+  head('Erscheinung',yy,cx);yy+=52;
+  var gname={m:'männlich',f:'weiblich',n:'divers'}[s.gender];
+  var rows=[['Geschlecht',gname],['Alter',s.age?s.age+' Jahre':'–'],['Größe',s.height?s.height+' cm':'–'],[SPX[s.species].hairL,s.hair],['Augen',s.eyes],['Statur',s.build],['Merkmal',s.mark],['Besitz',s.item]];
+  rows.forEach(function(r){
+    x.textAlign='left';x.fillStyle=MUT;x.font='18px '+FONT;x.fillText(r[0].toUpperCase(),cx,yy);
+    x.fillStyle=INK;x.font='24px '+FONT;var L=wrap(x,r[1]||'–',cw-170);
+    L.slice(0,2).forEach(function(l,i){x.fillText(l,cx+170,yy+i*28);});yy+=Math.max(1,Math.min(2,L.length))*28+22;
+  });
+  // Eigenschaften
+  var ay=790;head('Eigenschaften',ay);ay+=30;
+  var bw=(W-2*M-7*12)/8,key=s.prof?PROF[s.prof].key:(s.beruf?BERKEY[BER[s.beruf].cat].split(' '):[]);
+  ATTR.forEach(function(a,i){var bx=M+i*(bw+12);
+    x.fillStyle=key.slice(0,3).indexOf(a)>=0?'rgba(184,134,43,.18)':'rgba(255,255,255,.35)';x.fillRect(bx,ay,bw,110);
+    x.strokeStyle=key.slice(0,3).indexOf(a)>=0?'#b8862b':LINE;x.lineWidth=2;x.strokeRect(bx,ay,bw,110);
+    x.textAlign='center';x.fillStyle=MUT;fit(x,ATTRN[a],bw-10,15);x.fillText(ATTRN[a],bx+bw/2,ay+24);
+    x.fillStyle=RED;x.font='bold 18px '+FONT;x.fillText(a,bx+bw/2,ay+46);
+    x.fillStyle=INK;x.font='bold 44px '+FONT;x.fillText(s.attr[a]==null?'–':s.attr[a],bx+bw/2,ay+96);});
+  var dy=ay+130,D=derived(s),dw=(W-2*M-(D.length-1)*10)/D.length;
+  D.forEach(function(d,i){var bx=M+i*(dw+10);x.setLineDash([5,4]);x.strokeStyle=LINE;x.strokeRect(bx,dy,dw,72);x.setLineDash([]);
+    x.textAlign='center';x.fillStyle=MUT;x.font='15px '+FONT;x.fillText(d[1],bx+dw/2,dy+22);x.fillStyle=INK;x.font='bold 30px '+FONT;x.fillText(d[2],bx+dw/2,dy+60);});
+  // Persönlichkeit
+  var y2=dy+122;head('Persönlichkeit',y2);y2+=48;
+  var prow=[['Charakterzüge',s.traits],['Eigenart',s.quirk],['Antrieb',s.motive]];
+  if(!$('hidesecret').checked)prow.push(['Geheimnis',s.secret]);
+  if(s.mode==='nsc'){prow.push(['Sprechweise',s.speech]);prow.push(['Haltung',s.attitude]);}
+  prow.forEach(function(r){if(!r[1])return;x.textAlign='left';x.fillStyle=MUT;x.font='18px '+FONT;x.fillText(r[0].toUpperCase(),M,y2);
+    x.fillStyle=INK;x.font='24px '+FONT;var L=wrap(x,r[1],W-2*M-210);L.slice(0,2).forEach(function(l,i){x.fillText(l,M+210,y2+i*29);});y2+=Math.min(2,L.length)*29+14;});
+  // Vorgeschichte
+  y2+=18;head('Vorgeschichte & Notizen',y2);y2+=46;
+  x.fillStyle=INK;x.font='22px '+FONT;x.textAlign='left';
+  var lines=wrap(x,s.notes||'',W-2*M),maxY=H-110,lh=30;
+  if(!lines.length||!String(s.notes||'').trim()){x.fillStyle=MUT;x.font='italic 22px '+FONT;x.fillText('—',M,y2);}
+  for(var i=0;i<lines.length;i++){if(y2>maxY){break;}var l=lines[i];if(y2+lh>maxY&&i<lines.length-1)l=l.replace(/\s*\S*$/,'')+' …';x.fillText(l,M,y2);y2+=lh;}
+  // Fuß
+  x.textAlign='center';x.fillStyle=MUT;x.font='17px '+FONT;
+  x.fillText('Schicksalsfeder – Helden & NSC für Aventurien · made by 8bithorizon.de · Inoffizielles Fanprojekt',W/2,H-62);
+  c.toBlob(function(b){download(b,fileName()+'.png');toast('Charakterbogen gespeichert.');},'image/png');
+}
+function fileName(){return (fullName(S).replace(/[„“"]/g,'').replace(/[^\wäöüÄÖÜß\- ]+/g,'').trim().replace(/\s+/g,'_')||'charakter').slice(0,60);}
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
+
+/* ---------- Text, Speichern, Laden ---------- */
+function textOf(s){
+  var L0=[fullName(s),summary(s),'',
+    'Geschlecht: '+{m:'männlich',f:'weiblich',n:'divers'}[s.gender]+' · Größe: '+(s.height||'–')+' cm · Statur: '+(s.build||'–'),
+    SPX[s.species].hairL+': '+(s.hair||'–')+' · Augen: '+(s.eyes||'–'),
+    'Merkmal: '+(s.mark||'–'),
+    'Eigenschaften: '+ATTR.map(function(a){return a+' '+(s.attr[a]==null?'–':s.attr[a]);}).join(', '),
+    derived(s).map(function(d){return d[0]+' '+d[2];}).join(', '),
+    'Charakterzüge: '+(s.traits||'–'),'Eigenart: '+(s.quirk||'–'),'Antrieb: '+(s.motive||'–'),'Geheimnis: '+(s.secret||'–')];
+  if(s.mode==='nsc'){L0.push('Sprechweise: '+(s.speech||'–'));L0.push('Haltung: '+(s.attitude||'–'));}
+  L0.push('Besitz: '+(s.item||'–'));
+  if(s.notes&&s.notes.trim())L0.push('','Vorgeschichte & Notizen:',s.notes.trim());
+  return L0.join('\n');
+}
+function copyText(t,msg){
+  var done=function(){toast(msg);};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fallback);else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){prompt('Zum Kopieren:',t);}ta.remove();}
+}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function fix(o){var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!SPX[o.species])o.species='mensch';if(!CU[o.culture])o.culture=CUKEYS.filter(function(k){return CU[k].sp===o.species;})[0];
+  if(!CU[o.nameCu]||CU[o.nameCu].mix)o.nameCu=CU[o.culture].mix?CU[o.culture].mix[0]:o.culture;if(o.prof&&!PROF[o.prof])o.prof='';if(o.beruf&&!BER[o.beruf])o.beruf='';return o;}
+function saveFile(){var d=clone(S);d.app='schicksalsfeder-dsa';d.v=1;download(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fileName()+'.json');toast('Datei gespeichert.');}
+function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.app!=='schicksalsfeder-dsa')throw 0;S=fix(d);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
+  catch(e){toast('Diese Datei ist kein Schicksalsfeder-Charakter (DSA).');}};fr.readAsText(f);}
+var KEEPK='sf-dsa-gemerkt';
+function getKeep(){try{return JSON.parse(localStorage.getItem(KEEPK)||'[]');}catch(e){return [];}}
+function setKeep(l){try{localStorage.setItem(KEEPK,JSON.stringify(l));return true;}catch(e){return false;}}
+function keep(){var l=getKeep(),d=clone(S);l.unshift(d);if(l.length>30)l.length=30;
+  if(!setKeep(l)){d.img='';if(!setKeep(l)){toast('Merken ist in diesem Browser nicht möglich. Nutze „Datei speichern“.');return;}toast('Gemerkt – ohne Bild, der Speicher ist voll.');}
+  else toast('Gemerkt.');renderKeep();}
+function renderKeep(){var l=getKeep(),box=$('keeplist');
+  box.innerHTML=l.length?l.map(function(s,i){s=fix(s);return '<div class="sf-item"><b>'+esc(fullName(s))+'</b><span>'+esc(summary(s))+'</span><div class="sf-actions"><button class="sf-btn" data-kload="'+i+'">Öffnen</button><button class="sf-btn" data-kdel="'+i+'">Löschen</button></div></div>';}).join('')
+    :'<p class="sf-empty">Noch nichts gemerkt. Mit ⭐ Merken landet der aktuelle Charakter hier (nur in diesem Browser).</p>';}
+
+/* ---------- NSC-Stapel ---------- */
+function batch(){
+  lastBatch=[];
+  for(var i=0;i<6;i++){var b=clone(S);b.img='';b.notes='';b.mode='nsc';
+    var keepL={};for(var k in S.locks)if(['first','last','nick'].indexOf(k)<0)keepL[k]=1;b.locks=keepL;rollAll(b);b.locks={};lastBatch.push(b);}
+  $('batchbox').hidden=false;
+  $('batchlist').innerHTML=lastBatch.map(function(s,i){return '<div class="sf-item"><b>'+esc(fullName(s))+'</b><span>'+esc(summary(s))+'</span><span>'+esc(s.traits)+' · '+esc(s.attitude)+'</span><span><i>'+esc(s.quirk)+'</i></span><div class="sf-actions"><button class="sf-btn" data-take="'+i+'">Übernehmen</button></div></div>';}).join('');
+  $('batchbox').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ---------- Hilfen ---------- */
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2400);}
+
+/* ---------- Start ---------- */
+(function(){
+  var th=null;try{th=localStorage.getItem('sf-theme');}catch(e){}
+  var dark=th?th==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('sf-dark',dark);$('theme').checked=dark;
+  rollAll(S);render();renderKeep();
+})();
+
+})();
+</script>
+</body>
+</html>

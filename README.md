@@ -20,8 +20,8 @@ Behandle den Token wie ein Passwort und gib ihn nicht weiter.
 
 ## Was die Verwaltung kann
 
-- **Reiter & Unterpunkte**: anlegen, umbenennen, löschen, per Ziehen am ⠿ sortieren (Unterpunkte auch in andere Reiter ziehen). Emoji und Logo pro Reiter.
-- **Fertige HTML-Datei auf einen Reiter ziehen** → wird Unterpunkt (Name aus `<title>`). Auf die große Fläche ziehen → neuer Reiter.
+- **Reiter, Gruppen & Seiten**: beliebig tief verschachtelt (z. B. Pen & Paper → D&D → Tool). Anlegen, umbenennen, löschen, per Ziehen am ⠿ sortieren – auch in andere Gruppen. „+ Untergruppe“ legt eine neue Ebene an. Emoji und Logo pro Eintrag.
+- **Fertige HTML-Datei auf einen Reiter oder eine Gruppe ziehen** → wird Seite darin (Name aus `<title>`). Auf die große Fläche ziehen → neuer Reiter.
 - **Downloads**: Kategorien anlegen, Dateien hineinziehen → Download-Button entsteht automatisch. Alle Seiten stehen zusätzlich automatisch im Download-Bereich.
 - **Startseite**: Überschrift, Einleitung, Textblöcke.
 - **Veröffentlichen** schreibt alles in einem Commit ins Repo; nicht mehr benutzte Dateien werden entfernt. **Als ZIP sichern** ist die Alternative ohne Token.

@@ -55,7 +55,7 @@
   }
   function uniqueId(base) {
     var ids = {};
-    (site.nav || []).forEach(function (t) { ids[t.id] = 1; (t.children || []).forEach(function (c) { ids[c.id] = 1; }); });
+    (function walk(list) { (list || []).forEach(function (n) { ids[n.id] = 1; walk(n.children); }); })(site.nav);
     var id = slug(base), n = 2;
     while (ids[id]) id = slug(base) + '-' + n++;
     return id;
@@ -75,11 +75,13 @@
   }
   function referenced() {
     var out = [];
-    (site.nav || []).forEach(function (t) {
-      if (t.file) out.push(t.file);
-      if (t.logo) out.push(t.logo);
-      (t.children || []).forEach(function (c) { if (c.file) out.push(c.file); if (c.logo) out.push(c.logo); });
-    });
+    (function walk(list) {
+      (list || []).forEach(function (n) {
+        if (n.file) out.push(n.file);
+        if (n.logo) out.push(n.logo);
+        walk(n.children);
+      });
+    })(site.nav);
     ((site.downloads || {}).categories || []).forEach(function (c) { (c.items || []).forEach(function (i) { if (i.file) out.push(i.file); }); });
     return out;
   }
@@ -175,28 +177,37 @@
     });
     handle.addEventListener('dragend', function () { drag = null; render(); });
     node.addEventListener('dragover', function (e) {
-      if (!drag || !compatible(kind)) return;
+      if (!compatible(kind, list)) return;
       e.preventDefault(); e.stopPropagation(); node.classList.add('over');
     });
     node.addEventListener('dragleave', function (e) { if (!node.contains(e.relatedTarget)) node.classList.remove('over'); });
     node.addEventListener('drop', function (e) {
-      if (!drag || !compatible(kind)) return;
+      if (!compatible(kind, list)) return;
       e.preventDefault(); e.stopPropagation();
       move(drag, list, index);
     });
   }
-  function compatible(kind) { return drag && drag.kind === kind; }
+  function inSubtree(node, list) { // liegt `list` innerhalb von `node`?
+    if (!node || !node.children) return false;
+    if (node.children === list) return true;
+    return node.children.some(function (c) { return inSubtree(c, list); });
+  }
+  function compatible(kind, list) {
+    if (!drag || drag.kind !== kind) return false;
+    if (kind === 'node' && inSubtree(drag.list[drag.index], list)) return false; // nicht in sich selbst
+    return true;
+  }
   function move(from, toList, toIndex) {
     var item = from.list.splice(from.index, 1)[0];
     if (from.list === toList && from.index < toIndex) toIndex--;
     toList.splice(Math.max(0, Math.min(toIndex, toList.length)), 0, item);
     drag = null; render();
   }
-  function emptyTarget(node, list, kind) { // Ziehen in leere/Ende einer Liste
-    node.addEventListener('dragover', function (e) { if (drag && drag.kind === kind) { e.preventDefault(); node.classList.add('over'); } });
+  function emptyTarget(node, list, kind) { // Ziehen ans Ende / in eine leere Liste
+    node.addEventListener('dragover', function (e) { if (compatible(kind, list)) { e.preventDefault(); e.stopPropagation(); node.classList.add('over'); } });
     node.addEventListener('dragleave', function () { node.classList.remove('over'); });
     node.addEventListener('drop', function (e) {
-      if (!drag || drag.kind !== kind) return;
+      if (!compatible(kind, list)) return;
       e.preventDefault(); e.stopPropagation(); move(drag, list, list.length);
     });
   }
@@ -209,57 +220,57 @@
     return i;
   }
 
+  function renderNode(t, list, ti, depth) {
+    var group = !t.file;
+    var handle = el('span', { class: 'handle', title: 'Ziehen zum Sortieren (auch in andere Gruppen)', text: '⠿' });
+    var del = el('button', { class: 'btn small danger', type: 'button', title: 'Löschen', text: '🗑' });
+    del.addEventListener('click', function () {
+      if (!confirmDel(group ? 'Gruppe „' + t.title + '“ mit allen Unterpunkten' : 'Seite „' + t.title + '“')) return;
+      list.splice(ti, 1); render();
+    });
+    var logoBtn = el('button', { class: 'btn small', type: 'button', text: t.logo ? 'Logo ändern' : 'Logo wählen' });
+    logoBtn.addEventListener('click', function () {
+      var p = $('#picker'); p.value = ''; p.multiple = false; p.accept = 'image/*';
+      p.onchange = function () { if (p.files[0]) setLogo(t, p.files[0]); };
+      p.click();
+    });
+    var head = el('div', { class: 'head' }, handle,
+      inputBind(t, 'icon', 'icon', '🎲'),
+      inputBind(t, 'title', '', group ? 'Name der Gruppe' : 'Name der Seite'),
+      t.logo ? el('img', { class: 'logo-prev', src: pending[t.logo] ? URL.createObjectURL(new Blob([pending[t.logo]])) : t.logo, alt: '' }) : null,
+      logoBtn,
+      el('span', { class: 'tag', text: group ? 'Ausklappmenü' : '→ ' + t.file }),
+      del);
+    var desc = el('div', { class: 'row', style: 'margin-top:.4rem' },
+      el('label', { class: 'grow' }, 'Kurzbeschreibung (Karte auf der Startseite / Übersicht)', inputBind(t, 'desc', '', 'Kurzer Text …')));
+    var card = el('div', { class: 'item ' + (group ? 'group' : 'page') }, head, desc);
+
+    if (group) {
+      t.children = t.children || [];
+      var kidsBox = el('div', { class: 'children' });
+      t.children.forEach(function (c, ci) { kidsBox.append(renderNode(c, t.children, ci, depth + 1)); });
+      emptyTarget(kidsBox, t.children, 'node');
+      var dz = el('div', { class: 'drop', text: '⬇ HTML-Datei hierher ziehen = neue Seite in „' + (t.title || 'Gruppe') + '“ (oder klicken)' });
+      dropzone(dz, function (f) { dropAsChildren(t, f); }, { click: true, accept: '.html,.htm' });
+      emptyTarget(dz, t.children, 'node');
+      var addG = el('button', { class: 'btn small', type: 'button', text: '+ Untergruppe in „' + (t.title || 'Gruppe') + '“' });
+      addG.addEventListener('click', function () {
+        t.children.push({ id: uniqueId('neue-gruppe'), title: 'Neue Gruppe', icon: '📁', desc: '', children: [] });
+        render();
+      });
+      card.append(kidsBox, dz, el('div', { style: 'margin-top:.5rem' }, addG));
+    }
+    // Dateien auf eine Gruppe ziehen = neue Seite darin; Seiten auf oberster Ebene werden dadurch zur Gruppe
+    if (group || depth === 0) dropzone(card, function (f) { dropAsChildren(t, f); });
+    sortable(card, handle, list, ti, 'node');
+    return card;
+  }
+
   function renderNav() {
     var box = $('#navList'); box.textContent = '';
-    site.nav.forEach(function (t, ti) {
-      var handle = el('span', { class: 'handle', title: 'Ziehen zum Sortieren', text: '⠿' });
-      var del = el('button', { class: 'btn small danger', type: 'button', title: 'Reiter löschen', text: '🗑' });
-      del.addEventListener('click', function () {
-        if (!confirmDel('Reiter „' + t.title + '“ mit allen Unterpunkten')) return;
-        site.nav.splice(ti, 1); render();
-      });
-      var logoBtn = el('button', { class: 'btn small', type: 'button', text: t.logo ? 'Logo ändern' : 'Logo wählen' });
-      logoBtn.addEventListener('click', function () {
-        var p = $('#picker'); p.value = ''; p.multiple = false; p.accept = 'image/*';
-        p.onchange = function () { if (p.files[0]) setLogo(t, p.files[0]); };
-        p.click();
-      });
-      var head = el('div', { class: 'head' }, handle,
-        inputBind(t, 'icon', 'icon', '🎲'),
-        inputBind(t, 'title', '', 'Name des Reiters'),
-        t.logo ? el('img', { class: 'logo-prev', src: pending[t.logo] ? URL.createObjectURL(new Blob([pending[t.logo]])) : t.logo, alt: '' }) : null,
-        logoBtn,
-        t.file ? el('span', { class: 'tag', text: '→ ' + t.file }) : el('span', { class: 'tag', text: 'Ausklappmenü' }),
-        del);
-      var desc = el('div', { class: 'row', style: 'margin-top:.4rem' },
-        el('label', { class: 'grow' }, 'Kurzbeschreibung (Karte auf der Startseite)', inputBind(t, 'desc', '', 'Zufallscharaktere und Namen …')));
-
-      var kids = el('div', { class: 'children' });
-      (t.children || []).forEach(function (c, ci) {
-        var h = el('span', { class: 'handle', title: 'Ziehen (auch in anderen Reiter)', text: '⠿' });
-        var d = el('button', { class: 'btn small danger', type: 'button', text: '🗑' });
-        d.addEventListener('click', function () {
-          if (!confirmDel('Unterpunkt „' + c.title + '“')) return;
-          t.children.splice(ci, 1); render();
-        });
-        var row = el('div', { class: 'item child' }, el('div', { class: 'head' }, h, inputBind(c, 'title', '', 'Name'),
-          el('span', { class: 'tag', text: c.file }), d));
-        sortable(row, h, t.children, ci, 'child');
-        kids.append(row);
-      });
-      t.children = t.children || [];
-      emptyTarget(kids, t.children, 'child');
-
-      var dz = el('div', { class: 'drop', text: '⬇ HTML-Datei hierher ziehen = neuer Unterpunkt in „' + (t.title || 'Reiter') + '“ (oder klicken)' });
-      dropzone(dz, function (f) { dropAsChildren(t, f); }, { click: true, accept: '.html,.htm' });
-
-      var card = el('div', { class: 'item' }, head, desc, kids, dz);
-      dropzone(card, function (f) { dropAsChildren(t, f); });
-      sortable(card, handle, site.nav, ti, 'nav');
-      box.append(card);
-    });
+    site.nav.forEach(function (t, ti) { box.append(renderNode(t, site.nav, ti, 0)); });
     if (!site.nav.length) box.append(el('p', { class: 'hint', text: 'Noch keine Reiter vorhanden.' }));
-    emptyTarget(box, site.nav, 'nav');
+    emptyTarget(box, site.nav, 'node');
   }
 
   function renderDownloads() {

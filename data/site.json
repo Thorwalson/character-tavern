@@ -25,21 +25,31 @@
   },
   "nav": [
     {
-      "id": "wow",
-      "title": "World of Warcraft",
-      "icon": "⚔️",
-      "logo": "assets/logo-wow.png",
-      "desc": "Zufallscharaktere und Namen für Azeroth.",
+      "id": "gametools",
+      "title": "Game Tools",
+      "icon": "🎮",
+      "desc": "Tools für deine Lieblingsspiele am Bildschirm.",
       "children": [
         {
-          "id": "wow-charakter-randomizer-forever-retail",
-          "title": "WoW Charakter-Randomizer – Forever & Retail",
-          "file": "pages/wow-charakter-randomizer-3-0.html"
-        },
-        {
-          "id": "wow-namensgenerator",
-          "title": "Namensgenerator",
-          "file": "pages/wow-namensgenerator.html"
+          "id": "wow",
+          "title": "World of Warcraft",
+          "icon": "⚔️",
+          "logo": "assets/logo-wow.png",
+          "desc": "Zufallscharaktere und Namen für Azeroth.",
+          "children": [
+            {
+              "id": "wow-charakter-randomizer-forever-retail",
+              "title": "WoW Charakter-Randomizer – Forever & Retail",
+              "desc": "Für Tage, an denen das Schicksal dich lenken soll.",
+              "file": "pages/wow-charakter-randomizer-3-0.html"
+            },
+            {
+              "id": "wow-namensgenerator",
+              "title": "Namensgenerator",
+              "desc": "Namensvorschläge nach Volk – ohne Apostroph, höchstens 12 Buchstaben.",
+              "file": "pages/wow-namensgenerator.html"
+            }
+          ]
         }
       ]
     },
@@ -51,14 +61,53 @@
       "desc": "Helden und Namen für den Spieltisch.",
       "children": [
         {
-          "id": "die-namensschmiede-dnd-namensgenerator",
-          "title": "D&D - Die Namensschmiede",
-          "file": "pages/dnd-namensgenerator.html"
+          "id": "dnd",
+          "title": "D&D",
+          "icon": "🐉",
+          "desc": "Dungeons & Dragons – Namen, Helden und NSC.",
+          "children": [
+            {
+              "id": "die-namensschmiede-dnd-namensgenerator",
+              "title": "Die Namensschmiede",
+              "desc": "Namen für alle D&D-Klassen und Völker – mit Beinamen, Favoriten und Verlauf.",
+              "file": "pages/dnd-namensgenerator.html"
+            },
+            {
+              "id": "dnd-schicksalsfeder",
+              "title": "DnD-Schicksalsfeder",
+              "logo": "assets/logo-dnd-schicksalsfeder.png",
+              "desc": "Charaktere & NSC für D&D – würfeln oder selbst festlegen, mit Charakterbogen als Bild.",
+              "file": "pages/dnd-schicksalsfeder.html"
+            }
+          ]
         },
         {
-          "id": "aventurische-namensschmiede-dsa-namensgenerator",
-          "title": "DSA - Aventurische Namensschmiede",
-          "file": "pages/dsa-namensgenerator.html"
+          "id": "dsa",
+          "title": "DSA",
+          "icon": "🏰",
+          "desc": "Das Schwarze Auge – Helden und Namen für Aventurien.",
+          "children": [
+            {
+              "id": "aventurische-namensschmiede-dsa-namensgenerator",
+              "title": "Aventurische Namensschmiede",
+              "desc": "Namen für alle Professionen, Spezies und Kulturen Aventuriens.",
+              "file": "pages/dsa-namensgenerator.html"
+            },
+            {
+              "id": "dsa-schicksalsfeder",
+              "title": "DSA-Schicksalsfeder",
+              "logo": "assets/logo-dsa-schicksalsfeder.png",
+              "desc": "Helden & NSC für Aventurien – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild.",
+              "file": "pages/dsa-schicksalsfeder.html"
+            }
+          ]
+        },
+        {
+          "id": "pnp-tools",
+          "title": "PnP Tools",
+          "icon": "🧰",
+          "desc": "Hilfsmittel für jedes Spielsystem – egal ob D&D, DSA oder etwas ganz anderes.",
+          "children": []
         }
       ]
     }
@@ -76,7 +125,7 @@
         ]
       },
       {
-        "title": "Pen & Paper",
+        "title": "D&D",
         "items": [
           {
             "title": "D&D Die Namensschmiede",
@@ -84,9 +133,24 @@
             "file": "downloads/dnd-namensgenerator.html"
           },
           {
+            "title": "DnD-Schicksalsfeder",
+            "desc": "Charaktere & NSC für D&D – zufällig oder nach deinen Vorgaben",
+            "file": "downloads/dnd-schicksalsfeder.html"
+          }
+        ]
+      },
+      {
+        "title": "DSA",
+        "items": [
+          {
             "title": "DSA - Aventurische Namensschmiede",
             "desc": "Namen für alle Professionen und Völker",
             "file": "downloads/dsa-namensgenerator.html"
+          },
+          {
+            "title": "DSA-Schicksalsfeder",
+            "desc": "Helden & NSC für Aventurien – zufällig oder nach deinen Vorgaben",
+            "file": "downloads/dsa-schicksalsfeder.html"
           }
         ]
       }

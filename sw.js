@@ -1,6 +1,6 @@
 /* Character Tavern – Service Worker: macht die ganze Seite offline nutzbar. */
 'use strict';
-const CACHE = 'character-tavern-v1';
+const CACHE = 'character-tavern-v2';
 const CORE = [
   './', 'index.html', 'admin.html', 'css/tavern.css', 'css/admin.css',
   'js/app.js', 'js/admin.js', 'js/zip.js', 'data/site.json',
@@ -10,13 +10,14 @@ const CORE = [
 
 function filesFromSite(site) {
   const out = [];
-  const add = (p) => { if (p) out.push(p); };
-  (site.nav || []).forEach((t) => {
-    add(t.file); add(t.logo);
-    (t.children || []).forEach((c) => { add(c.file); add(c.logo); });
+  const walk = (list) => (list || []).forEach((n) => {
+    if (n.file) out.push(n.file);
+    if (n.logo) out.push(n.logo);
+    walk(n.children); // beliebig tief verschachtelt
   });
+  walk(site.nav);
   ((site.downloads || {}).categories || []).forEach((c) =>
-    (c.items || []).forEach((i) => add(i.file))
+    (c.items || []).forEach((i) => { if (i.file) out.push(i.file); })
   );
   return out;
 }

@@ -23,7 +23,7 @@ input:focus, textarea:focus { outline:2px solid var(--gold); outline-offset:0; }
 .btn.danger:hover { color:var(--danger); }
 .btn:disabled { opacity:.5; cursor:wait; }
 .item { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; margin:.5rem 0; }
-.item.over { outline:2px dashed var(--gold); }
+.item.over, .children.over, .drop.over { outline:2px dashed var(--gold); }
 .item.dragging { opacity:.4; }
 .head { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
 .handle { cursor:grab; color:var(--muted); font-size:1.2rem; user-select:none; padding:0 .2rem; }
@@ -31,6 +31,8 @@ input:focus, textarea:focus { outline:2px solid var(--gold); outline-offset:0; }
 .head input.icon { flex:0 0 3.4rem; width:3.4rem; max-width:3.4rem; text-align:center; }
 .head .tag { font-size:.78rem; color:var(--muted); }
 .children { margin:.4rem 0 .2rem 1.3rem; padding-left:.7rem; border-left:3px solid var(--line); min-height:.5rem; }
+.children:empty { min-height:1.6rem; border:1px dashed var(--line); border-radius:6px; }
+.item.group > .head .tag { color:var(--gold); }
 .child .head input.file { flex:1 1 160px; color:var(--muted); font-size:.85rem; }
 .drop { border:2px dashed var(--line); border-radius:8px; padding:.55rem .8rem; text-align:center; color:var(--muted); cursor:pointer; font-size:.9rem; transition:.15s; }
 .drop.big { padding:1.3rem; margin:.8rem 0; font-size:1rem; }
