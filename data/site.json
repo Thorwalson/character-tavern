@@ -78,7 +78,7 @@
               "id": "dnd-schicksalsfeder",
               "title": "DnD-Schicksalsfeder",
               "logo": "assets/logo-dnd-schicksalsfeder.png",
-              "desc": "Charaktere & NSC für D&D – würfeln oder selbst festlegen, mit Charakterbogen als Bild.",
+              "desc": "Charaktere & NSC für D&D (2014 oder 2024) – würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dnd-schicksalsfeder.html"
             }
           ]
@@ -100,7 +100,7 @@
               "id": "dsa-schicksalsfeder",
               "title": "DSA-Schicksalsfeder",
               "logo": "assets/logo-dsa-schicksalsfeder.png",
-              "desc": "Helden & NSC für Aventurien – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild.",
+              "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dsa-schicksalsfeder.html"
             }
           ]
@@ -118,6 +118,14 @@
               "logo": "assets/logo-token-werkstatt.png",
               "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, als PNG exportieren – direkt im Browser, nichts wird hochgeladen.",
               "file": "pages/token-werkstatt/token-werkstatt.html"
+            },
+            {
+              "id": "heldenausweis-werkstatt",
+              "title": "Heldenausweis-Werkstatt",
+              "icon": "🪪",
+              "logo": "assets/logo-heldenausweis.png",
+              "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen.",
+              "file": "pages/dsa-heldenausweis.html"
             }
           ]
         }
@@ -146,7 +154,7 @@
           },
           {
             "title": "DnD-Schicksalsfeder",
-            "desc": "Charaktere & NSC für D&D – zufällig oder nach deinen Vorgaben",
+            "desc": "Charaktere & NSC für D&D (2014 oder 2024) – zufällig oder nach deinen Vorgaben",
             "file": "downloads/dnd-schicksalsfeder.html"
           }
         ]
@@ -161,7 +169,7 @@
           },
           {
             "title": "DSA-Schicksalsfeder",
-            "desc": "Helden & NSC für Aventurien – zufällig oder nach deinen Vorgaben",
+            "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben",
             "file": "downloads/dsa-schicksalsfeder.html"
           }
         ]
@@ -169,6 +177,11 @@
       {
         "title": "PnP Tools",
         "items": [
+          {
+            "title": "Heldenausweis-Werkstatt (DSA & D&D)",
+            "desc": "Ausweise für Helden gestalten und als PNG/PDF exportieren – eine Datei, offline nutzbar per Doppelklick (ca. 8 MB).",
+            "file": "pages/dsa-heldenausweis.html"
+          },
           {
             "title": "Token-Werkstatt (Einzeldatei)",
             "desc": "Offline nutzbar per Doppelklick – mit Formen-Rahmen und eigenen Frames.",

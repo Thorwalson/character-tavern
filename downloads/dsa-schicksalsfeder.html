@@ -167,6 +167,7 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
   </div>
 
   <div class="sf-bar">
+    <label>Regeln <select data-sf="ed"></select></label>
     <label>Erfahrung <select data-sf="level"></select></label>
     <label>Professionsart <select data-sf="pfilter"></select></label>
     <label>Berufsfeld <select data-sf="bfilter"></select></label>
@@ -194,7 +195,7 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
         <h2>🎯 Eigenschaften <span class="sf-r"><button class="sf-ic" data-roll="attr" title="Werte neu würfeln">🎲</button><button class="sf-ic sf-lock" data-lock="attr" title="Werte sperren">🔓</button></span></h2>
         <div class="sf-attrs" data-sf="attrs"></div>
         <div class="sf-derived" data-sf="derived"></div>
-        <p class="sf-small">Abgeleitete Werte nach DSA5 berechnet. Ork, Achaz und Goblin sind angenähert.</p>
+        <p class="sf-small" data-sf="attrnote"></p>
       </section>
     </div>
 
@@ -231,6 +232,8 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
       <span class="sf-grow"></span>
       <button class="sf-btn" data-sf="copy">📋 Als Text kopieren</button>
       <button class="sf-btn" data-sf="keep">⭐ Merken</button>
+      <button class="sf-btn" data-sf="held" title="Gemeinsames Heldendatei-Format für alle 8-bit-Horizon-Tools">🛡 Als Heldendatei speichern</button>
+      <button class="sf-btn" data-sf="toha" title="Held direkt an die Heldenausweis-Werkstatt übergeben">🪪 An Heldenausweis senden</button>
       <button class="sf-btn" data-sf="save">💾 Datei speichern</button>
       <button class="sf-btn" data-sf="load">📂 Datei laden</button>
       <input type="file" accept=".json,application/json" data-sf="loadfile" hidden>
@@ -776,6 +779,19 @@ function neut(m,f){
   return m+'/'+f;
 }
 
+/* ===== Regelversionen DSA 4.1 / DSA5 ===== */
+var EDS=[{k:'5',n:'DSA5'},{k:'41',n:'DSA 4.1'}];
+/* DSA 4.1: Modifikatoren der Basiswerte je Spezies (angelehnt, vereinfacht) */
+var SPX41={
+ mensch: {le:10,au:10,mr:-4,gs:8},
+ elf:    {le:6, au:12,mr:-2,gs:8,asp:1},
+ halbelf:{le:8, au:11,mr:-3,gs:8},
+ zwerg:  {le:11,au:10,mr:-3,gs:6},
+ ork:    {le:12,au:15,mr:-5,gs:8},
+ achaz:  {le:8, au:12,mr:-3,gs:8},
+ goblin: {le:5, au:10,mr:-5,gs:8}
+};
+
 /* ===================== OBERFLÄCHE ===================== */
 var root=document.getElementById('dsa-heldengen');
 if(!root) return;
@@ -819,7 +835,9 @@ ATTR.forEach(function(a){
 
 /* ---------- Zustand ---------- */
 var S=blank();
-function blank(){return {mode:'held',level:'e',pfilter:'',bfilter:'',gender:'m',species:'mensch',culture:'mittelreicher',nameCu:'mittelreicher',prof:'',beruf:'',
+function edPref(){try{var e=localStorage.getItem('sf-dsa-ed');if(e==='41'||e==='5')return e;}catch(x){}return '5';}
+function edName(e){return e==='41'?'DSA 4.1':'DSA5';}
+function blank(){return {ed:edPref(),mode:'held',level:'e',pfilter:'',bfilter:'',gender:'m',species:'mensch',culture:'mittelreicher',nameCu:'mittelreicher',prof:'',beruf:'',
   first:'',last:'',nick:'',age:'',height:'',hair:'',eyes:'',build:'',mark:'',traits:'',quirk:'',motive:'',secret:'',speech:'',attitude:'',item:'',
   attr:{},notes:'',img:'',pz:1,px:0,py:0,locks:{}};}
 
@@ -960,6 +978,20 @@ function derived(s){
   var a=s.attr,x=SPX[s.species],p=PROF[s.prof];
   if(!a||a.MU==null) return [];
   var r=function(v){return Math.round(v);};
+  if(s.ed==='41'){
+    var y=SPX41[s.species]||SPX41.mensch,mag=p&&p.cat==='magie'||(y.asp&&(!p||p.cat!=='geweiht'));
+    return [['LeP','Lebensenergie',r((a.KO+a.KO+a.KK)/2)+y.le],
+      ['AuP','Ausdauer',r((a.MU+a.KO+a.GE)/2)+y.au],
+      ['AsP','Astralenergie',mag?r((a.MU+a.IN+a.CH)/2)+(p&&p.cat==='magie'?12:0):'–'],
+      ['KaP','Karmaenergie',p&&p.cat==='geweiht'?24:'–'],
+      ['MR','Magieresistenz',r((a.MU+a.KL+a.KO)/5)+y.mr],
+      ['INI','INI-Basis',r((a.MU+a.MU+a.IN+a.GE)/5)],
+      ['AT','AT-Basis',r((a.MU+a.GE+a.KK)/5)],
+      ['PA','PA-Basis',r((a.IN+a.GE+a.KK)/5)],
+      ['FK','FK-Basis',r((a.IN+a.FF+a.KK)/5)],
+      ['WS','Wundschwelle',Math.ceil(a.KO/2)],
+      ['GS','Geschwindigkeit',y.gs]];
+  }
   var out=[['LeP','Lebensenergie',x.le+2*a.KO],
     ['AsP','Astralenergie',p&&p.cat==='magie'?20+(a[p.leit]||0):'–'],
     ['KaP','Karmaenergie',p&&p.cat==='geweiht'?20:'–'],
@@ -977,6 +1009,8 @@ function render(anim){
   QA('.sf-mode').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===s.mode);b.setAttribute('aria-selected',b.classList.contains('on'));});
   QA('[data-nsc]').forEach(function(n){n.hidden=s.mode!=='nsc';});
   // Auswahllisten
+  sel('ed',EDS.map(function(e){return opt(e.k,e.n,e.k===s.ed);}).join(''));
+  $('attrnote').textContent=s.ed==='41'?'Basiswerte nach DSA 4.1 (LeP, AuP, AsP, KaP, MR, INI-, AT-, PA-, FK-Basis, Wundschwelle). Die Spezies-Modifikatoren sind vereinfacht.':'Abgeleitete Werte nach DSA5 berechnet. Ork, Achaz und Goblin sind angenähert.';
   sel('level',LEVELS.map(function(l){return opt(l.k,l.n,l.k===s.level);}).join(''));
   sel('pfilter',opt('','Beliebig',!s.pfilter)+PROFGROUPS.map(function(g){var c=PROF[g.keys[0]].cat;return opt(c,g.n,s.pfilter===c);}).join(''));
   sel('bfilter',opt('','Beliebig',!s.bfilter)+BERGROUPS.map(function(g){var c=BER[g.keys[0]].cat;return opt(c,g.n,s.bfilter===c);}).join(''));
@@ -1035,6 +1069,8 @@ root.addEventListener('click',function(e){
     case 'png': exportPNG();break;
     case 'copy': copyText(textOf(S),'Charakter kopiert.');break;
     case 'save': saveFile();break;
+    case 'held': saveHeld();break;
+    case 'toha': sendHA();break;
     case 'load': $('loadfile').click();break;
     case 'keep': keep();break;
   }
@@ -1045,7 +1081,8 @@ root.addEventListener('click',function(e){
 root.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute('data-v'),sf=t.getAttribute('data-sf');
   if(k&&t.tagName==='SELECT'){S[k]=t.value;S.locks[k]=1;if(k==='culture')S.locks.species=1;after(k,S);render();return;}
-  if(sf==='level'){S.level=t.value;after('level',S);render();}
+  if(sf==='ed'){S.ed=t.value;try{localStorage.setItem('sf-dsa-ed',S.ed);}catch(x){}render();toast('Regeln: '+edName(S.ed));}
+  else if(sf==='level'){S.level=t.value;after('level',S);render();}
   else if(sf==='pfilter'){S.pfilter=t.value;delete S.locks.prof;R.prof(S,!!t.value||S.mode==='held');after('prof',S);render();}
   else if(sf==='bfilter'){S.bfilter=t.value;delete S.locks.beruf;R.beruf(S,!!t.value);after('beruf',S);render();}
   else if(sf==='theme'){root.classList.toggle('sf-dark',t.checked);try{localStorage.setItem('sf-theme',t.checked?'dark':'light');}catch(x){}}
@@ -1157,7 +1194,7 @@ function exportPNG(){
   x.fillStyle=MUT;fit(x,summary(s),W-2*M-190,27,'italic');x.fillText(summary(s),M,160);
   x.textAlign='center';x.fillStyle=RED;x.font='bold 22px '+FONT;
   var badge=s.mode==='nsc'?'NSC':'HELD';x.strokeStyle=RED;x.lineWidth=2.5;x.strokeRect(R-150,78,150,50);x.fillText(badge,R-75,111);
-  x.font='16px '+FONT;x.fillStyle=MUT;x.fillText(lvl(s.level).n,R-75,150);
+  x.font='16px '+FONT;x.fillStyle=MUT;x.fillText(lvl(s.level).n+' · '+edName(s.ed),R-75,150);
   x.strokeStyle=LINE;x.lineWidth=2;x.beginPath();x.moveTo(M,190);x.lineTo(R,190);x.stroke();
   // Bild
   var px=M,py=215,pw=420,ph=525;drawPortrait(x,px,py,pw,ph,PAPER);
@@ -1184,7 +1221,7 @@ function exportPNG(){
     x.fillStyle=INK;x.font='bold 44px '+FONT;x.fillText(s.attr[a]==null?'–':s.attr[a],bx+bw/2,ay+96);});
   var dy=ay+130,D=derived(s),dw=(W-2*M-(D.length-1)*10)/D.length;
   D.forEach(function(d,i){var bx=M+i*(dw+10);x.setLineDash([5,4]);x.strokeStyle=LINE;x.strokeRect(bx,dy,dw,72);x.setLineDash([]);
-    x.textAlign='center';x.fillStyle=MUT;x.font='15px '+FONT;x.fillText(d[1],bx+dw/2,dy+22);x.fillStyle=INK;x.font='bold 30px '+FONT;x.fillText(d[2],bx+dw/2,dy+60);});
+    x.textAlign='center';x.fillStyle=MUT;var lb=D.length>9?d[0]:d[1];fit(x,lb,dw-8,15);x.fillText(lb,bx+dw/2,dy+22);x.fillStyle=INK;x.font='bold 30px '+FONT;x.fillText(d[2],bx+dw/2,dy+60);});
   // Persönlichkeit
   var y2=dy+122;head('Persönlichkeit',y2);y2+=48;
   var prow=[['Charakterzüge',s.traits],['Eigenart',s.quirk],['Antrieb',s.motive]];
@@ -1209,7 +1246,7 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 
 /* ---------- Text, Speichern, Laden ---------- */
 function textOf(s){
-  var L0=[fullName(s),summary(s),'',
+  var L0=[fullName(s),summary(s),'Regeln: '+edName(s.ed),'',
     'Geschlecht: '+{m:'männlich',f:'weiblich',n:'divers'}[s.gender]+' · Größe: '+(s.height||'–')+' cm · Statur: '+(s.build||'–'),
     SPX[s.species].hairL+': '+(s.hair||'–')+' · Augen: '+(s.eyes||'–'),
     'Merkmal: '+(s.mark||'–'),
@@ -1228,10 +1265,10 @@ function copyText(t,msg){
     try{document.execCommand('copy');done();}catch(e){prompt('Zum Kopieren:',t);}ta.remove();}
 }
 function clone(o){return JSON.parse(JSON.stringify(o));}
-function fix(o){var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!SPX[o.species])o.species='mensch';if(!CU[o.culture])o.culture=CUKEYS.filter(function(k){return CU[k].sp===o.species;})[0];
+function fix(o){if(!o.ed)o.ed='5';var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!SPX[o.species])o.species='mensch';if(!CU[o.culture])o.culture=CUKEYS.filter(function(k){return CU[k].sp===o.species;})[0];
   if(!CU[o.nameCu]||CU[o.nameCu].mix)o.nameCu=CU[o.culture].mix?CU[o.culture].mix[0]:o.culture;if(o.prof&&!PROF[o.prof])o.prof='';if(o.beruf&&!BER[o.beruf])o.beruf='';return o;}
 function saveFile(){var d=clone(S);d.app='schicksalsfeder-dsa';d.v=1;download(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fileName()+'.json');toast('Datei gespeichert.');}
-function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.app!=='schicksalsfeder-dsa')throw 0;S=fix(d);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
+function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.format==='8bh-held'){fromHeld(d);return;}if(d.app!=='schicksalsfeder-dsa')throw 0;S=fix(d);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
   catch(e){toast('Diese Datei ist kein Schicksalsfeder-Charakter (DSA).');}};fr.readAsText(f);}
 var KEEPK='sf-dsa-gemerkt';
 function getKeep(){try{return JSON.parse(localStorage.getItem(KEEPK)||'[]');}catch(e){return [];}}
@@ -1243,6 +1280,73 @@ function renderKeep(){var l=getKeep(),box=$('keeplist');
   box.innerHTML=l.length?l.map(function(s,i){s=fix(s);return '<div class="sf-item"><b>'+esc(fullName(s))+'</b><span>'+esc(summary(s))+'</span><div class="sf-actions"><button class="sf-btn" data-kload="'+i+'">Öffnen</button><button class="sf-btn" data-kdel="'+i+'">Löschen</button></div></div>';}).join('')
     :'<p class="sf-empty">Noch nichts gemerkt. Mit ⭐ Merken landet der aktuelle Charakter hier (nur in diesem Browser).</p>';}
 
+/* ---------- Gemeinsame Heldendatei (.held.json, Format „8bh-held“ v1) ---------- */
+var GN={m:'männlich',f:'weiblich',n:'divers'};
+function toHeld(s){
+  var w={};derived(s).forEach(function(d){w[d[0]]=d[2];});
+  var p=PROF[s.prof],d=clone(s);delete d.img;
+  return {format:'8bh-held',version:1,system:s.ed==='41'?'dsa41':'dsa5',
+    erstellt:new Date().toISOString(),rolle:s.mode==='nsc'?'nsc':'held',
+    name:{vorname:s.first||'',nachname:s.last||'',beiname:s.nick||''},
+    geschlecht:GN[s.gender]||'',volk:SPN[s.species]||'',kultur:cultName(s.culture),
+    profession:p?gl(p,s.gender):'',beruf:s.beruf?gl(BER[s.beruf],s.gender):'',klassen:[],
+    hintergrund:'',gesinnung:'',glaube:p&&p.god?GODS[p.god]:'',heimat:'',geburtsdatum:'',
+    alter:s.age===''?'':String(s.age),erfahrung:lvl(s.level).n,
+    aussehen:{groesse:s.height?s.height+' cm':'',augen:s.eyes||'',haare:s.hair||'',haut:'',kennzeichen:s.mark||'',statur:s.build||''},
+    eigenschaften:clone(s.attr||{}),werte:w,
+    persoenlichkeit:{charakterzuege:s.traits||'',eigenart:s.quirk||'',antrieb:s.motive||'',geheimnis:s.secret||'',sprechweise:s.speech||'',haltung:s.attitude||'',besitz:s.item||''},
+    portrait:s.img||'',notizen:s.notes||'',
+    quelle:{tool:'schicksalsfeder-dsa',version:2,daten:d}};
+}
+function heldName(){return fileName()+'.held.json';}
+function saveHeld(){download(new Blob([JSON.stringify(toHeld(S),null,1)],{type:'application/json'}),heldName());toast('Heldendatei gespeichert – sie lässt sich in allen 8-bit-Horizon-Tools öffnen.');}
+function norm(x){return String(x||'').toLowerCase().replace(/[^a-zäöüß0-9]/g,'');}
+function findKey(obj,name,fn){var n=norm(name);if(!n)return '';for(var k in obj){var v=fn(obj[k],k);for(var i=0;i<v.length;i++)if(norm(v[i])===n)return k;}return '';}
+function fromHeld(h){
+  if(/^dnd/.test(h.system||'')){toast('Das ist eine D&D-Heldendatei – bitte in der DnD-Schicksalsfeder öffnen.');return;}
+  var s;
+  if(h.quelle&&h.quelle.tool==='schicksalsfeder-dsa'&&h.quelle.daten){s=fix(clone(h.quelle.daten));s.img=h.portrait||'';}
+  else{
+    s=blank();s.locks={};var L=function(k){s.locks[k]=1;};
+    if(h.system==='dsa41')s.ed='41';else if(h.system==='dsa5')s.ed='5';
+    if(h.rolle==='nsc')s.mode='nsc';
+    var nm=h.name||{};if(nm.vorname){s.first=nm.vorname;L('first');}if(nm.nachname){s.last=nm.nachname;L('last');}if(nm.beiname){s.nick=nm.beiname;L('nick');}
+    var g=norm(h.geschlecht);if(g){s.gender=/^(m|mann|männlich|male)/.test(g)?'m':(/^(w|f|frau|weiblich|female)/.test(g)?'f':'n');L('gender');}
+    var sp=findKey(SPX,h.volk,function(o,k){return [SPN[k]];});
+    var cu=findKey(CU,h.kultur,function(o){return [o.n];});
+    if(cu){s.culture=cu;s.species=CU[cu].sp;L('culture');L('species');}
+    else if(sp){s.species=sp;L('species');}
+    var pk=findKey(PROF,h.profession,function(o){return [o.m,o.f,neut(o.m,o.f)];});if(pk){s.prof=pk;L('prof');}
+    var bk=findKey(BER,h.beruf,function(o){return [o.m,o.f,neut(o.m,o.f)];});if(bk){s.beruf=bk;L('beruf');}
+    if(h.alter){s.age=parseInt(h.alter,10)||'';if(s.age)L('age');}
+    var a=h.aussehen||{};
+    if(a.groesse){var cm=parseFloat(String(a.groesse).replace(',','.'));if(cm&&cm<4)cm=Math.round(cm*100);if(cm){s.height=Math.round(cm);L('height');}}
+    [['augen','eyes'],['haare','hair'],['kennzeichen','mark'],['statur','build']].forEach(function(x){if(a[x[0]]){s[x[1]]=a[x[0]];L(x[1]);}});
+    var pe=h.persoenlichkeit||{};
+    [['charakterzuege','traits'],['eigenart','quirk'],['antrieb','motive'],['geheimnis','secret'],['sprechweise','speech'],['haltung','attitude'],['besitz','item']].forEach(function(x){if(pe[x[0]]){s[x[1]]=pe[x[0]];L(x[1]);}});
+    var e=h.eigenschaften||{},n=0;ATTR.forEach(function(k){if(e[k]!=null&&!isNaN(+e[k])){s.attr[k]=+e[k];n++;}});if(n===ATTR.length)L('attr');
+    s.notes=h.notizen||'';s.img=h.portrait||'';
+    s=fix(s);var keepL=s.locks;rollAll(s);s.locks=keepL;
+    if(!keepL.beruf)s.beruf='';if(!keepL.nick)s.nick='';
+  }
+  S=s;IMG=null;loadImg();render(true);
+  toast('Heldendatei geladen'+(h.quelle&&h.quelle.tool==='schicksalsfeder-dsa'?'.':': übernommene Angaben sind gesperrt 🔒, der Rest wurde ergänzt.'));
+}
+/* Übergabe an die Heldenausweis-Werkstatt: über den Browser-Speicher (gleiche Website bzw. lokale Dateien im selben Browser) */
+var HA_KEY='8bh-held-uebergabe',HA_URL='dsa-heldenausweis.html#held-uebergabe';
+function sendHA(){
+  var h=toHeld(S),pack={zeit:Date.now(),von:'schicksalsfeder-dsa',held:h},ok=false;
+  try{localStorage.setItem(HA_KEY,JSON.stringify(pack));ok=true;}
+  catch(e){try{h.portrait='';localStorage.setItem(HA_KEY,JSON.stringify(pack));ok=true;toast('Bild zu groß für die Übergabe – der Held wird ohne Bild übergeben.');}catch(e2){}}
+  if(!ok){saveHeld();toast('Direkte Übergabe nicht möglich – die Heldendatei wurde gespeichert. Im Heldenausweis über „Heldendatei laden“ öffnen.');return;}
+  var later='Held bereitgelegt ✔ Öffne jetzt die Heldenausweis-Werkstatt in diesem Browser – sie übernimmt ihn (sonst dort „Heldendatei laden“).';
+  if(!/^https?:/.test(location.protocol)){toast(later);return;}
+  var w=null;try{w=window.open('about:blank','_blank');}catch(e){}
+  fetch(HA_URL.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){
+    if(r.ok&&w){w.location.href=new URL(HA_URL,location.href).href;toast('Held übergeben – die Heldenausweis-Werkstatt öffnet sich.');}
+    else{if(w)w.close();toast(later);}
+  }).catch(function(){if(w)w.close();toast(later);});
+}
 /* ---------- NSC-Stapel ---------- */
 function batch(){
   lastBatch=[];

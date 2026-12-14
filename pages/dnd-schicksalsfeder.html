@@ -137,6 +137,12 @@ body:has(#dnd-heldengen[data-standalone].sf-dark){background:#17110c}
 .sf-made a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-weight:700}
 .sf-made a:hover{text-decoration:underline}
 .sf-made img{width:48px;height:48px;object-fit:contain}
+.sf-modal{position:fixed;inset:0;background:rgba(20,10,5,.55);display:flex;align-items:center;justify-content:center;z-index:98;padding:16px}
+.sf-mbox{background:var(--bg);border:2px solid var(--accent);border-radius:12px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+.sf-mbox h2{margin:0;color:var(--accent);font-size:1.2rem}
+.sf-mbox label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted)}
+.sf-mbox small{font-size:.78rem}
+.sf-hb2{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .sf-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
 .sf-toast.show{opacity:1;transform:translateX(-50%)}
 .sf-pop{animation:sfpop .45s ease}
@@ -170,6 +176,7 @@ body:has(#dnd-heldengen[data-standalone].sf-dark){background:#17110c}
   </div>
 
   <div class="sf-bar">
+    <label>Regeln <select data-sf="ed"></select></label>
     <label>Werte <select data-sf="method"></select></label>
     <label>Stufe <select data-sf="lv"></select></label>
     <label>Berufsfeld <select data-sf="bfilter"></select></label>
@@ -197,7 +204,7 @@ body:has(#dnd-heldengen[data-standalone].sf-dark){background:#17110c}
         <h2>🎯 Attribute <span class="sf-r"><button class="sf-ic" data-roll="attr" title="Werte neu würfeln">🎲</button><button class="sf-ic sf-lock" data-lock="attr" title="Werte sperren">🔓</button></span></h2>
         <div class="sf-attrs" data-sf="attrs"></div>
         <div class="sf-derived" data-sf="derived"></div>
-        <p class="sf-small">Inkl. +2/+1 auf die Hauptattribute (Regeln 2024) und Attributserhöhungen je Stufe. RK ohne Rüstung.</p>
+        <p class="sf-small" data-sf="attrnote"></p>
       </section>
     </div>
 
@@ -234,6 +241,8 @@ body:has(#dnd-heldengen[data-standalone].sf-dark){background:#17110c}
       <span class="sf-grow"></span>
       <button class="sf-btn" data-sf="copy">📋 Als Text kopieren</button>
       <button class="sf-btn" data-sf="keep">⭐ Merken</button>
+      <button class="sf-btn" data-sf="held" title="Gemeinsames Heldendatei-Format für alle 8-bit-Horizon-Tools">🛡 Als Heldendatei speichern</button>
+      <button class="sf-btn" data-sf="toha" title="Held direkt an die Heldenausweis-Werkstatt übergeben">🪪 An Heldenausweis senden</button>
       <button class="sf-btn" data-sf="save">💾 Datei speichern</button>
       <button class="sf-btn" data-sf="load">📂 Datei laden</button>
       <input type="file" accept=".json,application/json" data-sf="loadfile" hidden>
@@ -524,7 +533,7 @@ var MARKS=L('Narbe über der Augenbraue|fehlender Schneidezahn|Tätowierung am U
 /* Persönlichkeit */
 var TRAITS=L('hilfsbereit|misstrauisch|neugierig|gutmütig|aufbrausend|verschlossen|redselig|ehrgeizig|abergläubisch|großzügig|geizig|stolz|bescheiden|ängstlich|tollkühn|zynisch|fromm|pragmatisch|verträumt|launisch|loyal|eitel|gerissen|ehrlich bis zur Grobheit|höflich|faul|fleißig|nachtragend|leichtgläubig|humorvoll|melancholisch|ungeduldig|geduldig|rechthaberisch|schüchtern|charmant|mürrisch|abenteuerlustig|pflichtbewusst|gierig|warmherzig|kühl berechnend|sprunghaft|besonnen');
 var QUIRKS=L('summt bei der Arbeit vor sich hin|zählt ständig seine Münzen|spricht mit seinem Reittier|sammelt Knöpfe|klopft vor jeder Tür dreimal|kaut ständig auf einem Halm|verwechselt gern Namen|flucht bei allen Göttern|trägt immer einen Glücksbringer|lacht über die eigenen Witze|traut keinem Elfen|isst nichts Grünes|schreibt alles in ein kleines Büchlein|erzählt jedem von seiner Großmutter|hat panische Angst vor Katzen|kann keinen Wein ablehnen|riecht an allem, bevor er es anfasst|redet im Schlaf|wettet um alles|zitiert ständig alte Sprichwörter|verbeugt sich übertrieben tief|hasst Regen|pfeift schief|knackt mit den Fingerknöcheln|vergisst nie eine Schuld|spuckt vor Fremden aus|duzt jeden|rückt alles gerade|sieht überall böse Omen|trägt bei jedem Wetter einen Mantel');
-var MOTIVE=L('will genug Geld für ein eigenes Haus|sucht ein verschollenes Familienmitglied|will Rache an einem alten Feind|sucht Ruhm und Anerkennung|will eine alte Schuld begleichen|träumt von fernen Ländern|möchte die eigene Familie beschützen|will in eine Gilde aufgenommen werden|sucht ein legendäres Artefakt|will einen Fluch loswerden|möchte die Gunst der Götter gewinnen|will Wissen um jeden Preis|sucht einen Neuanfang|will die eigene Ehre wiederherstellen|will einfach nur in Ruhe gelassen werden|möchte einen Adelstitel erlangen|will verbotene Liebe leben|sucht den Mörder des Mentors|will die Heimat von Unterdrückern befreien|möchte das beste Bier Aventuriens brauen|will die Welt ein wenig besser machen|will einen Pakt rückgängig machen|sucht das Abenteuer um seiner selbst willen|will einem Orakelspruch entkommen');
+var MOTIVE=L('will genug Geld für ein eigenes Haus|sucht ein verschollenes Familienmitglied|will Rache an einem alten Feind|sucht Ruhm und Anerkennung|will eine alte Schuld begleichen|träumt von fernen Ländern|möchte die eigene Familie beschützen|will in eine Gilde aufgenommen werden|sucht ein legendäres Artefakt|will einen Fluch loswerden|möchte die Gunst der Götter gewinnen|will Wissen um jeden Preis|sucht einen Neuanfang|will die eigene Ehre wiederherstellen|will einfach nur in Ruhe gelassen werden|möchte einen Adelstitel erlangen|will verbotene Liebe leben|sucht den Mörder des Mentors|will die Heimat von Unterdrückern befreien|möchte das beste Bier des ganzen Landes brauen|will die Welt ein wenig besser machen|will einen Pakt rückgängig machen|sucht das Abenteuer um seiner selbst willen|will einem Orakelspruch entkommen');
 var SECRET=L('ist in Wahrheit von adligem Blut|schuldet der Unterwelt viel Geld|hat einmal einen Menschen getötet|ist heimlich in einen Gast verliebt|arbeitet als Spitzel für die Obrigkeit|besitzt eine gestohlene Reliquie|hat einen Paktvertrag unterschrieben|ist von seiner Familie verstoßen worden|kennt den Weg zu einem verborgenen Schatz|ist eigentlich ein entflohener Sklave|verbirgt eine magische Begabung|hat eine zweite Familie in einer anderen Stadt|trinkt heimlich viel zu viel|hat einen Freund an die Obrigkeit verraten|wird von einem Geist heimgesucht|ist nicht der, für den er sich ausgibt|hortet verbotene Schriften|steht auf einer Fahndungsliste|hat ein Mal, das ihn als Erwählten zeigt|hat Angst vor der Dunkelheit|weiß von einer geplanten Verschwörung|ist Mitglied eines Geheimbunds|verkauft gepanschte Waren|ist hoch verschuldet bei einer Diebesgilde|hat ein Kind, von dem niemand weiß');
 var SPEECH=L('spricht leise und bedächtig|redet ohne Punkt und Komma|nuschelt stark|spricht mit starkem Dialekt|wählt gestelzte, höfische Worte|spricht in kurzen Sätzen|lacht nach jedem Satz|stottert, wenn nervös|flucht viel|redet von sich in der dritten Person|spricht laut, als wären alle schwerhörig|singt fast beim Sprechen|verwendet ständig Fremdwörter|flüstert verschwörerisch|bellt Befehle|spricht gemächlich und warm|wiederholt die letzten Worte anderer|seufzt vor jeder Antwort');
 var ATTITUDE=L('freundlich|misstrauisch|neugierig|gleichgültig|abweisend|unterwürfig|geschäftstüchtig|hilfsbereit|ängstlich|herablassend|feindselig|überschwänglich|verschlagen|vorsichtig interessiert');
@@ -665,6 +674,59 @@ var TURN={
  none:L('übernahm schließlich das Handwerk der Familie|fand Arbeit als {BERUF}|richtete sich ein ruhiges Leben als {BERUF} ein|ließ sich als {BERUF} nieder')
 };
 
+/* ===== Regelversionen: D&D 5e (2014) und D&D (2024) ===== */
+var EDS=[{k:'2024',n:'D&D 2024 (neue Regeln)'},{k:'2014',n:'D&D 5e (2014)'}];
+var SUBS={
+ '2014':{
+  barbar:L('Pfad des Berserkers|Pfad des Totemkriegers|Pfad des Ahnenwächters|Pfad des Sturmherolds|Pfad des Eiferers|Pfad der Bestie|Pfad der Wilden Magie'),
+  barde:L('Schule des Wissens|Schule der Tapferkeit|Schule des Glanzes|Schule der Schwerter|Schule des Flüsterns|Schule der Schöpfung|Schule der Eloquenz'),
+  kleriker:L('Domäne des Lebens|Domäne des Lichts|Domäne der Natur|Domäne des Sturms|Domäne der List|Domäne des Krieges|Domäne des Wissens|Domäne der Schmiede|Domäne des Grabes|Domäne der Ordnung|Domäne des Friedens|Domäne des Zwielichts'),
+  druide:L('Zirkel des Landes|Zirkel des Mondes|Zirkel der Träume|Zirkel des Hirten|Zirkel der Sporen|Zirkel der Sterne|Zirkel des Wildfeuers'),
+  kaempfer:L('Champion|Kampfmeister|Eldritch-Ritter|Arkaner Bogenschütze|Kavalier|Samurai|Psi-Krieger|Runenritter|Echo-Ritter'),
+  moench:L('Weg der offenen Hand|Weg des Schattens|Weg der vier Elemente|Weg des Kensei|Weg des Trunkenen Meisters|Weg der Sonnenseele|Weg der Barmherzigkeit|Weg des Astralen Selbst'),
+  paladin:L('Eid der Hingabe|Eid der Alten|Eid der Rache|Eid der Eroberung|Eid der Erlösung|Eid der Krone|Eid der Herrlichkeit|Eid der Wächter'),
+  waldlaeufer:L('Jäger|Tierherr|Düsterpirscher|Horizontwanderer|Monsterjäger|Feenwanderer|Schwarmhüter|Drachenwächter'),
+  schurke:L('Dieb|Assassine|Arkaner Betrüger|Ermittler|Meisterplaner|Späher|Draufgänger|Phantom|Seelenmesser'),
+  zauberer:L('Drakonische Blutlinie|Wilde Magie|Göttliche Seele|Schattenmagie|Sturmzauberei|Aberrante Seele|Uhrwerkseele'),
+  hexenmeister:L('Erzfee|Unhold|Großer Alter|Himmlischer|Hexenklinge|Unergründlicher|Dschinn|Untoter'),
+  magier:L('Schule der Bannmagie|Schule der Beschwörung|Schule der Erkenntnis|Schule der Verzauberung|Schule der Hervorrufung|Schule der Illusion|Schule der Nekromantie|Schule der Verwandlung|Klingengesang|Kriegsmagie|Orden der Schriftgelehrten'),
+  erfinder:L('Alchemist|Artillerist|Kampfschmied|Panzerschmied')},
+ '2024':{
+  barbar:L('Pfad des Berserkers|Pfad des Wilden Herzens|Pfad des Weltenbaums|Pfad des Eiferers'),
+  barde:L('Schule des Tanzes|Schule des Glanzes|Schule des Wissens|Schule der Tapferkeit'),
+  kleriker:L('Domäne des Lebens|Domäne des Lichts|Domäne der List|Domäne des Krieges'),
+  druide:L('Zirkel des Landes|Zirkel des Meeres|Zirkel des Mondes|Zirkel der Sterne'),
+  kaempfer:L('Kampfmeister|Champion|Eldritch-Ritter|Psi-Krieger'),
+  moench:L('Kriegerin der Barmherzigkeit|Krieger des Schattens|Krieger der Elemente|Krieger der offenen Hand'),
+  paladin:L('Eid der Hingabe|Eid der Herrlichkeit|Eid der Alten|Eid der Rache'),
+  waldlaeufer:L('Tierherr|Feenwanderer|Düsterpirscher|Jäger'),
+  schurke:L('Arkaner Betrüger|Assassine|Seelenmesser|Dieb'),
+  zauberer:L('Aberrante Zauberei|Uhrwerk-Zauberei|Drakonische Zauberei|Wilde Magie'),
+  hexenmeister:L('Erzfeen-Schutzherr|Himmlischer Schutzherr|Unhold-Schutzherr|Großer-Alter-Schutzherr'),
+  magier:L('Bannmagier|Erkenntnismagier|Hervorrufer|Illusionist'),
+  erfinder:L('Alchemist|Artillerist|Kampfschmied|Panzerschmied|Kartograph')}
+};
+SUBS['2024'].moench=L('Krieger der Barmherzigkeit|Krieger des Schattens|Krieger der Elemente|Krieger der offenen Hand');
+/* Unterklasse ab Stufe (2014 je Klasse verschieden, 2024 immer 3) */
+var SUBLV14={kleriker:1,hexenmeister:1,zauberer:1,druide:2,magier:2};
+/* Hintergründe */
+var HGLS={
+ '2014':L('Akolyth|Scharlatan|Krimineller|Unterhaltungskünstler|Volksheld|Gildenhandwerker|Eremit|Adliger|Fremder|Weiser|Seefahrer|Soldat|Gassenkind|Kopfgeldjäger|Stadtwache|Ritter des Ordens|Clan-Handwerker|Höfling|Söldnerveteran|Erbe|Weitgereister|Gelehrter Klosterschüler|Spukheimgesuchter'),
+ '2024':L('Akolyth|Handwerker|Scharlatan|Krimineller|Unterhaltungskünstler|Bauer|Wache|Führer|Einsiedler|Händler|Adliger|Weiser|Seefahrer|Schreiber|Soldat|Wanderer')
+};
+(function(){var f={Handwerker:'Handwerkerin',Einsiedler:'Einsiedlerin',Wanderer:'Wanderin','Clan-Handwerker':'Clan-Handwerkerin',Höfling:'Höfling',Söldnerveteran:'Söldnerveteranin',Erbe:'Erbin',Weitgereister:'Weitgereiste','Gelehrter Klosterschüler':'Gelehrte Klosterschülerin',Spukheimgesuchter:'Spukheimgesuchte'};for(var k in f)HGF[k]=f[k];})();
+/* Volksboni 2014 (feste Erhöhungen; Mensch +1 auf alles) */
+var RASI={
+ mensch:{all:1},halbelf:{CHA:2,any:2},halbork:{STR:2,KON:1},hochelf:{GES:2,INT:1},waldelf:{GES:2,WEI:1},dunkelelf:{GES:2,CHA:1},
+ zwerg:{KON:2,WEI:1},halbling:{GES:2,CHA:1},gnom:{INT:2,GES:1},ork:{STR:2,KON:1},goblin:{GES:2,KON:1},goliath:{STR:2,KON:1},
+ firbolg:{WEI:2,STR:1},minotaurus:{STR:2,KON:1},tiefling:{CHA:2,INT:1},aasimar:{CHA:2,WEI:1},genasi:{KON:2,any:1},
+ drachengeborener:{STR:2,CHA:1},echsenvolk:{KON:2,WEI:1},kobold:{GES:2},tabaxi:{GES:2,CHA:1},kenku:{GES:2,WEI:1},tritone:{STR:1,KON:1,CHA:1}
+};
+/* Bewegung je Version (Meter) */
+var MV={'2014':{zwerg:7.5,halbling:7.5,gnom:7.5,goliath:9},'2024':{zwerg:9,halbling:9,gnom:9,goliath:10.5}};
+/* Völker im Grundregelwerk 2024; Halbelf/Halbork gibt es 2024 nicht mehr */
+var LEGACY24=['halbelf','halbork'];
+
 /* ===================== OBERFLÄCHE ===================== */
 var root=document.getElementById('dnd-heldengen');
 if(!root) return;
@@ -707,12 +769,15 @@ ATTR.forEach(function(a){
 
 /* ---------- Zustand ---------- */
 var S=blank();
-function blank(){return {mode:'held',method:'4w6',lv:1,lv2:0,bfilter:'',gender:'m',species:'mensch',bg:'',cls:'',sub:'',cls2:'',align:'',beruf:'',
+function blank(){return {ed:edPref(),mode:'held',method:'4w6',lv:1,lv2:0,bfilter:'',gender:'m',species:'mensch',bg:'',cls:'',sub:'',cls2:'',align:'',beruf:'',
   first:'',last:'',nick:'',age:'',height:'',hair:'',eyes:'',build:'',mark:'',traits:'',quirk:'',motive:'',secret:'',speech:'',attitude:'',item:'',
   attr:{},notes:'',img:'',pz:1,px:0,py:0,locks:{}};}
 
 /* ---------- Würfel-Logik ---------- */
 function d(n){return 1+Math.floor(Math.random()*n);}
+function edPref(){try{var e=localStorage.getItem('sf-dnd-ed');if(e==='2014'||e==='2024')return e;}catch(x){}return '2024';}
+function subLv(s,c){c=c||s.cls;return s.ed==='2014'&&SUBLV14[c]?SUBLV14[c]:3;}
+function mvOf(s){var m=MV[s.ed]&&MV[s.ed][s.species];return m!=null?m:RX[s.species].mv;}
 function prio(s){
   if(s.cls) return CLS[s.cls].prio.slice();
   var base=s.beruf?BERKEY[BER[s.beruf].cat].split(' '):pickN(ATTR,3);
@@ -721,23 +786,23 @@ function prio(s){
 var BNICK={handwerk:'erfinder',nahrung:'barde',handel:'schurke',land:'waldlaeufer',see:'waldlaeufer',wache:'kaempfer',obrig:'paladin',kunst:'barde',halbwelt:'schurke',tempel:'kleriker'};
 var R={
  gender:function(s){var r=Math.random();s.gender=r<.48?'m':(r<.96?'f':'n');},
- species:function(s){var w={};RKEYS.forEach(function(k){w[k]={w:RX[k][s.mode==='nsc'?'wN':'wH']};});s.species=WP(w,'w');},
- bg:function(s){s.bg=P(HGL);},
- cls:function(s,force){if(s.mode==='nsc'&&!force&&Math.random()<.75){s.cls='';s.sub='';return;}s.cls=P(CLSKEYS);if(!s.locks.sub)R.sub(s);},
- sub:function(s){s.sub=s.cls&&s.lv>=3?P(CLS[s.cls].subs):'';},
+ species:function(s){var w={};raceKeys(true).forEach(function(k){w[k]={w:RX[k][s.mode==='nsc'?'wN':'wH']};});s.species=WP(w,'w');},
+ bg:function(s){s.bg=P(bgList(true));},
+ cls:function(s,force){if(s.mode==='nsc'&&!force&&Math.random()<.75){s.cls='';s.sub='';return;}s.cls=P(clsKeys(true));if(!s.locks.sub)R.sub(s);},
+ sub:function(s){var l=subList(s.cls,true);s.sub=s.cls&&s.lv>=subLv(s)&&l.length?P(l):'';},
  cls2:function(s,force){
    if(!s.cls||s.lv<2||(!force&&(s.mode==='nsc'||Math.random()>.3))){s.cls2='';s.lv2=0;return;}
-   var k=CLSKEYS.filter(function(x){return x!==s.cls;});s.cls2=P(k);s.lv2=rnd(1,Math.max(1,Math.floor(s.lv/2)));
+   var k=clsKeys(true).filter(function(x){return x!==s.cls;});s.cls2=P(k);s.lv2=rnd(1,Math.max(1,Math.floor(s.lv/2)));
  },
- align:function(s){s.align=P(ALIGN);},
+ align:function(s){s.align=P(alignList(true));},
  beruf:function(s,force){
-   var keys=Object.keys(BER).filter(function(k){return !s.bfilter||BER[k].cat===s.bfilter;});
+   var keys=Object.keys(BER).filter(function(k){return s.bfilter?BER[k].cat===s.bfilter:(hbOn||BER[k].cat!=='hb');});
    var need=force||s.bfilter||(s.mode==='nsc'?(!s.cls||Math.random()<.35):Math.random()<.45);
    s.beruf=need?P(keys):'';
  },
  first:function(s){s.first=uniq(function(){return genFirst(s.species,s.gender);},usedF);},
  last:function(s){s.last=uniq(function(){return genLast(s.species);},usedL);},
- nick:function(s){var k=s.cls||(s.beruf?BNICK[BER[s.beruf].cat]:P(CLSKEYS));s.nick=P(CNICK[k]);},
+ nick:function(s){var k=s.cls||(s.beruf?BNICK[BER[s.beruf].cat]:P(CLSKEYS));s.nick=P(CNICK[k]||CNICK[P(CLSKEYS)]);},
  age:function(s){var a=RX[s.species].age,lo=s.mode==='nsc'?a[2]:a[0],hi=s.mode==='nsc'?a[3]:a[1];
    var r=s.mode==='nsc'?Math.pow(Math.random(),1.25):(Math.random()+Math.random())/2;s.age=Math.round(lo+(hi-lo)*r);},
  height:function(s){var h=RX[s.species].h,v=rnd(h[0],h[1]);if(s.gender==='f')v-=rnd(2,7);s.height=Math.max(h[0]-5,v);},
@@ -779,7 +844,11 @@ var R={
      pr.forEach(function(a,i){v[a]=vals[i];});
      if(s.method==='3w6'&&Math.random()<.5) {var sh=pickN(ATTR,6);ATTR.forEach(function(a,i){v[a]=vals[ATTR.indexOf(sh[i])];});}
    }
-   if(['4w6','std','pkt'].indexOf(s.method)>=0){v[pr[0]]=Math.min(20,v[pr[0]]+2);v[pr[1]]=Math.min(20,v[pr[1]]+1);
+   if(['4w6','std','pkt'].indexOf(s.method)>=0&&s.ed==='2014'){var rk=s.species.indexOf('hb_')===0&&HB.race[s.species]?HB.race[s.species].like:s.species,ra=RASI[rk]||{all:1},got={};
+     if(ra.all)ATTR.forEach(function(a){v[a]=Math.min(20,v[a]+ra.all);});
+     ATTR.forEach(function(a){if(ra[a]){v[a]=Math.min(20,v[a]+ra[a]);got[a]=1;}});
+     if(ra.any){pr.filter(function(a){return !got[a];}).slice(0,ra.any).forEach(function(a){v[a]=Math.min(20,v[a]+1);});}}
+   if(['4w6','std','pkt'].indexOf(s.method)>=0){if(s.ed!=='2014'){v[pr[0]]=Math.min(20,v[pr[0]]+2);v[pr[1]]=Math.min(20,v[pr[1]]+1);}
      [4,8,12,16,19].forEach(function(L){if(s.lv>=L){var t=v[pr[0]]<20?pr[0]:(v[pr[1]]<20?pr[1]:pr[2]);v[t]=Math.min(20,v[t]+2);}});}
    s.attr=v;
  }
@@ -796,8 +865,8 @@ function rollAll(s){
 }
 function fixLv(s){
   if(!s.cls){s.sub='';s.cls2='';s.lv2=0;}
-  if(s.cls&&s.lv<3&&!s.locks.sub)s.sub='';
-  if(s.cls&&s.lv>=3&&!s.sub&&!s.locks.sub)R.sub(s);
+  if(s.cls&&s.lv<subLv(s)&&!s.locks.sub)s.sub='';
+  if(s.cls&&s.lv>=subLv(s)&&!s.sub&&!s.locks.sub)R.sub(s);
   if(s.cls2===s.cls){s.cls2='';s.lv2=0;}
   if(s.cls2){if(s.lv<2){s.cls2='';s.lv2=0;}else s.lv2=Math.min(Math.max(1,s.lv2||1),s.lv-1);}
 }
@@ -810,6 +879,11 @@ function after(k,s){
   else if(k==='beruf'){if(!s.cls)re(['attr']);re(['nick']);}
   else if(k==='lv'){fixLv(s);re(['attr']);}
   else if(k==='method'){re(['attr']);}
+  else if(k==='ed'){
+    if(LEGACY24.indexOf(s.species)>=0&&s.ed==='2024'&&!s.locks.species){R.species(s);re(['first','last','age','height','hair','eyes']);}
+    if(s.sub&&subList(s.cls,false).indexOf(s.sub)<0&&!s.locks.sub)s.sub='';
+    if(s.bg&&bgList(false).indexOf(s.bg)<0&&!s.locks.bg)R.bg(s);
+    fixLv(s);re(['attr']);}
 }
 
 /* ---------- Darstellung ---------- */
@@ -839,7 +913,7 @@ function derived(s){
   hp=Math.max(s.lv,Math.round(hp));
   var ac=10+gm;if(s.cls==='barbar')ac+=mod(a.KON);else if(s.cls==='moench')ac+=wm;
   var out=[['TP','Trefferpunkte',hp],['RK','Rüstungsklasse',ac],['INI','Initiative',sg(gm)],['ÜB','Übungsbonus',sg(ub)],
-    ['PW','Passive Wahrnehmung',10+wm],['BEW','Bewegung',String(RX[s.species].mv).replace('.',',')+' m']];
+    ['PW','Passive Wahrnehmung',10+wm],['BEW','Bewegung',String(mvOf(s)).replace('.',',')+' m']];
   var sp=s.cls&&CLS[s.cls].spell?CLS[s.cls].spell:(s.cls2&&CLS[s.cls2].spell?CLS[s.cls2].spell:'');
   if(sp){out.push(['SG','Zauber-SG ('+sp+')',8+ub+mod(a[sp])]);out.push(['ZA','Zauberangriff',sg(ub+mod(a[sp]))]);}
   return out;
@@ -849,20 +923,22 @@ function render(anim){
   var s=S;
   QA('.sf-mode').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===s.mode);b.setAttribute('aria-selected',b.classList.contains('on'));});
   QA('[data-nsc]').forEach(function(n){n.hidden=s.mode!=='nsc';});
+  $('ed').innerHTML=EDS.map(function(e){return opt(e.k,e.n,e.k===s.ed);}).join('');
+  $('attrnote').textContent=s.ed==='2014'?'Regeln 2014: inkl. fester Volksboni (z. B. Zwerg KON +2) und Attributserhöhungen je Stufe. RK ohne Rüstung.':'Regeln 2024: inkl. +2/+1 aus dem Hintergrund auf die Hauptattribute und Attributserhöhungen je Stufe. RK ohne Rüstung.';
   $('method').innerHTML=METHODS.map(function(m){return opt(m.k,m.n,m.k===s.method);}).join('');
   var lvs='';for(var i=1;i<=20;i++)lvs+=opt(i,'Stufe '+i,i===s.lv);$('lv').innerHTML=lvs;
   $('bfilter').innerHTML=opt('','Beliebig',!s.bfilter)+BERGROUPS.map(function(g){var c=BER[g.keys[0]].cat;return opt(c,g.n,s.bfilter===c);}).join('');
   selV('gender',opt('m','männlich',s.gender==='m')+opt('f','weiblich',s.gender==='f')+opt('n','divers',s.gender==='n'));
-  var grp={};RKEYS.forEach(function(k){var g=RACE[k].grp;(grp[g]=grp[g]||[]).push(k);});
-  selV('species',Object.keys(grp).map(function(g){return '<optgroup label="'+esc(g)+'">'+grp[g].map(function(k){return opt(k,RACE[k].n,k===s.species);}).join('')+'</optgroup>';}).join(''));
-  selV('bg',opt('','— keiner —',!s.bg)+HGL.map(function(k){return opt(k,hgName(k,s.gender),k===s.bg);}).join(''));
-  selV('cls',opt('','— keine (Alltags-NSC) —',!s.cls)+CLSKEYS.map(function(k){return opt(k,gl(CLS[k],s.gender),k===s.cls);}).join(''));
-  selV('sub',opt('',s.cls?(s.lv<3?'— ab Stufe 3 —':'— keine —'):'—',!s.sub)+(s.cls?CLS[s.cls].subs.map(function(x){return opt(x,x,x===s.sub);}).join(''):''));
-  var c2='';if(s.cls&&s.lv>=2){CLSKEYS.forEach(function(k){if(k!==s.cls)c2+=opt(k,gl(CLS[k],s.gender),k===s.cls2);});}
+  var grp={};raceKeys(false).forEach(function(k){var g=(s.ed==='2024'&&LEGACY24.indexOf(k)>=0)?'Ältere Völker (nur 2014)':RACE[k].grp;(grp[g]=grp[g]||[]).push(k);});
+  selV('species',Object.keys(grp).map(function(g){return '<optgroup label="'+esc(g)+'">'+grp[g].map(function(k){return opt(k,RACE[k].n,k===s.species);}).join('')+'</optgroup>';}).join('')+opt('__new','✎ Eigenes Volk anlegen …',false));
+  selV('bg',opt('','— keiner —',!s.bg)+bgList(false).map(function(k){return opt(k,hgName(k,s.gender)+(isHbVal('bg',k)?' ✎':''),k===s.bg);}).join('')+opt('__new','✎ Eigenen Hintergrund anlegen …',false));
+  selV('cls',opt('','— keine (Alltags-NSC) —',!s.cls)+clsKeys(false).map(function(k){return opt(k,gl(CLS[k],s.gender)+(CLS[k].hb?' ✎':''),k===s.cls);}).join('')+opt('__new','✎ Eigene Klasse anlegen …',false));
+  selV('sub',opt('',s.cls?(s.lv<subLv(s)?'— ab Stufe '+subLv(s)+' —':'— keine —'):'—',!s.sub)+(s.cls?subList(s.cls,false).map(function(x){return opt(x,x,x===s.sub);}).join('')+opt('__new','✎ Eigene Unterklasse anlegen …',false):''));
+  var c2='';if(s.cls&&s.lv>=2){clsKeys(false).forEach(function(k){if(k!==s.cls)c2+=opt(k,gl(CLS[k],s.gender)+(CLS[k].hb?' ✎':''),k===s.cls2);});c2+=opt('__new','✎ Eigene Klasse anlegen …',false);}
   selV('cls2',opt('',s.cls&&s.lv<2?'— ab Stufe 2 —':'— keine —',!s.cls2)+c2);
-  selV('align',opt('','— offen —',!s.align)+ALIGN.map(function(a){return opt(a,a,a===s.align);}).join(''));
+  selV('align',opt('','— offen —',!s.align)+alignList(false).map(function(a){return opt(a,a+(isHbVal('align',a)?' ✎':''),a===s.align);}).join('')+opt('__new','✎ Eigene Gesinnung anlegen …',false));
   selV('beruf',opt('','— keiner —',!s.beruf)+BERGROUPS.map(function(g){
-    return '<optgroup label="'+esc(g.n)+'">'+g.keys.map(function(k){return opt(k,gl(BER[k],s.gender),k===s.beruf);}).join('')+'</optgroup>';}).join(''));
+    return '<optgroup label="'+esc(g.n)+'">'+g.keys.map(function(k){return opt(k,gl(BER[k],s.gender),k===s.beruf);}).join('')+'</optgroup>';}).join('')+opt('__new','✎ Eigenen Beruf anlegen …',false));
   ['first','last','nick','age','height','hair','eyes','build','mark','traits','quirk','motive','secret','speech','attitude','item','notes'].forEach(function(k){
     var el=Q('[data-v="'+k+'"]');if(el&&document.activeElement!==el)el.value=s[k]==null?'':s[k];});
   Q('[data-key="hair"] label').textContent=HAIRL[RX[s.species].t]||'Haare';
@@ -902,6 +978,8 @@ root.addEventListener('click',function(e){
     case 'png': exportPNG();break;
     case 'copy': copyText(textOf(S),'Charakter kopiert.');break;
     case 'save': saveFile();break;
+    case 'held': saveHeld();break;
+    case 'toha': sendHA();break;
     case 'load': $('loadfile').click();break;
     case 'keep': keep();break;
   }
@@ -911,8 +989,10 @@ root.addEventListener('click',function(e){
 });
 root.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute('data-v'),sf=t.getAttribute('data-sf');
+  if(k&&t.tagName==='SELECT'&&t.value==='__new'){var map={species:'race',bg:'bg',cls:'cls',cls2:'cls',sub:'sub',align:'align',beruf:'beruf'};hbOpen(map[k],null,{field:k});return;}
   if(k&&t.tagName==='SELECT'){S[k]=t.value;S.locks[k]=1;after(k,S);render();return;}
-  if(sf==='method'){S.method=t.value;after('method',S);render();}
+  if(sf==='ed'){S.ed=t.value;try{localStorage.setItem('sf-dnd-ed',S.ed);}catch(x){}after('ed',S);render();toast(S.ed==='2014'?'Regeln: D&D 5e (2014)':'Regeln: D&D 2024');}
+  else if(sf==='method'){S.method=t.value;after('method',S);render();}
   else if(sf==='lv'){S.lv=+t.value;after('lv',S);render();}
   else if(sf==='bfilter'){S.bfilter=t.value;delete S.locks.beruf;R.beruf(S,!!t.value);after('beruf',S);render();}
   else if(sf==='theme'){root.classList.toggle('sf-dark',t.checked);try{localStorage.setItem('sf-theme',t.checked?'dark':'light');}catch(x){}}
@@ -933,7 +1013,7 @@ root.addEventListener('input',function(e){
 function story(){
   var s=S,g=s.gender,he=g==='f'?'sie':(g==='m'?'er':'sie*er'),He=he.charAt(0).toUpperCase()+he.slice(1);
   var place=P(RPLACES[s.species]&&Math.random()<.7?RPLACES[s.species]:PLACES);
-  var turn=P(TURN[s.cls||'none']).replace('{BERUF}',s.beruf?gl(BER[s.beruf],g):'Tagelöhner');
+  var turn=P(TURN[s.cls||'none']||TURN_HB).replace('{BERUF}',s.beruf?gl(BER[s.beruf],g):'Tagelöhner');
   var tw=turn.split(' ');tw.splice(1,0,he);turn=tw.join(' ');
   var mv=s.motive?'Heute '+s.motive.replace(/^(will|möchte|sucht|träumt) /,'$1 '+he+' ')+'.':'';
   var txt=(s.first||'Die Figur')+' wuchs in '+place+' auf, '+P(FAMILY)+'. Alles änderte sich, als '+P(EVENTS)+'. Danach '+turn+'. '+mv+
@@ -998,7 +1078,7 @@ function exportPNG(){
   x.fillStyle=RED;x.textAlign='left';fit(x,fullName(s),W-2*M-190,58,'bold');x.fillText(fullName(s),M,118);
   x.fillStyle=MUT;fit(x,summary(s),W-2*M-190,27,'italic');x.fillText(summary(s),M,160);
   x.textAlign='center';x.fillStyle=RED;x.font='bold 22px '+FONT;x.strokeStyle=RED;x.lineWidth=2.5;x.strokeRect(R2-150,78,150,50);
-  x.fillText(s.mode==='nsc'?'NSC':'HELD',R2-75,111);x.font='16px '+FONT;x.fillStyle=MUT;x.fillText('Stufe '+s.lv,R2-75,150);
+  x.fillText(s.mode==='nsc'?'NSC':'HELD',R2-75,111);x.font='16px '+FONT;x.fillStyle=MUT;x.fillText('Stufe '+s.lv+' · Regeln '+s.ed,R2-75,150);
   x.strokeStyle=LINE;x.lineWidth=2;x.beginPath();x.moveTo(M,190);x.lineTo(R2,190);x.stroke();
   var px=M,py=215,pw=420,ph=525;drawPortrait(x,px,py,pw,ph,PAPER);
   x.strokeStyle=RED;x.lineWidth=3;x.strokeRect(px,py,pw,ph);x.strokeStyle=LINE;x.lineWidth=1.5;x.strokeRect(px-8,py-8,pw+16,ph+16);
@@ -1016,7 +1096,7 @@ function exportPNG(){
     x.font='bold 20px '+FONT;x.fillStyle=RED;x.fillText(v==null?'':sg(mod(v)),bx+bw/2,ay+114);});
   var dy=ay+144,D=derived(s),dw=(W-2*M-(D.length-1)*10)/D.length;
   D.forEach(function(d0,i){var bx=M+i*(dw+10);x.setLineDash([5,4]);x.strokeStyle=LINE;x.strokeRect(bx,dy,dw,72);x.setLineDash([]);
-    x.textAlign='center';x.fillStyle=MUT;fit(x,d0[1],dw-8,15);x.fillText(d0[1],bx+dw/2,dy+22);x.fillStyle=INK;x.font='bold 28px '+FONT;x.fillText(d0[2],bx+dw/2,dy+58);});
+    x.textAlign='center';x.fillStyle=MUT;var lb=D.length>9?d0[0]:d0[1];fit(x,lb,dw-8,15);x.fillText(lb,bx+dw/2,dy+22);x.fillStyle=INK;x.font='bold 28px '+FONT;x.fillText(d0[2],bx+dw/2,dy+58);});
   var y2=dy+122;head('Persönlichkeit',y2);y2+=48;
   var prow=[['Charakterzüge',s.traits],['Eigenart',s.quirk],['Antrieb',s.motive]];
   if(!$('hidesecret').checked)prow.push(['Geheimnis',s.secret]);
@@ -1037,7 +1117,7 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 
 /* ---------- Text, Speichern, Laden ---------- */
 function textOf(s){
-  var L0=[fullName(s),summary(s),'',
+  var L0=[fullName(s),summary(s),'Regeln: '+(s.ed==='2014'?'D&D 5e (2014)':'D&D 2024'),'',
     'Geschlecht: '+{m:'männlich',f:'weiblich',n:'divers'}[s.gender]+' · Größe: '+(s.height||'–')+' cm · Statur: '+(s.build||'–')+' · Gesinnung: '+(s.align||'–'),
     (HAIRL[RX[s.species].t]||'Haare')+': '+(s.hair||'–')+' · Augen: '+(s.eyes||'–'),'Merkmal: '+(s.mark||'–'),
     'Attribute: '+ATTR.map(function(a){return a+' '+(s.attr[a]==null?'–':s.attr[a]+' ('+sg(mod(s.attr[a]))+')');}).join(', '),
@@ -1053,10 +1133,10 @@ function copyText(t,msg){var done=function(){toast(msg);};
   function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
     try{document.execCommand('copy');done();}catch(e){prompt('Zum Kopieren:',t);}ta.remove();}}
 function clone(o){return JSON.parse(JSON.stringify(o));}
-function fix(o){var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!RACE[o.species])o.species='mensch';if(o.cls&&!CLS[o.cls])o.cls='';if(o.cls2&&!CLS[o.cls2])o.cls2='';
+function fix(o){if(!o.ed)o.ed='2024';var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!RACE[o.species])o.species='mensch';if(o.cls&&!CLS[o.cls])o.cls='';if(o.cls2&&!CLS[o.cls2])o.cls2='';
   if(o.beruf&&!BER[o.beruf])o.beruf='';o.lv=Math.max(1,Math.min(20,+o.lv||1));fixLv(o);return o;}
-function saveFile(){var dd=clone(S);dd.app='schicksalsfeder-dnd';dd.v=1;download(new Blob([JSON.stringify(dd,null,1)],{type:'application/json'}),fileName()+'.json');toast('Datei gespeichert.');}
-function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var dd=JSON.parse(fr.result);if(dd.app!=='schicksalsfeder-dnd'&&dd.app!=='heldenschmiede-dnd')throw 0;S=fix(dd);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
+function saveFile(){var dd=clone(S);dd.app='schicksalsfeder-dnd';dd.v=2;dd.hb=HB;download(new Blob([JSON.stringify(dd,null,1)],{type:'application/json'}),fileName()+'.json');toast('Datei gespeichert.');}
+function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var dd=JSON.parse(fr.result);if(dd.format==='8bh-held'){fromHeld(dd);return;}if(dd.app!=='schicksalsfeder-dnd'&&dd.app!=='heldenschmiede-dnd')throw 0;if(dd.hb){hbMerge(dd.hb,false);hbSave();renderHB();}delete dd.hb;S=fix(dd);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
   catch(e){toast('Diese Datei ist kein DnD-Schicksalsfeder-Charakter.');}};fr.readAsText(f);}
 var KEEPK='sf-dnd-gemerkt';
 function getKeep(){try{return JSON.parse(localStorage.getItem(KEEPK)||'[]');}catch(e){return [];}}
@@ -1068,6 +1148,76 @@ function renderKeep(){var l=getKeep();
   $('keeplist').innerHTML=l.length?l.map(function(s,i){s=fix(s);return '<div class="sf-item"><b>'+esc(fullName(s))+'</b><span>'+esc(summary(s))+'</span><div class="sf-actions"><button class="sf-btn" data-kload="'+i+'">Öffnen</button><button class="sf-btn" data-kdel="'+i+'">Löschen</button></div></div>';}).join('')
     :'<p class="sf-empty">Noch nichts gemerkt. Mit ⭐ Merken landet der aktuelle Charakter hier (nur in diesem Browser).</p>';}
 
+/* ---------- Gemeinsame Heldendatei (.held.json, Format „8bh-held“ v1) ---------- */
+var GN={m:'männlich',f:'weiblich',n:'divers'};
+function toHeld(s){
+  var w={};derived(s).forEach(function(d){w[d[0]]=d[2];});
+  var d=clone(s);delete d.img;var kl=[];
+  if(s.cls)kl.push({klasse:gl(CLS[s.cls],s.gender),unterklasse:s.sub||'',stufe:s.cls2?s.lv-s.lv2:s.lv});
+  if(s.cls2)kl.push({klasse:gl(CLS[s.cls2],s.gender),unterklasse:'',stufe:s.lv2});
+  return {format:'8bh-held',version:1,system:s.ed==='2014'?'dnd2014':'dnd2024',
+    erstellt:new Date().toISOString(),rolle:s.mode==='nsc'?'nsc':'held',
+    name:{vorname:s.first||'',nachname:s.last||'',beiname:s.nick||''},
+    geschlecht:GN[s.gender]||'',volk:RACE[s.species]?RACE[s.species].n:'',kultur:'',profession:'',
+    beruf:s.beruf?gl(BER[s.beruf],s.gender):'',klassen:kl,stufe:s.lv,
+    hintergrund:s.bg?hgName(s.bg,s.gender):'',gesinnung:s.align||'',glaube:'',heimat:'',geburtsdatum:'',
+    alter:s.age===''?'':String(s.age),
+    aussehen:{groesse:s.height?s.height+' cm':'',augen:s.eyes||'',haare:s.hair||'',haut:'',kennzeichen:s.mark||'',statur:s.build||''},
+    eigenschaften:clone(s.attr||{}),werte:w,
+    persoenlichkeit:{charakterzuege:s.traits||'',eigenart:s.quirk||'',antrieb:s.motive||'',geheimnis:s.secret||'',sprechweise:s.speech||'',haltung:s.attitude||'',besitz:s.item||''},
+    portrait:s.img||'',notizen:s.notes||'',
+    quelle:{tool:'schicksalsfeder-dnd',version:2,daten:d,hb:HB}};
+}
+function saveHeld(){download(new Blob([JSON.stringify(toHeld(S),null,1)],{type:'application/json'}),fileName()+'.held.json');toast('Heldendatei gespeichert – sie lässt sich in allen 8-bit-Horizon-Tools öffnen.');}
+function norm(x){return String(x||'').toLowerCase().replace(/[^a-zäöüß0-9]/g,'');}
+function findKey(keys,name,fn){var n=norm(name);if(!n)return '';for(var i=0;i<keys.length;i++){var v=fn(keys[i]);for(var j=0;j<v.length;j++)if(norm(v[j])===n)return keys[i];}return '';}
+function fromHeld(h){
+  if(/^dsa/.test(h.system||'')){toast('Das ist eine DSA-Heldendatei – bitte in der DSA-Schicksalsfeder öffnen.');return;}
+  var s,q=h.quelle;
+  if(q&&q.tool==='schicksalsfeder-dnd'&&q.daten){if(q.hb){hbMerge(q.hb,false);hbSave();renderHB();}s=fix(clone(q.daten));s.img=h.portrait||'';}
+  else{
+    s=blank();s.locks={};var L=function(k){s.locks[k]=1;};
+    if(h.system==='dnd2014')s.ed='2014';else if(h.system==='dnd2024')s.ed='2024';
+    if(h.rolle==='nsc')s.mode='nsc';
+    var nm=h.name||{};if(nm.vorname){s.first=nm.vorname;L('first');}if(nm.nachname){s.last=nm.nachname;L('last');}if(nm.beiname){s.nick=nm.beiname;L('nick');}
+    var g=norm(h.geschlecht);if(g){s.gender=/^(m|mann|männlich|male)/.test(g)?'m':(/^(w|f|frau|weiblich|female)/.test(g)?'f':'n');L('gender');}
+    var rk=findKey(Object.keys(RACE),h.volk,function(k){return [RACE[k].n];});if(rk){s.species=rk;L('species');}
+    var kl=h.klassen||[],ck=clsKeys(false),cf=function(k){return [CLS[k].m,CLS[k].f,neut(CLS[k].m,CLS[k].f)];};
+    var tot=0;kl.forEach(function(c){tot+=+c.stufe||0;});s.lv=Math.max(1,Math.min(20,+h.stufe||tot||1));
+    if(kl[0]){var c1=findKey(ck,kl[0].klasse,cf);if(c1){s.cls=c1;L('cls');if(kl[0].unterklasse){s.sub=kl[0].unterklasse;L('sub');}}}
+    if(kl[1]){var c2=findKey(ck,kl[1].klasse,cf);if(c2){s.cls2=c2;s.lv2=Math.max(1,+kl[1].stufe||1);L('cls2');}}
+    if(h.hintergrund){var all=HGLS['2014'].concat(HGLS['2024']).concat(bgList(false));var bg=findKey(all,h.hintergrund,function(k){return [k,HGF[k]||k];});s.bg=bg||h.hintergrund;L('bg');}
+    if(h.gesinnung){s.align=findKey(alignList(false),h.gesinnung,function(k){return [k];})||h.gesinnung;L('align');}
+    var bk=findKey(Object.keys(BER),h.beruf,function(k){return [BER[k].m,BER[k].f];});if(bk){s.beruf=bk;L('beruf');}
+    if(h.alter){s.age=parseInt(h.alter,10)||'';if(s.age)L('age');}
+    var a=h.aussehen||{};
+    if(a.groesse){var cm=parseFloat(String(a.groesse).replace(',','.'));if(cm&&cm<4)cm=Math.round(cm*100);if(cm){s.height=Math.round(cm);L('height');}}
+    [['augen','eyes'],['haare','hair'],['kennzeichen','mark'],['statur','build']].forEach(function(x){if(a[x[0]]){s[x[1]]=a[x[0]];L(x[1]);}});
+    var pe=h.persoenlichkeit||{};
+    [['charakterzuege','traits'],['eigenart','quirk'],['antrieb','motive'],['geheimnis','secret'],['sprechweise','speech'],['haltung','attitude'],['besitz','item']].forEach(function(x){if(pe[x[0]]){s[x[1]]=pe[x[0]];L(x[1]);}});
+    var e=h.eigenschaften||{},n=0;ATTR.forEach(function(k){if(e[k]!=null&&!isNaN(+e[k])){s.attr[k]=+e[k];n++;}});if(n===ATTR.length)L('attr');
+    s.notes=h.notizen||'';s.img=h.portrait||'';
+    var keepL=s.locks;var tmp=S;S=s;rollAll(s);S=tmp;s.locks=keepL;
+    if(!keepL.beruf)s.beruf='';if(!keepL.nick)s.nick='';if(!keepL.bg&&!h.hintergrund)s.bg=s.bg;
+    s=fix(s);
+  }
+  S=s;IMG=null;loadImg();render(true);
+  toast('Heldendatei geladen'+(q&&q.tool==='schicksalsfeder-dnd'?'.':': übernommene Angaben sind gesperrt 🔒, der Rest wurde ergänzt.'));
+}
+var HA_KEY='8bh-held-uebergabe',HA_URL='dsa-heldenausweis.html#held-uebergabe';
+function sendHA(){
+  var h=toHeld(S);delete h.quelle.hb;var pack={zeit:Date.now(),von:'schicksalsfeder-dnd',held:h},ok=false;
+  try{localStorage.setItem(HA_KEY,JSON.stringify(pack));ok=true;}
+  catch(e){try{h.portrait='';localStorage.setItem(HA_KEY,JSON.stringify(pack));ok=true;toast('Bild zu groß für die Übergabe – der Held wird ohne Bild übergeben.');}catch(e2){}}
+  if(!ok){saveHeld();toast('Direkte Übergabe nicht möglich – die Heldendatei wurde gespeichert. Im Heldenausweis über „Heldendatei laden“ öffnen.');return;}
+  var later='Held bereitgelegt ✔ Öffne jetzt die Heldenausweis-Werkstatt in diesem Browser – sie übernimmt ihn (sonst dort „Heldendatei laden“).';
+  if(!/^https?:/.test(location.protocol)){toast(later);return;}
+  var w=null;try{w=window.open('about:blank','_blank');}catch(e){}
+  fetch(HA_URL.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){
+    if(r.ok&&w){w.location.href=new URL(HA_URL,location.href).href;toast('Held übergeben – die Heldenausweis-Werkstatt öffnet sich.');}
+    else{if(w)w.close();toast(later);}
+  }).catch(function(){if(w)w.close();toast(later);});
+}
 /* ---------- NSC-Stapel ---------- */
 function batch(){
   lastBatch=[];
@@ -1078,12 +1228,155 @@ function batch(){
 }
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2400);}
 
+/* ===================== HOMEBREW ===================== */
+var HBK='sf-dnd-homebrew',HBON='sf-dnd-hb-on';
+var HB={race:{},cls:{},sub:{},bg:{},align:{},beruf:{}};
+var hbOn=true;
+var OFF_ALIGN=ALIGN.slice();
+function offBg(){return HGLS[S.ed]||HGLS['2024'];}
+var TURN_HB=L('folgte einem ganz eigenen Weg|lernte bei einer seltsamen Lehrmeisterin|entdeckte eine Gabe, die niemand sonst besaß|fand zu einer Berufung, für die es kaum Worte gibt');
+BERKEY.hb='CHA WEI INT';
+function slug(s){return 'hb_'+String(s).toLowerCase().replace(/[^a-z0-9äöüß]+/g,'_').replace(/^_|_$/g,'').slice(0,30)+'_'+Math.random().toString(36).slice(2,6);}
+function hbKeys(t){return Object.keys(HB[t]||{});}
+function hbLoad(){try{var d=JSON.parse(localStorage.getItem(HBK)||'null');if(d)hbMerge(d,true);}catch(e){}
+  try{var o=localStorage.getItem(HBON);if(o!=null)hbOn=o==='1';}catch(e){}}
+function hbSave(){try{localStorage.setItem(HBK,JSON.stringify(HB));}catch(e){toast('Homebrew konnte nicht im Browser gespeichert werden.');}}
+function hbMerge(d,replace){
+  ['race','cls','bg','align','beruf'].forEach(function(t){var src=d[t]||{};for(var k in src){if(replace||!HB[t][k])HB[t][k]=src[k];}});
+  var sb=d.sub||{};for(var c in sb){HB.sub[c]=HB.sub[c]||[];sb[c].forEach(function(n){if(HB.sub[c].indexOf(n)<0)HB.sub[c].push(n);});}
+  hbApply();
+}
+function hbApply(){
+  Object.keys(RACE).forEach(function(k){if(k.indexOf('hb_')===0){delete RACE[k];delete RX[k];}});
+  Object.keys(CLS).forEach(function(k){if(k.indexOf('hb_')===0)delete CLS[k];});
+  Object.keys(BER).forEach(function(k){if(k.indexOf('hb_')===0)delete BER[k];});
+  for(var i=BERGROUPS.length-1;i>=0;i--)if(BERGROUPS[i].hb)BERGROUPS.splice(i,1);
+  hbKeys('race').forEach(function(k){var r=HB.race[k],like=RACE[r.like]&&r.like.indexOf('hb_')<0?r.like:'mensch',bx=RX[like];
+    RACE[k]={n:r.n,grp:'Homebrew',mix:[like]};
+    RX[k]={h:[+r.h[0]||bx.h[0],+r.h[1]||bx.h[1]],age:bx.age.slice(),mv:+r.mv||bx.mv,t:bx.t,wH:4,wN:2};});
+  hbKeys('cls').forEach(function(k){var c=HB.cls[k],rest=['KON','GES','WEI','CHA','INT','STR'].filter(function(a){return a!==c.a1&&a!==c.a2;});
+    CLS[k]={m:c.n,f:c.f||c.n,hd:+c.hd||8,prio:[c.a1,c.a2].concat(rest),spell:c.spell||'',subs:(c.subs||[]).slice(),hb:1};});
+  for(var c in HB.sub){if(CLS[c]&&CLS[c].hb)HB.sub[c].forEach(function(n){if(CLS[c].subs.indexOf(n)<0)CLS[c].subs.push(n);});}
+  hbKeys('bg').forEach(function(k){var b=HB.bg[k];HGF[b.n]=b.f||b.n;});
+  var bk=hbKeys('beruf');bk.forEach(function(k){var b=HB.beruf[k];BER[k]={m:b.n,f:b.f||b.n,cat:'hb'};});
+  if(bk.length)BERGROUPS.push({n:'Homebrew',keys:bk,hb:1});
+}
+/* Listen für Auswahl und Zufall */
+function raceKeys(rand){var o=Object.keys(RACE).filter(function(k){return k.indexOf('hb_')<0&&!(rand&&S.ed==='2024'&&LEGACY24.indexOf(k)>=0);});return (!rand||hbOn)?o.concat(hbKeys('race').filter(function(k){return RACE[k];})):o;}
+function clsKeys(rand){return (!rand||hbOn)?CLSKEYS.concat(hbKeys('cls')):CLSKEYS.slice();}
+function bgList(rand){var h=hbKeys('bg').map(function(k){return HB.bg[k].n;}),o=offBg();return (!rand||hbOn)?o.concat(h.filter(function(x){return o.indexOf(x)<0;})):o.slice();}
+function alignList(rand){var h=hbKeys('align').map(function(k){return HB.align[k].n;});return (!rand||hbOn)?OFF_ALIGN.concat(h):OFF_ALIGN.slice();}
+function subList(c,rand){if(!CLS[c])return [];if(CLS[c].hb)return CLS[c].subs.slice();var base=(SUBS[S.ed]||SUBS['2024'])[c]||[],ex=(HB.sub[c]||[]).filter(function(x){return base.indexOf(x)<0;});return (!rand||hbOn)?base.concat(ex):base.slice();}
+function isHbVal(t,v){if(!v)return false;if(t==='bg')return HGLS['2014'].indexOf(v)<0&&HGLS['2024'].indexOf(v)<0;if(t==='align')return OFF_ALIGN.indexOf(v)<0;return String(v).indexOf('hb_')===0;}
+
+/* ---------- Editor ---------- */
+var ATTROPT=function(sel){return ATTR.map(function(a){return opt(a,a+' – '+ATTRN[a],a===sel);}).join('');};
+var HBT={race:'Volk',cls:'Klasse',sub:'Unterklasse',bg:'Hintergrund',align:'Gesinnung',beruf:'Beruf'};
+var modal=document.createElement('div');modal.className='sf-modal';modal.hidden=true;root.appendChild(modal);
+var edit=null;
+function hbOpen(type,id,ctx){
+  edit={type:type,id:id||null,ctx:ctx||null};
+  var d=id?(type==='sub'?{n:id.n,cls:id.cls}:HB[type][id]):{},h='';
+  var off=Object.keys(RACE).filter(function(k){return k.indexOf('hb_')<0;});
+  h+='<label>Name<input type="text" data-hb="n" value="'+esc(d.n||'')+'" maxlength="60" placeholder="z. B. '+({race:'Sternenkind',cls:'Blutjäger',sub:'Pfad des Nebels',bg:'Gestrandeter',align:'Gnadenlos neutral',beruf:'Schattenschmied'}[type])+'"></label>';
+  if(type==='cls'||type==='bg'||type==='beruf')h+='<label>Weibliche Form <small>(optional)</small><input type="text" data-hb="f" value="'+esc(d.f||'')+'" maxlength="60"></label>';
+  if(type==='race'){
+    h+='<label>Namen &amp; Aussehen wie<select data-hb="like">'+off.map(function(k){return opt(k,RACE[k].n,k===(d.like||'mensch'));}).join('')+'</select></label>';
+    var bx=RX[d.like||'mensch'];
+    h+='<div class="sf-hb2"><label>Größe von (cm)<input type="number" data-hb="h0" value="'+esc(d.h?d.h[0]:bx.h[0])+'" min="20" max="500"></label><label>bis (cm)<input type="number" data-hb="h1" value="'+esc(d.h?d.h[1]:bx.h[1])+'" min="20" max="500"></label><label>Bewegung (m)<input type="number" step="1.5" data-hb="mv" value="'+esc(d.mv||bx.mv)+'" min="0" max="30"></label></div>';
+  }
+  if(type==='cls'){
+    h+='<div class="sf-hb2"><label>Trefferwürfel<select data-hb="hd">'+[6,8,10,12].map(function(x){return opt(x,'W'+x,x===(+d.hd||8));}).join('')+'</select></label>'+
+      '<label>Hauptattribut<select data-hb="a1">'+ATTROPT(d.a1||'STR')+'</select></label>'+
+      '<label>Zweitattribut<select data-hb="a2">'+ATTROPT(d.a2||'KON')+'</select></label>'+
+      '<label>Zauberattribut<select data-hb="spell">'+opt('','keins',!d.spell)+['INT','WEI','CHA'].map(function(a){return opt(a,a,a===d.spell);}).join('')+'</select></label></div>'+
+      '<label>Unterklassen <small>(optional, mit Komma trennen)</small><input type="text" data-hb="subs" value="'+esc((d.subs||[]).join(', '))+'"></label>';
+  }
+  if(type==='sub'){
+    var cur=d.cls||(ctx&&ctx.cls)||S.cls||CLSKEYS[0];
+    h+='<label>Gehört zur Klasse<select data-hb="cls">'+clsKeys(false).map(function(k){return opt(k,CLS[k].m,k===cur);}).join('')+'</select></label>';
+  }
+  modal.innerHTML='<div class="sf-mbox" role="dialog" aria-modal="true" aria-label="Homebrew"><h2>🧪 '+(id?'Homebrew bearbeiten: '+HBT[type]:{race:'Eigenes Volk',cls:'Eigene Klasse',sub:'Eigene Unterklasse',bg:'Eigenen Hintergrund',align:'Eigene Gesinnung',beruf:'Eigenen Beruf'}[type]+' anlegen')+'</h2>'+h+
+    '<p class="sf-small">Wird in diesem Browser gespeichert und steht danach in der Auswahl unter „Homebrew“.</p><div class="sf-actions"><span class="sf-grow"></span><button class="sf-btn" data-hbx="cancel">Abbrechen</button><button class="sf-btn sf-main" data-hbx="ok">Übernehmen</button></div></div>';
+  modal.hidden=false;var f=modal.querySelector('[data-hb="n"]');setTimeout(function(){f.focus();},30);
+  var lk=modal.querySelector('[data-hb="like"]');if(lk&&!id)lk.addEventListener('change',function(){var b=RX[lk.value];modal.querySelector('[data-hb="h0"]').value=b.h[0];modal.querySelector('[data-hb="h1"]').value=b.h[1];modal.querySelector('[data-hb="mv"]').value=b.mv;});
+}
+function hbVal(k){var e=modal.querySelector('[data-hb="'+k+'"]');return e?e.value.trim():'';}
+function hbOk(){
+  var t=edit.type,n=hbVal('n');if(!n){toast('Bitte einen Namen eingeben.');return;}
+  var id=edit.id,field=edit.ctx&&edit.ctx.field,val;
+  if(t==='sub'){var c=hbVal('cls');HB.sub[c]=HB.sub[c]||[];
+    if(id){var a=HB.sub[id.cls]||[];var i=a.indexOf(id.n);if(i>=0)a.splice(i,1);if(S.sub===id.n&&S.cls===id.cls)S.sub=n;}
+    if(HB.sub[c].indexOf(n)<0&&(!CLS[c]||CLS[c].hb||(SUBS[S.ed][c]||[]).indexOf(n)<0))HB.sub[c].push(n);
+    if(field){if(S.cls!==c&&!(edit.ctx.cls)){S.cls=c;S.locks.cls=1;}S.sub=n;S.locks.sub=1;}
+  } else {
+    var o={n:n};
+    if(t==='cls'||t==='bg'||t==='beruf')o.f=hbVal('f');
+    if(t==='race'){o.like=hbVal('like');o.h=[+hbVal('h0'),+hbVal('h1')].sort(function(a,b){return a-b;});o.mv=+hbVal('mv');}
+    if(t==='cls'){o.hd=+hbVal('hd');o.a1=hbVal('a1');o.a2=hbVal('a2');if(o.a2===o.a1)o.a2=o.a1==='KON'?'GES':'KON';o.spell=hbVal('spell');
+      o.subs=hbVal('subs').split(',').map(function(x){return x.trim();}).filter(Boolean);}
+    if(id){var old=HB[t][id];if((t==='bg'||t==='align')&&S[t]===old.n)S[t]=n;}
+    else id=slug(n);
+    HB[t][id]=o;val=(t==='bg'||t==='align')?n:id;
+    if(field){S[field]=val;S.locks[field]=1;}
+  }
+  hbSave();hbApply();modal.hidden=true;
+  if(field)after(field,S);
+  render();renderHB();toast(HBT[t]+' „'+n+'“ gespeichert.');
+}
+function hbDel(t,id){
+  if(t==='sub'){var a=HB.sub[id.cls]||[],i=a.indexOf(id.n);if(i>=0)a.splice(i,1);if(S.sub===id.n)S.sub='';}
+  else{var v=(t==='bg'||t==='align')?HB[t][id].n:id;delete HB[t][id];
+    if(t==='race'&&S.species===id){S.species='mensch';delete S.locks.species;}
+    else if(t==='cls'){if(S.cls===id){S.cls='';S.sub='';}if(S.cls2===id){S.cls2='';S.lv2=0;}}
+    else if(S[t==='beruf'?'beruf':t]===v)S[t==='beruf'?'beruf':t]='';}
+  hbSave();hbApply();fixLv(S);render();renderHB();
+}
+modal.addEventListener('click',function(e){var b=e.target.closest('[data-hbx]');if(e.target===modal){modal.hidden=true;render();return;}if(!b)return;
+  if(b.getAttribute('data-hbx')==='ok')hbOk();else{modal.hidden=true;render();}});
+modal.addEventListener('keydown',function(e){if(e.key==='Escape'){modal.hidden=true;render();}if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();hbOk();}});
+
+/* ---------- Homebrew-Verwaltung ---------- */
+var hbBox=document.createElement('section');hbBox.className='sf-card';
+hbBox.innerHTML='<h2>🧪 Homebrew <span class="sf-r"><label class="sf-check"><input type="checkbox" data-hbon> beim Würfeln einbeziehen</label></span></h2>'+
+ '<p class="sf-small" style="margin:0 0 10px">Eigene Völker, Klassen, Unterklassen, Hintergründe, Gesinnungen und Berufe. Du kannst sie hier anlegen oder direkt in jeder Auswahlliste über „✎ Eigene … anlegen“.</p>'+
+ '<div class="sf-actions" style="margin-bottom:10px">'+Object.keys(HBT).map(function(t){return '<button class="sf-btn" data-hbnew="'+t+'">+ '+HBT[t]+'</button>';}).join('')+'</div>'+
+ '<div class="sf-list" data-hblist></div>'+
+ '<div class="sf-actions" style="margin-top:10px"><span class="sf-grow"></span><button class="sf-btn" data-hbexp>💾 Homebrew exportieren</button><button class="sf-btn" data-hbimp>📂 Homebrew importieren</button><input type="file" accept=".json,application/json" data-hbfile hidden></div>';
+var keepCard=$('keeplist').closest('.sf-card');keepCard.parentNode.insertBefore(hbBox,keepCard);
+function renderHB(){
+  hbBox.querySelector('[data-hbon]').checked=hbOn;
+  var items=[];
+  hbKeys('race').forEach(function(k){var r=HB.race[k];items.push(['race',k,r.n,'Volk · Namen wie '+(RACE[r.like]?RACE[r.like].n:'Mensch')+' · '+String(RX[k].mv).replace('.',',')+' m']);});
+  hbKeys('cls').forEach(function(k){var c=HB.cls[k];items.push(['cls',k,c.n,'Klasse · W'+c.hd+' · '+c.a1+'/'+c.a2+(c.spell?' · Zauber '+c.spell:'')+(c.subs&&c.subs.length?' · '+c.subs.length+' Unterkl.':'')]);});
+  Object.keys(HB.sub).forEach(function(c){(HB.sub[c]||[]).forEach(function(n){items.push(['sub',JSON.stringify({cls:c,n:n}),n,'Unterklasse · '+(CLS[c]?CLS[c].m:c)]);});});
+  hbKeys('bg').forEach(function(k){items.push(['bg',k,HB.bg[k].n,'Hintergrund']);});
+  hbKeys('align').forEach(function(k){items.push(['align',k,HB.align[k].n,'Gesinnung']);});
+  hbKeys('beruf').forEach(function(k){items.push(['beruf',k,HB.beruf[k].n,'Beruf']);});
+  hbBox.querySelector('[data-hblist]').innerHTML=items.length?items.map(function(it){
+    return '<div class="sf-item"><b>'+esc(it[2])+'</b><span>'+esc(it[3])+'</span><div class="sf-actions"><button class="sf-btn" data-hbed="'+it[0]+'" data-id="'+esc(it[1])+'">Bearbeiten</button><button class="sf-btn" data-hbdel="'+it[0]+'" data-id="'+esc(it[1])+'">Löschen</button></div></div>';}).join('')
+    :'<p class="sf-empty">Noch kein Homebrew angelegt.</p>';
+}
+hbBox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  var nw=b.getAttribute('data-hbnew'),ed=b.getAttribute('data-hbed'),dl=b.getAttribute('data-hbdel'),id=b.getAttribute('data-id');
+  if(nw)hbOpen(nw);
+  if(ed)hbOpen(ed,ed==='sub'?JSON.parse(id):id);
+  if(dl){var nm=dl==='sub'?JSON.parse(id).n:HB[dl][id].n;if(confirm(HBT[dl]+' „'+nm+'“ löschen?'))hbDel(dl,dl==='sub'?JSON.parse(id):id);}
+  if(b.hasAttribute('data-hbexp')){download(new Blob([JSON.stringify({app:'schicksalsfeder-dnd-homebrew',v:1,hb:HB},null,1)],{type:'application/json'}),'homebrew.json');toast('Homebrew exportiert.');}
+  if(b.hasAttribute('data-hbimp'))hbBox.querySelector('[data-hbfile]').click();
+});
+hbBox.addEventListener('change',function(e){var t=e.target;
+  if(t.hasAttribute('data-hbon')){hbOn=t.checked;try{localStorage.setItem(HBON,hbOn?'1':'0');}catch(x){}toast(hbOn?'Homebrew wird mitgewürfelt.':'Es wird nur offiziell gewürfelt. Homebrew bleibt auswählbar.');}
+  if(t.hasAttribute('data-hbfile')&&t.files[0]){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.app!=='schicksalsfeder-dnd-homebrew'||!d.hb)throw 0;hbMerge(d.hb,false);hbSave();render();renderHB();toast('Homebrew importiert.');}
+    catch(x){toast('Diese Datei ist kein Homebrew-Export der DnD-Schicksalsfeder.');}};fr.readAsText(t.files[0]);t.value='';}
+});
+
 /* ---------- Start ---------- */
 (function(){
   var th=null;try{th=localStorage.getItem('sf-theme');}catch(e){}
   var dark=th?th==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   root.classList.toggle('sf-dark',dark);$('theme').checked=dark;
-  rollAll(S);render();renderKeep();
+  hbLoad();rollAll(S);render();renderKeep();renderHB();
 })();
 
 })();

@@ -70,9 +70,22 @@ self.addEventListener('message', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (req.method === 'HEAD') {
+    // „Gibt es die Datei?“-Abfrage (z. B. Schicksalsfeder → Heldenausweis): offline aus dem Speicher beantworten
+    e.respondWith((async () => {
+      try { return await fetch(req); } catch (err) {
+        const cache = await caches.open(CACHE);
+        const hit = await cache.match(req, { ignoreMethod: true, ignoreSearch: true });
+        return hit
+          ? new Response(null, { status: 200, headers: { 'Content-Type': hit.headers.get('Content-Type') || 'text/html' } })
+          : new Response(null, { status: 503 });
+      }
+    })());
+    return;
+  }
+  if (req.method !== 'GET') return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
