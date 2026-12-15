@@ -163,6 +163,22 @@
               "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, D&D nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
               "file": "pages/aventurischer-kalender.html",
               "keywords": "kalender datum wetter mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise"
+            },
+            {
+              "id": "handout-werkstatt",
+              "title": "Handout-Werkstatt",
+              "icon": "📜",
+              "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
+              "file": "pages/handout-werkstatt.html",
+              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld"
+            },
+            {
+              "id": "beute-haendler-generator",
+              "title": "Beute- & Händler-Generator",
+              "icon": "💰",
+              "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
+              "file": "pages/beute-haendler-generator.html",
+              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -245,12 +261,36 @@
             "title": "Aventurischer Kalender & Wetter",
             "desc": "Kalender, Mondphasen, Wetter und Reisezeit für Aventurien und die Vergessenen Reiche.",
             "file": "pages/aventurischer-kalender.html"
+          },
+          {
+            "title": "Handout-Werkstatt",
+            "desc": "Steckbriefe, Briefe, Aushänge und Schatzkarten – eine Datei, offline nutzbar (ca. 1 MB).",
+            "file": "pages/handout-werkstatt.html"
+          },
+          {
+            "title": "Beute- & Händler-Generator",
+            "desc": "Beute, Händler, Preislisten und Münz-Umrechner für DSA und D&D – eine Datei, offline nutzbar (ca. 0,1 MB).",
+            "file": "pages/beute-haendler-generator.html"
           }
         ]
       }
     ]
   },
   "news": [
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Beute- & Händler-Generator",
+      "text": "Beute mit Münzen, Schloss und Falle, Händler mit Preisliste und Feilschen sowie ein Münz-Umrechner – für DSA und D&D. Den Händler gibt es als Heldendatei, und er lässt sich an den Heldenausweis senden.",
+      "link": "beute-haendler-generator"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Handout-Werkstatt",
+      "text": "Handouts für den Spieltisch: Steckbriefe („Gesucht“), Briefe mit Siegel und Umschlag, Aushänge mit Abreißzettel und Schatzkarten, die man in Fetzen zerreißen kann – für DSA und D&D, als PNG oder zum Drucken.",
+      "link": "handout-werkstatt"
+    },
     {
       "date": "2026-12-15",
       "kind": "neu",

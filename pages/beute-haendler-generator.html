@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beute- & Händler-Generator · 8-bit Horizon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='22' width='52' height='34' rx='5' fill='%237b3f1d'/%3E%3Cpath d='M6 30h52' stroke='%23e0b44c' stroke-width='4'/%3E%3Cpath d='M10 22q22-20 44 0' fill='%23a0522d'/%3E%3Crect x='27' y='27' width='10' height='12' rx='2' fill='%23e0b44c'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f1e7d3;--card:#fffaf0;--card2:#f7eedc;--ink:#2b2118;--mute:#7a6a58;--line:#dccaa8;--acc:#9b2d1f;--gold:#a87908;--btn:#7b3f1d;--btnTxt:#fff;--ok:#2f7a3b;--warn:#b3541e;--shadow:0 2px 10px rgba(60,40,20,.12);
+ --serif:Georgia,"Palatino Linotype","Book Antiqua",Palatino,serif}
+body.dark{--bg:#18140f;--card:#251f18;--card2:#2e261d;--ink:#efe4d0;--mute:#a8977f;--line:#43382b;--acc:#e0684f;--gold:#e0b44c;--btn:#9d4f25;--shadow:0 2px 12px rgba(0,0,0,.4)}
+body.sys-dnd{--acc:#b3261e}
+body.dark.sys-dnd{--acc:#ef5b4c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+a{color:var(--acc)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 22px;border-bottom:3px double var(--line);background:var(--card)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:52px;height:52px;flex:none}
+.logo h1{font:700 26px/1.1 var(--serif);margin:0;color:var(--acc)}
+.logo small{display:block;color:var(--mute);font-size:13px}
+.hright{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card2)}
+.seg button{border:0;background:none;color:var(--ink);padding:7px 14px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;vertical-align:-3px}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
+nav.tabs{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);border-bottom:0;background:var(--card2);color:var(--ink);padding:9px 18px;border-radius:10px 10px 0 0;font:600 15px var(--serif);cursor:pointer}
+nav.tabs button.on{background:var(--card);color:var(--acc);box-shadow:0 -3px 0 var(--acc) inset}
+main{padding:0 22px 22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:18px;box-shadow:var(--shadow)}
+.cols{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font:700 17px var(--serif);color:var(--acc);display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+label.f{display:block;margin:0 0 10px;font-size:13px;color:var(--mute)}
+label.f>select,label.f>input:not([type=checkbox]){display:block;width:100%;margin-top:3px}
+label.f>input[type=checkbox]{margin-right:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--btn);color:var(--btnTxt);padding:8px 14px;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{filter:brightness(1.12)}
+.btn.big{font-size:16px;padding:11px 18px;background:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:4px 9px;font-size:13px}
+.ib{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 4px;border-radius:5px;color:var(--ink);opacity:.75}
+.ib:hover{opacity:1;background:var(--line)}
+.ib.on{opacity:1}
+.muted{color:var(--mute)}
+.hint{font-size:13px;color:var(--mute)}
+.warnbox{background:rgba(179,84,30,.12);border-left:4px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:14px;margin:8px 0}
+table.list{width:100%;border-collapse:collapse}
+table.list th{text-align:left;font:600 12px system-ui;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:6px;border-bottom:2px solid var(--line)}
+table.list td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.list tr.locked td{background:rgba(168,121,8,.10)}
+table.list tr.special td{background:rgba(155,45,31,.08)}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.tools{white-space:nowrap;width:1%}
+.ed{border:1px solid transparent;background:transparent;padding:3px 5px;border-radius:5px;width:100%}
+.ed:hover,.ed:focus{border-color:var(--line);background:var(--card)}
+.ed.qty{width:52px;text-align:right}
+.ed.price{width:120px;text-align:right}
+.note{font-size:13px;color:var(--mute);font-style:italic}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--line);color:var(--ink);margin-left:4px;white-space:nowrap}
+.tag.mag{background:#6b3fa0;color:#fff}
+.tag.q0{background:#8a8a8a;color:#fff}.tag.q2{background:#2f7a3b;color:#fff}.tag.q3{background:var(--gold);color:#222}
+.coins{display:flex;flex-wrap:wrap;gap:8px}
+.coin{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 4px}
+.coin i{width:22px;height:22px;border-radius:50%;display:inline-block;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.coin input{width:72px;border:0;background:none;text-align:right;padding:2px}
+.totals{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:2px solid var(--line);font-weight:600}
+.totals span b{color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.box .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.edtxt{outline:none;border-radius:4px;padding:1px 3px}
+.edtxt:hover,.edtxt:focus{background:var(--card2);box-shadow:0 0 0 1px var(--line)}
+.npc{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.npc .ava{width:92px;height:92px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.npc .ava img{width:100%;height:100%;object-fit:cover}
+.npc h4{margin:0;font:700 20px var(--serif)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:3px 10px;font-size:14px;margin-top:6px}
+.kv>div:nth-child(odd){color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.grid3{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start;margin-bottom:14px}
+@media(max-width:1150px){.grid2{grid-template-columns:1fr}}
+.ctab td input{width:90px;text-align:right}
+.empty{padding:40px 10px;text-align:center;color:var(--mute);font:italic 17px var(--serif)}
+footer{padding:14px 22px 26px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+footer .by{display:flex;align-items:center;gap:8px;font-weight:600}
+footer .by a{color:var(--ink);text-decoration:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:#2b2118;color:#fff;padding:10px 16px;border-radius:9px;transition:.25s;z-index:99;max-width:90vw;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.trap{margin-top:6px}
+.trap b{color:var(--warn)}
+.sellres{margin-top:10px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;font-weight:600}
+@media print{header,nav,footer,.noprint,.cols>.card:first-child{display:none!important}.cols{grid-template-columns:1fr}.panel{border:0;box-shadow:none}}
+</style>
+</head>
+<body class="dark">
+<header>
+ <div class="logo">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="24" width="56" height="34" rx="5" fill="#7b3f1d"/><path d="M4 33h56" stroke="#e0b44c" stroke-width="4"/><path d="M8 24q24-22 48 0" fill="#a0522d" stroke="#5a2c12" stroke-width="2"/><path d="M20 10l-3 6m27-6 3 6" stroke="#e0b44c" stroke-width="2"/><circle cx="16" cy="18" r="4" fill="#e0b44c"/><circle cx="48" cy="16" r="3" fill="#e0b44c"/><circle cx="32" cy="12" r="5" fill="#f2d16b"/><rect x="27" y="29" width="10" height="13" rx="2" fill="#e0b44c" stroke="#5a2c12" stroke-width="1.5"/><circle cx="32" cy="35" r="2" fill="#5a2c12"/><path d="M4 50h56" stroke="#5a2c12" stroke-width="2"/></svg>
+  <div><h1>Beute- &amp; Händler-Generator</h1><small>Truheninhalt · Händlerangebot · Münzumrechner</small></div>
+ </div>
+ <div class="hright">
+  <div class="seg" id="sysSeg"><button data-act="sys" data-v="dsa">DSA</button><button data-act="sys" data-v="dnd">D&amp;D</button></div>
+  <label class="muted" style="font-size:13px">Regeln <select id="regeln"></select></label>
+  <button class="btn ghost small" data-act="dark" title="Hell/Dunkel">🌓</button>
+  <button class="btn ghost small" data-act="speichern" title="Alles als .beute.json speichern">💾 Speichern</button>
+  <button class="btn ghost small" data-act="laden" title="Speicherstand (.beute.json) oder Heldendatei (.held.json) laden">📂 Laden</button>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+ </div>
+</header>
+<nav class="tabs" id="tabs">
+ <button data-act="tab" data-v="beute">💰 Beute</button>
+ <button data-act="tab" data-v="haendler">🏪 Händler</button>
+ <button data-act="tab" data-v="muenzen">🪙 Münzen</button>
+</nav>
+<main><div class="panel" id="panel"></div></main>
+<footer>
+ <span class="by">made by <a href="https://8bithorizon.de" target="_blank" rel="noopener">8bithorizon.de</a></span>
+ <span>Inoffizielles Fanprojekt. Das Schwarze Auge ist eine Marke von Ulisses Spiele, Dungeons &amp; Dragons eine Marke von Wizards of the Coast. Preise und Wechselkurse sind vereinfachte Richtwerte.</span>
+ <span>Version 1.0 · 15.12.2026</span>
+</footer>
+<div id="toast"></div>
+<script>
+/* ===== Daten: Beute- & Händler-Generator ===== */
+// Gegenstand: [Name, Kategorie, Preis (DSA: Silbertaler, D&D: Goldmünzen), Gewicht (DSA: Unzen, D&D: kg), Mindest-Ortsgröße 0–4, Häufigkeit 1–5, Tags]
+const KAT = {
+  waffe:'Waffe', ruestung:'Rüstung', ausruestung:'Ausrüstung', proviant:'Proviant', kleidung:'Kleidung',
+  werkzeug:'Werkzeug', alchemie:'Alchimie', kraut:'Kräuter', buch:'Buch & Karte', schmuck:'Schmuck',
+  edelstein:'Edelstein', kunst:'Kunstgegenstand', handel:'Handelsware', kurios:'Kuriosität',
+  dokument:'Schriftstück', tier:'Tier & Fuhrwerk', magie:'Magisch'
+};
+const KAT_ICON = {waffe:'⚔',ruestung:'🛡',ausruestung:'🎒',proviant:'🍞',kleidung:'🧥',werkzeug:'🔨',alchemie:'⚗',kraut:'🌿',buch:'📜',schmuck:'💍',edelstein:'💎',kunst:'🏺',handel:'📦',kurios:'🦴',dokument:'✉',tier:'🐴',magie:'✨'};
+
+const ITEMS = {
+dsa: [
+ // Waffen
+ ['Dolch','waffe',20,20,0,5],['Jagdmesser','waffe',8,15,0,5],['Kurzschwert','waffe',60,40,1,4],['Säbel','waffe',90,60,1,3],
+ ['Schwert','waffe',180,80,1,3],['Anderthalbhänder','waffe',300,100,2,2],['Rapier','waffe',180,50,2,2,'horas'],
+ ['Streitkolben','waffe',70,90,1,3],['Morgenstern','waffe',90,110,1,2],['Skraja (Wurfbeil)','waffe',60,60,0,3,'nord'],
+ ['Orknase','waffe',75,100,1,2],['Barbarenstreitaxt','waffe',160,150,2,2,'nord'],['Speer','waffe',25,70,0,4],
+ ['Kampfstab','waffe',5,80,0,4],['Hellebarde','waffe',150,160,2,2],['Kurzbogen','waffe',50,40,0,3,'wald'],
+ ['Langbogen','waffe',200,60,2,2,'wald'],['Leichte Armbrust','waffe',250,120,2,2],['Pfeile (10 Stück)','waffe',4,10,0,5],
+ ['Bolzen (10 Stück)','waffe',6,15,1,4],['Schleuder','waffe',2,5,0,4],['Khunchomer','waffe',150,70,2,2,'tula'],
+ ['Wurfmesser','waffe',15,10,1,3],['Ogerfänger','waffe',250,120,3,1,'zwerg'],['Zwergenschlägel','waffe',120,110,2,2,'zwerg'],
+ // Rüstungen
+ ['Gambeson','ruestung',40,240,0,3],['Lederharnisch','ruestung',80,160,1,3],['Lederhelm','ruestung',15,30,0,4],
+ ['Topfhelm','ruestung',40,60,1,3],['Kettenhemd','ruestung',800,260,2,2],['Kettenmantel','ruestung',1200,400,3,1],
+ ['Schuppenpanzer','ruestung',1000,480,3,1],['Brustplatte','ruestung',900,280,3,1],['Gestechrüstung','ruestung',3500,1200,4,1],
+ ['Holzschild','ruestung',20,120,0,4],['Großschild','ruestung',50,200,1,2],['Thorwaler Rundschild','ruestung',30,140,0,3,'nord'],
+ ['Kettenhaube','ruestung',120,60,2,2],['Lederarmschienen','ruestung',20,20,0,3],
+ // Ausrüstung
+ ['Rucksack','ausruestung',3,30,0,5],['Seil (10 Schritt)','ausruestung',4,60,0,5],['Fackel','ausruestung',0.2,20,0,5],
+ ['Öllampe','ausruestung',3,20,0,4],['Laterne','ausruestung',8,40,0,4],['Lampenöl (Schank)','ausruestung',0.5,20,0,4],
+ ['Zunderkästchen','ausruestung',3,5,0,5],['Wolldecke','ausruestung',5,60,0,5],['Fellschlafsack','ausruestung',10,100,0,3,'nord'],
+ ['Zelt (zwei Personen)','ausruestung',40,320,1,2],['Wasserschlauch','ausruestung',2,10,0,5],['Kletterhaken (5 Stück)','ausruestung',3,25,1,3],
+ ['Wurfhaken','ausruestung',8,40,1,2],['Kreide','ausruestung',0.1,1,0,4],['Kochgeschirr','ausruestung',6,60,0,4],
+ ['Angelzeug','ausruestung',3,10,0,4],['Spiegel (klein)','ausruestung',20,5,2,2],['Fernrohr','ausruestung',1500,40,4,1],
+ ['Sanduhr','ausruestung',30,20,3,1],['Brecheisen','ausruestung',6,80,0,3],['Kerzen (5 Stück)','ausruestung',0.5,10,0,5],
+ ['Feldflasche','ausruestung',3,15,0,4],['Vorhängeschloss','ausruestung',15,15,1,3],['Dietrichset','ausruestung',30,5,2,1],
+ ['Schneeschuhe','ausruestung',6,60,0,2,'nord'],['Hängematte','ausruestung',4,40,0,2,'sued'],
+ // Proviant
+ ['Wegzehrung (1 Tag)','proviant',1,40,0,5],['Brotlaib','proviant',0.1,30,0,5],['Trockenfleisch (1 Stein)','proviant',4,40,0,4],
+ ['Käselaib','proviant',3,60,0,4],['Hartwurst','proviant',1,15,0,4],['Wein (Flasche)','proviant',3,40,0,4,'horas'],
+ ['Premer Feuer (Flasche)','proviant',4,40,0,3,'nord'],['Honigtopf','proviant',2,30,0,3],['Bier (Fässchen)','proviant',8,600,0,3],
+ ['Rauchfisch','proviant',0.5,10,0,4,'nord'],['Datteln (Beutel)','proviant',1,15,0,3,'tula'],['Rum (Flasche)','proviant',5,40,1,3,'sued'],
+ // Kleidung
+ ['Wollmantel','kleidung',15,80,0,4],['Stiefel','kleidung',12,40,0,4],['Reisekleidung','kleidung',20,80,0,4],
+ ['Feines Gewand','kleidung',150,60,2,2,'horas'],['Pelzumhang','kleidung',60,100,0,3,'nord'],['Handschuhe','kleidung',3,5,0,4],
+ ['Filzhut','kleidung',4,10,0,4],['Ledergürtel','kleidung',2,10,0,5],['Seidenschal','kleidung',30,2,2,2,'tula'],
+ ['Kapuzenumhang','kleidung',10,60,0,4],['Brokatwams','kleidung',220,50,3,1,'horas'],
+ // Werkzeug
+ ['Hammer','werkzeug',3,30,0,4],['Säge','werkzeug',6,40,0,3],['Schmiedewerkzeug','werkzeug',50,400,1,2,'zwerg'],
+ ['Verbandszeug','werkzeug',10,20,0,4],['Alchimistenbesteck','werkzeug',200,200,3,1],['Nähzeug','werkzeug',0.5,2,0,5],
+ ['Beinerne Würfel','werkzeug',1,1,0,5],['Schreibzeug','werkzeug',5,10,1,3],['Schaufel','werkzeug',4,80,0,4],
+ ['Spitzhacke','werkzeug',6,100,0,3,'zwerg'],['Laute','werkzeug',60,60,2,2,'horas'],['Hirtenflöte','werkzeug',2,5,0,4],
+ ['Kartenspiel','werkzeug',1,2,0,4],['Waage mit Gewichten','werkzeug',25,60,2,2],
+ // Alchimie
+ ['Heiltrank','alchemie',120,5,2,3],['Astraltrank','alchemie',200,5,3,2],['Antidot','alchemie',80,5,2,2],
+ ['Schlaftrunk','alchemie',40,5,2,2],['Hylailer Feuer','alchemie',150,10,3,1],['Wundsalbe','alchemie',25,5,1,3],
+ ['Bannstaub (Säckchen)','alchemie',60,5,3,1],['Liebestrunk','alchemie',100,5,3,1],['Unsichtbarkeitselixier','alchemie',600,5,4,1],
+ ['Waffenbalsam','alchemie',50,5,2,2],['Riechsalz','alchemie',10,2,1,3],
+ // Kräuter
+ ['Wirselkraut','kraut',15,1,0,3],['Einbeeren (Beutel)','kraut',3,2,0,4],['Vierblättrige Einbeere','kraut',50,1,2,1],
+ ['Donf','kraut',10,1,1,2],['Belmart','kraut',8,1,0,3],['Thonnys','kraut',20,1,2,2],['Tarnele','kraut',12,1,1,2],
+ ['Gulmond','kraut',20,1,2,2],['Rauschkraut (Bündel)','kraut',5,2,1,2,'sued'],['Rote Pfeilblüte','kraut',35,1,3,1,'tula'],
+ // Bücher & Karten
+ ['Almanach','buch',30,40,2,2],['Hesinde-Brevier','buch',40,40,2,2],['Landkarte der Region','buch',50,5,2,2],
+ ['Foliant über Magiekunde','buch',500,120,3,1],['Ritterroman','buch',20,30,2,2,'horas'],['Gebetbuch','buch',15,20,1,3],
+ ['Kräuterbuch mit Zeichnungen','buch',80,60,2,1],['Seekarte','buch',90,5,2,1,'sued'],['Leeres Notizbuch','buch',10,20,1,3],
+ // Schmuck
+ ['Kupferarmreif','schmuck',3,5,0,4],['Silberring','schmuck',30,1,0,4],['Goldring','schmuck',120,1,1,3],['Goldkette','schmuck',300,3,2,2],
+ ['Silberamulett','schmuck',50,2,0,3],['Brosche mit Granat','schmuck',200,2,2,2],['Siegelring','schmuck',250,1,2,1],
+ ['Diadem','schmuck',2000,5,4,1],['Perlenkette','schmuck',800,3,3,1,'sued'],['Silberne Fibel','schmuck',40,2,1,3],
+ ['Ohrringe aus Gold','schmuck',150,1,2,2],['Halsreif aus Bronze','schmuck',20,10,0,3,'nord'],
+ // Edelsteine
+ ['Achat','edelstein',20,0.1,1,4],['Bernstein','edelstein',30,0.1,1,4,'nord'],['Granat','edelstein',60,0.1,2,3],
+ ['Amethyst','edelstein',80,0.1,2,3],['Topas','edelstein',100,0.1,2,3],['Perle','edelstein',50,0.1,2,3,'sued'],
+ ['Aquamarin','edelstein',150,0.1,3,2],['Saphir','edelstein',400,0.1,3,1],['Rubin','edelstein',600,0.1,3,1],
+ ['Smaragd','edelstein',600,0.1,3,1,'sued'],['Diamant','edelstein',1500,0.1,4,1,'zwerg'],['Mondstein','edelstein',90,0.1,2,2],
+ // Kunst
+ ['Holzschnitzerei','kunst',10,20,0,4,'wald'],['Rahja-Statuette aus Bronze','kunst',150,60,2,2],['Ölgemälde','kunst',400,100,3,1,'horas'],
+ ['Wandteppich','kunst',600,400,3,1],['Silberkelch','kunst',250,20,2,2],['Goldener Pokal','kunst',1200,40,3,1],
+ ['Bemalter Fächer','kunst',80,5,2,2,'horas'],['Elfische Flöte','kunst',300,5,3,1,'wald'],['Elfenbeinkamm','kunst',60,3,2,2,'sued'],
+ ['Zwergische Spieluhr','kunst',500,20,3,1,'zwerg'],['Bernsteinfigur','kunst',120,10,2,2,'nord'],['Tulamidische Wasserpfeife','kunst',90,60,2,2,'tula'],
+ // Handelswaren
+ ['Ballen Wolltuch','handel',30,400,0,3],['Ballen Seide','handel',400,200,3,1,'tula'],['Sack Pfeffer','handel',200,400,3,1,'sued'],
+ ['Sack Salz','handel',20,800,0,3],['Pelzbündel','handel',150,400,0,2,'nord'],['Fass Wein','handel',80,2000,1,2,'horas'],
+ ['Kupferbarren','handel',20,80,1,3,'zwerg'],['Silberbarren','handel',300,40,3,1,'zwerg'],['Weihrauch (Kästchen)','handel',120,20,2,2,'tula'],
+ ['Tabak (Ballen)','handel',40,200,1,2,'sued'],['Zimtrinde (Beutel)','handel',60,20,2,2,'tula'],['Walrat (Krug)','handel',70,80,2,1,'nord'],
+ // Kuriositäten
+ ['Orkzahnkette','kurios',2,5,0,4],['Versteinertes Ei','kurios',30,60,1,2],['Schrumpfkopf','kurios',15,20,1,2,'sued'],
+ ['Hasenpfote (Glücksbringer)','kurios',0.5,1,0,5],['Drachenschuppe','kurios',200,10,3,1],['Ausgestopfte Eule','kurios',8,60,1,2],
+ ['Glasauge','kurios',5,1,1,2],['Flasche mit Flaschenschiff','kurios',12,30,2,2],['Kristall, der leise summt','kurios',40,5,2,1],
+ ['Gezinkte Würfel','kurios',3,1,0,3],['Rostiger Schlüssel ohne Schloss','kurios',0.1,2,0,4],['Totenkopf eines Ogers','kurios',25,300,1,1],
+ // Schriftstücke
+ ['Schatzkarte (Fragment)','dokument',0,1,0,2],['Schuldschein','dokument',0,1,0,3],['Brief mit gebrochenem Siegel','dokument',0,1,0,3],
+ ['Steckbrief','dokument',0,1,0,3],['Wechselbrief der Nordlandbank','dokument',250,1,2,1],['Besitzurkunde','dokument',0,1,1,2],
+ ['Tagebuch','dokument',0,20,0,2],['Kontobuch','dokument',0,30,1,2],
+ // Tiere & Fuhrwerk
+ ['Esel','tier',150,0,0,3],['Maultier','tier',300,0,0,3],['Reitpferd','tier',800,0,1,2],['Streitross','tier',3000,0,3,1],
+ ['Zugpferd','tier',600,0,0,2],['Reitsattel','tier',60,400,0,3],['Packsattel','tier',30,300,0,3],['Satteltaschen','tier',8,60,0,4],
+ ['Karren','tier',100,0,0,3],['Planwagen','tier',400,0,1,2],['Wachhund','tier',30,0,0,3],['Shadif (edles Pferd)','tier',4000,0,3,1,'tula'],
+ // Magisch
+ ['Zauberkerze (brennt ohne Docht)','magie',300,5,3,2],['Ring mit Licht-Matrix (3 Ladungen)','magie',1500,1,4,1],
+ ['Schutzamulett gegen Geister (1 Ladung)','magie',800,2,3,1],['Kristallkugel (Wirkung unbekannt)','magie',2500,40,4,1],
+ ['Laterne, die nur ihrem Träger leuchtet','magie',1200,40,4,1],['Wasserflasche, die sich nachts füllt','magie',900,15,3,1],
+ ['Zauberstab-Rohling aus Ebenholz','magie',400,10,3,1],['Silberring mit Glyphe (Wirkung unbekannt)','magie',600,1,3,1],
+ ['Kraftstein (speichert Astralenergie)','magie',1800,5,4,1],['Verzauberter Dolch (bleibt stets scharf)','magie',1000,20,3,1]
+],
+dnd: [
+ ['Dolch','waffe',2,0.5,0,5],['Kurzschwert','waffe',10,1,0,4],['Langschwert','waffe',15,1.5,1,3],['Zweihandschwert','waffe',50,3,1,2],
+ ['Rapier','waffe',25,1,2,2,'sued'],['Krummsäbel','waffe',25,1.5,1,2,'tula'],['Streitaxt','waffe',10,2,0,3,'nord'],
+ ['Zweihandaxt','waffe',30,3.5,1,2,'nord'],['Handaxt','waffe',5,1,0,4],['Streitkolben','waffe',5,2,0,4],['Kriegshammer','waffe',15,1,1,3],
+ ['Morgenstern','waffe',15,2,1,3],['Speer','waffe',1,1.5,0,5],['Kampfstab','waffe',0.2,2,0,5],['Hellebarde','waffe',20,3,1,2,'ritter'],
+ ['Lanze','waffe',10,3,2,1,'ritter'],['Kurzbogen','waffe',25,1,0,3,'wald'],['Langbogen','waffe',50,1,1,2,'wald'],
+ ['Leichte Armbrust','waffe',25,2.5,1,3],['Schwere Armbrust','waffe',50,9,2,2],['Handarmbrust','waffe',75,1.5,3,1],
+ ['Pfeile (20)','waffe',1,0.5,0,5],['Armbrustbolzen (20)','waffe',1,0.75,0,4],['Schleuder','waffe',0.1,0,0,4],['Wurfspeer','waffe',0.5,1,0,4],
+ ['Dreizack','waffe',5,2,1,2,'sued'],['Peitsche','waffe',2,1.5,1,2],
+ ['Gepolsterte Rüstung','ruestung',5,4,0,4],['Lederrüstung','ruestung',10,5,0,4],['Beschlagene Lederrüstung','ruestung',45,6.5,1,3],
+ ['Fellrüstung','ruestung',10,6,0,3,'nord'],['Kettenhemd','ruestung',50,10,1,3],['Schuppenpanzer','ruestung',50,22.5,1,2],
+ ['Brustplatte','ruestung',400,10,3,1,'ritter'],['Halbplatte','ruestung',750,20,3,1,'ritter'],['Ringpanzer','ruestung',30,20,0,3],
+ ['Kettenpanzer','ruestung',75,27.5,2,2],['Schienenpanzer','ruestung',200,30,3,1],['Ritterrüstung','ruestung',1500,32.5,4,1,'ritter'],
+ ['Schild','ruestung',10,3,0,4],['Helm','ruestung',5,1.5,0,3],
+ ['Rucksack','ausruestung',2,2.5,0,5],['Schlafsack','ausruestung',1,3.5,0,5],['Hanfseil (15 m)','ausruestung',1,5,0,5],
+ ['Seidenseil (15 m)','ausruestung',10,2.5,2,2],['Fackel','ausruestung',0.01,0.5,0,5],['Kapuzenlaterne','ausruestung',5,1,0,4],
+ ['Öl (Flasche)','ausruestung',0.1,0.5,0,4],['Zunderkästchen','ausruestung',0.5,0.5,0,5],['Wasserschlauch','ausruestung',0.2,2.5,0,5],
+ ['Kletterhaken (10)','ausruestung',0.5,1.25,0,3],['Enterhaken','ausruestung',2,2,1,3],['Brechstange','ausruestung',2,2.5,0,4],
+ ['Kerze','ausruestung',0.01,0,0,5],['Kreide','ausruestung',0.01,0,0,4],['Stahlspiegel','ausruestung',5,0.25,1,3],
+ ['Fernrohr','ausruestung',1000,0.5,4,1],['Lupe','ausruestung',100,0,3,1],['Zelt (zwei Personen)','ausruestung',2,10,0,4],
+ ['Kletterausrüstung','ausruestung',25,6,1,2],['Jagdfalle','ausruestung',5,12.5,0,3],['Decke','ausruestung',0.5,1.5,0,5],
+ ['Essgeschirr','ausruestung',0.2,0.5,0,5],['Sanduhr','ausruestung',25,0.5,2,2],['Schloss','ausruestung',10,0.5,1,3],
+ ['Handschellen','ausruestung',2,3,1,2],['Krähenfüße (Beutel mit 20)','ausruestung',1,1,1,3],['Kugellager (Beutel mit 1.000)','ausruestung',1,1,1,2],
+ ['Signalpfeife','ausruestung',0.05,0,0,4],
+ ['Rationen (1 Tag)','proviant',0.5,1,0,5],['Brotlaib','proviant',0.02,0.5,0,5],['Käse (Stück)','proviant',0.1,0.5,0,4],
+ ['Räucherfleisch','proviant',0.3,0.5,0,4],['Wein (Krug)','proviant',0.2,2,0,4],['Edler Wein (Flasche)','proviant',10,1,2,2,'sued'],
+ ['Fass Ale','proviant',4,30,0,3],['Zwergischer Feuerbrand (Flasche)','proviant',3,1,1,2,'nord'],['Datteln (Beutel)','proviant',0.2,0.5,0,3,'tula'],
+ ['Gewöhnliche Kleidung','kleidung',0.5,1.5,0,5],['Reisekleidung','kleidung',2,2,0,4],['Feine Kleidung','kleidung',15,3,2,2],
+ ['Kostüm','kleidung',5,2,1,2],['Robe','kleidung',1,2,0,4],['Pelzmantel','kleidung',8,3,0,3,'nord'],['Stiefel','kleidung',1,1,0,4],
+ ['Seidengewand','kleidung',40,1,3,1,'tula'],['Wappenrock','kleidung',3,1,1,3,'ritter'],
+ ['Diebeswerkzeug','werkzeug',25,0.5,2,2],['Heilerausrüstung','werkzeug',5,1.5,0,4],['Kräuterkundeausrüstung','werkzeug',5,1.5,0,3],
+ ['Schmiedewerkzeug','werkzeug',20,4,1,2],['Alchemistenbedarf','werkzeug',50,4,2,2],['Giftmischerausrüstung','werkzeug',50,1,3,1],
+ ['Navigatorwerkzeug','werkzeug',25,1,2,2,'sued'],['Kalligrafiebedarf','werkzeug',10,2.5,1,2],['Spielkarten','werkzeug',0.5,0,0,4],
+ ['Würfelset','werkzeug',0.1,0,0,5],['Laute','werkzeug',35,1,1,2],['Flöte','werkzeug',2,0.5,0,3],['Verkleidungsausrüstung','werkzeug',25,1.5,2,2],
+ ['Fälscherausrüstung','werkzeug',15,2.5,3,1],['Schaufel','werkzeug',2,2.5,0,4],['Spitzhacke','werkzeug',2,5,0,3],
+ ['Heiltrank','alchemie',50,0.25,1,3],['Gegengift (Phiole)','alchemie',50,0,2,2],['Alchemistenfeuer (Flasche)','alchemie',50,0.5,2,2],
+ ['Säure (Phiole)','alchemie',25,0.5,2,2],['Weihwasser (Flasche)','alchemie',25,0.5,1,3],['Einfaches Gift (Phiole)','alchemie',100,0,3,1],
+ ['Duftöl (Phiole)','alchemie',2,0,1,3,'tula'],['Schlafpulver (Prise)','alchemie',30,0,3,1],
+ ['Heilkräuterbündel','kraut',1,0.1,0,4],['Pfeifenkraut (Beutel)','kraut',0.5,0.1,0,4],['Mondwurz','kraut',20,0,2,1],
+ ['Feuerblüten-Pollen','kraut',5,0,2,2],['Silberblatt','kraut',10,0,2,2,'wald'],['Wüstenrose','kraut',15,0,2,1,'tula'],
+ ['Buch (leer)','buch',25,2.5,1,2],['Gebetbuch','buch',25,2,1,2],['Regionalkarte','buch',10,0,1,3],['Zauberbuch (leer)','buch',50,1.5,2,1],
+ ['Gelehrtenwerk','buch',50,2.5,2,2],['Abenteuerchronik','buch',5,1,1,2],['Bestiarium','buch',75,2.5,3,1],['Seekarte','buch',25,0,2,1,'sued'],
+ ['Kupferring','schmuck',0.5,0,0,4],['Silberring','schmuck',10,0,0,4],['Goldring','schmuck',25,0,1,3],['Silberkette','schmuck',25,0,1,3],
+ ['Siegelring aus Gold','schmuck',100,0,2,2],['Goldarmreif','schmuck',250,0.25,2,2],['Kette mit Edelsteinen','schmuck',750,0.25,3,1],
+ ['Juwelenbesetzte Goldkrone','schmuck',7500,1,4,1],['Perlenohrringe','schmuck',100,0,2,2,'sued'],['Brosche aus Silber','schmuck',25,0,1,3],
+ ['Achat','edelstein',10,0,1,4],['Azurit','edelstein',10,0,1,4],['Türkis','edelstein',10,0,1,4],['Obsidian','edelstein',10,0,0,4],
+ ['Blutstein','edelstein',50,0,1,3],['Karneol','edelstein',50,0,1,3],['Mondstein','edelstein',50,0,1,3],['Onyx','edelstein',50,0,1,3],
+ ['Bernstein','edelstein',100,0,2,3,'nord'],['Amethyst','edelstein',100,0,2,3],['Granat','edelstein',100,0,2,3],['Jade','edelstein',100,0,2,3,'tula'],
+ ['Perle','edelstein',100,0,2,3,'sued'],['Aquamarin','edelstein',500,0,3,2],['Schwarze Perle','edelstein',500,0,3,2,'sued'],['Topas','edelstein',500,0,3,2],
+ ['Feueropal','edelstein',1000,0,3,1],['Saphir','edelstein',1000,0,3,1],['Smaragd','edelstein',1000,0,3,1],
+ ['Diamant','edelstein',5000,0,4,1],['Rubin','edelstein',5000,0,4,1],['Schwarzer Saphir','edelstein',5000,0,4,1],
+ ['Silberner Krug','kunst',25,1,1,3],['Knochenstatuette','kunst',25,0.5,1,3],['Kleiner Wandteppich','kunst',25,2,1,3],
+ ['Silberkelch mit Mondsteinen','kunst',250,0.5,2,2],['Porträt eines Adligen','kunst',250,2,2,2,'ritter'],['Vergoldeter Prunkdolch','kunst',250,0.5,2,2],
+ ['Elfenbeinstatuette','kunst',250,1,2,2,'sued'],['Goldener Vogel mit Rubinaugen','kunst',750,0.5,3,1],['Seidenbrokat-Wandbehang','kunst',750,5,3,1,'tula'],
+ ['Goldene Spieluhr','kunst',2500,1,4,1],['Juwelenbesetzter Prunkkamm','kunst',2500,0.25,4,1],['Gemmenbesetzte Götterstatue','kunst',7500,10,4,1],
+ ['Seide (5 m)','handel',50,1,2,2,'tula'],['Leinen (5 m)','handel',2.5,1.5,0,4],['Pfeffer (500 g)','handel',2,0.5,1,3,'sued'],
+ ['Safran (500 g)','handel',15,0.5,2,2,'tula'],['Salz (5 kg)','handel',0.5,5,0,4],['Zimt (500 g)','handel',2,0.5,1,3,'tula'],
+ ['Silberbarren (500 g)','handel',5,0.5,1,3],['Goldbarren (500 g)','handel',50,0.5,3,1],['Pelzbündel','handel',20,10,0,3,'nord'],
+ ['Fass Wein','handel',20,60,1,2,'sued'],['Eisenbarren (5 kg)','handel',1,5,0,4],['Tabakballen','handel',10,10,1,2,'sued'],
+ ['Orkzahnkette','kurios',0.2,0,0,4],['Seltsames Ei','kurios',10,1,1,2],['Schrumpfkopf','kurios',5,0.5,1,2],['Ausgestopfte Eule','kurios',3,1.5,1,2],
+ ['Glasauge','kurios',1,0,1,2],['Flasche mit Flaschenschiff','kurios',5,1,2,2],['Kristall, der leise summt','kurios',25,0,2,1],
+ ['Gezinkte Würfel','kurios',1,0,0,3],['Rostiger Schlüssel ohne Schloss','kurios',0.01,0,0,4],['Drachenschuppe','kurios',100,0.5,3,1],
+ ['Hasenpfote (Glücksbringer)','kurios',0.05,0,0,5],['Totenschädel mit Runen','kurios',8,1,1,2],
+ ['Schatzkarte (Fragment)','dokument',0,0,0,2],['Schuldschein','dokument',0,0,0,3],['Brief mit gebrochenem Siegel','dokument',0,0,0,3],
+ ['Steckbrief','dokument',0,0,0,3],['Wechsel eines Handelshauses','dokument',100,0,2,1],['Besitzurkunde','dokument',0,0,1,2],
+ ['Tagebuch','dokument',0,1,0,2],['Kontobuch','dokument',0,1,1,2],
+ ['Esel','tier',8,0,0,4],['Maultier','tier',8,0,0,4],['Pony','tier',30,0,0,3],['Reitpferd','tier',75,0,0,3],['Zugpferd','tier',50,0,0,3],
+ ['Kriegspferd','tier',400,0,3,1,'ritter'],['Mastiff','tier',25,0,0,3],['Reitsattel','tier',10,12.5,0,4],['Packsattel','tier',5,7.5,0,4],
+ ['Satteltaschen','tier',4,4,0,4],['Karren','tier',15,100,0,4],['Wagen','tier',35,200,0,3],['Kamel','tier',50,0,1,2,'tula'],
+ // magisch: [Name, 'magie', Preis, Gewicht, Mindestgröße, Häufigkeit, Tags, Seltenheit]
+ ['Trank des Kletterns','magie',100,0.25,2,3,'',0],['Zauberschriftrolle (Zaubertrick)','magie',100,0,2,3,'',0],['Zauberschriftrolle (Grad 1)','magie',100,0,2,3,'',0],
+ ['Kerze, die nie herunterbrennt','magie',100,0,2,2,'',0],['Becher, der sich mit Wasser füllt','magie',100,0.5,2,2,'',0],
+ ['Großer Heiltrank','magie',400,0.25,3,3,'',1],['Waffe +1','magie',400,1.5,3,2,'',1],['Schild +1','magie',400,3,3,2,'',1],
+ ['Mantel des Schutzes','magie',400,0.5,3,2,'',1],['Nimmervoller Beutel','magie',400,7.5,3,2,'',1],['Stiefel der Elfen','magie',400,1,3,2,'wald',1],
+ ['Umhang der Elfen','magie',400,0.5,3,2,'wald',1],['Zauberschriftrolle (Grad 2–3)','magie',400,0,3,2,'',1],['Brille der Nacht','magie',400,0,3,1,'',1],
+ ['Seil des Kletterns','magie',400,1.5,3,1,'',1],['Zauberstab der magischen Geschosse','magie',400,0.5,3,1,'',1],['Trank des Widerstands','magie',400,0.25,3,2,'',1],
+ ['Waffe +2','magie',4000,1.5,4,1,'',2],['Rüstung +1','magie',4000,10,4,1,'',2],['Ring des Schutzes','magie',4000,0,4,1,'',2],
+ ['Trank der Riesenstärke','magie',4000,0.25,4,1,'',2],['Überragender Heiltrank','magie',4000,0.25,4,1,'',2],['Halskette der Feuerbälle','magie',4000,0.25,4,1,'',2],
+ ['Flammenzungen-Schwert','magie',4000,1.5,4,1,'',2],['Zauberschriftrolle (Grad 4–5)','magie',4000,0,4,1,'',2],
+ ['Waffe +3','magie',40000,1.5,5,1,'',3],['Rüstung +2','magie',40000,10,5,1,'',3],['Höchster Heiltrank','magie',40000,0.25,5,1,'',3],
+ ['Zauberschriftrolle (Grad 6–8)','magie',40000,0,5,1,'',3],['Ring der Regeneration','magie',40000,0,5,1,'',3],
+ ['Rüstung +3','magie',200000,10,5,1,'',4],['Heiliger Rächer','magie',200000,1.5,5,1,'',4],['Zauberschriftrolle (Grad 9)','magie',200000,0,5,1,'',4],
+ ['Ring der drei Wünsche','magie',200000,0,5,1,'',4]
+]};
+const SELTENHEIT = ['gewöhnlich','ungewöhnlich','selten','sehr selten','legendär'];
+
+// Münzen: Wert in Grundeinheit (DSA: Silbertaler, D&D: Goldmünzen), Gewicht je Münze (DSA: Unzen, D&D: kg)
+const MUENZEN_STD = {
+ dsa: [
+  {id:'D',name:'Dukat',grp:'Mittelreich',w:10,g:0.4},{id:'S',name:'Silbertaler',grp:'Mittelreich',w:1,g:0.4},
+  {id:'H',name:'Heller',grp:'Mittelreich',w:0.1,g:0.4},{id:'K',name:'Kreuzer',grp:'Mittelreich',w:0.01,g:0.2},
+  {id:'HD',name:'Horasdor',grp:'Horasreich',w:200,g:0.6},
+  {id:'BB',name:'Batzen',grp:'Bornland',w:10,g:0.4},{id:'BG',name:'Groschen',grp:'Bornland',w:1,g:0.4},{id:'BD',name:'Deut',grp:'Bornland',w:0.1,g:0.4},
+  {id:'MW',name:'Marawedi',grp:'Kalifat & Tulamiden',w:20,g:0.4},{id:'ZE',name:'Zechine',grp:'Kalifat & Tulamiden',w:2,g:0.4},{id:'MU',name:'Muwlat',grp:'Kalifat & Tulamiden',w:0.05,g:0.2},
+  {id:'DU',name:'Dublone',grp:"Al'Anfa",w:20,g:0.4},{id:'OR',name:'Oreal',grp:"Al'Anfa",w:1,g:0.4},{id:'KO',name:'Kleiner Oreal',grp:"Al'Anfa",w:0.5,g:0.3},{id:'DI',name:'Dirham',grp:"Al'Anfa",w:0.1,g:0.4},
+  {id:'AD',name:'Dinar',grp:'Aranien',w:20,g:0.4},{id:'AS',name:'Schekel',grp:'Aranien',w:1,g:0.4}
+ ],
+ dnd: [
+  {id:'PM',name:'Platinmünze',grp:'Münzen',w:10,g:0.01},{id:'GM',name:'Goldmünze',grp:'Münzen',w:1,g:0.01},
+  {id:'EM',name:'Elektrummünze',grp:'Münzen',w:0.5,g:0.01},{id:'SM',name:'Silbermünze',grp:'Münzen',w:0.1,g:0.01},
+  {id:'KM',name:'Kupfermünze',grp:'Münzen',w:0.01,g:0.01}
+ ]
+};
+// Münzsorten je Region (für Beute), höchste zuerst
+const REGION_MUENZEN = {
+ mittelreich:['D','S','H','K'], horas:['HD','D','S','H'], bornland:['BB','BG','BD'], kalifat:['MW','ZE','MU'], alanfa:['DU','OR','KO','DI']
+};
+
+const REGIONEN = {
+ dsa: [
+  {id:'mittelreich',name:'Mittelreich',mod:{},tag:'',muenz:'mittelreich',kultur:'mittelreich'},
+  {id:'horas',name:'Horasreich',mod:{kleidung:.9,kunst:.85,buch:.85,schmuck:.9,proviant:1.1,_:1.05},tag:'horas',muenz:'horas',kultur:'horas'},
+  {id:'thorwal',name:'Thorwal & Nordland',mod:{waffe:.9,ruestung:1.1,kunst:1.3,buch:1.5,alchemie:1.2,kleidung:1.1,handel:.9,proviant:.9},tag:'nord',muenz:'mittelreich',kultur:'thorwal'},
+  {id:'nordmarken',name:'Nordmarken & Kosch (Zwerge)',mod:{waffe:.85,ruestung:.85,werkzeug:.85,schmuck:.9,edelstein:.85},tag:'zwerg',muenz:'mittelreich',kultur:'mittelreich',zwerge:.35},
+  {id:'bornland',name:'Bornland',mod:{handel:.9,kleidung:.95,buch:1.3,kunst:1.15,alchemie:1.1},tag:'nord',muenz:'bornland',kultur:'bornland'},
+  {id:'tulamiden',name:'Tulamidenlande',mod:{handel:.8,alchemie:.9,kraut:.9,kunst:.9,schmuck:.9,ruestung:1.15},tag:'tula',muenz:'kalifat',kultur:'tulamiden'},
+  {id:'alanfa',name:"Al'Anfa & der Süden",mod:{schmuck:.85,edelstein:.85,kunst:.9,handel:.85,waffe:1.1,proviant:1.1,_:1.1},tag:'sued',muenz:'alanfa',kultur:'alanfa'},
+  {id:'andergast',name:'Nostria & Andergast',mod:{buch:1.6,kunst:1.3,alchemie:1.3,schmuck:1.2,werkzeug:.9,proviant:.85},tag:'wald',muenz:'mittelreich',kultur:'andergast'}
+ ],
+ dnd: [
+  {id:'schwertkueste',name:'Schwertküste',mod:{},tag:''},
+  {id:'norden',name:'Der Norden & Eiswindtal',mod:{handel:.9,kunst:1.3,buch:1.4,magie:1.3,alchemie:1.2,ruestung:1.1},tag:'nord',zwerge:.25},
+  {id:'amn',name:'Amn & Tethyr',mod:{_:1.1,schmuck:.9,kunst:.9,handel:.9},tag:'sued'},
+  {id:'calimshan',name:'Calimshan',mod:{handel:.8,alchemie:.9,magie:.9,ruestung:1.15},tag:'tula'},
+  {id:'cormyr',name:'Cormyr',mod:{waffe:.9,ruestung:.9,tier:.9},tag:'ritter'},
+  {id:'taelaender',name:'Talländer & Mondsee',mod:{proviant:.85,buch:1.3,magie:1.4,kunst:1.2},tag:'wald'}
+ ]
+};
+
+const ORTSGROESSE = ['Dorf','Marktflecken','Kleinstadt','Stadt','Großstadt'];
+const ORT_ANZAHL = [[5,8],[7,11],[9,14],[12,18],[14,22]];
+const LUXUS = {schmuck:1,edelstein:1,kunst:1,buch:1,magie:1,alchemie:1,handel:1};
+const ORT_MOD_LUXUS = [1.3,1.15,1.05,1,.95], ORT_MOD_BASIS = [.9,.95,1,1.05,1.1];
+
+// Händlerarten: Kategorien mit Gewicht
+const HAENDLER = [
+ {id:'kraemer',name:'Krämer / Gemischtwaren',m:'Krämer',f:'Krämerin',n:'Krämer*in',kat:{ausruestung:5,proviant:4,kleidung:2,werkzeug:3,kraut:1,kurios:1},min:0,ankauf:[35,50],
+  laden:['Kramladen','Gemischtwaren','Krämerei']},
+ {id:'waffen',name:'Waffenschmiede',m:'Waffenschmied',f:'Waffenschmiedin',n:'Waffenschmied*in',kat:{waffe:8,ruestung:2},min:0,ankauf:[35,55],laden:['Waffenkammer','Schmiede','Klingenstube']},
+ {id:'ruestung',name:'Rüstungsmacher',m:'Rüstungsmacher',f:'Rüstungsmacherin',n:'Rüstungsmacher*in',kat:{ruestung:9,waffe:1},min:1,ankauf:[35,55],laden:['Rüstkammer','Harnischmacherei','Plattnerei']},
+ {id:'alchimist',name:'Alchimist & Kräuter',m:'Alchimist',f:'Alchimistin',n:'Alchimist*in',kat:{alchemie:6,kraut:5,magie:1,kurios:1},min:1,ankauf:[30,50],laden:['Laboratorium','Kräuterstube','Phiolenkabinett']},
+ {id:'ausruester',name:'Ausrüster & Reisebedarf',m:'Ausrüster',f:'Ausrüsterin',n:'Ausrüster*in',kat:{ausruestung:7,proviant:3,kleidung:3,tier:1,waffe:1},min:0,ankauf:[35,50],laden:['Reisebedarf','Ausrüsterei','Wanderladen']},
+ {id:'schneider',name:'Tuch & Gewand',m:'Tuchhändler',f:'Tuchhändlerin',n:'Tuchhändler*in',kat:{kleidung:7,handel:2},min:1,ankauf:[30,45],laden:['Tuchhandlung','Gewandstube','Schneiderei']},
+ {id:'stall',name:'Pferde & Lasttiere',m:'Pferdehändler',f:'Pferdehändlerin',n:'Pferdehändler*in',kat:{tier:9,proviant:1},min:0,ankauf:[40,60],laden:['Stallungen','Pferdehof','Mietstall']},
+ {id:'juwelier',name:'Juwelier',m:'Juwelier',f:'Juwelierin',n:'Juwelier*in',kat:{schmuck:6,edelstein:5,kunst:2},min:2,ankauf:[45,65],laden:['Juwelenstube','Goldschmiede','Edelsteinkabinett']},
+ {id:'buch',name:'Buchhändler & Kartograph',m:'Buchhändler',f:'Buchhändlerin',n:'Buchhändler*in',kat:{buch:7,dokument:1,werkzeug:1},min:2,ankauf:[30,50],laden:['Buchhandlung','Schreibstube','Kartenhaus']},
+ {id:'kurio',name:'Kuriositätenhändler',m:'Kuriositätenhändler',f:'Kuriositätenhändlerin',n:'Kuriositätenhändler*in',kat:{kurios:6,kunst:3,magie:1,buch:1,schmuck:1},min:2,ankauf:[25,45],laden:['Kuriositätenkabinett','Wunderkammer','Trödelladen']},
+ {id:'hehler',name:'Hehler / Schwarzmarkt',m:'Hehler',f:'Hehlerin',n:'Hehler*in',kat:{waffe:2,schmuck:3,edelstein:1,ausruestung:2,alchemie:1,kunst:1,kurios:1,dokument:1},min:2,ankauf:[20,35],laden:['Hinterzimmer','Pfandleihe','Lagerschuppen']},
+ {id:'fahrend',name:'Fahrender Händler',m:'Fahrender Händler',f:'Fahrende Händlerin',n:'Fahrende*r Händler*in',kat:{ausruestung:3,proviant:2,kleidung:1,kurios:3,kraut:2,schmuck:1,alchemie:1,handel:1},min:0,ankauf:[30,50],laden:['Planwagen','Marktstand','Bauchladen']},
+ {id:'magie',name:{dsa:'Artefakthändler',dnd:'Zauberwaren'},m:{dsa:'Artefakthändler',dnd:'Zauberwarenhändler'},f:{dsa:'Artefakthändlerin',dnd:'Zauberwarenhändlerin'},n:{dsa:'Artefakthändler*in',dnd:'Zauberwarenhändler*in'},kat:{magie:6,alchemie:3,buch:1},min:3,ankauf:[30,50],laden:['Arkanum','Zauberladen','Kabinett der Wunder']}
+];
+
+const LADEN_SCHILDER = ['Zum Goldenen Greifen','Zur Silbernen Waage','Zum Rostigen Kessel','Zum Klingenden Beutel','Zur Bunten Truhe',
+ 'Zum Schiefen Amboss','Zur Grünen Phiole','Zum Lachenden Halbmond','Zum Weißen Hirsch','Zum Eisernen Schild','Zur Blauen Laterne',
+ 'Zum Dreibeinigen Raben','Zur Goldenen Gans','Zum Schlafenden Drachen','Zum Ehrlichen Pfennig','Zur Krummen Nadel','Zum Fliegenden Fass',
+ 'Zum Roten Fuchs','Zur Alten Eiche','Zum Funkelnden Stein'];
+
+const LADEN_TEXT = {
+ kraemer:['Regale bis unter die Decke, es riecht nach Seife, Lampenöl und getrockneten Äpfeln.','Ein schmaler Laden mit knarrender Tür; über dem Tresen baumeln Würste und Seilrollen.','Fässer, Säcke und Kisten stehen kreuz und quer – wer etwas sucht, muss fragen.'],
+ waffen:['Funken stieben aus der Esse, an der Wand hängen Klingen nach Länge sortiert.','Der Hammerschlag ist schon auf der Gasse zu hören; vor der Tür steht ein Probierklotz voller Kerben.','Waffen liegen auf Filz ausgebreitet, jede mit einem kleinen Preisschild aus Leder.'],
+ ruestung:['Kettenhemden hängen wie silbrige Vorhänge, ein Lehrling poliert einen Helm.','Auf Holzpuppen stehen Harnische in allen Größen, es riecht nach Öl und Leder.','Der Boden ist mit Eisenspänen übersät, hinten zischt das Härtebad.'],
+ alchimist:['Bunte Phiolen blubbern über kleinen Flammen, es riecht nach Schwefel und Minze.','Kräuterbündel hängen kopfüber von den Balken, ein ausgestopftes Krokodil wacht über den Tresen.','Hinter dem Tresen reihen sich Tiegel mit handgeschriebenen Etiketten – manche davon kaum lesbar.'],
+ ausruester:['Zelte sind halb aufgebaut ausgestellt, daneben stapeln sich Rucksäcke und Wasserschläuche.','Ein Laden für alle, die bald aufbrechen – an der Wand hängt eine verblasste Wegkarte.','Seile, Laternen und Kochgeschirr füllen jeden Winkel, draußen wartet ein beladenes Maultier.'],
+ schneider:['Stoffballen in allen Farben lehnen an den Wänden, eine Schneiderpuppe trägt das neueste Gewand.','Ein Gehilfe misst gerade einen Kunden aus, es riecht nach frischer Wolle.','Hinter einem Vorhang klappern Webstühle, vorne liegen Seidenschals im Fenster.'],
+ stall:['Pferde schnauben in langen Boxen, es riecht nach Heu und Mist.','Auf dem Hof führt ein Knecht gerade ein Pony im Kreis.','Sättel hängen auf Böcken, ein schlecht gelaunter Esel blockiert den Eingang.'],
+ juwelier:['Hinter dicken Glasscheiben funkeln Ringe auf Samt, ein Wächter steht neben der Tür.','Der Raum ist klein und hell, auf dem Werktisch liegt eine Lupe neben feinem Werkzeug.','Eine Glocke klingelt beim Eintreten, die Ware wird nur auf Nachfrage gezeigt.'],
+ buch:['Bücher stapeln sich bis zur Decke, es riecht nach Staub und Tinte.','Landkarten hängen an Schnüren quer durch den Raum, auf dem Pult trocknet eine frische Abschrift.','Eine Katze schläft auf einem Stapel Folianten und lässt sich nicht stören.'],
+ kurio:['Jeder freie Fleck ist mit Seltsamem gefüllt: Gläser mit eingelegten Dingen, Masken, ein ausgestopfter Krokodilkopf.','Es tickt, klimpert und raschelt – niemand weiß, woher das Geräusch kommt.','Eine Tafel verkündet: „Was du nicht suchst, findest du hier.“'],
+ hehler:['Zugang nur über den Hinterhof und mit dem richtigen Klopfzeichen.','Vorne eine harmlose Pfandleihe, hinten ein Raum ohne Fenster.','Waren liegen unter Planen, der Wirt nebenan „weiß von nichts“.'],
+ fahrend:['Ein bunt bemalter Planwagen mit ausklappbaren Seitenwänden, darauf baumeln Glöckchen.','Ein Marktstand unter einem geflickten Sonnensegel, daneben grast ein müdes Pferd.','Ein Bauchladen voller Kleinkram und eine laute Stimme, die alles anpreist.'],
+ magie:['Die Luft knistert leicht, Gegenstände liegen hinter magisch versiegelten Vitrinen.','Kerzen brennen ohne Docht, hinter dem Tresen schwebt ein Buch und blättert sich selbst um.','Ein schmaler Turmraum mit Sternenkarte an der Decke; Kundschaft nur nach Anmeldung.']
+};
+
+const ERSCHEINUNG = ['hager, mit tintenfleckigen Fingern','rundlich, mit rosigen Wangen und Schürze','drahtig, mit wachen Augen und Goldzahn',
+ 'alt und gebeugt, mit Augenglas auf der Nase','breitschultrig und rußverschmiert','elegant gekleidet, duftet nach Rosenwasser',
+ 'mit Augenklappe und lauter Stimme','klein und flink, ständig in Bewegung','mit wildem Bart, in den Perlen geflochten sind',
+ 'mit sorgfältig gezwirbeltem Schnurrbart','mit Narbe quer über die Wange','in abgetragener, aber sauberer Kleidung',
+ 'mit einem zahmen Raben auf der Schulter','mit Kopftuch und vielen klimpernden Armreifen','mit sehr tiefer, ruhiger Stimme'];
+const EIGENART = ['prüft jede Münze mit den Zähnen','redet von sich in der dritten Person','summt beim Rechnen','erzählt zu jedem Stück eine Geschichte',
+ 'notiert jeden Handel in ein dickes Buch','nennt alle Kundschaft „mein Täubchen“','lässt die Katze auf dem Tresen über Preise „entscheiden“',
+ 'feilscht erst, wenn man ein Kompliment macht','streut ständig Sprichwörter ein','kaut ununterbrochen auf etwas herum',
+ 'verabschiedet jeden mit einem Segensspruch','misstraut allen, die Handschuhe tragen','kennt jeden Klatsch der Stadt',
+ 'rechnet laut mit den Fingern','gibt Kindern immer etwas umsonst'];
+const FEILSCHEN = [
+ {t:'Knauserig – rückt keinen Heller heraus',f:1.1,dsa:5,dnd:18},{t:'Zäh, aber fair',f:1.0,dsa:2,dnd:15},
+ {t:'Gesprächig – Feilschen gehört dazu',f:1.0,dsa:0,dnd:12},{t:'Großzügig, wenn man sympathisch ist',f:.95,dsa:-2,dnd:10},
+ {t:'Verzweifelt – braucht dringend Geld',f:.85,dsa:-4,dnd:8}];
+const GEHEIMNIS = ['schuldet der Diebesgilde Geld und wird erpresst','verkauft heimlich Diebesgut','sucht Leute, die eine verschollene Lieferung wiederfinden',
+ 'hat eine Schatzkarte unter dem Tresen, die niemand lesen kann','ist in Wahrheit Spitzel der Obrigkeit','ein Teil der Ware ist gefälscht',
+ 'wartet seit Wochen auf ein Paket, das nie ankam','will den Laden verkaufen und auf Abenteuer ziehen','ein Rivale gegenüber sabotiert das Geschäft',
+ 'hat ein verfluchtes Stück im Lager und will es dringend loswerden','eine Kundin kam nie zurück – ihr Pfand liegt noch da',
+ 'verleiht nebenbei Geld zu Wucherzinsen','schmuggelt Ware an den Zöllnern vorbei','ist in eine Kundin oder einen Kunden heimlich verliebt',
+ 'wurde vor Kurzem bestohlen und verdächtigt die Helden'];
+const BESONDERES = ['stammt angeblich aus dem Nachlass eines gefallenen Ritters','wurde in einem alten Grab gefunden – sagt man jedenfalls',
+ 'trägt ein Wappen, das niemand mehr kennt','soll einst einem berühmten Abenteurer gehört haben','kam mit einem Schiff aus einem fernen Land',
+ 'wird nur an jemanden verkauft, der eine Gegenleistung erbringt','hat eine Gravur in einer unbekannten Schrift','ist das letzte Stück einer Lieferung, die überfallen wurde'];
+
+// Beute
+const FUNDORTE = [
+ {id:'beutel',name:'Geldbeutel eines Banditen',coin:.7,mult:.2,n:[1,3],kat:{proviant:3,kurios:3,waffe:1,schmuck:1,dokument:1,kraut:1},beh:'beutel'},
+ {id:'raeuber',name:'Räuberlager',coin:.45,mult:.8,n:[4,8],kat:{waffe:3,ruestung:1,proviant:3,ausruestung:3,schmuck:2,kleidung:2,handel:2,dokument:1,kurios:1,alchemie:1},beh:'kiste'},
+ {id:'ork',name:'Ork- oder Goblinhöhle',coin:.3,mult:.6,n:[3,7],kat:{waffe:4,ruestung:2,kurios:4,proviant:2,handel:1,schmuck:1,edelstein:1},beh:'haufen',alt:true},
+ {id:'grab',name:'Grabkammer / Gruft',coin:.2,mult:1.1,n:[3,7],kat:{schmuck:4,kunst:4,waffe:2,ruestung:1,edelstein:2,dokument:1,magie:1,kurios:2},beh:'sarkophag'},
+ {id:'tempel',name:'Tempelschatz',coin:.25,mult:1,n:[3,6],kat:{kunst:4,schmuck:3,edelstein:2,buch:2,alchemie:1,magie:1},beh:'truhe'},
+ {id:'magier',name:'Magierturm / Alchimistenlabor',coin:.15,mult:1,n:[4,8],kat:{buch:4,alchemie:4,kraut:3,magie:2,kurios:3,werkzeug:1,edelstein:1},beh:'truhe'},
+ {id:'karawane',name:'Händlerkarawane / Wagenladung',coin:.25,mult:1,n:[4,8],kat:{handel:6,proviant:3,kleidung:3,ausruestung:2,werkzeug:2,alchemie:1,kunst:1},beh:'kiste'},
+ {id:'wrack',name:'Schiffswrack / Kapitänskajüte',coin:.4,mult:.9,n:[3,7],kat:{handel:3,dokument:2,ausruestung:2,waffe:2,schmuck:2,kurios:2,kunst:1,proviant:1},beh:'truhe'},
+ {id:'hort',name:'Drachenhort',coin:.45,mult:2.5,n:[6,12],kat:{edelstein:5,schmuck:4,kunst:4,waffe:2,ruestung:2,magie:3,kurios:1},beh:'haufen'},
+ {id:'monster',name:'Bau eines Ungeheuers (Reste früherer Opfer)',coin:.25,mult:.7,n:[3,7],kat:{waffe:3,ruestung:2,ausruestung:3,kleidung:2,schmuck:2,kurios:2,dokument:1},beh:'leiche',alt:true},
+ {id:'adel',name:'Schatulle eines Adligen',coin:.4,mult:1.2,n:[2,5],kat:{schmuck:5,edelstein:3,dokument:3,kunst:2,kleidung:1},beh:'schatulle'}
+];
+const BEHAELTER = {
+ truhe:{name:'Truhe',text:['Eine eisenbeschlagene Eichentruhe, schwer und verstaubt.','Eine Truhe mit abgewetztem Leder und Messingecken.','Eine bemalte Reisetruhe, die Farbe ist fast abgeblättert.','Eine schlichte Seemannstruhe mit eingeritzten Initialen.']},
+ kiste:{name:'Kiste',text:['Eine grob gezimmerte Holzkiste mit Strohfüllung.','Mehrere Kisten, mit Seilen verschnürt und mit Kreide beschriftet.','Eine Kiste mit dem Brandzeichen eines Handelshauses.']},
+ beutel:{name:'Beutel',text:['Ein speckiger Lederbeutel am Gürtel.','Ein kleiner Samtbeutel, sorgfältig zugeschnürt.','Ein Geldkatze, die unter dem Hemd getragen wurde.']},
+ schatulle:{name:'Schatulle',text:['Eine Schatulle aus Rosenholz mit Perlmutteinlagen.','Ein kleines Kästchen mit Samtfutter und winzigem Schlüsselloch.','Eine Schmuckschatulle mit eingraviertem Wappen.']},
+ haufen:{name:'Haufen',text:['Ein Haufen aus Münzen, Knochen und Gerümpel in einer Ecke.','Ein unordentlicher Hort, über den Boden verstreut.','Ein Lager aus Fellen, darunter versteckte Schätze.']},
+ sarkophag:{name:'Sarkophag',text:['Ein steinerner Sarkophag mit verwittertem Relief.','Eine Grabnische, die Beigaben ordentlich um den Toten gelegt.','Ein schwerer Steindeckel, der sich nur zu zweit bewegen lässt.']},
+ leiche:{name:'Überreste',text:['Die Überreste eines unglücklichen Abenteurers, die Ausrüstung noch am Leib.','Ein Skelett in zerfetzter Kleidung, den Rucksack noch umgeschnallt.','Knochen und rostiges Metall, halb unter Geröll begraben.']}
+};
+const WERTSTUFEN = {
+ dsa:[{n:'Ärmlich',min:2,max:12},{n:'Bescheiden',min:15,max:80},{n:'Ordentlich',min:80,max:400},{n:'Reich',min:400,max:2500},{n:'Sagenhaft',min:2500,max:25000}],
+ dnd:[{n:'HG 0–4',min:20,max:400},{n:'HG 5–10',min:400,max:4000},{n:'HG 11–16',min:4000,max:30000},{n:'HG 17+',min:30000,max:250000}]
+};
+const BESONDERHEIT = ['trägt das Wappen einer Adelsfamilie – jemand vermisst es','ist als gestohlen gemeldet','hat eine Inschrift: „Für A., in ewiger Treue“',
+ 'hat ein Geheimfach mit einem zusammengerollten Zettel','ist mit einem Siegel einer Gilde markiert','riecht seltsam nach Schwefel',
+ 'wurde offensichtlich hastig versteckt','ist in ein Tuch mit einer Botschaft eingewickelt','trägt Kratzspuren, als hätte etwas danach gegriffen',
+ 'ist mit Blut befleckt','hat eine winzige Karte in den Griff geritzt','wird von einem Händler im nächsten Ort gesucht'];
+const DOKUMENT_TEXT = {
+ 'Schatzkarte (Fragment)':['zeigt einen Flusslauf und ein Kreuz, der Rest ist abgerissen','ein Drittel einer Karte, mit Zahlen am Rand','eine Küstenlinie mit einem markierten Riff'],
+ 'Schuldschein':['über {b}, ausgestellt auf einen Kaufmann in der nächsten Stadt','über {b}, unterschrieben mit einem Kreuz','über {b}, fällig vor drei Wochen'],
+ 'Brief mit gebrochenem Siegel':['eine Warnung vor einem Verräter','ein Liebesbrief ohne Unterschrift','Anweisungen für ein Treffen um Mitternacht'],
+ 'Steckbrief':['zeigt jemanden, der einem der Helden ähnlich sieht','Belohnung: {b} – tot oder lebendig','der Gesuchte liegt vielleicht gerade vor den Helden'],
+ 'Besitzurkunde':['für eine verlassene Mühle','für ein Haus in der Altstadt','für eine Mine, die als erschöpft gilt'],
+ 'Tagebuch':['die letzten Seiten sind voller Angst','beschreibt den Weg zu einem verborgenen Tor','in Geheimschrift geschrieben'],
+ 'Kontobuch':['verrät, wer hier Schutzgeld zahlte','zeigt Zahlungen an einen hohen Beamten','mit einer Liste von Namen und Summen']
+};
+
+// Schlösser & Fallen
+const SCHLOSS = {
+ dsa:[{n:'kein Schloss'},{n:'einfaches Schloss',m:0},{n:'solides Schloss',m:4},{n:'zwergisches Meisterschloss',m:8},{n:'Schloss mit Rätselmechanik',m:12}],
+ dnd:[{n:'kein Schloss'},{n:'einfaches Schloss',m:10},{n:'solides Schloss',m:15},{n:'Meisterschloss',m:20},{n:'Schloss mit Rätselmechanik',m:25}]
+};
+const FALLEN = [
+ {n:'Giftnadel im Schloss',dsa:'Schlafgift: Opfer schläft 1W6 Stunden (Selbstbeherrschung zum Widerstehen)',dnd:'KON-Rettungswurf, sonst {s} Giftschaden und 1 Stunde vergiftet',art:'Gift'},
+ {n:'Klingenfalle im Deckel',dsa:'1W6+2 SP, Ausweichen-Probe +2 halbiert',dnd:'GES-Rettungswurf, sonst {s} Hiebschaden (halb bei Erfolg)',art:'Hieb'},
+ {n:'Säurespritzer',dsa:'1W6 SP, Handschuhe/Lederzeug wird zerfressen',dnd:'GES-Rettungswurf, sonst {s} Säureschaden',art:'Säure'},
+ {n:'Alarmglocke',dsa:'Laut klingelnde Glocke – Wachen werden aufmerksam',dnd:'Lautes Läuten – Wachen oder Monster werden aufmerksam',art:'Alarm'},
+ {n:'Brandfalle (Ölphiole)',dsa:'2W6 SP Feuer, der Inhalt kann Feuer fangen',dnd:'GES-Rettungswurf, sonst {s} Feuerschaden; Papier im Inhalt brennt',art:'Feuer'},
+ {n:'Gasphiole',dsa:'Hustenreiz: 1 Spielrunde alle Proben +3',dnd:'KON-Rettungswurf, sonst 1 Minute vergiftet',art:'Gas'},
+ {n:'Fallgitter vor der Nische',dsa:'Gitter senkt sich, Körperkraft-Probe +5 zum Anheben',dnd:'Gitter senkt sich, ST-Probe SG {sg} zum Anheben',art:'Mechanik'}
+];
+const FALLEN_SCHADEN = ['1W10','2W10','4W10','10W10'];
+const FALLEN_SG = [11,13,15,17];
+
+// Namen
+const NAMEN = {
+ mittelreich:{m:['Alrik','Answin','Bernhelm','Gerion','Ugdalf','Jost','Rondrian','Firnwulf','Hagen','Wulf','Leomar','Brin','Anshold','Hesindian','Travin'],
+  f:['Alrike','Ilsa','Linnja','Travine','Hesindiane','Gunelde','Yolande','Walpurga','Rondriga','Praiodane','Lechmin','Thalia','Ifirnia','Gisa'],
+  s:['Brenner','Krämer','Hasenfeld','Weidenbruck','Kesselbach','Mühlhauser','Eichinger','Steinbrecher','Tannhaus','Fuchsbichl','Wollner','Pfeffersack','Rabensang','Kupferhut']},
+ horas:{m:['Amando','Rondrigo','Gerondo','Fiorello','Silvano','Ettore','Lucardo','Orsino','Valerian','Danilo'],
+  f:['Fiorana','Elanor','Valeria','Lucinda','Aldea','Serafina','Nevina','Carissa','Belisetha'],
+  s:['Bracciolo','ya Strozza','di Cerrano','Valoretti','ya Monti','Lanzelotti','Ferrante','della Pena','Sinoli']},
+ thorwal:{m:['Asleif','Ragnar','Thorstin','Hjalmar','Sven','Eldgrimm','Garhelt','Ottar','Beorn','Torben','Ulfried','Jurgen'],
+  f:['Swanhild','Gudrun','Hilda','Ragna','Thora','Jurga','Eilif','Sigrun','Algrid','Frenja'],
+  v:['Ottar','Hjalmar','Asleif','Torben','Beorn','Thorstin','Ulf','Garhelt','Ragnar']},
+ bornland:{m:['Jarlak','Bogumil','Dimiri','Fjodor','Wolkan','Radomir','Ilja','Jaroslaw'],f:['Ljuba','Nadjescha','Swetja','Irinja','Walja','Olenka','Mirja'],
+  s:['Wolkenow','Bjelkin','Ljasewski','Kolenko','Dragowin','Sewerow','Tannfelder']},
+ tulamiden:{m:['Rashid','Khadil','Hasrabal','Selim','Omar','Malik','Yussuf','Djamil','Harun','Tarik'],f:['Shanja','Yasmina','Leila','Fayala','Nedime','Dschamila','Samira','Zulmira'],
+  v:['Rashid','Hasrabal','Omar','Malik','Harun','Tarik'],vf:['Leila','Shanja','Yasmina','Samira']},
+ alanfa:{m:['Esindio','Oderin','Ramiro','Florio','Tarquinio','Valerio','Amir','Goldan'],f:['Esmeralda','Imelda','Alesia','Bellona','Calina','Mirella','Sharizad'],
+  s:['Stellamar','de Bocador','Ventoregio','Sanjaro','Florisan','Mardrigo']},
+ andergast:{m:['Jandor','Wendelmir','Gerbald','Dragomir','Ingvald','Holger','Ruppert'],f:['Sannah','Wendelind','Ysilde','Kunje','Mechthild','Adelgund'],
+  s:['Holzbrecher','Tannenkamp','Moorbach','Krähenfeld','Birkenhain','Eichenschlag']},
+ zwerg:{m:['Brogar','Ingrim','Arombolosch','Fargol','Gorbosch','Xorgolosch','Angrax','Hjolmar','Tosch','Barbosch'],f:['Ingra','Borima','Gilemma','Xora','Hegrima','Dwalka','Amboscha']},
+ elf:{m:['Fenvarion','Lyrrhain','Ilarion','Faelorn','Silvaro','Elendir'],f:['Fialgra','Silwen','Ilmiriel','Aleyani','Liandra','Ayla'],
+  b:['Wolkentänzer','Sternenblick','Tautropfen','Silberwind','Mondweise','Nebelsang']},
+ // D&D (Namen aus dem SRD)
+ dmensch:{m:['Bram','Corwin','Eldric','Garrick','Merrik','Tobin','Roderic','Alaric','Jory','Hal','Osric','Davin'],f:['Mira','Elsbeth','Kara','Liane','Tessa','Rowena','Isolde','Brenna','Wenna','Maeve'],
+  s:['Dunmore','Ashby','Fairweather','Copperpot','Thornwood','Greymantle','Brightwater','Hollowell','Marsk','Amblecrown']},
+ dzwerg:{m:['Adrik','Baern','Barendd','Brottor','Eberk','Fargrim','Harbek','Kildrak','Morgran','Orsik','Rangrim','Rurik','Taklinn','Tordek','Ulfgar','Vondal'],
+  f:['Artin','Audhild','Dagnal','Diesa','Eldeth','Gunnloda','Hlin','Kathra','Kristryd','Riswynn','Vistra'],
+  s:['Balderk','Brawnanvil','Dankil','Fireforge','Frostbeard','Gorunn','Holderhek','Ironfist','Loderr','Lutgehr','Rumnaheim','Strakeln','Torunn','Ungart']},
+ delf:{m:['Adran','Aelar','Aramil','Arannis','Berrian','Carric','Erevan','Galinndan','Ivellios','Laucian','Peren','Quarion','Soveliss','Thamior','Varis'],
+  f:['Adrie','Althaea','Andraste','Bethrynna','Caelynn','Enna','Ielenia','Keyleth','Leshanna','Meriele','Naivara','Sariel','Shava','Thia','Valanthe'],
+  s:['Amakiir','Amastacia','Galanodel','Holimion','Ilphelkiir','Liadon','Meliamne','Siannodel','Xiloscient']},
+ dhalbling:{m:['Alton','Ander','Cade','Corrin','Eldon','Finnan','Garret','Lyle','Merric','Milo','Osborn','Perrin','Roscoe','Wellby'],
+  f:['Andry','Bree','Callie','Cora','Euphemia','Kithri','Lavinia','Lidda','Merla','Nedda','Portia','Seraphina','Verna'],
+  s:['Brushgather','Goodbarrel','Greenbottle','Hilltopple','Leagallow','Tealeaf','Thorngage','Tosscobble','Underbough']},
+ dgnom:{m:['Alston','Boddynock','Brocc','Burgell','Dimble','Fonkin','Gimble','Glim','Jebeddo','Orryn','Roondar','Seebo','Warryn','Zook'],
+  f:['Bimpnottin','Breena','Caramip','Carlin','Donella','Ellywick','Lilli','Loopmottin','Nissa','Orla','Roywyn','Waywocket','Zanna'],
+  s:['Beren','Daergel','Folkor','Garrick','Nackle','Murnig','Ningel','Raulnor','Scheppen','Timbers','Turen']},
+ dtiefling:{m:['Akmenos','Amnon','Barakas','Damakos','Ekemon','Iados','Kairon','Leucis','Melech','Mordai','Skamos'],f:['Akta','Anakis','Bryseis','Criella','Damaia','Kallista','Lerissa','Makaria','Nemeia','Orianna','Rieta']},
+ dhalbork:{m:['Dench','Feng','Gell','Henk','Holg','Imsh','Keth','Krusk','Mhurren','Ront','Shump','Thokk'],f:['Baggi','Emen','Engong','Kansif','Myev','Neega','Ovak','Ownka','Shautha','Sutha','Vola','Yevelda']},
+ ddrache:{m:['Arjhan','Balasar','Bharash','Donaar','Ghesh','Heskan','Kriv','Medrash','Mehen','Nadarr','Patrin','Rhogar','Tarhun','Torinn'],
+  f:['Akra','Biri','Daar','Farideh','Harann','Havilar','Jheri','Kava','Korinn','Mishann','Nala','Perra','Sora','Surina','Thava'],
+  s:['Clethtinthiallor','Daardendrian','Delmirev','Drachedandion','Kepeshkmolik','Kerrhylon','Kimbatuul','Myastan','Nemmonis','Norixius','Yarjerit']}
+};
+const VOELKER = {
+ dsa:[{id:'mensch',n:'Mensch',w:10},{id:'zwerg',n:'Zwerg',w:1},{id:'halbelf',n:'Halbelf',w:1},{id:'elf',n:'Elf',w:.5}],
+ dnd:[{id:'mensch',n:'Mensch',w:8},{id:'zwerg',n:'Zwerg',w:2},{id:'elf',n:'Elf',w:1.5},{id:'halbling',n:'Halbling',w:2},{id:'gnom',n:'Gnom',w:1.5},
+  {id:'halbelf',n:'Halbelf',w:1},{id:'tiefling',n:'Tiefling',w:1},{id:'halbork',n:'Halbork',w:1},{id:'drachenbluetig',n:'Drachenblütiger',w:.8}]
+};
+const VOLK_FORM = {Zwerg:'Zwergin',Elf:'Elfe',Halbelf:'Halbelfe',Halbling:'Halbling',Gnom:'Gnomin',Tiefling:'Tiefling',Halbork:'Halbork',Drachenblütiger:'Drachenblütige',Mensch:'Mensch'};
+/* ===== Beute- & Händler-Generator – Logik ===== */
+'use strict';
+const VERSION = 1, LS_KEY = '8bh-beute-haendler';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rndf = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const uid = () => Math.random().toString(36).slice(2, 9);
+function wpick(list, wf) { let t = 0; const ws = list.map(x => { const w = Math.max(0, wf(x)); t += w; return w; }); if (!t) return pick(list); let r = Math.random() * t; for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; } return list[list.length - 1]; }
+function wkey(obj) { return wpick(Object.keys(obj), k => obj[k]); }
+const logRnd = (a, b) => Math.exp(rndf(Math.log(a), Math.log(b)));
+const de = (n, d = 0) => Number(n).toLocaleString('de-DE', {minimumFractionDigits: 0, maximumFractionDigits: d});
+
+/* ---------- Zustand ---------- */
+function defaults() {
+  return {
+    v: VERSION, sys: 'dsa', tab: 'beute', dark: true, regeln: {dsa: 'dsa41', dnd: 'dnd2014'}, handoutWerte: false,
+    dsa: {beute: {o: {fundort: 'raeuber', stufe: 2, region: 'mittelreich', anzahl: 0, magie: 1, schloss: true, hooks: true, beh: 'auto'}, r: null},
+          haendler: {o: {ort: '', groesse: 2, region: 'mittelreich', art: 'kraemer', preislage: 1, umfang: 1, volk: 'zufall', geschlecht: 'zufall'}, r: null, feilsch: 0}},
+    dnd: {beute: {o: {fundort: 'raeuber', stufe: 0, region: 'schwertkueste', anzahl: 0, magie: 2, schloss: true, hooks: true, beh: 'auto'}, r: null},
+          haendler: {o: {ort: '', groesse: 2, region: 'schwertkueste', art: 'kraemer', preislage: 1, umfang: 1, volk: 'zufall', geschlecht: 'zufall'}, r: null, feilsch: 0}},
+    kurse: {dsa: null, dnd: null},
+    um: {dsa: {betrag: 10, von: 'D', gebuehr: 5, haufen: {}, ziel: 'Mittelreich'}, dnd: {betrag: 100, von: 'GM', gebuehr: 0, haufen: {}, ziel: 'Münzen'}}
+  };
+}
+function merge(base, add) { for (const k in add) { if (add[k] && typeof add[k] === 'object' && !Array.isArray(add[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) merge(base[k], add[k]); else if (add[k] !== undefined) base[k] = add[k]; } return base; }
+let S = defaults();
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = merge(defaults(), JSON.parse(raw)); } catch (e) {}
+let saveT = 0;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
+const Y = () => S[S.sys];
+const isDSA = () => S.sys === 'dsa';
+
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), ms); }
+
+/* ---------- Münzen & Geld ---------- */
+function kurse(sys = S.sys) { return S.kurse[sys] || MUENZEN_STD[sys]; }
+function coin(id, sys = S.sys) { return kurse(sys).find(c => c.id === id); }
+// Grundeinheit: DSA Silbertaler, D&D Goldmünze
+function fmtGeld(v, sys = S.sys) {
+  if (v == null || isNaN(v)) return '—';
+  let k = Math.round(v * 100); // DSA: Kreuzer, D&D: Kupfermünzen
+  if (k <= 0) return sys === 'dsa' ? '0 S' : '0 GM';
+  const p = [];
+  if (sys === 'dsa') {
+    const D = Math.floor(k / 1000); k %= 1000; const Si = Math.floor(k / 100); k %= 100; const H = Math.floor(k / 10); const K = k % 10;
+    if (D) p.push(de(D) + ' D'); if (Si) p.push(Si + ' S'); if (H) p.push(H + ' H'); if (K) p.push(K + ' K');
+  } else {
+    const G = Math.floor(k / 100); k %= 100; const Si = Math.floor(k / 10); const K = k % 10;
+    if (G) p.push(de(G) + ' GM'); if (Si) p.push(Si + ' SM'); if (K) p.push(K + ' KM');
+  }
+  return p.join(' ');
+}
+function parseGeld(str, sys = S.sys) {
+  const s = String(str).replace(/\./g, '').replace(',', '.').trim();
+  if (!s) return 0;
+  const re = /(\d+(?:\.\d+)?)\s*([a-zäöü]*)/gi; let m, v = 0, any = false;
+  const map = sys === 'dsa' ? {d: 10, du: 10, s: 1, si: 1, t: 1, h: .1, he: .1, k: .01, kr: .01} : {pm: 10, p: 10, gm: 1, g: 1, em: .5, e: .5, sm: .1, s: .1, km: .01, k: .01};
+  while ((m = re.exec(s))) {
+    any = true; const u = m[2].toLowerCase();
+    let f = 1; if (u) { const key = Object.keys(map).sort((a, b) => b.length - a.length).find(k => u.startsWith(k)); f = key ? map[key] : 1; }
+    v += parseFloat(m[1]) * f;
+  }
+  return any ? v : NaN;
+}
+function rundePreis(v, sys = S.sys) {
+  if (v <= 0) return 0;
+  if (sys === 'dsa') { if (v < 1) return Math.max(.01, Math.round(v * 100) / 100); if (v < 10) return Math.round(v * 10) / 10; if (v < 1000) return Math.round(v); return Math.round(v / 10) * 10; }
+  if (v < 1) return Math.max(.01, Math.round(v * 100) / 100); if (v < 10) return Math.round(v * 10) / 10; if (v < 1000) return Math.round(v); return Math.round(v / 10) * 10;
+}
+function fmtGew(g, sys = S.sys) {
+  if (!g) return '–';
+  if (sys === 'dsa') return g >= 40 ? de(g / 40, 1) + ' Stein' : de(g, 1) + ' Unzen';
+  return de(g, 2) + ' kg';
+}
+const COIN_COL = {D: '#e0b44c', HD: '#f2d16b', BB: '#e0b44c', MW: '#e0b44c', DU: '#e0b44c', AD: '#e0b44c', S: '#c9ccd1', BG: '#c9ccd1', ZE: '#c9ccd1', OR: '#c9ccd1', KO: '#b9bcc0', AS: '#c9ccd1',
+  H: '#b87333', BD: '#b87333', MU: '#b87333', DI: '#b87333', K: '#8c5a2b', PM: '#e5e4e2', GM: '#e0b44c', EM: '#cfc27a', SM: '#c9ccd1', KM: '#b87333'};
+function splitMuenzen(wert, ids, sys, stufe) {
+  const res = {}; let rest = wert;
+  const shares = sys === 'dsa' ? [[0, .1, .4, .6, .75][stufe] ?? .5, .7, .7, 1] : null;
+  if (sys === 'dnd') {
+    const sh = [{PM: 0, GM: .45, EM: .08, SM: .7}, {PM: .1, GM: .75, EM: .05, SM: .6}, {PM: .3, GM: .8, EM: .03, SM: .6}, {PM: .5, GM: .85, EM: .02, SM: .6}][stufe] || {};
+    for (const id of ['PM', 'GM', 'EM', 'SM']) { const c = coin(id, sys); const n = Math.floor(rest * (sh[id] || 0) * rndf(.8, 1.2) / c.w); if (n > 0) { res[id] = n; rest -= n * c.w; } }
+    const n = Math.round(rest / .01); if (n > 0) res.KM = Math.min(n, 5000 + rnd(0, 999));
+    return res;
+  }
+  let list = ids.slice(); let si = 0;
+  if (!['D', 'HD', 'BB', 'MW', 'DU', 'AD'].includes(list[0])) shares[0] = .6;
+  if (list[0] === 'HD') { const c = coin('HD', sys); if (stufe >= 3 && wert > 1500) { const n = Math.floor(rest * .25 / c.w); if (n) { res.HD = n; rest -= n * c.w; } } list = list.slice(1); }
+  list.forEach((id, i) => {
+    const c = coin(id, sys); if (!c) return;
+    let n;
+    if (i === list.length - 1) n = Math.round(rest / c.w);
+    else { const sh = i === 0 ? shares[0] : shares[Math.min(i, 2)]; n = Math.floor(rest * sh * rndf(.85, 1.15) / c.w); }
+    if (n > 0) { res[id] = n; rest -= n * c.w; }
+    si++;
+  });
+  // kleine Münzen begrenzen: Überschuss in die nächstgrößere Sorte tauschen
+  for (let i = list.length - 1; i > 0; i--) {
+    const id = list[i], up = list[i - 1], c = coin(id, sys), cu = coin(up, sys); if (!c || !cu) continue;
+    const cap = i === list.length - 1 ? rnd(8, 40) : rnd(30, 200);
+    if ((res[id] || 0) > cap) { const ex = res[id] - cap; const nUp = Math.floor(ex * c.w / cu.w + 1e-9); if (nUp > 0) { res[up] = (res[up] || 0) + nUp; res[id] -= Math.round(nUp * cu.w / c.w); } }
+  }
+  return res;
+}
+function muenzWert(m, sys = S.sys) { let v = 0; for (const id in m) { const c = coin(id, sys); if (c) v += (+m[id] || 0) * c.w; } return v; }
+function muenzGew(m, sys = S.sys) { let g = 0; for (const id in m) { const c = coin(id, sys); if (c) g += (+m[id] || 0) * c.g; } return g; }
+
+/* ---------- Hilfen ---------- */
+const region = (sys = S.sys, id) => REGIONEN[sys].find(r => r.id === id) || REGIONEN[sys][0];
+const art = id => HAENDLER.find(h => h.id === id) || HAENDLER[0];
+const sysTxt = (v, sys = S.sys) => (v && typeof v === 'object') ? v[sys] : v;
+function itemObj(arr) { return {name: arr[0], kat: arr[1], preis: arr[2], gew: arr[3], min: arr[4], hf: arr[5], tag: arr[6] || '', sel: arr[7]}; }
+const ITEMS_OBJ = {dsa: ITEMS.dsa.map(itemObj), dnd: ITEMS.dnd.map(itemObj)};
+function regelText(k) {
+  const r = S.regeln[S.sys];
+  const T = {sinne: r === 'dsa5' ? 'Sinnesschärfe' : 'Sinnenschärfe', schloss: r === 'dsa5' ? 'Schlösserknacken' : 'Schlösser Knacken', feilsch: r === 'dsa5' ? 'Handel (Feilschen)' : 'Überreden (Feilschen)'};
+  return T[k];
+}
+function modTxt(m) { if (S.regeln.dsa === 'dsa5' && S.sys === 'dsa') { const x = Math.round(m / 2.5); return x ? '−' + x : '±0'; } return m ? '+' + m : '±0'; }
+
+/* ---------- Beute ---------- */
+function neuesBeuteItem(cat, ziel, o, F, tier) {
+  const sys = S.sys; let pool = ITEMS_OBJ[sys].filter(i => i.kat === cat && i.kat !== 'magie');
+  if (!pool.length) pool = ITEMS_OBJ[sys].filter(i => i.kat === 'kurios');
+  const reg = region(sys, o.region);
+  const it = wpick(pool, i => {
+    const p = Math.max(i.preis, sys === 'dsa' ? .5 : .05); const d = Math.abs(Math.log(p / ziel));
+    return (i.hf + 1) / (1 + d * d) * (reg.tag && i.tag === reg.tag ? 1.8 : 1);
+  });
+  const r = {id: uid(), lock: false, name: it.name, kat: it.kat, qty: 1, preis: it.preis, gew: it.gew, note: '', magic: false};
+  const stack = {edelstein: 12, handel: 6, proviant: 6, kraut: 8, ausruestung: 4, waffe: 3, schmuck: 4, alchemie: 3, kunst: 2};
+  if (it.preis > 0 && stack[cat] && it.preis < ziel / 2) r.qty = clamp(Math.round(ziel / it.preis * rndf(.5, 1)), 1, stack[cat]);
+  if (F.alt && ['waffe', 'ruestung', 'kleidung'].includes(cat) && chance(.6)) { r.preis = Math.round(it.preis * .5 * 100) / 100; r.note = pick(['abgenutzt', 'rostig und schartig', 'notdürftig geflickt', 'stinkt nach Ork', 'blutverkrustet']); }
+  if (cat === 'dokument') {
+    const tx = DOKUMENT_TEXT[it.name]; const b = fmtGeld(rundePreis(logRnd(sys === 'dsa' ? 20 : 5, sys === 'dsa' ? 2000 : 500)), sys);
+    if (tx) r.note = pick(tx).replace('{b}', b);
+    if (it.name.startsWith('Wechsel')) { r.preis = rundePreis(logRnd(sys === 'dsa' ? 100 : 25, sys === 'dsa' ? 2000 : 500)); r.note = 'einlösbar bei einem großen Handelshaus'; }
+  }
+  if (o.hooks && cat !== 'dokument' && chance(.12)) r.note = (r.note ? r.note + '; ' : '') + pick(BESONDERHEIT);
+  return r;
+}
+function neuesMagieItem(o, tier, budget) {
+  const sys = S.sys; const pool = ITEMS_OBJ[sys].filter(i => i.kat === 'magie');
+  let it;
+  if (sys === 'dnd') { const sel = pick([[0, 0, 1], [1, 1, 2], [2, 2, 3], [3, 3, 4]][tier] || [0]); const p = pool.filter(i => i.sel === sel); it = pick(p.length ? p : pool); }
+  else it = wpick(pool, i => 1 / (1 + Math.abs(Math.log(i.preis / Math.max(200, budget)))));
+  return {id: uid(), lock: false, name: it.name, kat: 'magie', qty: 1, preis: it.preis, gew: it.gew, note: sys === 'dnd' ? SELTENHEIT[it.sel] : 'magisch – Analyse nötig', magic: true};
+}
+function rollBeute(alles) {
+  const B = Y().beute, o = B.o, sys = S.sys; const F = FUNDORTE.find(f => f.id === o.fundort) || FUNDORTE[0];
+  const W = WERTSTUFEN[sys][clamp(o.stufe, 0, WERTSTUFEN[sys].length - 1)]; const tier = sys === 'dnd' ? o.stufe : Math.max(0, o.stufe - 1);
+  const old = (!alles && B.r) || {}; const L = old.locks || {};
+  const budget = logRnd(W.min, W.max) * F.mult;
+  const r = {fundort: F.id, budget, locks: {...L}};
+  // Behälter
+  const behTyp = o.beh === 'auto' ? F.beh : o.beh;
+  r.beh = L.beh && old.beh ? old.beh : {typ: behTyp, text: pick(BEHAELTER[behTyp].text)};
+  // Schloss & Falle
+  if (L.schloss && old.schloss !== undefined) { r.schloss = old.schloss; r.falle = old.falle; }
+  else {
+    r.schloss = null; r.falle = null;
+    if (o.schloss && ['truhe', 'kiste', 'schatulle', 'sarkophag'].includes(r.beh.typ)) {
+      const max = clamp(o.stufe + (sys === 'dsa' ? 1 : 2), 1, 4);
+      const si = chance(.25) ? 0 : rnd(1, max); r.schloss = si;
+      if (chance(.12 + o.stufe * .08)) { const fi = rnd(0, FALLEN.length - 1); r.falle = {i: fi, sg: (FALLEN_SG[tier] || 13) + rnd(-1, 2)}; }
+    }
+  }
+  // Münzen
+  if (L.muenzen && old.muenzen) r.muenzen = old.muenzen;
+  else {
+    let ids = ['D', 'S', 'H', 'K'];
+    if (sys === 'dsa') { const reg = region(sys, o.region); const set = REGION_MUENZEN[reg.muenz] || ids; ids = (set !== ids && chance(.7)) ? set : REGION_MUENZEN.mittelreich; if (o.stufe <= 1 && ids[0] === 'D') ids = ['S', 'H', 'K']; }
+    r.muenzen = splitMuenzen(budget * F.coin * rndf(.7, 1.3), ids, sys, sys === 'dnd' ? o.stufe : o.stufe);
+  }
+  // Gegenstände
+  const kept = alles ? [] : (old.items || []).filter(i => i.lock);
+  const n = o.anzahl > 0 ? o.anzahl : rnd(F.n[0], F.n[1]) + (o.stufe >= 3 ? 1 : 0);
+  const itemBudget = budget * (1 - F.coin);
+  const items = kept.slice();
+  // Magie
+  let nm = 0; const m = +o.magie;
+  if (m === 1) nm = chance(sys === 'dnd' ? .35 : .2) ? 1 : 0;
+  else if (m === 2) nm = sys === 'dnd' ? 1 + (chance(.35) ? 1 : 0) : (chance(.5) ? 1 : 0);
+  else if (m === 3) nm = rnd(1, 3);
+  const keptMagic = kept.filter(i => i.magic).length; nm = Math.max(0, nm - keptMagic);
+  for (let i = 0; i < nm && items.length < n + nm; i++) items.push(neuesMagieItem(o, tier, itemBudget));
+  while (items.length < n + nm && items.length - kept.length < 60) {
+    const cat = wkey(F.kat); const ziel = itemBudget / n * logRnd(.25, 2.5);
+    items.push(neuesBeuteItem(cat, ziel, o, F, tier));
+  }
+  r.items = items;
+  r.hook = o.hooks && chance(.3) ? pick(['In den Boden ist ein Geheimfach eingelassen – darin ein zusammengefalteter Brief.', 'Jemand hat den Inhalt erst vor Kurzem durchwühlt.', 'Ein eingeritztes Zeichen verrät, wem das alles gehört.', 'Unter allem liegt eine Liste – es fehlen offenbar Dinge.', 'Ein kleines Tier hat sich darin ein Nest gebaut.', 'Der Inhalt ist nach einem seltsamen System sortiert.']) : (old.hook && L.beh ? old.hook : '');
+  B.r = r; save(); render();
+}
+function rerollBeuteItem(id) {
+  const B = Y().beute, o = B.o; const F = FUNDORTE.find(f => f.id === o.fundort) || FUNDORTE[0];
+  const i = B.r.items.findIndex(x => x.id === id); if (i < 0) return; const old = B.r.items[i];
+  const tier = S.sys === 'dnd' ? o.stufe : Math.max(0, o.stufe - 1);
+  const ib = (B.r.budget || 100) * (1 - F.coin) / Math.max(1, B.r.items.length);
+  B.r.items[i] = old.magic ? neuesMagieItem(o, tier, ib) : neuesBeuteItem(old.kat, ib * logRnd(.3, 2.5), o, F, tier);
+  save(); render();
+}
+
+/* ---------- Händler ---------- */
+function volkWaehlen(o, a, reg) {
+  const sys = S.sys; if (o.volk !== 'zufall') return VOELKER[sys].find(v => v.id === o.volk) || VOELKER[sys][0];
+  return wpick(VOELKER[sys], v => {
+    let w = v.w; if (v.id === 'zwerg') { if (reg.zwerge) w += reg.zwerge * 20; if (['waffen', 'ruestung', 'juwelier'].includes(a.id)) w *= 3; }
+    if (sys === 'dnd' && ['halbling', 'gnom'].includes(v.id) && ['kraemer', 'kurio', 'alchimist'].includes(a.id)) w *= 1.8;
+    return w;
+  });
+}
+function nameErzeugen(volk, g, reg) {
+  const sys = S.sys; const gg = g === 'weiblich' ? 'f' : g === 'männlich' ? 'm' : (chance(.5) ? 'f' : 'm');
+  let vor = '', nach = '';
+  if (sys === 'dsa') {
+    if (volk === 'zwerg') { const N = NAMEN.zwerg; vor = pick(N[gg]); nach = (gg === 'f' ? 'Tochter der ' + pick(N.f) : 'Sohn des ' + pick(N.m)); }
+    else if (volk === 'elf') { const N = NAMEN.elf; vor = pick(N[gg]); nach = pick(N.b); }
+    else {
+      const k = volk === 'halbelf' && chance(.4) ? 'elf' : (reg.kultur || 'mittelreich'); const N = NAMEN[k] || NAMEN.mittelreich;
+      vor = pick(N[gg] || N.m);
+      if (k === 'elf') nach = pick(N.b);
+      else if (k === 'thorwal') nach = pick(N.v) + (gg === 'f' ? 'sdottir' : 'sson');
+      else if (k === 'tulamiden') nach = gg === 'f' ? 'saba ' + pick(N.vf) : 'ibn ' + pick(N.v);
+      else nach = pick(N.s);
+    }
+  } else {
+    const map = {mensch: 'dmensch', zwerg: 'dzwerg', elf: 'delf', halbling: 'dhalbling', gnom: 'dgnom', tiefling: 'dtiefling', halbork: 'dhalbork', drachenbluetig: 'ddrache', halbelf: chance(.5) ? 'delf' : 'dmensch'};
+    const N = NAMEN[map[volk]] || NAMEN.dmensch; vor = pick(N[gg]);
+    nach = N.s ? pick(N.s) : (volk === 'tiefling' || volk === 'halbork' ? pick(NAMEN.dmensch.s) : '');
+  }
+  return {vor, nach, g: g === 'zufall' ? (gg === 'f' ? 'weiblich' : 'männlich') : g};
+}
+function genitiv(n) { return /[sßxz]$/i.test(n) ? n + '’' : n + 's'; }
+function berufForm(a, g, sys = S.sys) { return sysTxt(g === 'weiblich' ? a.f : g === 'männlich' ? a.m : a.n, sys); }
+function volkForm(v, g) { return g === 'weiblich' ? (VOLK_FORM[v.n] || v.n) : v.n; }
+function qualitaet(preislage, kat) {
+  if (!['waffe', 'ruestung', 'kleidung', 'werkzeug', 'tier'].includes(kat)) return 1;
+  const d = [[.35, .55, .1, 0], [.1, .7, .17, .03], [0, .45, .4, .15]][preislage];
+  return wpick([0, 1, 2, 3], i => d[i]);
+}
+const Q_NAME = {dsa: ['minderwertig', 'gewöhnlich', 'gute Qualität', 'meisterlich'], dnd: ['schäbig', 'normal', 'feine Arbeit', 'Meisterarbeit']};
+const Q_MULT = [.6, 1, 1.5, 3];
+function vorratZahl(hf, groesse) { const b = [[1, 1], [1, 2], [1, 4], [2, 8], [3, 15]][clamp(hf - 1, 0, 4)]; const f = [.6, .8, 1, 1.3, 1.6][groesse]; return Math.max(1, Math.round(rnd(b[0], b[1]) * f)); }
+function angebotItem(it, o) {
+  const preis = it.preis > 0 ? it.preis : rundePreis(logRnd(S.sys === 'dsa' ? 5 : 2, S.sys === 'dsa' ? 60 : 25));
+  return {id: uid(), lock: false, name: it.name, kat: it.kat, preis, gew: it.gew, q: qualitaet(+o.preislage, it.kat), vorrat: it.kat === 'magie' ? rnd(1, 2) : vorratZahl(it.hf, +o.groesse), fak: rndf(.92, 1.1), tag: it.tag, sel: it.sel};
+}
+function haendlerPool(o, a, extra = 0) {
+  return ITEMS_OBJ[S.sys].filter(i => a.kat[i.kat] && i.min <= +o.groesse + extra && !(i.kat === 'dokument' && i.preis === 0 && a.id !== 'hehler' && a.id !== 'buch'));
+}
+function rollHaendler(alles) {
+  const H = Y().haendler, o = H.o, sys = S.sys; const a = art(o.art); const reg = region(sys, o.region);
+  const old = (!alles && H.r) || {}; const L = old.locks || {};
+  const r = {art: a.id, region: reg.id, groesse: +o.groesse, locks: {...L}};
+  // Person
+  if (L.person && old.person) r.person = old.person;
+  else {
+    const v = volkWaehlen(o, a, reg); const nm = nameErzeugen(v.id, o.geschlecht, reg);
+    const fi = wpick(FEILSCHEN.map((f, i) => i), i => [[1, 2, 3, 2, 2], [1, 3, 3, 2, 1], [3, 3, 2, 1, .3]][+o.preislage][i]);
+    r.person = {vorname: nm.vor, nachname: nm.nach, geschlecht: nm.g, volk: v.id, volkName: v.n, erscheinung: pick(ERSCHEINUNG), eigenart: pick(EIGENART), feilsch: fi, geheimnis: pick(GEHEIMNIS), alter: rnd(19, 68), portrait: ''};
+  }
+  if (L.laden && old.laden) r.laden = old.laden;
+  else {
+    const p = r.person; const typ = pick(a.laden);
+    const nm = chance(.45) ? pick(LADEN_SCHILDER) : (p.nachname && !/^(Sohn|Tochter|ibn|saba)/.test(p.nachname) && chance(.6) ? genitiv(p.nachname.replace(/^(di|ya|de|della) /, '')) + ' ' + typ : genitiv(p.vorname) + ' ' + typ);
+    r.laden = {name: nm, text: pick(LADEN_TEXT[a.id])};
+  }
+  r.ankauf = clamp(rnd(a.ankauf[0], a.ankauf[1]) + [-6, -3, 0, 3, 8][r.person.feilsch], 15, 75);
+  if (L.ankauf && old.ankauf) r.ankauf = old.ankauf;
+  // Angebot
+  const kept = alles ? [] : (old.items || []).filter(i => i.lock && !i.special);
+  let [n0, n1] = ORT_ANZAHL[+o.groesse]; let n = Math.round(rnd(n0, n1) * [.6, 1, 1.45][+o.umfang]);
+  if (a.min > +o.groesse) n = Math.max(3, Math.round(n * .5));
+  if (a.id === 'stall') n = Math.min(n, 9);
+  const pool = haendlerPool(o, a); const used = new Set(kept.map(i => i.name)); const items = kept.slice();
+  let guard = 0;
+  while (items.length < n && guard++ < 400) {
+    const cands = pool.filter(i => !used.has(i.name)); if (!cands.length) break;
+    const it = wpick(cands, i => a.kat[i.kat] * i.hf * (reg.tag && i.tag === reg.tag ? 2.2 : 1));
+    used.add(it.name); items.push(angebotItem(it, o));
+  }
+  const kOrder = Object.keys(KAT);
+  items.sort((x, y) => (kOrder.indexOf(x.kat) - kOrder.indexOf(y.kat)) || x.preis - y.preis);
+  // Besonderes Stück
+  const oldSp = (old.items || []).find(i => i.special && i.lock);
+  if (oldSp && !alles) items.push(oldSp);
+  else if (chance(.75)) {
+    const p2 = haendlerPool(o, a, 1).filter(i => !used.has(i.name) && i.preis > 0);
+    if (p2.length) { const it = wpick(p2, i => (6 - i.hf) * (i.min > +o.groesse ? 2 : 1) * Math.log(2 + i.preis)); const sp = angebotItem(it, o); sp.special = true; sp.vorrat = 1; sp.fak *= 1.2; if (sp.q === 1 && ['waffe', 'ruestung', 'werkzeug', 'kleidung'].includes(sp.kat)) sp.q = 2; sp.note = pick(BESONDERES); items.push(sp); }
+  }
+  r.items = items; r.warn = a.min > +o.groesse ? `Ein ${sysTxt(a.name, sys)} ist in einem ${ORTSGROESSE[+o.groesse]} ungewöhnlich – das Angebot ist darum klein.` : '';
+  H.r = r; save(); render();
+}
+function rerollAngebot(id) {
+  const H = Y().haendler, o = H.o; const a = art(H.r.art); const reg = region(S.sys, H.r.region);
+  const i = H.r.items.findIndex(x => x.id === id); if (i < 0) return; const old = H.r.items[i];
+  const used = new Set(H.r.items.map(x => x.name)); const pool = haendlerPool(o, a, old.special ? 1 : 0).filter(x => !used.has(x.name) && (!old.special || x.preis > 0));
+  if (!pool.length) { toast('Keine weiteren passenden Waren für diesen Laden.'); return; }
+  const it = wpick(pool, x => a.kat[x.kat] * (old.special ? (6 - x.hf) : x.hf) * (reg.tag && x.tag === reg.tag ? 2.2 : 1));
+  const n = angebotItem(it, o); if (old.special) { n.special = true; n.vorrat = 1; n.fak *= 1.2; n.note = pick(BESONDERES); }
+  H.r.items[i] = n; save(); render();
+}
+function preisHier(it, H = Y().haendler, sys = S.sys) {
+  if (it.fix != null) return it.fix;
+  const reg = region(sys, H.r.region); const g = H.r.groesse; const mod = reg.mod || {};
+  let p = it.preis * (mod[it.kat] ?? 1) * (mod._ ?? 1) * (reg.tag && it.tag === reg.tag ? .85 : 1);
+  p *= LUXUS[it.kat] ? ORT_MOD_LUXUS[g] : ORT_MOD_BASIS[g];
+  p *= [.85, 1, 1.25][+H.o.preislage] * Q_MULT[it.q ?? 1] * (it.fak || 1) * FEILSCHEN[H.r.person.feilsch].f * (1 - (H.feilsch || 0) / 100);
+  return rundePreis(p, sys);
+}
+
+/* ---------- Heldendatei (.held.json) für Händler ---------- */
+const DSA_KULTUR = {mittelreich: 'Mittelreicher', horas: 'Horasier', thorwal: 'Thorwaler', nordmarken: 'Mittelreicher', bornland: 'Bornländer', tulamiden: 'Tulamide', alanfa: 'Südaventurier', andergast: 'Andergaster'};
+function haendlerHeld() {
+  const H = Y().haendler; const r = H.r; if (!r) return null; const p = r.person; const sys = S.sys; const rg = S.regeln[sys]; const a = art(r.art);
+  const g = p.geschlecht; const beruf = berufForm(a, g); const reg = region(sys, r.region);
+  let eig = {}, werte = {};
+  const rr = (a, b) => rnd(a, b);
+  if (sys === 'dsa') {
+    eig = {MU: rr(9, 13), KL: rr(10, 14), IN: rr(10, 14), CH: rr(11, 15), FF: rr(9, 13), GE: rr(9, 13), KO: rr(9, 13), KK: rr(9, 13)};
+    if (p.volk === 'zwerg') { eig.KO += 2; eig.KK += 1; eig.CH -= 1; eig.GE -= 1; }
+    if (p.volk === 'elf' || p.volk === 'halbelf') { eig.GE += 1; eig.IN += 1; eig.KK -= 1; }
+    const E = eig;
+    if (rg === 'dsa41') {
+      const sm = {mensch: [10, 10, -4, 8], zwerg: [11, 15, -4, 6], elf: [7, 10, -2, 8], halbelf: [9, 10, -3, 8]}[p.volk] || [10, 10, -4, 8];
+      werte = {LeP: Math.round((E.KO + E.KO + E.KK) / 2) + sm[0], AuP: Math.round((E.MU + E.KO + E.GE) / 2) + sm[1], AsP: p.volk === 'elf' ? Math.round((E.MU + E.IN + E.CH) / 2) : '–', KaP: '–',
+        MR: Math.round((E.MU + E.KL + E.KO) / 5) + sm[2], INI: Math.round((E.MU + E.MU + E.IN + E.GE) / 5), AT: Math.round((E.MU + E.GE + E.KK) / 5), PA: Math.round((E.IN + E.GE + E.KK) / 5),
+        FK: Math.round((E.IN + E.FF + E.KK) / 5), WS: Math.ceil(E.KO / 2), GS: sm[3]};
+    } else {
+      const sm = {mensch: [5, -5, -5, 8], zwerg: [8, -4, -4, 6], elf: [2, -4, -6, 8], halbelf: [5, -4, -6, 8]}[p.volk] || [5, -5, -5, 8];
+      werte = {LeP: sm[0] + 2 * E.KO, AsP: '–', KaP: '–', SK: sm[1] + Math.round((E.MU + E.KL + E.IN) / 6), ZK: sm[2] + Math.round((E.KO + E.KO + E.KK) / 6), AW: Math.round(E.GE / 2), INI: Math.round((E.MU + E.GE) / 2), GS: sm[3], SchiP: 3};
+    }
+  } else {
+    eig = {STR: rr(8, 12), GES: rr(9, 13), KON: rr(9, 13), INT: rr(10, 14), WEI: rr(10, 14), CHA: rr(12, 16)};
+    const mod = v => Math.floor((v - 10) / 2); const sgn = v => (v >= 0 ? '+' : '') + v;
+    werte = {TP: Math.max(4, 9 + 2 * mod(eig.KON)), RK: 10 + mod(eig.GES), INI: sgn(mod(eig.GES)), 'ÜB': '+2', PW: 10 + mod(eig.WEI), BEW: ['zwerg', 'halbling', 'gnom'].includes(p.volk) ? '7,5 m' : '9 m'};
+  }
+  const vk = VOELKER[sys].find(v => v.id === p.volk) || {n: p.volkName || 'Mensch'};
+  return {
+    format: '8bh-held', version: 1, system: rg, erstellt: new Date().toISOString(), rolle: 'nsc',
+    name: {vorname: p.vorname || '', nachname: p.nachname || '', beiname: ''}, geschlecht: g,
+    volk: volkForm(vk, g), kultur: sys === 'dsa' && p.volk === 'mensch' ? (DSA_KULTUR[reg.id] || '') : '', profession: '', beruf,
+    klassen: [], stufe: 0, hintergrund: sys === 'dnd' ? 'Gildenhandwerker' : '', gesinnung: '', glaube: '', heimat: (Y().haendler.o.ort || '').trim() || reg.name, geburtsdatum: '',
+    alter: String(p.alter || ''), erfahrung: '',
+    aussehen: {groesse: '', augen: '', haare: '', haut: '', kennzeichen: p.erscheinung, statur: ''},
+    eigenschaften: eig, werte,
+    persoenlichkeit: {charakterzuege: '', eigenart: p.eigenart, antrieb: 'Geschäfte machen', geheimnis: p.geheimnis, sprechweise: '', haltung: FEILSCHEN[p.feilsch].t, besitz: r.laden.name},
+    portrait: p.portrait || '',
+    notizen: `${r.laden.name} – ${r.laden.text} Kauft Ware für ${r.ankauf} % des Werts an.`,
+    quelle: {tool: 'beute-haendler-generator', version: VERSION, daten: {haendler: r}}
+  };
+}
+function download(name, data, type = 'application/json') {
+  const blob = data instanceof Blob ? data : new Blob([data], {type}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const dateiName = s => String(s || 'Unbenannt').trim().replace(/\s+/g, '_').replace(/[^\wäöüÄÖÜß\-]/g, '') || 'Unbenannt';
+function heldSpeichern() { const h = haendlerHeld(); if (!h) return; download(dateiName(h.name.vorname + ' ' + h.name.nachname) + '.held.json', JSON.stringify(h, null, 2)); toast('Heldendatei gespeichert.'); }
+async function anAusweisSenden() {
+  let h = haendlerHeld(); if (!h) return;
+  const obj = {zeit: Date.now(), von: 'beute-haendler-generator', held: h};
+  try { localStorage.setItem('8bh-held-uebergabe', JSON.stringify(obj)); }
+  catch (e) { h = {...h, portrait: ''}; try { localStorage.setItem('8bh-held-uebergabe', JSON.stringify({...obj, held: h})); } catch (e2) { toast('Browser-Speicher voll – bitte als Heldendatei speichern.'); return; } }
+  if (/^https?:/.test(location.protocol)) {
+    try { const res = await fetch('dsa-heldenausweis.html', {method: 'HEAD', cache: 'no-store'}); if (res.ok) { window.open('dsa-heldenausweis.html#held-uebergabe', '_blank'); toast('Händler an den Heldenausweis gesendet.'); return; } } catch (e) {}
+  }
+  toast('Bereitgelegt! Öffne jetzt die Heldenausweis-Werkstatt im selben Browser (innerhalb von 10 Minuten) – sie übernimmt den Händler.', 6000);
+}
+
+/* ---------- Text & Bild-Export ---------- */
+function beuteText() {
+  const r = Y().beute.r; if (!r) return ''; const sys = S.sys; const L = [];
+  const F = FUNDORTE.find(f => f.id === r.fundort);
+  L.push(`${F ? F.name : 'Beute'} – ${BEHAELTER[r.beh.typ].name}`, r.beh.text);
+  const sl = schlossText(r); if (sl) L.push(sl.replace(/<[^>]+>/g, ''));
+  const m = Object.entries(r.muenzen).filter(([, n]) => n > 0).map(([id, n]) => `${de(n)} × ${coin(id).name}`);
+  if (m.length) L.push('', 'Münzen: ' + m.join(', ') + ` (= ${fmtGeld(muenzWert(r.muenzen))})`);
+  L.push('', 'Gegenstände:');
+  r.items.forEach(i => L.push(`- ${i.qty > 1 ? i.qty + '× ' : ''}${i.name}${i.note ? ' (' + i.note + ')' : ''} – ${i.preis > 0 ? fmtGeld(i.preis * i.qty) : 'ohne Handelswert'}`));
+  if (r.hook) L.push('', 'Besonderheit: ' + r.hook);
+  L.push('', `Gesamtwert: ${fmtGeld(beuteSumme(r))}`);
+  return L.join('\n');
+}
+function haendlerText() {
+  const H = Y().haendler, r = H.r; if (!r) return ''; const p = r.person; const a = art(r.art);
+  const L = [`${r.laden.name}`, `${berufForm(a, p.geschlecht)}: ${[p.vorname, p.nachname].join(' ').trim()} (${volkForm({n: p.volkName}, p.geschlecht)}, ${p.alter} Jahre)`,
+    r.laden.text, `Erscheinung: ${p.erscheinung}`, `Eigenart: ${p.eigenart}`, `Feilschen: ${FEILSCHEN[p.feilsch].t}`, `Geheimnis: ${p.geheimnis}`, `Ankauf: ${r.ankauf} % des Werts`, '', 'Angebot:'];
+  r.items.forEach(i => L.push(`- ${i.special ? '★ ' : ''}${i.name}${(i.q ?? 1) !== 1 ? ' [' + Q_NAME[S.sys][i.q] + ']' : ''} – ${fmtGeld(preisHier(i))} (Vorrat ${i.vorrat})${i.note ? ' – ' + i.note : ''}`));
+  return L.join('\n');
+}
+async function kopieren(t) { try { await navigator.clipboard.writeText(t); toast('Text kopiert.'); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Text kopiert.'); } }
+function pergament(ctx, w, h, seed = 7) {
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .2, w / 2, h / 2, Math.max(w, h) * .75);
+  g.addColorStop(0, '#f3e4c0'); g.addColorStop(.7, '#e6cf9c'); g.addColorStop(1, '#b98d4f'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  let s = seed; const rr = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < w * h / 900; i++) { ctx.fillStyle = `rgba(${90 + rr() * 60},${60 + rr() * 40},20,${rr() * .07})`; const r = rr() * 6 + 1; ctx.beginPath(); ctx.arc(rr() * w, rr() * h, r, 0, 7); ctx.fill(); }
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(120,80,30,.06)'; ctx.beginPath(); ctx.ellipse(rr() * w, rr() * h, 40 + rr() * 90, 30 + rr() * 60, rr() * 3, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(90,50,15,.55)'; ctx.lineWidth = 3; ctx.strokeRect(22, 22, w - 44, h - 44); ctx.lineWidth = 1; ctx.strokeRect(30, 30, w - 60, h - 60);
+}
+function wrapLines(ctx, text, maxW) { const words = String(text).split(/\s+/); const out = []; let line = ''; for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; } if (line) out.push(line); return out; }
+function handoutBild(title, sub, rows, foot) {
+  const W = 1000, serif = 'Georgia, "Palatino Linotype", "Book Antiqua", serif';
+  const cv = document.createElement('canvas'); let ctx = cv.getContext('2d');
+  ctx.font = `24px ${serif}`;
+  const lay = rows.map(r => ({...r, lines: wrapLines(ctx, r.l, r.r ? 640 : 860), sub: r.s ? (ctx.font = `italic 18px ${serif}`, wrapLines(ctx, r.s, 640)) : []}));
+  let H = 210 + lay.reduce((a, r) => a + r.lines.length * 32 + r.sub.length * 24 + (r.head ? 18 : 10), 0) + (foot ? 80 : 40);
+  cv.width = W; cv.height = Math.max(500, H); ctx = cv.getContext('2d');
+  pergament(ctx, W, cv.height);
+  ctx.fillStyle = '#3b2412'; ctx.textAlign = 'center'; ctx.font = `bold 46px ${serif}`; ctx.fillText(title, W / 2, 105);
+  if (sub) { ctx.font = `italic 22px ${serif}`; ctx.fillStyle = '#5a3a1c'; ctx.fillText(sub, W / 2, 142); }
+  ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(250, 165); ctx.lineTo(750, 165); ctx.stroke();
+  ctx.fillStyle = '#7a4a22'; ctx.beginPath(); ctx.moveTo(500, 157); ctx.lineTo(510, 165); ctx.lineTo(500, 173); ctx.lineTo(490, 165); ctx.fill();
+  let y = 210; ctx.textAlign = 'left';
+  for (const r of lay) {
+    if (r.head) { ctx.font = `bold 26px ${serif}`; ctx.fillStyle = '#6b2a14'; ctx.fillText(r.l, 70, y); y += 42; continue; }
+    ctx.font = `24px ${serif}`; ctx.fillStyle = '#2b1a0c';
+    r.lines.forEach((ln, i) => { ctx.fillText((i === 0 ? '• ' : '   ') + ln, 70, y); if (i === 0 && r.r) { ctx.textAlign = 'right'; ctx.fillText(r.r, W - 70, y); ctx.textAlign = 'left'; if (r.dots) { const tw = ctx.measureText('• ' + ln).width + 80; const rw = ctx.measureText(r.r).width; ctx.fillStyle = 'rgba(60,35,15,.4)'; for (let x = tw; x < W - 80 - rw; x += 12) ctx.fillRect(x, y - 4, 2, 2); ctx.fillStyle = '#2b1a0c'; } } y += 32; });
+    if (r.sub.length) { ctx.font = `italic 18px ${serif}`; ctx.fillStyle = '#6a4a2a'; r.sub.forEach(ln => { ctx.fillText(ln, 96, y - 6); y += 24; }); }
+    y += 10;
+  }
+  if (foot) { ctx.textAlign = 'center'; ctx.font = `italic 20px ${serif}`; ctx.fillStyle = '#5a3a1c'; ctx.fillText(foot, W / 2, cv.height - 55); }
+  return cv;
+}
+function beuteHandout() {
+  const r = Y().beute.r; if (!r) return; const w = S.handoutWerte; const rows = [];
+  const m = Object.entries(r.muenzen).filter(([, n]) => n > 0);
+  if (m.length) { rows.push({l: 'Münzen', head: true}); m.forEach(([id, n]) => rows.push({l: `${de(n)} × ${coin(id).name}`, r: w ? fmtGeld(n * coin(id).w) : '', dots: w})); }
+  rows.push({l: 'Fundstücke', head: true});
+  r.items.forEach(i => rows.push({l: `${i.qty > 1 ? i.qty + ' × ' : ''}${i.name}`, s: i.magic ? (S.sys === 'dnd' ? 'Es geht ein seltsames Leuchten davon aus.' : 'Es kribbelt leicht in den Fingern.') : (i.kat === 'dokument' ? i.note : ''), r: w && i.preis > 0 ? fmtGeld(i.preis * i.qty) : '', dots: w && i.preis > 0}));
+  const cv = handoutBild('Inhalt ' + {truhe: 'der Truhe', kiste: 'der Kiste', beutel: 'des Beutels', schatulle: 'der Schatulle', haufen: 'des Hortes', sarkophag: 'des Sarkophags', leiche: 'der Überreste'}[r.beh.typ], r.beh.text, rows, w ? 'Gesamtwert: ' + fmtGeld(beuteSumme(r)) : '');
+  cv.toBlob(b => download('Beute_Handout.png', b), 'image/png');
+}
+function haendlerHandout() {
+  const H = Y().haendler, r = H.r; if (!r) return; const p = r.person; const a = art(r.art);
+  const rows = [{l: 'Angebot', head: true}];
+  r.items.forEach(i => rows.push({l: `${i.special ? '★ ' : ''}${i.name}${(i.q ?? 1) !== 1 ? ' (' + Q_NAME[S.sys][i.q] + ')' : ''}`, s: i.special ? i.note : '', r: fmtGeld(preisHier(i)), dots: true}));
+  const cv = handoutBild(r.laden.name, `${berufForm(a, p.geschlecht)} ${[p.vorname, p.nachname].join(' ').trim()}${H.o.ort ? ' · ' + H.o.ort : ''}`, rows, `Wir kaufen auch an – ehrliche Preise!`);
+  cv.toBlob(b => download(dateiName(r.laden.name) + '_Preisliste.png', b), 'image/png');
+}
+
+/* ---------- Render ---------- */
+function opt(list, val) { return list.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(t)}</option>`).join(''); }
+function beuteSumme(r) { return muenzWert(r.muenzen) + r.items.reduce((a, i) => a + (i.preis || 0) * (i.qty || 1), 0); }
+function beuteGewicht(r) { return muenzGew(r.muenzen) + r.items.reduce((a, i) => a + (i.gew || 0) * (i.qty || 1), 0); }
+function schlossText(r) {
+  const sys = S.sys; const out = [];
+  if (r.schloss) { const s = SCHLOSS[sys][r.schloss]; out.push(`🔒 <b>${esc(s.n)}</b> – ${sys === 'dsa' ? `${regelText('schloss')}-Probe ${modTxt(s.m)}` : `Geschicklichkeit (Diebeswerkzeug) SG ${s.m}`}`); }
+  else if (r.schloss === 0) out.push('🔓 nicht verschlossen');
+  if (r.falle) {
+    const f = FALLEN[r.falle.i]; const tier = sys === 'dnd' ? Y().beute.o.stufe : 0;
+    if (sys === 'dsa') { const md = 2 + (r.schloss || 0); out.push(`⚠ <b>Falle: ${esc(f.n)}</b> – entdecken: ${regelText('sinne')}-Probe ${modTxt(md)}, entschärfen: ${regelText('schloss')}-Probe ${modTxt(md + 2)}. Wirkung: ${esc(f.dsa)}`); }
+    else out.push(`⚠ <b>Falle: ${esc(f.n)}</b> – entdecken: Weisheit (Wahrnehmung) SG ${r.falle.sg}, entschärfen: Geschicklichkeit (Diebeswerkzeug) SG ${r.falle.sg}. Wirkung: ${esc(f.dnd.replace('{s}', FALLEN_SCHADEN[tier] || '2W10').replace('{sg}', r.falle.sg))} (Rettungswurf SG ${r.falle.sg})`);
+  }
+  return out.join('<br>');
+}
+function lockBtn(on, act, extra = '') { return `<button class="ib${on ? ' on' : ''}" data-act="${act}" ${extra} title="${on ? 'Gesperrt – bleibt beim Würfeln' : 'Sperren'}">${on ? '🔒' : '🔓'}</button>`; }
+function renderBeute() {
+  const sys = S.sys, B = Y().beute, o = B.o, r = B.r;
+  const W = WERTSTUFEN[sys];
+  const ctl = `<div class="card noprint"><h3>🎲 Vorgaben</h3>
+   <label class="f">Fundort<select data-o="beute.fundort">${opt(FUNDORTE.map(f => [f.id, f.name]), o.fundort)}</select></label>
+   <label class="f">${sys === 'dsa' ? 'Wertstufe' : 'Herausforderungsgrad'}<select data-o="beute.stufe" data-num>${opt(W.map((w, i) => [i, w.n + (sys === 'dsa' ? ` (ca. ${fmtGeld(w.min)} – ${fmtGeld(w.max)})` : '')]), o.stufe)}</select></label>
+   <label class="f">Region${sys === 'dsa' ? ' (bestimmt die Münzsorten)' : ''}<select data-o="beute.region">${opt(REGIONEN[sys].map(r => [r.id, r.name]), o.region)}</select></label>
+   <label class="f">Behälter<select data-o="beute.beh">${opt([['auto', 'passend zum Fundort'], ...Object.entries(BEHAELTER).map(([k, v]) => [k, v.name])], o.beh)}</select></label>
+   <label class="f">Anzahl Gegenstände: <b>${o.anzahl > 0 ? o.anzahl : 'passend'}</b><input type="range" min="0" max="25" value="${o.anzahl}" data-o="beute.anzahl" data-num></label>
+   <label class="f">Magische Gegenstände<select data-o="beute.magie" data-num>${opt([[0, 'keine'], [1, 'selten'], [2, 'normal'], [3, 'viele']], o.magie)}</select></label>
+   <label class="f" style="color:var(--ink)"><input type="checkbox" data-o="beute.schloss" ${o.schloss ? 'checked' : ''}> Schloss &amp; Falle würfeln</label>
+   <label class="f" style="color:var(--ink)"><input type="checkbox" data-o="beute.hooks" ${o.hooks ? 'checked' : ''}> Besonderheiten &amp; Abenteueraufhänger</label>
+   <div class="row" style="margin-top:12px"><button class="btn big" data-act="rollBeute">🎲 Beute würfeln</button><button class="btn ghost" data-act="rollBeuteNeu" title="Auch Gesperrtes neu würfeln">Alles neu</button></div>
+   <p class="hint">Tipp: 🔒 sperrt Gegenstände, Münzen oder Behälter – sie bleiben beim nächsten Würfeln erhalten. Namen, Anzahl und Werte lassen sich direkt anklicken und ändern.</p></div>`;
+  if (!r) return `<div class="cols">${ctl}<div class="card"><div class="empty">Noch keine Beute – würfle links eine Truhe aus! 💰</div></div></div>`;
+  const L = r.locks || {};
+  const coinsHtml = kurse().filter(c => (r.muenzen[c.id] || 0) > 0 || (sys === 'dsa' ? ['D', 'S', 'H', 'K'] : ['GM', 'SM', 'KM']).includes(c.id))
+    .map(c => `<span class="coin" title="${esc(c.name)} = ${fmtGeld(c.w)}"><i style="background:${COIN_COL[c.id] || '#ccc'}"></i><input type="number" min="0" value="${r.muenzen[c.id] || 0}" data-coin="${c.id}"> ${esc(c.name)}</span>`).join('');
+  const rows = r.items.map(i => `<tr class="${i.lock ? 'locked' : ''}">
+    <td class="tools">${lockBtn(i.lock, 'lockItem', `data-id="${i.id}"`)}<button class="ib" data-act="rerollItem" data-id="${i.id}" title="Neu würfeln">🎲</button></td>
+    <td><span title="${esc(KAT[i.kat])}">${KAT_ICON[i.kat] || '•'}</span></td>
+    <td><input class="ed qty" type="number" min="1" value="${i.qty}" data-it="${i.id}" data-k="qty"></td>
+    <td><input class="ed" value="${esc(i.name)}" data-it="${i.id}" data-k="name">${i.magic ? '<span class="tag mag">magisch</span>' : ''}<input class="ed note" value="${esc(i.note)}" placeholder="Notiz …" data-it="${i.id}" data-k="note"></td>
+    <td class="num"><input class="ed price" value="${i.preis > 0 ? fmtGeld(i.preis) : ''}" placeholder="—" data-it="${i.id}" data-k="preis" title="Wert je Stück, z. B. ${sys === 'dsa' ? '3 D 5 S' : '12 GM 5 SM'}"></td>
+    <td class="num">${i.preis > 0 ? fmtGeld(i.preis * i.qty) : '<span class="muted">—</span>'}</td>
+    <td class="num muted">${fmtGew(i.gew * i.qty)}</td>
+    <td class="tools"><button class="ib" data-act="delItem" data-id="${i.id}" title="Entfernen">✕</button></td></tr>`).join('');
+  const sl = schlossText(r);
+  return `<div class="cols">${ctl}<div>
+   <div class="card" style="margin-bottom:14px"><h3>${lockBtn(L.beh, 'lockPart', 'data-p="beh"')} 📦 ${esc(BEHAELTER[r.beh.typ].name)} <span class="sp"></span><span class="muted" style="font:13px system-ui">${esc((FUNDORTE.find(f => f.id === r.fundort) || {}).name)}</span></h3>
+    <div class="edtxt" contenteditable="true" data-txt="beh.text">${esc(r.beh.text)}</div>
+    ${sl ? `<div class="trap">${lockBtn(L.schloss, 'lockPart', 'data-p="schloss"')} ${sl}</div>` : ''}
+    ${r.hook ? `<div class="warnbox">✦ ${esc(r.hook)}</div>` : ''}</div>
+   <div class="card" style="margin-bottom:14px"><h3>${lockBtn(L.muenzen, 'lockPart', 'data-p="muenzen"')} 🪙 Münzen <span class="sp"></span><span style="font:600 14px system-ui">${fmtGeld(muenzWert(r.muenzen))}</span></h3>
+    <div class="coins">${coinsHtml}</div>${sys === 'dsa' && Object.keys(r.muenzen).some(id => !['D', 'S', 'H', 'K'].includes(id)) ? '<p class="hint">Fremde Münzen – im Reiter „Münzen“ umrechnen oder beim Geldwechsler tauschen.</p>' : ''}</div>
+   <div class="card"><h3>🗝 Gegenstände <span class="sp"></span><button class="btn small ghost" data-act="addItem">+ Gegenstand</button></h3>
+    <table class="list"><thead><tr><th></th><th></th><th>Anz.</th><th>Gegenstand</th><th class="num">Wert/Stück</th><th class="num">Wert</th><th class="num">Gewicht</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="muted">Keine Gegenstände.</td></tr>'}</tbody></table>
+    <div class="totals"><span>Gesamtwert: <b>${fmtGeld(beuteSumme(r))}</b></span><span>Gewicht: <b>${fmtGew(beuteGewicht(r))}</b></span><span>Gegenstände: <b>${r.items.reduce((a, i) => a + (+i.qty || 1), 0)}</b></span></div>
+    <div class="row noprint" style="margin-top:14px">
+     <button class="btn" data-act="beuteText">📋 Text kopieren</button>
+     <button class="btn" data-act="beuteHandout">🖼 Handout-PNG</button>
+     <label class="hint"><input type="checkbox" data-act="handoutWerte" ${S.handoutWerte ? 'checked' : ''}> Werte aufs Handout</label>
+     <button class="btn ghost" data-act="zumHaendler">🏪 Beim Händler verkaufen →</button>
+     <button class="btn ghost" data-act="zuMuenzen">🪙 Münzen umrechnen →</button>
+    </div></div></div></div>`;
+}
+function renderHaendler() {
+  const sys = S.sys, H = Y().haendler, o = H.o, r = H.r;
+  const ctl = `<div class="card noprint"><h3>🎲 Vorgaben</h3>
+   <label class="f">Ortsname (optional)<input value="${esc(o.ort)}" data-o="haendler.ort" placeholder="${sys === 'dsa' ? 'z. B. Gareth' : 'z. B. Tiefwasser'}"></label>
+   <label class="f">Ortsgröße<select data-o="haendler.groesse" data-num>${opt(ORTSGROESSE.map((g, i) => [i, g]), o.groesse)}</select></label>
+   <label class="f">Region<select data-o="haendler.region">${opt(REGIONEN[sys].map(r => [r.id, r.name]), o.region)}</select></label>
+   <label class="f">Händlerart<select data-o="haendler.art">${opt(HAENDLER.map(h => [h.id, sysTxt(h.name, sys) + (h.min > +o.groesse ? ' (selten hier)' : '')]), o.art)}</select></label>
+   <label class="f">Preislage<select data-o="haendler.preislage" data-num>${opt([[0, 'billig (eher einfache Ware)'], [1, 'normal'], [2, 'gehoben (feine Ware)']], o.preislage)}</select></label>
+   <label class="f">Angebot<select data-o="haendler.umfang" data-num>${opt([[0, 'klein'], [1, 'normal'], [2, 'groß']], o.umfang)}</select></label>
+   <div class="row"><label class="f" style="flex:1">Volk<select data-o="haendler.volk">${opt([['zufall', 'zufällig'], ...VOELKER[sys].map(v => [v.id, v.n])], o.volk)}</select></label>
+   <label class="f" style="flex:1">Geschlecht<select data-o="haendler.geschlecht">${opt([['zufall', 'zufällig'], ['männlich', 'männlich'], ['weiblich', 'weiblich'], ['divers', 'divers']], o.geschlecht)}</select></label></div>
+   <div class="row" style="margin-top:6px"><button class="btn big" data-act="rollHaendler">🎲 Händler würfeln</button><button class="btn ghost" data-act="rollHaendlerNeu" title="Auch Gesperrtes neu würfeln">Alles neu</button></div>
+   <p class="hint">Preise richten sich nach Region, Ortsgröße, Qualität und Laune des Händlers. 🔒 sperrt Person, Laden oder einzelne Waren.</p></div>`;
+  if (!r) return `<div class="cols">${ctl}<div class="card"><div class="empty">Noch kein Händler – würfle links einen Laden aus! 🏪</div></div></div>`;
+  const p = r.person, a = art(r.art), L = r.locks || {}; const F = FEILSCHEN[p.feilsch];
+  const rows = r.items.map(i => `<tr class="${i.lock ? 'locked' : ''}${i.special ? ' special' : ''}">
+    <td class="tools">${lockBtn(i.lock, 'lockAng', `data-id="${i.id}"`)}<button class="ib" data-act="rerollAng" data-id="${i.id}" title="Andere Ware">🎲</button></td>
+    <td>${i.special ? '★' : `<span title="${esc(KAT[i.kat])}">${KAT_ICON[i.kat] || '•'}</span>`}</td>
+    <td><input class="ed" value="${esc(i.name)}" data-ang="${i.id}" data-k="name">${(i.q ?? 1) !== 1 ? `<span class="tag q${i.q}">${Q_NAME[sys][i.q]}</span>` : ''}${i.kat === 'magie' && sys === 'dnd' && i.sel != null ? `<span class="tag mag">${SELTENHEIT[i.sel]}</span>` : ''}${i.special ? `<div class="note">${esc(i.note)}</div>` : ''}</td>
+    <td class="num"><input class="ed qty" type="number" min="0" value="${i.vorrat}" data-ang="${i.id}" data-k="vorrat"></td>
+    <td class="num"><input class="ed price" value="${fmtGeld(preisHier(i))}" data-ang="${i.id}" data-k="fix" title="Preis hier – eintippen zum Festlegen"></td>
+    <td class="num muted">${fmtGew(i.gew)}</td>
+    <td class="tools"><button class="ib" data-act="delAng" data-id="${i.id}" title="Entfernen">✕</button></td></tr>`).join('');
+  const beute = Y().beute.r;
+  let sell = '';
+  if (beute && beute.items.length) {
+    let sum = 0; const lines = [];
+    beute.items.forEach(i => { if (!(i.preis > 0)) return; const passt = a.id === 'hehler' || a.kat[i.kat] || (a.id === 'kurio' && i.kat !== 'tier'); const q = passt ? r.ankauf : Math.round(r.ankauf / 2); const v = rundePreis(i.preis * i.qty * q / 100); sum += v; lines.push(`<tr><td>${i.qty > 1 ? i.qty + '× ' : ''}${esc(i.name)}${passt ? '' : ' <span class="tag">kauft ungern</span>'}</td><td class="num">${q} %</td><td class="num">${fmtGeld(v)}</td></tr>`); });
+    sell = `<div class="card" style="margin-top:14px"><h3>💰 Beute verkaufen <span class="sp"></span><span class="pill">${fmtGeld(sum)}</span></h3>
+      <p class="hint">Was ${esc(p.vorname)} für die aktuelle Beute zahlen würde (Münzen nicht mitgezählt). Waren außerhalb des eigenen Sortiments nur zum halben Satz.</p>
+      ${lines.length ? `<table class="list"><thead><tr><th>Gegenstand</th><th class="num">Satz</th><th class="num">Erlös</th></tr></thead><tbody>${lines.join('')}</tbody></table>` : '<p class="muted">Nichts Verkäufliches in der Beute.</p>'}</div>`;
+  }
+  return `<div class="cols">${ctl}<div>
+   ${r.warn ? `<div class="warnbox">${esc(r.warn)}</div>` : ''}
+   <div class="grid2">
+    <div class="card"><h3>${lockBtn(L.person, 'lockPart', 'data-p="person"')} 🧑 Händler <span class="sp"></span></h3>
+     <div class="npc"><div class="ava">${p.portrait ? `<img src="${esc(p.portrait)}" alt="">` : ({zwerg: '🧔', elf: '🧝', halbelf: '🧝', halbling: '🧑‍🌾', gnom: '🧙', tiefling: '😈', halbork: '👹', drachenbluetig: '🐲'}[p.volk] || (p.geschlecht === 'weiblich' ? '👩' : '🧑'))}</div>
+      <div><h4><span class="edtxt" contenteditable="true" data-txt="person.vorname">${esc(p.vorname)}</span> <span class="edtxt" contenteditable="true" data-txt="person.nachname">${esc(p.nachname)}</span></h4>
+       <div class="muted">${esc(berufForm(a, p.geschlecht))} · ${esc(volkForm({n: p.volkName}, p.geschlecht))} · <span class="edtxt" contenteditable="true" data-txt="person.alter">${esc(p.alter)}</span> Jahre</div></div></div>
+     <div class="kv"><div>Erscheinung</div><div class="edtxt" contenteditable="true" data-txt="person.erscheinung">${esc(p.erscheinung)}</div>
+      <div>Eigenart</div><div class="edtxt" contenteditable="true" data-txt="person.eigenart">${esc(p.eigenart)}</div>
+      <div>Feilschen</div><div>${esc(F.t)}<br><span class="hint">${sys === 'dsa' ? `${regelText('feilsch')}-Probe ${modTxt(F.dsa)}` : `Charisma (Überzeugen) SG ${F.dnd}`}</span></div>
+      <div>Geheimnis</div><div class="edtxt" contenteditable="true" data-txt="person.geheimnis">${esc(p.geheimnis)}</div>
+      <div>Ankauf</div><div><input class="ed qty" type="number" min="0" max="100" value="${r.ankauf}" data-ankauf> % des Werts</div></div>
+     <div class="row noprint" style="margin-top:10px"><button class="btn small" data-act="heldSpeichern" title="Händler als NSC-Heldendatei speichern">🛡 Als Heldendatei</button><button class="btn small" data-act="anAusweis">🪪 An Heldenausweis senden</button></div></div>
+    <div class="card"><h3>${lockBtn(L.laden, 'lockPart', 'data-p="laden"')} 🏪 Laden</h3>
+     <h4 style="margin:0 0 6px;font:700 20px var(--serif)" class="edtxt" contenteditable="true" data-txt="laden.name">${esc(r.laden.name)}</h4>
+     <div class="edtxt" contenteditable="true" data-txt="laden.text">${esc(r.laden.text)}</div>
+     <p class="hint">${esc(ORTSGROESSE[r.groesse])}${H.o.ort ? ' ' + esc(H.o.ort) : ''} · ${esc(region(sys, r.region).name)} · ${['billig', 'normale Preise', 'gehoben'][+o.preislage]}</p>
+     <label class="f">Feilsch-Ergebnis: <b>${H.feilsch > 0 ? H.feilsch + ' % Rabatt' : H.feilsch < 0 ? (-H.feilsch) + ' % Aufschlag' : 'kein Rabatt'}</b><input type="range" min="-30" max="30" step="5" value="${H.feilsch || 0}" data-feilsch></label></div>
+   </div>
+   <div class="card"><h3>🧾 Angebot <span class="sp"></span><button class="btn small ghost" data-act="addAng">+ Ware</button></h3>
+    <table class="list"><thead><tr><th></th><th></th><th>Ware</th><th class="num">Vorrat</th><th class="num">Preis hier</th><th class="num">Gewicht</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="row noprint" style="margin-top:14px"><button class="btn" data-act="haendlerText">📋 Text kopieren</button><button class="btn" data-act="haendlerHandout">🖼 Preisliste als PNG</button></div></div>
+   ${sell}</div></div>`;
+}
+function renderMuenzen() {
+  const sys = S.sys, U = S.um[sys], K = kurse(); const grps = [...new Set(K.map(c => c.grp))];
+  const von = coin(U.von) || K[0]; const basis = (+U.betrag || 0) * von.w;
+  const conv = grps.map(g => `<tr><td colspan="2" style="font-weight:700;color:var(--acc);padding-top:10px">${esc(g)}</td></tr>` + K.filter(c => c.grp === g).map(c => {
+    const fremd = c.grp !== von.grp; const v = basis * (fremd ? 1 - (+U.gebuehr || 0) / 100 : 1) / c.w; return `<tr><td>${esc(c.name)}</td><td class="num">${de(v, v < 10 ? 2 : 1)}</td></tr>`;
+  }).join('')).join('');
+  const hauf = U.haufen || {}; const hw = muenzWert(hauf), hg = muenzGew(hauf);
+  const zielCoins = K.filter(c => c.grp === U.ziel).sort((a, b) => b.w - a.w);
+  const fremdAnteil = Object.entries(hauf).reduce((a, [id, n]) => { const c = coin(id); return a + (c && c.grp !== U.ziel ? n * c.w : 0); }, 0);
+  let rest = hw - fremdAnteil * (+U.gebuehr || 0) / 100; const tausch = [];
+  zielCoins.forEach((c, i) => { const n = i === zielCoins.length - 1 ? Math.floor(rest / c.w + 1e-9) : Math.floor(rest / c.w + 1e-9); if (n > 0) { tausch.push(`${de(n)} × ${c.name}`); rest -= n * c.w; } });
+  const haufenHtml = grps.map(g => `<div style="margin-bottom:6px"><div class="hint">${esc(g)}</div><div class="coins">${K.filter(c => c.grp === g).map(c => `<span class="coin"><i style="background:${COIN_COL[c.id] || '#ccc'}"></i><input type="number" min="0" value="${hauf[c.id] || ''}" placeholder="0" data-hauf="${c.id}"> ${esc(c.name)}</span>`).join('')}</div></div>`).join('');
+  const kursRows = K.map(c => `<tr><td>${esc(c.name)}<div class="hint">${esc(c.grp)}</div></td><td><input type="number" step="any" min="0" value="${c.w}" data-kurs="${c.id}" data-k="w"></td><td><input type="number" step="any" min="0" value="${c.g}" data-kurs="${c.id}" data-k="g"></td></tr>`).join('');
+  return `<div class="grid3">
+   <div class="card"><h3>⇄ Umrechnen</h3>
+    <div class="row"><input type="number" min="0" step="any" value="${U.betrag}" data-um="betrag" style="width:110px"><select data-um="von">${opt(K.map(c => [c.id, c.name + (sys === 'dsa' ? ' (' + c.grp + ')' : '')]), U.von)}</select></div>
+    <p style="font-weight:600">= ${fmtGeld(basis)}</p>
+    ${sys === 'dsa' ? `<label class="f">Wechselgebühr bei fremder Währung: <b>${U.gebuehr} %</b><input type="range" min="0" max="20" value="${U.gebuehr}" data-um="gebuehr"></label>` : ''}
+    <table class="list"><tbody>${conv}</tbody></table></div>
+   <div class="card"><h3>⚖ Münzhaufen zählen <span class="sp"></span><button class="btn small ghost" data-act="haufenAusBeute" title="Münzen aus der aktuellen Beute übernehmen">aus Beute</button><button class="btn small ghost" data-act="haufenLeer">leeren</button></h3>
+    ${haufenHtml}
+    <div class="totals" style="flex-direction:column;gap:4px"><span>Gesamtwert: <b>${fmtGeld(hw)}</b></span><span>Gewicht: <b>${fmtGew(hg) === '–' ? '–' : fmtGew(hg)}</b>${sys === 'dnd' ? ' <span class="hint">(50 Münzen ≈ 0,5 kg)</span>' : ''}</span></div>
+    <label class="f" style="margin-top:12px">Umtauschen in<select data-um="ziel">${opt(grps.map(g => [g, g]), U.ziel)}</select></label>
+    <p>${tausch.length ? tausch.join(', ') : '<span class="muted">—</span>'}${fremdAnteil && U.gebuehr ? `<br><span class="hint">abzüglich ${U.gebuehr} % Wechselgebühr auf ${fmtGeld(fremdAnteil)} fremde Münzen</span>` : ''}</p></div>
+   <div class="card"><h3>⚙ Wechselkurse <span class="sp"></span><button class="btn small ghost" data-act="kurseReset">Standard</button></h3>
+    <p class="hint">Wert in ${sys === 'dsa' ? 'Silbertalern' : 'Goldmünzen'} und Gewicht je Münze (${sys === 'dsa' ? 'Unzen' : 'kg'}). ${sys === 'dsa' ? 'Die Kurse der Regionalwährungen sind vereinfachte Richtwerte – je nach Regelwerk oder Hausregel einfach anpassen.' : 'Standard: 1 PM = 10 GM = 20 EM = 100 SM = 1.000 KM.'}</p>
+    <table class="list ctab"><thead><tr><th>Münze</th><th>Wert</th><th>Gewicht</th></tr></thead><tbody>${kursRows}</tbody></table></div></div>`;
+}
+function render() {
+  document.body.classList.toggle('dark', !!S.dark); document.body.classList.toggle('sys-dnd', S.sys === 'dnd');
+  document.querySelectorAll('#sysSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.sys));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tab));
+  $('#regeln').innerHTML = isDSA() ? opt([['dsa41', 'DSA 4.1'], ['dsa5', 'DSA 5']], S.regeln.dsa) : opt([['dnd2014', 'D&D 2014'], ['dnd2024', 'D&D 2024']], S.regeln.dnd);
+  const ae = document.activeElement; const key = ae && ae.closest('#panel') ? [...ae.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join('|') : null; const selS = ae && ae.selectionStart;
+  $('#panel').innerHTML = S.tab === 'beute' ? renderBeute() : S.tab === 'haendler' ? renderHaendler() : renderMuenzen();
+  if (key) { const el = [...document.querySelectorAll('#panel input,#panel select,#panel [contenteditable]')].find(e => [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join('|') === key); if (el) { el.focus(); try { if (selS != null && el.setSelectionRange) el.setSelectionRange(selS, selS); } catch (e) {} } }
+}
+
+/* ---------- Ereignisse ---------- */
+function setPath(obj, path, v) { const p = path.split('.'); let o = obj; for (let i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.act, id = b.dataset.id; const B = Y().beute, H = Y().haendler;
+  switch (act) {
+    case 'sys': S.sys = b.dataset.v; save(); render(); break;
+    case 'tab': S.tab = b.dataset.v; save(); render(); break;
+    case 'dark': S.dark = !S.dark; save(); render(); break;
+    case 'rollBeute': rollBeute(false); break;
+    case 'rollBeuteNeu': rollBeute(true); break;
+    case 'lockItem': { const i = B.r.items.find(x => x.id === id); i.lock = !i.lock; save(); render(); break; }
+    case 'rerollItem': rerollBeuteItem(id); break;
+    case 'delItem': B.r.items = B.r.items.filter(x => x.id !== id); save(); render(); break;
+    case 'addItem': B.r.items.push({id: uid(), lock: true, name: 'Neuer Gegenstand', kat: 'kurios', qty: 1, preis: 0, gew: 0, note: '', magic: false}); save(); render(); break;
+    case 'lockPart': { const R = S.tab === 'beute' ? B.r : H.r; R.locks = R.locks || {}; R.locks[b.dataset.p] = !R.locks[b.dataset.p]; save(); render(); break; }
+    case 'beuteText': kopieren(beuteText()); break;
+    case 'beuteHandout': beuteHandout(); break;
+    case 'zumHaendler': S.tab = 'haendler'; if (!H.r) rollHaendler(true); save(); render(); break;
+    case 'zuMuenzen': S.um[S.sys].haufen = {...(B.r ? B.r.muenzen : {})}; S.tab = 'muenzen'; save(); render(); break;
+    case 'rollHaendler': rollHaendler(false); break;
+    case 'rollHaendlerNeu': rollHaendler(true); break;
+    case 'lockAng': { const i = H.r.items.find(x => x.id === id); i.lock = !i.lock; save(); render(); break; }
+    case 'rerollAng': rerollAngebot(id); break;
+    case 'delAng': H.r.items = H.r.items.filter(x => x.id !== id); save(); render(); break;
+    case 'addAng': H.r.items.push({id: uid(), lock: true, name: 'Neue Ware', kat: 'kurios', preis: 1, gew: 0, q: 1, vorrat: 1, fak: 1}); save(); render(); break;
+    case 'haendlerText': kopieren(haendlerText()); break;
+    case 'haendlerHandout': haendlerHandout(); break;
+    case 'heldSpeichern': heldSpeichern(); break;
+    case 'anAusweis': anAusweisSenden(); break;
+    case 'haufenAusBeute': S.um[S.sys].haufen = {...(B.r ? B.r.muenzen : {})}; if (!B.r) toast('Noch keine Beute gewürfelt.'); save(); render(); break;
+    case 'haufenLeer': S.um[S.sys].haufen = {}; save(); render(); break;
+    case 'kurseReset': S.kurse[S.sys] = null; save(); render(); toast('Wechselkurse zurückgesetzt.'); break;
+    case 'speichern': download('Beute_und_Haendler_' + new Date().toISOString().slice(0, 10) + '.beute.json', JSON.stringify({format: '8bh-beute', version: VERSION, gespeichert: new Date().toISOString(), daten: S}, null, 1)); toast('Gespeichert.'); break;
+    case 'laden': $('#fileIn').click(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'regeln') { S.regeln[S.sys] = t.value; save(); render(); return; }
+  if (t.dataset.act === 'handoutWerte') { S.handoutWerte = t.checked; save(); return; }
+  if (t.dataset.o) { const [sec, k] = t.dataset.o.split('.'); const v = t.type === 'checkbox' ? t.checked : ('num' in t.dataset ? +t.value : t.value); Y()[sec].o[k] = v; save(); render(); return; }
+  if (t.dataset.it) { const it = Y().beute.r.items.find(x => x.id === t.dataset.it); const k = t.dataset.k; if (k === 'preis') { const v = parseGeld(t.value); if (!isNaN(v)) it.preis = v; } else if (k === 'qty') it.qty = Math.max(1, +t.value || 1); else it[k] = t.value; save(); render(); return; }
+  if (t.dataset.ang) { const it = Y().haendler.r.items.find(x => x.id === t.dataset.ang); const k = t.dataset.k; if (k === 'fix') { const v = parseGeld(t.value); it.fix = t.value.trim() === '' || isNaN(v) ? null : v; } else if (k === 'vorrat') it.vorrat = Math.max(0, +t.value || 0); else it[k] = t.value; save(); render(); return; }
+  if (t.dataset.coin) { Y().beute.r.muenzen[t.dataset.coin] = Math.max(0, Math.floor(+t.value || 0)); save(); render(); return; }
+  if ('feilsch' in t.dataset) { Y().haendler.feilsch = +t.value; save(); render(); return; }
+  if ('ankauf' in t.dataset) { Y().haendler.r.ankauf = clamp(+t.value || 0, 0, 100); save(); render(); return; }
+  if (t.dataset.hauf) { const h = S.um[S.sys].haufen; const n = Math.max(0, Math.floor(+t.value || 0)); if (n) h[t.dataset.hauf] = n; else delete h[t.dataset.hauf]; save(); render(); return; }
+  if (t.dataset.um) { const U = S.um[S.sys]; U[t.dataset.um] = t.type === 'range' || t.type === 'number' ? +t.value : t.value; save(); render(); return; }
+  if (t.dataset.kurs) { const K = JSON.parse(JSON.stringify(kurse())); const c = K.find(x => x.id === t.dataset.kurs); const v = parseFloat(String(t.value).replace(',', '.')); if (c && v > 0) { c[t.dataset.k] = v; S.kurse[S.sys] = K; } save(); render(); return; }
+  if (t.id === 'fileIn' && t.files[0]) { dateiLaden(t.files[0]); t.value = ''; }
+});
+document.addEventListener('input', e => {
+  // Schieberegler: nur Anzeige aktualisieren, neu gezeichnet wird beim Loslassen (change)
+  const t = e.target; if (t.type !== 'range') return;
+  const b = t.closest('label') && t.closest('label').querySelector('b'); if (!b) return;
+  const v = +t.value;
+  if ('feilsch' in t.dataset) b.textContent = v > 0 ? v + ' % Rabatt' : v < 0 ? (-v) + ' % Aufschlag' : 'kein Rabatt';
+  else if (t.dataset.o === 'beute.anzahl') b.textContent = v > 0 ? v : 'passend';
+  else if (t.dataset.um === 'gebuehr') b.textContent = v + ' %';
+});
+document.addEventListener('focusout', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.txt) return;
+  const R = S.tab === 'beute' ? Y().beute.r : Y().haendler.r; if (!R) return;
+  setPath(R, t.dataset.txt, t.innerText.trim()); save();
+  if (t.dataset.txt === 'person.alter') render();
+});
+document.addEventListener('keydown', e => { if (e.target.isContentEditable && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+
+function dateiLaden(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try { d = JSON.parse(rd.result); } catch (e) { toast('Die Datei ist kein gültiges JSON.'); return; }
+    if (d.format === '8bh-beute' && d.daten) { S = merge(defaults(), d.daten); save(); render(); toast('Speicherstand geladen.'); return; }
+    if (d.format === '8bh-held') { heldAlsHaendler(d); return; }
+    toast('Unbekanntes Dateiformat – erwartet .beute.json oder .held.json.');
+  };
+  rd.readAsText(file);
+}
+function heldAlsHaendler(h) {
+  const sys = /^dnd/.test(h.system) ? 'dnd' : 'dsa'; S.sys = sys; S.regeln[sys] = h.system || S.regeln[sys]; S.tab = 'haendler';
+  const H = Y().haendler; if (!H.r) rollHaendler(true);
+  const vtxt = String(h.volk || '').toLowerCase();
+  const v = VOELKER[sys].slice().sort((a, b) => b.n.length - a.n.length).find(x => { const n = x.n.toLowerCase(); return vtxt && (vtxt.startsWith(n) || n.startsWith(vtxt)); }) || VOELKER[sys][0];
+  const p = H.r.person;
+  Object.assign(p, {vorname: h.name?.vorname || p.vorname, nachname: h.name?.nachname || '', geschlecht: h.geschlecht || p.geschlecht, volk: v.id, volkName: v.n,
+    alter: h.alter || p.alter, portrait: h.portrait || '', erscheinung: h.aussehen?.kennzeichen || p.erscheinung,
+    eigenart: h.persoenlichkeit?.eigenart || p.eigenart, geheimnis: h.persoenlichkeit?.geheimnis || p.geheimnis});
+  H.r.locks = {...(H.r.locks || {}), person: true}; save(); render();
+  toast(`${[p.vorname, p.nachname].join(' ').trim()} führt jetzt den Laden (Person gesperrt).`);
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) dateiLaden(f); });
+
+render();
+</script>
+</body></html>
