@@ -24,6 +24,8 @@ Behandle den Token wie ein Passwort und gib ihn nicht weiter.
 - **Fertige HTML-Datei auf einen Reiter oder eine Gruppe ziehen** → wird Seite darin (Name aus `<title>`). Auf die große Fläche ziehen → neuer Reiter.
 - **Downloads**: Kategorien anlegen, Dateien hineinziehen → Download-Button entsteht automatisch. Alle Seiten stehen zusätzlich automatisch im Download-Bereich.
 - **Startseite**: Überschrift, Einleitung, Textblöcke.
+- **Suchbegriffe**: Bei jedem Reiter/jeder Seite gibt es ein Feld „Suchbegriffe“. Die 🔍-Suche im Menü (Taste `/` oder `Strg+K`) findet Seiten über Titel, Kurzbeschreibung, Pfad und diese Begriffe – Groß-/Kleinschreibung, Umlaute und „ae/oe/ue“ sind egal. Neue Seiten sind sofort auffindbar; mit Begriffen wie „würfeln, Kneipe, Karte“ werden sie besser gefunden.
+- **Neuigkeiten** (Bereich 5): Einträge mit Datum, Art (Neu/Update), Text und optional verknüpfter Seite. Sie erscheinen auf der Seite „✨ Neu“ und als „Zuletzt neu“ (die drei neuesten) auf der Startseite. Am Menüpunkt „Neu“ zeigt ein Punkt Besuchern, dass es etwas Neues gibt, bis sie die Seite geöffnet haben. Bei einem neuen Tool: „+ Neuigkeit“, Titel und Text eintragen, Seite verknüpfen, veröffentlichen.
 - **Veröffentlichen** schreibt alles in einem Commit ins Repo; nicht mehr benutzte Dateien werden entfernt. **Als ZIP sichern** ist die Alternative ohne Token.
 
 ## Eigene Generator-Seiten
@@ -54,7 +56,7 @@ python3 -m http.server 8000   # dann http://localhost:8000
 
 ```
 index.html, admin.html     Hauptseite / Verwaltung
-data/site.json             Reiter, Unterpunkte, Downloads, Startseitentexte
+data/site.json             Reiter, Unterpunkte, Suchbegriffe, Downloads, Startseitentexte, Neuigkeiten
 pages/                     Generator-Seiten
 downloads/                 Dateien des Download-Bereichs
 assets/                    Logos, Icons

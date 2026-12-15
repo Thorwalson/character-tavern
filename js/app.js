@@ -47,6 +47,180 @@
     return null;
   }
 
+  /* ---------- Neuigkeiten ("Neu"-Seite) ---------- */
+  var SEEN_KEY = 'ct-neu-gesehen';
+  function news() {
+    var list = (site.news || []).filter(function (n) { return n && n.title; }).map(function (n, i) { return { n: n, i: i }; });
+    list.sort(function (a, b) { return String(b.n.date || '').localeCompare(String(a.n.date || '')) || a.i - b.i; });
+    return list.map(function (x) { return x.n; });
+  }
+  function fmtDate(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso || '');
+  }
+  function newsSig() { var l = news(); return l.length ? (l[0].date || '') + '#' + l.length : ''; }
+  function hasUnseen() {
+    var sig = newsSig(), seen = '';
+    try { seen = localStorage.getItem(SEEN_KEY) || ''; } catch (e) { /* privater Modus */ }
+    return !!sig && sig !== seen;
+  }
+  function updateNewDot() {
+    var d = document.querySelector('#nav .new-dot');
+    if (d) d.hidden = !hasUnseen();
+  }
+  function markSeen() {
+    try { localStorage.setItem(SEEN_KEY, newsSig()); } catch (e) { /* ignorieren */ }
+    updateNewDot();
+  }
+  function newsTarget(n) { return n.link ? lookup(n.link) : null; }
+  function newsEntry(n) {
+    var e = newsTarget(n), kind = n.kind === 'update' ? 'update' : 'neu';
+    return el('article', { class: 'parchment news-item' },
+      el('div', { class: 'news-meta' },
+        el('span', { class: 'badge ' + kind, text: kind === 'update' ? 'Update' : 'Neu' }),
+        el('time', { datetime: n.date || '', text: fmtDate(n.date) })),
+      el('h3', { text: n.title }),
+      n.text ? el('p', { text: n.text }) : null,
+      e ? el('a', { class: 'btn small gold', href: href(e.node) }, isPage(e.node) ? 'Öffnen' : 'Zur Übersicht') : null);
+  }
+  function viewNews() {
+    var wrap = document.createDocumentFragment();
+    wrap.append(crumbs([], 'Neu'));
+    wrap.append(el('section', { class: 'signboard' },
+      el('h1', { text: '✨ Neu in der Tavern' }),
+      el('p', { class: 'lead', text: 'Neue Werkzeuge und Änderungen – das Neueste steht oben.' })));
+    var list = news();
+    if (!list.length) wrap.append(el('section', { class: 'parchment' }, el('p', { text: 'Noch keine Neuigkeiten.' })));
+    list.forEach(function (n) { wrap.append(newsEntry(n)); });
+    setView(wrap, false);
+    document.title = 'Neu – ' + site.title;
+    markSeen();
+  }
+  function recentBlock() {
+    var recent = news().slice(0, 3);
+    if (!recent.length) return null;
+    var ul = el('ul', { class: 'recent-list' });
+    recent.forEach(function (n) {
+      var e = newsTarget(n), label = e ? el('a', { href: href(e.node) }, n.title) : document.createTextNode(n.title);
+      ul.append(el('li', {}, el('time', { text: fmtDate(n.date) }), label));
+    });
+    return el('section', { class: 'parchment recent' },
+      el('h2', { text: '✨ Zuletzt neu' }), ul,
+      el('a', { class: 'btn small', href: '#/neu' }, 'Alle Neuigkeiten'));
+  }
+
+  /* ---------- Suche ---------- */
+  var SR = { panel: null, input: null, list: null, shown: [], on: -1 };
+  function norm(s) { // Groß-/Kleinschreibung, Umlaute und ä/ae-Schreibweisen egal
+    return String(s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+  }
+  function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[\s.,;:–-]+$/, '') + ' …' : s; }
+  function searchIndex() {
+    var out = [];
+    function add(it) {
+      it.path = it.path || [];
+      it.hay = { t: norm(it.title), k: norm(it.kw), d: norm(it.desc), p: norm(it.path.map(function (p) { return p.title; }).join(' ')) };
+      out.push(it);
+    }
+    (function walk(list, path) {
+      list.forEach(function (n) {
+        var kw = Array.isArray(n.keywords) ? n.keywords.join(' ') : (n.keywords || '');
+        add({ node: n, title: n.title, desc: n.desc || '', kw: kw, path: path, href: href(n), kind: isPage(n) ? 'Tool' : 'Gruppe' });
+        if (!isPage(n)) walk(kids(n), path.concat([n]));
+      });
+    })(site.nav || [], []);
+    add({ title: 'Neuigkeiten', icon: '✨', desc: 'Neue Werkzeuge und Änderungen in der Tavern.', kw: 'neu neuigkeiten changelog updates änderungen was ist neu', href: '#/neu', kind: 'Seite' });
+    add({ title: 'Downloads', icon: '📜', desc: 'Jede Seite einzeln oder alles als Paket – für die Nutzung ohne Internet.', kw: 'download herunterladen offline zip paket speichern', href: '#/downloads', kind: 'Seite' });
+    return out;
+  }
+  function searchResults(q) {
+    var tokens = norm(q).split(/\s+/).filter(Boolean), idx = searchIndex(), res = [];
+    if (!tokens.length) return idx.filter(function (it) { return it.kind === 'Tool'; });
+    idx.forEach(function (it, pos) {
+      var score = 0, ok = true;
+      tokens.forEach(function (t) {
+        var s = 0;
+        if (it.hay.t.indexOf(t) >= 0) s = it.hay.t.split(/[^a-z0-9]+/).some(function (w) { return w.indexOf(t) === 0; }) ? 14 : 10;
+        else if (it.hay.k.indexOf(t) >= 0) s = 7;
+        else if (it.hay.d.indexOf(t) >= 0) s = 4;
+        else if (it.hay.p.indexOf(t) >= 0) s = 2;
+        if (!s) ok = false;
+        score += s;
+      });
+      if (ok) res.push({ it: it, score: score - (it.kind === 'Gruppe' ? 1 : 0), pos: pos });
+    });
+    res.sort(function (a, b) { return b.score - a.score || a.pos - b.pos; });
+    return res.map(function (r) { return r.it; });
+  }
+  function setSearchOn(i) {
+    var nodes = SR.list.querySelectorAll('.sr-item');
+    if (!nodes.length) { SR.on = -1; return; }
+    SR.on = (i + nodes.length) % nodes.length;
+    nodes.forEach(function (n, k) {
+      n.classList.toggle('on', k === SR.on);
+      n.setAttribute('aria-selected', String(k === SR.on));
+    });
+    nodes[SR.on].scrollIntoView({ block: 'nearest' });
+  }
+  function renderSearch() {
+    var q = SR.input.value, res = site ? searchResults(q) : [];
+    SR.list.textContent = '';
+    if (!res.length) {
+      SR.list.append(el('p', { class: 'sr-none', text: 'Nichts gefunden. Versuch es mit einem anderen Wort – z. B. „Token“, „Ausweis“, „Wetter“ oder „Namen“.' }));
+      SR.on = -1;
+      return;
+    }
+    if (!q.trim()) SR.list.append(el('p', { class: 'sr-head', text: 'Alle Werkzeuge' }));
+    res.forEach(function (it) {
+      var n = it.node;
+      SR.list.append(el('a', { class: 'sr-item', href: it.href, role: 'option', 'aria-selected': 'false' },
+        n && n.logo ? el('img', { class: 'sr-logo', src: n.logo, alt: '' }) : el('span', { class: 'sr-ico', 'aria-hidden': 'true', text: (n && n.icon) || it.icon || '📜' }),
+        el('span', { class: 'sr-txt' },
+          el('strong', { text: it.title }),
+          it.path.length ? el('small', { class: 'sr-path', text: it.path.map(function (p) { return p.title; }).join(' › ') }) : null,
+          it.desc ? el('span', { class: 'sr-desc', text: clip(it.desc, 120) }) : null),
+        el('span', { class: 'sr-kind', text: it.kind })));
+    });
+    setSearchOn(0);
+  }
+  function openSearch() {
+    if (!site) return;
+    if (!SR.panel) {
+      SR.input = el('input', { class: 'sr-input', type: 'search', placeholder: 'Suchen … z. B. Token, Ausweis, Wetter, Namen', 'aria-label': 'Suche', autocomplete: 'off', spellcheck: 'false' });
+      SR.list = el('div', { class: 'sr-list', role: 'listbox', 'aria-label': 'Ergebnisse' });
+      var close = el('button', { class: 'sr-close', type: 'button', 'aria-label': 'Suche schließen', text: '✕' });
+      close.addEventListener('click', closeSearch);
+      SR.panel = el('div', { class: 'sr-panel', hidden: '' },
+        el('div', { class: 'sr-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Suche' },
+          el('div', { class: 'sr-bar' }, el('span', { 'aria-hidden': 'true', text: '🔍' }), SR.input, close),
+          SR.list,
+          el('p', { class: 'sr-hint', text: '↑ ↓ wählen · Enter öffnet · Esc schließt · Taste „/“ öffnet die Suche' })));
+      SR.panel.addEventListener('mousedown', function (e) { if (e.target === SR.panel) closeSearch(); });
+      SR.list.addEventListener('click', function () { setTimeout(closeSearch, 0); });
+      SR.input.addEventListener('input', renderSearch);
+      SR.input.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setSearchOn(SR.on + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setSearchOn(SR.on - 1); }
+        else if (e.key === 'Enter') {
+          var a = SR.list.querySelectorAll('.sr-item')[Math.max(SR.on, 0)];
+          if (a) { e.preventDefault(); a.click(); }
+        }
+      });
+      document.body.append(SR.panel);
+    }
+    closeMenus();
+    closeSearch();
+    $('#nav').classList.remove('open');
+    $('#burger').setAttribute('aria-expanded', 'false');
+    SR.input.value = '';
+    renderSearch();
+    SR.panel.hidden = false;
+    SR.input.focus();
+  }
+  function closeSearch() { if (SR.panel) SR.panel.hidden = true; }
+  function searchOpen() { return !!SR.panel && !SR.panel.hidden; }
+
   /* ---------- Navigation ---------- */
   function navItem(n) {
     if (isPage(n)) {
@@ -75,8 +249,17 @@
     var ul = el('ul', { class: 'menu' });
     ul.append(el('li', {}, el('a', { href: '#/', 'data-route': '/' }, el('span', { 'aria-hidden': 'true', text: '🏠' }), 'Tavern')));
     (site.nav || []).forEach(function (t) { ul.append(navItem(t)); });
+    if ((site.news || []).length) {
+      ul.append(el('li', {}, el('a', { href: '#/neu', 'data-route': '/neu' },
+        el('span', { 'aria-hidden': 'true', text: '✨' }), 'Neu', el('span', { class: 'new-dot', hidden: '', 'aria-label': 'ungelesene Neuigkeiten' }))));
+    }
     ul.append(el('li', {}, el('a', { href: '#/downloads', 'data-route': '/downloads' }, el('span', { 'aria-hidden': 'true', text: '📜' }), 'Downloads')));
+    var sb = el('button', { class: 'navbtn sr-btn', type: 'button', title: 'Suche (Taste /)', 'aria-label': 'Suche öffnen' },
+      el('span', { 'aria-hidden': 'true', text: '🔍' }), el('span', { class: 'sr-btn-text', text: 'Suche' }));
+    sb.addEventListener('click', function (e) { e.stopPropagation(); openSearch(); });
+    ul.append(el('li', {}, sb));
     nav.append(ul);
+    updateNewDot();
   }
   function setOpen(li, open) {
     li.classList.toggle('open', open);
@@ -152,6 +335,9 @@
       el('p', { text: 'Jede Seite einzeln oder alles als Paket – für die Nutzung ohne Internet.' }),
       el('ul', {}, el('li', {}, el('a', { href: '#/downloads' }, 'Zum Download-Bereich')))));
     wrap.append(cards);
+
+    var recent = recentBlock();
+    if (recent) wrap.append(recent);
 
     var blocks = el('section', { class: 'blocks' });
     (h.blocks || []).forEach(function (b) {
@@ -256,6 +442,7 @@
     if (!site) return;
     var h = location.hash.replace(/^#/, '') || '/';
     closeMenus();
+    closeSearch();
     $('#nav').classList.remove('open');
     $('#burger').setAttribute('aria-expanded', 'false');
     var m = h.match(/^\/([pg])\/(.+)$/);
@@ -268,6 +455,7 @@
       }
     }
     if (h === '/downloads') { viewDownloads(); markActive('/downloads', null); return; }
+    if (h === '/neu') { viewNews(); markActive('/neu', null); return; }
     viewHome(); markActive('/', null);
   }
 
@@ -320,7 +508,14 @@
       this.setAttribute('aria-expanded', String(open));
     });
     document.addEventListener('click', function (e) { if (!e.target.closest('.has-sub')) closeMenus(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { if (searchOpen()) closeSearch(); else closeMenus(); return; }
+      var t = e.target, typing = t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
+      if (((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !e.altKey) {
+        e.preventDefault();
+        openSearch();
+      }
+    });
     window.addEventListener('hashchange', route);
     window.addEventListener('online', setOnlineState);
     window.addEventListener('offline', setOnlineState);

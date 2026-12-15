@@ -41,18 +41,22 @@
               "id": "wow-charakter-randomizer-forever-retail",
               "title": "WoW Charakter-Randomizer – Forever & Retail",
               "desc": "Für Tage, an denen das Schicksal dich lenken soll.",
-              "file": "pages/wow-charakter-randomizer-3-0.html"
+              "file": "pages/wow-charakter-randomizer-3-0.html",
+              "keywords": "würfeln zufall zufällig charakter klasse volk rasse fraktion classic wotlk"
             },
             {
               "id": "wow-namensgenerator",
               "title": "Namensgenerator",
               "desc": "Namensvorschläge nach Volk – ohne Apostroph, höchstens 12 Buchstaben.",
-              "file": "pages/wow-namensgenerator.html"
+              "file": "pages/wow-namensgenerator.html",
+              "keywords": "namen name namensgenerator zufall würfeln"
             }
-          ]
+          ],
+          "keywords": "warcraft azeroth horde allianz mmo"
         }
       ],
-      "logo": "assets/logo-game-tools.png"
+      "logo": "assets/logo-game-tools.png",
+      "keywords": "computerspiel videospiel spiele"
     },
     {
       "id": "pnp",
@@ -72,16 +76,19 @@
               "title": "Die Namensschmiede",
               "desc": "Namen für alle D&D-Klassen und Völker – mit Beinamen, Favoriten und Verlauf.",
               "file": "pages/dnd-namensgenerator.html",
-              "logo": "assets/logo-dnd-namensschmiede.png"
+              "logo": "assets/logo-dnd-namensschmiede.png",
+              "keywords": "namen name namensgenerator vorname nachname völker klassen zufall würfeln fantasy"
             },
             {
               "id": "dnd-schicksalsfeder",
               "title": "DnD-Schicksalsfeder",
               "logo": "assets/logo-dnd-schicksalsfeder.png",
               "desc": "Charaktere & NSC für D&D (2014 oder 2024) – würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
-              "file": "pages/dnd-schicksalsfeder.html"
+              "file": "pages/dnd-schicksalsfeder.html",
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024"
             }
-          ]
+          ],
+          "keywords": "dungeons dragons dungeons & dragons 5e dnd"
         },
         {
           "id": "dsa",
@@ -94,16 +101,19 @@
               "title": "Aventurische Namensschmiede",
               "desc": "Namen für alle Professionen, Spezies und Kulturen Aventuriens.",
               "file": "pages/dsa-namensgenerator.html",
-              "logo": "assets/logo-dsa-namensschmiede.png"
+              "logo": "assets/logo-dsa-namensschmiede.png",
+              "keywords": "namen name namensgenerator vorname nachname spezies kulturen zufall würfeln aventurien"
             },
             {
               "id": "dsa-schicksalsfeder",
               "title": "DSA-Schicksalsfeder",
               "logo": "assets/logo-dsa-schicksalsfeder.png",
               "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
-              "file": "pages/dsa-schicksalsfeder.html"
+              "file": "pages/dsa-schicksalsfeder.html",
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1"
             }
-          ]
+          ],
+          "keywords": "das schwarze auge aventurien schwarze auge"
         },
         {
           "id": "pnp-tools",
@@ -117,7 +127,8 @@
               "icon": "🪙",
               "logo": "assets/logo-token-werkstatt.png",
               "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
-              "file": "pages/token-werkstatt/token-werkstatt.html"
+              "file": "pages/token-werkstatt/token-werkstatt.html",
+              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck"
             },
             {
               "id": "heldenausweis-werkstatt",
@@ -125,7 +136,8 @@
               "icon": "🪪",
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen.",
-              "file": "pages/dsa-heldenausweis.html"
+              "file": "pages/dsa-heldenausweis.html",
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held"
             },
             {
               "id": "puppenmacher",
@@ -133,25 +145,30 @@
               "icon": "🧙",
               "logo": "assets/logo-puppenmacher.png",
               "desc": "Helden als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis.",
-              "file": "pages/puppenmacher.html"
+              "file": "pages/puppenmacher.html",
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne"
             },
             {
               "id": "tavernen-generator",
               "title": "Tavernen-Generator",
               "icon": "🍺",
               "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
-              "file": "pages/tavernen-generator.html"
+              "file": "pages/tavernen-generator.html",
+              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc"
             },
             {
               "id": "aventurischer-kalender",
               "title": "Aventurischer Kalender & Wetter",
               "icon": "📅",
               "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, D&D nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
-              "file": "pages/aventurischer-kalender.html"
+              "file": "pages/aventurischer-kalender.html",
+              "keywords": "kalender datum wetter mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise"
             }
-          ]
+          ],
+          "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
         }
-      ]
+      ],
+      "keywords": "pen and paper rollenspiel tabletop spielleiter meister"
     }
   ],
   "downloads": {
@@ -232,5 +249,70 @@
         ]
       }
     ]
-  }
+  },
+  "news": [
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Suche und Neuigkeiten",
+      "text": "Oben findest du jetzt eine Suche (Taste „/“ öffnet sie überall): Sie kennt alle Werkzeuge, auch nach Stichworten wie „Wetter“ oder „Kneipe“. Und hier siehst du, was neu ist.",
+      "link": ""
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Aventurischer Kalender & Wetter",
+      "text": "Kalender mit Mondphasen und Feiertagen für Aventurien (BF) und die Vergessenen Reiche (Harptos), Wetter-Generator je Region, Reisezeit-Rechner, Tagebuch und Helden-Geburtstage.",
+      "link": "aventurischer-kalender"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Tavernen-Generator",
+      "text": "Wirtshäuser für DSA und D&D: Name und gezeichnetes Schild, Wirt, Personal, Stammgäste, Speisekarte mit Preisen und drei Gerüchte – als Handout oder Meisterblatt exportieren. Jede Person lässt sich als Heldendatei speichern oder an den Heldenausweis senden.",
+      "link": "tavernen-generator"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "neu",
+      "title": "Puppenmacher",
+      "text": "Helden als PNGTuber-Figur bauen und als Bildset für Veadotube, die PnP Bühne und Emotes speichern. Nimmt Heldendateien entgegen und liefert Porträts für Token-Werkstatt und Heldenausweis.",
+      "link": "puppenmacher"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "update",
+      "title": "Token-Werkstatt: Zustände und Pappaufsteller",
+      "text": "Zehn Zustandsringe (bewusstlos, vergiftet, brennend …), Serien-Export mit Zustandsvarianten, Pappaufsteller zum Ausdrucken (A4/Letter, PDF) und Heldenporträt aus dem Puppenmacher.",
+      "link": "token-werkstatt"
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "neu",
+      "title": "Heldenausweis-Werkstatt",
+      "text": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, Klassenkarten, Kampfkarte und Spielleiter-Karte, zum Ausdrucken oder als PDF für die Druckerei. Nimmt Helden direkt aus den Schicksalsfedern entgegen.",
+      "link": "heldenausweis-werkstatt"
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "update",
+      "title": "Schicksalsfedern: DSA 4.1, Heldendatei und Übergabe",
+      "text": "Die DSA-Schicksalsfeder rechnet jetzt wahlweise nach DSA 5 oder DSA 4.1. Beide Schicksalsfedern speichern und laden Heldendateien (.held.json) und schicken den Helden mit einem Klick an den Heldenausweis.",
+      "link": "dsa-schicksalsfeder"
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "update",
+      "title": "Token-Werkstatt mit 100 Rahmen",
+      "text": "Auf der Website bringt die Token-Werkstatt 100 ausgewählte Rahmen in neun Kategorien mit – von Metall und Stein bis Monster und Orte.",
+      "link": "token-werkstatt"
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "update",
+      "title": "Neue Menüstruktur",
+      "text": "Das Menü ist jetzt gegliedert: Game Tools (World of Warcraft) und Pen & Paper mit D&D, DSA und PnP Tools. Alle Einträge haben eigene Logos.",
+      "link": "pnp"
+    }
+  ]
 }

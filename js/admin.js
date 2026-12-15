@@ -243,7 +243,9 @@
       del);
     var desc = el('div', { class: 'row', style: 'margin-top:.4rem' },
       el('label', { class: 'grow' }, 'Kurzbeschreibung (Karte auf der Startseite / Übersicht)', inputBind(t, 'desc', '', 'Kurzer Text …')));
-    var card = el('div', { class: 'item ' + (group ? 'group' : 'page') }, head, desc);
+    var kw = el('div', { class: 'row', style: 'margin-top:.4rem' },
+      el('label', { class: 'grow' }, 'Suchbegriffe (für die Suche, mit Komma oder Leerzeichen getrennt – optional)', inputBind(t, 'keywords', '', 'z. B. würfeln, zufällig, NSC, Karte')));
+    var card = el('div', { class: 'item ' + (group ? 'group' : 'page') }, head, desc, kw);
 
     if (group) {
       t.children = t.children || [];
@@ -324,8 +326,48 @@
     emptyTarget(box, blocks, 'block');
   }
 
+  function todayIso() {
+    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  function allNodes() { // flache Liste aller Seiten und Gruppen für die Auswahl „Verknüpfte Seite“
+    var out = [];
+    (function walk(list, path) {
+      (list || []).forEach(function (n) {
+        out.push({ id: n.id, label: (path.length ? path.join(' › ') + ' › ' : '') + n.title + (n.file ? '' : ' (Übersicht)') });
+        walk(n.children, path.concat([n.title]));
+      });
+    })(site.nav, []);
+    return out;
+  }
+  function renderNews() {
+    var box = $('#newsList'); box.textContent = '';
+    var list = site.news, nodes = allNodes();
+    list.forEach(function (n, ni) {
+      var del = el('button', { class: 'btn small danger', type: 'button', text: '🗑', title: 'Löschen' });
+      del.addEventListener('click', function () { if (confirmDel('Neuigkeit „' + (n.title || '') + '“')) { list.splice(ni, 1); render(); } });
+      var date = el('input', { type: 'date', class: 'date', value: n.date || '' });
+      date.addEventListener('input', function () { n.date = date.value; changed(); });
+      var kind = el('select', { class: 'kind' }, el('option', { value: 'neu', text: 'Neu' }), el('option', { value: 'update', text: 'Update' }));
+      kind.value = n.kind === 'update' ? 'update' : 'neu';
+      kind.addEventListener('change', function () { n.kind = kind.value; changed(); });
+      var ta = el('textarea', { rows: '3' }); ta.value = n.text || '';
+      ta.addEventListener('input', function () { n.text = ta.value; changed(); });
+      var link = el('select', { class: 'link' }, el('option', { value: '', text: '– keine Verknüpfung –' }));
+      nodes.forEach(function (x) { link.append(el('option', { value: x.id, text: x.label })); });
+      link.value = nodes.some(function (x) { return x.id === n.link; }) ? n.link : '';
+      link.addEventListener('change', function () { n.link = link.value; changed(); });
+      var card = el('div', { class: 'item' },
+        el('div', { class: 'head' }, date, kind, inputBind(n, 'title', '', 'Titel'), del),
+        ta,
+        el('div', { class: 'row', style: 'margin-top:.4rem' }, el('label', { class: 'grow' }, 'Verknüpfte Seite (Öffnen-Knopf)', link)));
+      box.append(card);
+    });
+    if (!list.length) box.append(el('p', { class: 'hint', text: 'Noch keine Neuigkeiten.' }));
+  }
+
   function render() {
-    renderNav(); renderDownloads(); renderBlocks(); changed();
+    renderNav(); renderDownloads(); renderBlocks(); renderNews(); changed();
   }
 
   /* ---------- Veröffentlichen ---------- */
@@ -420,6 +462,7 @@
     site.nav = site.nav || [];
     site.downloads = site.downloads || {}; site.downloads.categories = site.downloads.categories || [];
     site.home = site.home || {}; site.home.blocks = site.home.blocks || [];
+    site.news = site.news || [];
     originalFiles = {};
     referenced().forEach(function (p) { originalFiles[p] = 1; });
     originalFiles['data/site.json'] = 1;
@@ -451,6 +494,7 @@
     });
     $('#btnNewCat').addEventListener('click', function () { site.downloads.categories.push({ title: 'Neue Kategorie', items: [] }); render(); });
     $('#btnNewBlock').addEventListener('click', function () { site.home.blocks.push({ heading: 'Neue Überschrift', text: '' }); render(); });
+    $('#btnNewNews').addEventListener('click', function () { site.news.unshift({ date: todayIso(), kind: 'neu', title: 'Neue Neuigkeit', text: '', link: '' }); render(); });
     dropzone($('#dropNewTab'), dropAsNewTabs, { click: true, accept: '.html,.htm' });
     window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
     // Verhindert, dass der Browser die Datei öffnet, wenn sie daneben fallen gelassen wird
