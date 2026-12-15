@@ -154,7 +154,8 @@
               "icon": "🍺",
               "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
               "file": "pages/tavernen-generator.html",
-              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc"
+              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc",
+              "logo": "assets/logo-tavernen-generator.png"
             },
             {
               "id": "aventurischer-kalender",
@@ -162,7 +163,8 @@
               "icon": "📅",
               "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, D&D nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
               "file": "pages/aventurischer-kalender.html",
-              "keywords": "kalender datum wetter mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise"
+              "keywords": "kalender datum wetter mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise",
+              "logo": "assets/logo-aventurischer-kalender.png"
             },
             {
               "id": "handout-werkstatt",
@@ -170,7 +172,8 @@
               "icon": "📜",
               "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
               "file": "pages/handout-werkstatt.html",
-              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld"
+              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld",
+              "logo": "assets/logo-handout-werkstatt.png"
             },
             {
               "id": "beute-haendler-generator",
