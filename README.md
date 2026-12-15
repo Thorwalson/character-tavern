@@ -37,7 +37,8 @@ Die Schicksalsfedern (DSA und D&D) haben den Knopf „🪪 An Heldenausweis send
 - Die Heldenausweis-Werkstatt muss als **`pages/dsa-heldenausweis.html`** liegen – Dateiname und Ordner nicht ändern. Eine neue Version einfach unter genau diesem Namen ersetzen (der Download-Bereich zeigt auf dieselbe Datei, es gibt keine zweite Kopie).
 - Die Verwaltung benennt hochgeladene Dateien nach dem Dateinamen (Kleinbuchstaben, Bindestriche) und hängt `-2` an, wenn der Name schon belegt ist. Eine neue Ausweis-Version darum **nicht** als neue Seite hochladen, sondern im Repo unter `pages/dsa-heldenausweis.html` ersetzen (z. B. über den Tavern-Chat), sonst findet die Schicksalsfeder den Ausweis nicht mehr.
 - Offline geht es ebenfalls (der Service Worker beantwortet die „Gibt es die Datei?“-Abfrage aus dem Speicher). Lokal per Doppelklick öffnet sich nichts automatisch – dort den Ausweis im selben Browser öffnen, er übernimmt den Helden.
-- Beide Seiten tauschen die Heldendatei `.held.json` aus (Format siehe Fahrplan im Projekt „8-bit Horizon“).
+- Alle Tools, die Helden senden (Schicksalsfedern, Puppenmacher, Tavernen-Generator, später Beute- & Händler-Generator), müssen in **`pages/`** liegen – direkt neben dem Ausweis.
+- Die Tools tauschen die Heldendatei `.held.json` aus (Format siehe Fahrplan im Projekt „8-bit Horizon“).
 
 ## Offline
 

@@ -116,7 +116,7 @@
               "title": "Token-Werkstatt",
               "icon": "🪙",
               "logo": "assets/logo-token-werkstatt.png",
-              "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, als PNG exportieren – direkt im Browser, nichts wird hochgeladen.",
+              "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
               "file": "pages/token-werkstatt/token-werkstatt.html"
             },
             {
@@ -126,6 +126,28 @@
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen.",
               "file": "pages/dsa-heldenausweis.html"
+            },
+            {
+              "id": "puppenmacher",
+              "title": "Puppenmacher",
+              "icon": "🧙",
+              "logo": "assets/logo-puppenmacher.png",
+              "desc": "Helden als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis.",
+              "file": "pages/puppenmacher.html"
+            },
+            {
+              "id": "tavernen-generator",
+              "title": "Tavernen-Generator",
+              "icon": "🍺",
+              "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
+              "file": "pages/tavernen-generator.html"
+            },
+            {
+              "id": "aventurischer-kalender",
+              "title": "Aventurischer Kalender & Wetter",
+              "icon": "📅",
+              "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, D&D nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
+              "file": "pages/aventurischer-kalender.html"
             }
           ]
         }
@@ -191,6 +213,21 @@
             "title": "Token-Werkstatt – Paket mit Frame-Baukasten (ZIP)",
             "desc": "Tool, Anleitung und Skript, um eine eigene Frame-Bibliothek zu bauen.",
             "file": "downloads/token-werkstatt.zip"
+          },
+          {
+            "title": "Puppenmacher",
+            "desc": "Figuren für PNGTuber, PnP Bühne und Emotes bauen – eine Datei, offline nutzbar (ca. 0,7 MB).",
+            "file": "pages/puppenmacher.html"
+          },
+          {
+            "title": "Tavernen-Generator",
+            "desc": "Wirtshaus mit Schild, Wirt, Gästen, Speisekarte und Gerüchten für DSA und D&D.",
+            "file": "pages/tavernen-generator.html"
+          },
+          {
+            "title": "Aventurischer Kalender & Wetter",
+            "desc": "Kalender, Mondphasen, Wetter und Reisezeit für Aventurien und die Vergessenen Reiche.",
+            "file": "pages/aventurischer-kalender.html"
           }
         ]
       }

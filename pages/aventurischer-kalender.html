@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aventurischer Kalender &amp; Wetter – 8-bit Horizon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238b1e1e'/%3E%3Ccircle cx='24' cy='32' r='13' fill='%23f0c75e'/%3E%3Cpath d='M42 18a14 14 0 1 0 0 28a11 11 0 1 1 0-28z' fill='%23eee6d0'/%3E%3C/svg%3E">
+<style>
+#akw{--bg:#f3ead6;--panel:#fffaf0;--panel2:#f7efdc;--text:#2b1d12;--muted:#7a6650;--line:#d9c7a3;--acc:#8b1e1e;--acc2:#c9a24a;--acc-text:#fff;--hi:#fff3c4;--good:#2f6b3a;--warn:#9a4b00;--shadow:0 2px 10px rgba(60,40,10,.12);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;box-sizing:border-box}
+#akw[data-sys="dnd"]{--acc:#23406e;--acc2:#b8963e;--bg:#ece8df;--panel2:#f2eee4}
+#akw.dunkel{--bg:#16120e;--panel:#221b15;--panel2:#2a2119;--text:#eadfc8;--muted:#a8957a;--line:#45372a;--hi:#3d3018;--shadow:0 2px 12px rgba(0,0,0,.45);--good:#7cc58a;--warn:#f0a35a}
+#akw.dunkel[data-sys="dnd"]{--bg:#12141a;--panel:#1b1f29;--panel2:#222735;--line:#34394a;--acc:#4a6fb0}
+#akw[data-standalone]{min-height:100vh}
+body:has(#akw[data-standalone]){margin:0;background:#16120e}
+#akw *,#akw *::before,#akw *::after{box-sizing:border-box}
+#akw h1,#akw h2,#akw h3,#akw .serif{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+#akw button,#akw select,#akw input,#akw textarea{font:inherit;color:inherit}
+#akw button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 11px;transition:.15s}
+#akw button:hover{border-color:var(--acc2);background:var(--hi)}
+#akw button.haupt{background:var(--acc);color:var(--acc-text);border-color:var(--acc)}
+#akw button.haupt:hover{filter:brightness(1.12)}
+#akw button.klein{padding:3px 8px;font-size:13px}
+#akw select,#akw input[type=number],#akw input[type=text],#akw textarea{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+#akw input[type=number]{width:80px}
+#akw a{color:var(--acc2)}
+#akw .kopf{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--acc);color:#fff;flex-wrap:wrap}
+#akw .kopf h1{margin:0;font-size:25px;letter-spacing:.3px}
+#akw .kopf .unter{font-size:13px;opacity:.85}
+#akw .kopf .logo svg{width:52px;height:52px;display:block}
+#akw .kopf .rechts{margin-left:auto;display:flex;gap:8px;align-items:center}
+#akw .kopf button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+#akw .kopf button.an{background:#fff;color:var(--acc);font-weight:700}
+#akw .raster{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;padding:16px 20px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){#akw .raster{grid-template-columns:1fr;padding:10px}}
+#akw .karte{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+#akw .karte h2{margin:0 0 8px;font-size:19px;color:var(--acc2)}
+#akw.dunkel .karte h2{color:var(--acc2)}
+#akw .karte h3{margin:12px 0 6px;font-size:16px}
+#akw .gross-datum{font-size:24px;font-weight:700;line-height:1.2}
+#akw .klein-text{font-size:13px;color:var(--muted)}
+#akw .zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#akw .zeile+.zeile{margin-top:8px}
+#akw .chip{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;margin:2px 3px 2px 0}
+#akw .chip.gold{border-color:var(--acc2);background:var(--hi)}
+#akw .chip.rot{border-color:var(--acc);color:var(--acc)}
+#akw.dunkel .chip.rot{color:#ff9d8a}
+#akw .mondbox{display:flex;gap:12px;align-items:center;margin:10px 0;padding:8px 10px;background:var(--panel2);border-radius:10px}
+#akw .feierliste{margin:6px 0 0;padding:0;list-style:none}
+#akw .feierliste li{padding:4px 0;border-top:1px dashed var(--line);font-size:14px}
+#akw .feierliste li:first-child{border-top:0}
+#akw .wetter-haupt{display:flex;gap:14px;align-items:center}
+#akw .wetter-icon{font-size:52px;line-height:1}
+#akw .wetter-titel{font-size:20px;font-weight:700}
+#akw .temp{font-size:15px}
+#akw .wgrid{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:14px}
+#akw .wgrid b{color:var(--muted);font-weight:600}
+#akw .vorlesen{margin-top:10px;padding:10px 12px;border-left:4px solid var(--acc2);background:var(--panel2);border-radius:6px;font-style:italic;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:15.5px}
+#akw .hinweise{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+#akw .woche{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+#akw .woche button{padding:4px 2px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+#akw .woche button .wi{font-size:20px}
+#akw .woche button.sel{outline:2px solid var(--acc2)}
+#akw .reiter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#akw .reiter button{border-radius:9px 9px 0 0;border-bottom:3px solid transparent}
+#akw .reiter button.an{border-bottom-color:var(--acc);background:var(--panel);font-weight:700}
+#akw .seite{display:none}
+#akw .seite.an{display:block}
+#akw .monatkopf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#akw .monatkopf h2{margin:0 6px;min-width:220px;text-align:center}
+#akw .kal{display:grid;gap:4px}
+#akw .kal .kopfzelle{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:2px}
+#akw .kal .tag{position:relative;min-height:74px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 5px;cursor:pointer;font-size:12px;overflow:hidden}
+#akw .kal .tag:hover{border-color:var(--acc2)}
+#akw .kal .tag.leer{background:transparent;border:0;cursor:default}
+#akw .kal .tag .nr{font-weight:700;font-size:15px}
+#akw .kal .tag .wx{position:absolute;right:4px;top:3px;font-size:17px}
+#akw .kal .tag .mo{position:absolute;right:5px;bottom:4px}
+#akw .kal .tag .ft{display:block;margin-top:2px;font-size:11px;line-height:1.15;color:var(--acc);max-height:26px;overflow:hidden}
+#akw.dunkel .kal .tag .ft{color:#ff9d8a}
+#akw .kal .tag .ic{font-size:12px}
+#akw .kal .tag.sel{outline:3px solid var(--acc2);outline-offset:-2px}
+#akw .kal .tag.kampagne{background:var(--hi)}
+#akw .kal .tag.fest{background:linear-gradient(135deg,var(--panel) 60%,var(--hi))}
+#akw .kal .festzeile{grid-column:1/-1;min-height:46px;display:flex;align-items:center;gap:10px}
+#akw .legende{margin-top:10px;font-size:12.5px;color:var(--muted)}
+#akw table.tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+#akw table.tab th,#akw table.tab td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+#akw table.tab th{color:var(--muted);font-weight:600;font-size:12.5px}
+#akw .formular{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;max-width:640px}
+#akw .formular label{font-weight:600;font-size:14px}
+#akw .ergebnis{margin-top:12px;padding:12px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+#akw .gross{font-size:19px;font-weight:700}
+#akw textarea{width:100%;min-height:160px;resize:vertical}
+#akw .notizliste{list-style:none;padding:0;margin:10px 0 0}
+#akw .notizliste li{padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--panel)}
+#akw .notizliste li:hover{border-color:var(--acc2)}
+#akw .befehl{display:flex;gap:6px;align-items:center;margin:4px 0}
+#akw .befehl code{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:14px}
+#akw code{font-family:Consolas,"Courier New",monospace}
+#akw .fuss{text-align:center;padding:18px;font-size:13px;color:var(--muted)}
+#akw .fuss a{font-weight:700}
+#akw .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:9px 16px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#akw .toast.an{opacity:1}
+#akw .datumform{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#akw .regler{display:flex;align-items:center;gap:10px}
+#akw .regler input{flex:1}
+#akw .versteckt{display:none!important}
+#akw .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){#akw .zweispaltig{grid-template-columns:1fr}}
+@media print{
+  #akw .kopf,#akw .links,#akw .reiter,#akw .fuss,#akw .monatkopf button,#akw .monatkopf select,#akw .monatkopf input,#akw .nichtdrucken{display:none!important}
+  #akw .raster{display:block;padding:0}
+  #akw .karte{box-shadow:none;border:0}
+  #akw{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="akw" data-standalone data-sys="dsa">
+  <header class="kopf">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(0,0,0,.25)" stroke="#e9cf8a" stroke-width="2"/><g stroke="#f0c75e" stroke-width="2.4" stroke-linecap="round"><path d="M22 12v-5M22 57v-5M9 32H4M12 20l-4-3M12 44l-4 3"/></g><circle cx="22" cy="32" r="11" fill="#f0c75e"/><path d="M44 16a16 16 0 1 0 0 32a13 13 0 1 1 0-32z" fill="#eee6d0"/><circle cx="50" cy="40" r="1.5" fill="#fff"/><circle cx="54" cy="24" r="1.2" fill="#fff"/></svg>
+    </div>
+    <div>
+      <h1 id="titel">Aventurischer Kalender &amp; Wetter</h1>
+      <div class="unter" id="untertitel">Zwölfgöttlicher Kalender · Madamal · Feiertage · Wetter · Reisen</div>
+    </div>
+    <div class="rechts">
+      <button data-sys="dsa" class="sysknopf an">DSA</button>
+      <button data-sys="dnd" class="sysknopf">D&amp;D</button>
+      <button id="dunkelknopf" title="Hell / Dunkel umschalten">🌙</button>
+    </div>
+  </header>
+
+  <main class="raster">
+    <section class="links">
+      <div class="karte" id="heute"></div>
+      <div class="karte" id="wetterkarte"></div>
+    </section>
+
+    <section class="rechts-spalte">
+      <nav class="reiter">
+        <button data-seite="monat" class="an">📅 Monat</button>
+        <button data-seite="reise">🧭 Reisezeit</button>
+        <button data-seite="umrechnen">🔁 Umrechnen</button>
+        <button data-seite="tagebuch">📜 Tagebuch</button>
+        <button data-seite="buehne">🎭 PnP Bühne</button>
+        <button data-seite="einstellungen">⚙️ Einstellungen</button>
+      </nav>
+
+      <div class="seite an karte" id="s-monat">
+        <div class="monatkopf">
+          <button id="mzurueck" title="Voriger Monat">◀</button>
+          <h2 id="mtitel" class="serif"></h2>
+          <button id="mvor" title="Nächster Monat">▶</button>
+          <select id="mwahl"></select>
+          <input type="number" id="mjahr" title="Jahr">
+          <span id="mera" class="klein-text"></span>
+          <button id="mheute" class="klein">📌 Zum Kampagnentag</button>
+          <button id="mdruck" class="klein">🖨 Drucken</button>
+        </div>
+        <div id="minfo" class="klein-text" style="margin-bottom:8px"></div>
+        <div id="mgrid" class="kal"></div>
+        <div class="legende" id="mlegende"></div>
+      </div>
+
+      <div class="seite karte" id="s-reise">
+        <h2>Reisezeit-Rechner</h2>
+        <p class="klein-text" style="margin-top:0">Rechnet Tag für Tag ab dem ausgewählten Datum – mit dem erwürfelten Wetter der Region. So siehst du, an welchem Tag die Gruppe ankommt.</p>
+        <div class="formular">
+          <label>Start</label><div id="rstart" class="serif"></div>
+          <label for="rstrecke">Strecke</label><div class="zeile"><input type="number" id="rstrecke" value="120" min="1" step="1"> <span id="reinheit" class="klein-text"></span></div>
+          <label for="rart">Fortbewegung</label><select id="rart"></select>
+          <label for="rgelaende">Gelände</label><select id="rgelaende"></select>
+          <label for="rstunden">Stunden pro Tag</label><div class="zeile"><input type="number" id="rstunden" value="8" min="1" max="24"> <span class="klein-text" id="rstundenhinweis"></span></div>
+          <label for="rrast">Ruhetag</label><select id="rrast"></select>
+          <label for="rwetter">Wetter</label><label class="zeile" style="font-weight:400"><input type="checkbox" id="rwetter" checked> Wetter der Region berücksichtigen</label>
+        </div>
+        <div id="rergebnis" class="ergebnis"></div>
+      </div>
+
+      <div class="seite karte" id="s-umrechnen">
+        <h2>Datum umrechnen</h2>
+        <div class="datumform" id="udatum"></div>
+        <div id="uergebnis" class="ergebnis"></div>
+        <h3>Tage dazurechnen</h3>
+        <div class="zeile">Vom ausgewählten Tag <input type="number" id="uplus" value="30"> Tage weiter (negativ = zurück)</div>
+        <div id="uplusergebnis" class="ergebnis"></div>
+      </div>
+
+      <div class="seite karte" id="s-tagebuch">
+        <h2>Tagebuch der Kampagne</h2>
+        <div class="zeile"><span class="serif gross" id="tdatum"></span></div>
+        <p class="klein-text">Notizen zum ausgewählten Tag (werden automatisch gespeichert und im Kalender mit ✎ markiert).</p>
+        <textarea id="tnotiz" placeholder="Was ist an diesem Tag geschehen? Wer wurde getroffen, was wurde gefunden …"></textarea>
+        <div class="zeile" style="margin-top:8px"><button id="texport">⬇ Tagebuch als Text</button><span class="klein-text" id="tanzahl"></span></div>
+        <ul class="notizliste" id="tliste"></ul>
+      </div>
+
+      <div class="seite karte" id="s-buehne">
+        <h2>Wetter an die PnP Bühne übergeben</h2>
+        <p class="klein-text" style="margin-top:0">Für den ausgewählten Tag. Die Chat-Befehle versteht die Bühne schon heute (im Discord-Chat als Spielleiter eingeben). Die Wetterdatei ist die feste Schnittstelle für die direkte Übernahme.</p>
+        <div class="zeile"><b>Tageszeit:</b>
+          <select id="btageszeit"><option value="morgen">Morgen</option><option value="tag" selected>Tag</option><option value="abend">Abend</option><option value="nacht">Nacht</option></select>
+        </div>
+        <h3>Chat-Befehle</h3>
+        <div id="bbefehle"></div>
+        <div class="zeile" style="margin-top:6px"><button id="balle">📋 Alle Befehle kopieren</button></div>
+        <h3>Effekte für die Bühne</h3>
+        <div id="beffekte"></div>
+        <h3>Wetterdatei</h3>
+        <div class="zeile"><button class="haupt" id="bspeichern">💾 Wetterdatei speichern (.wetter.json)</button><button id="buebergabe">📤 Im Browser bereitlegen</button></div>
+        <p class="klein-text">„Im Browser bereitlegen“ schreibt das Wetter in den Browser-Speicher (<code>8bh-wetter-uebergabe</code>), damit andere 8-bit-Horizon-Tools auf derselben Seite es übernehmen können.</p>
+        <details class="klein-text"><summary>Wetter-Vorlagen für die Bühne (einmalig anlegen)</summary>
+          <p>Lege in der PnP Bühne Wetter-Vorlagen mit genau diesen Namen an, dann funktioniert <code>!wetter &lt;Name&gt;</code> direkt:</p>
+          <div id="bvorlagen"></div>
+        </details>
+      </div>
+
+      <div class="seite karte" id="s-einstellungen">
+        <h2>Einstellungen</h2>
+        <h3>Wetter</h3>
+        <div class="formular">
+          <label>Wechselhaftigkeit</label><div class="regler"><input type="range" id="ewechsel" min="0.5" max="1.6" step="0.05"><span id="ewechselw"></span></div>
+          <label>Dramatik</label><div class="regler"><input type="range" id="edrama" min="0.3" max="2.5" step="0.05"><span id="edramaw"></span></div>
+          <label>Wetter-Welt</label><div class="zeile"><input type="number" id="eseed" style="width:120px"><button id="eseedneu" class="klein">🎲 Neue Wetter-Welt</button></div>
+        </div>
+        <p class="klein-text">Das Wetter ist für jede Region und jeden Tag fest erwürfelt (dieselbe „Wetter-Welt“ = dasselbe Wetter), damit es beim Hin- und Herblättern gleich bleibt. Dramatik regelt, wie oft Gewitter, Stürme, Nordlicht usw. vorkommen.</p>
+        <button id="eneuwurf" class="klein">Alle neu gewürfelten Tage zurücksetzen</button>
+
+        <h3>Eigene Feiertage &amp; Termine (jedes Jahr)</h3>
+        <div class="datumform"><input type="text" id="fname" placeholder="Name, z. B. Stadtfest von Ferdok" style="min-width:240px"><input type="number" id="ftag" min="1" max="30" value="1" style="width:64px"><select id="fmonat"></select><button id="fneu" class="klein">＋ Hinzufügen</button></div>
+        <ul class="feierliste" id="fliste"></ul>
+
+        <h3>Helden-Geburtstage</h3>
+        <p class="klein-text" style="margin-top:0">Lade Heldendateien (<code>.held.json</code>) aus Schicksalsfeder, Heldenausweis, Puppenmacher oder Tavernen-Generator. Steht ein Geburtsdatum drin (z. B. „12. Rondra 1020 BF“), erscheint 🎂 im Kalender.</p>
+        <div class="zeile"><button id="hladen">🛡 Heldendateien laden</button><input type="file" id="hdatei" accept=".json,application/json" multiple class="versteckt"></div>
+        <ul class="feierliste" id="hliste"></ul>
+
+        <h3>Kampagne</h3>
+        <div class="zeile"><button id="ksave">💾 Kalender speichern (.kalender.json)</button><button id="kload">📂 Kalender laden</button><input type="file" id="kdatei" accept=".json,application/json" class="versteckt"><button id="kreset">Zurücksetzen</button></div>
+        <p class="klein-text">Gespeichert werden beide Kalender (DSA und D&amp;D): Kampagnendatum, Region, Tagebuch, eigene Feiertage, Geburtstage und Wetter-Einstellungen. Im Browser wird alles automatisch gemerkt.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="fuss">made by <a href="https://8bithorizon.de" target="_blank" rel="noopener">8bithorizon.de</a> · Kalenderangaben nach bestem Wissen (Wiki Aventurica / Forgotten Realms), ohne Gewähr · Das Schwarze Auge und Dungeons &amp; Dragons sind Marken ihrer Rechteinhaber</footer>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('akw');
+const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+const mod=(a,n)=>((a%n)+n)%n;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Zufall (fest pro Tag) ---------- */
+function hash(...parts){let h=2166136261>>>0;for(const p of parts){const s=String(p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=0x9e37;h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+
+/* =========================================================
+   KALENDER: DSA (Zwölfgöttlicher Kalender)
+   ========================================================= */
+const DSA={
+  id:'dsa',
+  segNames:['Praios','Rondra','Efferd','Travia','Boron','Hesinde','Firun','Tsa','Phex','Peraine','Ingerimm','Rahja','Namenlose Tage'],
+  segInfo:[['Praios, Götterfürst – Sonne, Gesetz','Hochsommer'],['Rondra – Kampf, Ehre, Sturm','Sommer'],['Efferd – Wasser, Wind, Seefahrt','Spätsommer'],['Travia – Herd, Treue, Gastfreundschaft','Herbst, Erntezeit'],['Boron – Tod, Schlaf, Vergessen','Herbst'],['Hesinde – Weisheit, Kunst, Magie','Spätherbst'],['Firun – Winter, Jagd','Hochwinter'],['Tsa – Geburt, Erneuerung','Winter'],['Phex – Händler, Diebe, Nacht','Spätwinter'],['Peraine – Ackerbau, Heilung','Frühling, Aussaat'],['Ingerimm – Feuer, Handwerk','Frühling'],['Rahja – Liebe, Wein, Rausch','Frühsommer'],['Die fünf Tage des Namenlosen – Unglückstage','zwischen den Jahren']],
+  mainSegs:[0,1,2,3,4,5,6,7,8,9,10,11,12],
+  weekdays:['Windstag','Erdstag','Markttag','Praiostag','Rohalstag','Feuertag','Wassertag'],
+  wdShort:['Wi','Er','Ma','Pr','Ro','Fe','Wa'],
+  isFest:s=>s===12,
+  segLen:(y,s)=>s===12?5:30,
+  segCount:()=>13,
+  yearLen:()=>365,
+  daysBefore:y=>y*365,
+  abs(y,s,d){return y*365+s*30+d-1},
+  from(a){const y=Math.floor(a/365);const r=a-y*365;const s=Math.min(12,Math.floor(r/30));return{y,s,d:r-s*30+1}},
+  wd(a){return mod(a-DSA.abs(1049,0,1)+2,7)},            /* 1. Praios 1049 BF = Markttag (Wiki Aventurica) */
+  wdName(a){return DSA.weekdays[DSA.wd(a)]},
+  fmtYear(y){return y<0?`${-y} v. BF`:`${y} BF`},
+  fmt(a,opt={}){const f=DSA.from(a);const t=f.s===12?`${f.d}. Namenloser Tag`:`${f.d}. ${DSA.segNames[f.s]}`;const w=opt.wd===false?'':DSA.wdName(a)+', ';return `${w}${t}${opt.year===false?'':' '+DSA.fmtYear(f.y)}`},
+  fmtShort(a){const f=DSA.from(a);return f.s===12?`${f.d}. Namenl.`:`${f.d}. ${DSA.segNames[f.s].slice(0,3)}`},
+  seasonPos(a){return mod(mod(a,365)-180,365)/365},       /* 1. Firun = Wintersonnenwende */
+  moon(a){
+    const age=mod(a-DSA.abs(1020,5,19),28);               /* Tote Mada am 19. Hesinde 1020 BF */
+    const frac=age/28;
+    let name,sub;
+    if(age===0){name='Tote Mada';sub='Neumond'}
+    else if(age<7){name='wachsende Sichel';sub='zunehmend'}
+    else if(age===7){name='Kelch';sub='zunehmender Halbmond'}
+    else if(age<14){name='füllender Kelch';sub='zunehmend'}
+    else if(age===14){name='Rad';sub='Vollmond'}
+    else if(age<21){name='schwindendes Rad';sub='abnehmend'}
+    else if(age===21){name='Helm';sub='abnehmender Halbmond'}
+    else {name='schwindender Helm';sub='abnehmend'}
+    const key=age%7===0;
+    return{frac,age,name,sub,key,toFull:mod(14-age,28),toNew:mod(-age,28),fullName:'Rad',newName:'Tote Mada',body:'Madamal'};
+  },
+  eras:[
+    {id:'BF',name:'nach Bosparans Fall (BF)',to:y=>y,from:y=>y,fmt:y=>y<0?`${-y} v. BF`:`${y} BF`},
+    {id:'Hal',name:'nach Hal (Kaiserzeit)',to:y=>y-993,from:y=>y+993,fmt:y=>y<0?`${-y} v. Hal`:`${y} Hal`},
+    {id:'Horas',name:'nach Horas’ Erscheinen',to:y=>y+1492,from:y=>y-1492,fmt:y=>`${y} Horas`},
+    {id:'JL',name:'Thorwaler (nach Jurgas Landung)',to:y=>y+1628,from:y=>y-1628,fmt:y=>`${y} JL`}
+  ],
+  /* [Monat, von, bis, Name, Gottheit, Verbreitung, groß] */
+  fixed:[
+    [0,1,1,'Sommersonnenwende & Neujahr','Praios','ganz Aventurien',1],
+    [0,2,3,'Praiosfest','Praios','Mittelreich',0],
+    [0,7,7,'Horas’ Erscheinen','Horas','vor allem Horasreich',0],
+    [1,5,5,'Tag des Schwurs','Rondra','Rondra-Kirche',0],
+    [1,6,9,'Reichsfeiertag des Mittelreichs','','Mittelreich',0],
+    [1,15,16,'Schwertfest','Rondra','Zwölfgötterlande',1],
+    [1,27,27,'Vertreibung Fuldigors','Horas','vor allem Horasreich',0],
+    [2,3,3,'Tag des Heiligen Parinor','Peraine','Gareth, Horasreich',0],
+    [2,4,4,'Festtag des Heiligen Geron','Rondra','Rondra-Kirche',0],
+    [2,30,30,'Prüfungsfest','Hesinde','Aventurien',0],
+    [3,1,1,'Herbst-Tagundnachtgleiche','','Aventurien',0],
+    [3,1,3,'Fest der eingebrachten Früchte (Erntefest)','Travia & Peraine','Zwölfgötterlande, bes. auf dem Land',1],
+    [3,4,4,'Marschallsgedenken','','Bornland',0],
+    [3,12,12,'Tag der Treue','Travia','Aventurien',1],
+    [3,29,29,'Tag des Heiligen Gilborn','Praios','Nordmarken',0],
+    [3,30,30,'Nacht der Ahnen','','Horasreich, Kosch, Albernia',0],
+    [4,1,1,'Totenfest','Boron','Aventurien',1],
+    [4,1,1,'Nacht der Ahnen','','Horasreich, Kosch, Albernia',0],
+    [4,22,22,'Tag der Besinnung','Boron','Boron-Kirche',0],
+    [4,23,23,'Haltag','','Mittelreich',0],
+    [4,30,30,'Tag des Großen Schlafs','Boron','Al’Anfa',0],
+    [5,1,1,'Nandustag','Hesinde & Nandus','Horasreich',0],
+    [5,30,30,'Ifirnslichterfest','','Bornland',0],
+    [6,1,1,'Wintersonnenwende','','Aventurien',1],
+    [6,1,1,'Tag der Jagd','Firun','Norden & Mittelreich',0],
+    [6,8,8,'Nationalfeiertag des Bornlands','','Bornland',0],
+    [6,16,16,'Tag der Hingabe','Rahja','Aranien',0],
+    [7,1,1,'Regenfest','Efferd & Peraine','Tulamidenlande',0],
+    [7,14,14,'Tag der Farben','Tsa','Tulamidenlande',0],
+    [7,19,19,'Nationalfeiertag des Horasreichs','','Horasreich',0],
+    [7,30,30,'Tag der Erneuerung','Tsa','Aventurien',1],
+    [8,1,1,'Tag der Erneuerung','Tsa','Aventurien',1],
+    [8,11,11,'Wjassuula-Tag','','Bornland',0],
+    [8,16,16,'Tag des Phex','Phex','Aventurien',1],
+    [8,24,24,'Glückstag','Phex & Aves','Aventurien',0],
+    [8,30,30,'Versenkungsfest','Hesinde','Aventurien',0],
+    [9,1,1,'Frühlings-Tagundnachtgleiche','','Aventurien',0],
+    [9,1,1,'Saatfest','Peraine','Aventurien, bes. auf dem Land',1],
+    [9,16,16,'Verhüllung Sankta Boronias','Boron & Phex','Aventurien',0],
+    [9,27,27,'Maraskantag','','Mittelreich',0],
+    [10,9,9,'Tag der Strudel','','Thorwal',0],
+    [10,22,22,'Rohals Entrückung','','Magier, Hesinde-Kirche',0],
+    [10,23,23,'Gedenktag der Schlacht an der Trollpforte','','Mittelreich, Horasreich',0],
+    [11,1,7,'Fest der Freuden','Rahja','Aventurien',1],
+    [11,17,17,'Sumarblot','','Thorwal',0],
+    [11,30,30,'Reinigungsfest','Hesinde','Aventurien',0],
+    [12,1,5,'Namenlose Tage – Unglückstage, man bleibt daheim und fastet','(der Namenlose)','ganz Aventurien',1]
+  ],
+  movable:[
+    {s:0,wd:1,n:'first',name:'Madatag',god:'Mada',where:'Magier, aventurienweit'},
+    {s:2,moon:0,name:'Wahl der Fischkönigin',god:'',where:'regional (erster Neumond)'},
+    {s:8,wd:0,n:'last',name:'Avestag',god:'Aves',where:'Aventurien'},
+    {s:10,wd:2,n:'first',name:'Festumer Warenschau',god:'',where:'Festum, Bornland'},
+    {s:10,moon:14,name:'Bukenbrinn',god:'Sumu',where:'Druiden (erster Vollmond)'}
+  ]
+};
+
+/* =========================================================
+   KALENDER: D&D (Kalender von Harptos, Forgotten Realms)
+   ========================================================= */
+const HAR={
+  id:'dnd',
+  segNames:['Hammer','Mittwinter','Alturiak','Ches','Tarsakh','Grüngras','Mirtul','Kythorn','Flamerule','Mittsommer','Schildtreffen','Eleasis','Eleint','Hochernte','Marpenoth','Uktar','Mondfest','Nightal'],
+  segInfo:[['„Tiefwinter“','Hochwinter'],['Fest der Bündnisse und Treueschwüre','Winter'],['„Die Klaue des Winters“','Winter'],['„Die Klaue der Sonnenuntergänge“','Spätwinter / Vorfrühling'],['„Die Klaue der Stürme“','Frühling'],['Frühlingsfest, Blumen und erste Saat','Frühling'],['„Das Tauen“','Frühling'],['„Die Zeit der Blumen“','Frühsommer'],['„Sommerflut“','Sommer'],['Fest der Liebe, Musik und Feiern','Hochsommer'],['Tag der Verträge und Turniere (nur in Schaltjahren)','Hochsommer'],['„Hochsonne“','Hochsommer'],['„Das Verblassen“','Spätsommer'],['Erntedankfest, Karawanen brechen auf','Herbst'],['„Laubfall“','Herbst'],['„Das Verrotten“','Spätherbst'],['Gedenken an die Toten, Geschichten der Ahnen','Spätherbst'],['„Das Absinken“','Frühwinter']],
+  festSegs:[1,5,9,10,13,16],
+  mainSegs:[0,2,3,4,6,7,8,11,12,14,15,17],
+  isFest:s=>[1,5,9,10,13,16].includes(s),
+  leap:y=>mod(y,4)===0,
+  segLen(y,s){if(s===10)return HAR.leap(y)?1:0;return HAR.isFest(s)?1:30},
+  segCount:()=>18,
+  yearLen:y=>HAR.leap(y)?366:365,
+  daysBefore:y=>365*y+Math.floor((y+3)/4),
+  segStart(y,s){let t=0;for(let i=0;i<s;i++)t+=HAR.segLen(y,i);return t},
+  abs(y,s,d){return HAR.daysBefore(y)+HAR.segStart(y,s)+d-1},
+  from(a){let y=Math.floor(a/365.25);while(HAR.daysBefore(y)>a)y--;while(HAR.daysBefore(y+1)<=a)y++;let r=a-HAR.daysBefore(y);for(let s=0;s<18;s++){const L=HAR.segLen(y,s);if(r<L)return{y,s,d:r+1};r-=L}return{y,s:17,d:30}},
+  wdName(a){const f=HAR.from(a);if(HAR.isFest(f.s))return 'Festtag';const z=Math.floor((f.d-1)/10)+1,t=(f.d-1)%10+1;return `${t}. Tag des ${z}. Zehntags`},
+  fmtYear(y){return `${y} DR`},
+  fmt(a,opt={}){const f=HAR.from(a);const n=HAR.segNames[f.s];const t=HAR.isFest(f.s)?n:`${f.d}. ${n}`;return `${t}${opt.year===false?'':' '+f.y+' DR'}`},
+  fmtShort(a){const f=HAR.from(a);return HAR.isFest(f.s)?HAR.segNames[f.s]:`${f.d}. ${HAR.segNames[f.s].slice(0,4)}`},
+  seasonPos(a){const f=HAR.from(a);const len=HAR.yearLen(f.y);const doy=a-HAR.daysBefore(f.y);const ws=HAR.abs(f.y,17,20)-HAR.daysBefore(f.y);return mod(doy-ws,len)/len},
+  moon(a){
+    const P=30.4375;                                       /* Selûne: 30 Tage 10,5 Std., Vollmond 1. Hammer 1372 DR */
+    const frac=mod((a-HAR.abs(1372,0,1))/P+0.5,1);
+    const i=Math.round(frac*8)%8;
+    const names=['Neumond','zunehmende Sichel','zunehmender Halbmond','zunehmender Mond','Vollmond','abnehmender Mond','abnehmender Halbmond','abnehmende Sichel'];
+    const key=Math.abs(frac*8-Math.round(frac*8))*P/8<0.5;
+    return{frac,age:Math.floor(frac*P),name:names[i],sub:'',key:key&&i%2===0,toFull:Math.round(mod(0.5-frac,1)*P),toNew:Math.round(mod(-frac,1)*P),fullName:'Vollmond',newName:'Neumond',body:'Selûne'};
+  },
+  eras:[{id:'DR',name:'Talzeitrechnung (DR)',to:y=>y,from:y=>y,fmt:y=>`${y} DR`}],
+  fixed:[
+    [1,1,1,'Mittwinter – Fest der Bündnisse','Adel, Bündnisse','ganz Faerûn',1],
+    [3,19,19,'Frühlings-Tagundnachtgleiche','','Faerûn',0],
+    [5,1,1,'Grüngras – Frühlingsfest','Chauntea, Lathander','ganz Faerûn',1],
+    [7,20,20,'Sommersonnenwende','','Faerûn',0],
+    [9,1,1,'Mittsommer – Fest der Liebe und Musik','Sune, Lliira','ganz Faerûn',1],
+    [10,1,1,'Schildtreffen – Verträge, Turniere, Abstimmungen','Tyr, Helm','ganz Faerûn (alle 4 Jahre)',1],
+    [12,21,21,'Herbst-Tagundnachtgleiche','','Faerûn',0],
+    [13,1,1,'Hochernte – Erntedankfest','Chauntea','ganz Faerûn',1],
+    [16,1,1,'Mondfest – Gedenken an die Toten','Selûne, Kelemvor','ganz Faerûn',1],
+    [17,20,20,'Wintersonnenwende','Auril','Faerûn',0]
+  ],
+  movable:[]
+};
+
+/* =========================================================
+   KLIMA-REGIONEN (Monatsmittel ab Wintersonnenwende)
+   t = Tagesmittel °C, p = Chance auf Niederschlag, amp = Tag/Nacht-Unterschied,
+   dl = Schwankung der Tageslänge (Std.), wind = Grundwind, dir = Hauptwindrichtung
+   ========================================================= */
+const RG={
+ dsa:[
+  {id:'eis',name:'Ewiges Eis & Hoher Norden',t:[-28,-30,-27,-20,-10,-2,1,0,-6,-15,-22,-26],p:[.3,.3,.3,.3,.3,.35,.4,.45,.45,.4,.35,.3],amp:6,dl:9.5,wind:2,dir:0,f:{polar:1,nord:1}},
+  {id:'nordland',name:'Gjalskerland, Firunswall & Nordland',t:[-12,-11,-6,1,7,12,15,14,9,3,-4,-9],p:[.45,.4,.4,.4,.4,.45,.45,.5,.5,.5,.5,.45],amp:8,dl:6,wind:1.6,dir:315,f:{nord:1}},
+  {id:'thorwal',name:'Thorwal & Westküste',t:[-1,-1,2,6,10,14,16,16,13,9,4,1],p:[.6,.55,.5,.45,.45,.45,.45,.5,.55,.65,.65,.65],amp:6,dl:5,wind:2,dir:270,f:{kueste:1,nord:1}},
+  {id:'bornland',name:'Bornland & Norbardensteppe',t:[-9,-8,-2,6,13,17,19,18,13,6,0,-6],p:[.45,.4,.4,.4,.45,.45,.45,.45,.45,.5,.5,.5],amp:10,dl:4.6,wind:1.3,dir:45,f:{nord:1}},
+  {id:'mittelreich',name:'Mittelreich (Garetien, Kosch, Weiden)',t:[-1,1,5,10,15,19,21,20,16,10,4,1],p:[.45,.42,.42,.42,.42,.38,.33,.33,.36,.45,.5,.5],amp:9,dl:3.6,wind:1.1,dir:250,f:{}},
+  {id:'albernia',name:'Albernia, Windhag & Nostria',t:[3,4,6,9,12,15,17,17,15,11,7,4],p:[.65,.6,.55,.5,.5,.5,.5,.55,.6,.65,.7,.7],amp:6,dl:3.8,wind:1.7,dir:250,f:{kueste:1}},
+  {id:'horas',name:'Horasreich & Liebliches Feld',t:[7,8,11,14,18,22,25,25,21,17,12,8],p:[.4,.38,.35,.3,.25,.15,.08,.1,.2,.32,.4,.42],amp:9,dl:2.6,wind:1.1,dir:290,f:{kueste:1}},
+  {id:'tulamiden',name:'Tulamidenlande & Aranien',t:[9,11,14,18,22,25,27,27,24,19,14,10],p:[.3,.28,.25,.18,.1,.04,.02,.03,.08,.15,.25,.3],amp:12,dl:2.2,wind:1,dir:300,f:{}},
+  {id:'khom',name:'Khôm-Wüste',t:[11,13,18,23,27,30,32,31,28,22,16,12],p:[.04,.04,.03,.02,.01,.01,.01,.01,.02,.03,.04,.05],amp:18,dl:1.9,wind:1.3,dir:20,f:{wueste:1}},
+  {id:'sued',name:'Südmeer, Al’Anfa & Maraskan',t:[24,24,25,26,27,27,27,27,27,26,25,24],p:[.4,.38,.42,.5,.62,.75,.8,.78,.7,.6,.5,.45],amp:7,dl:1.2,wind:1.3,dir:90,f:{tropen:1,kueste:1}},
+  {id:'gebirge',name:'Hochgebirge (Koschberge, Raschtulswall …)',t:[-10,-9,-6,-2,3,7,10,9,5,0,-5,-8],p:[.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5],amp:9,dl:3.4,wind:2,dir:270,f:{berg:1}},
+  {id:'orkland',name:'Orkland & Svellttal',t:[-6,-4,1,8,14,19,22,21,15,8,1,-4],p:[.3,.3,.32,.35,.35,.3,.25,.25,.28,.32,.35,.32],amp:12,dl:4,wind:1.4,dir:300,f:{}}
+ ],
+ dnd:[
+  {id:'schwertkueste',name:'Schwertküste (Tiefwasser, Baldurs Tor)',t:[1,2,5,9,13,17,20,20,16,11,6,2],p:[.55,.5,.5,.45,.42,.38,.35,.38,.45,.52,.58,.58],amp:7,dl:4,wind:1.7,dir:270,f:{kueste:1}},
+  {id:'niewinter',name:'Niewinter & Silbermarschen',t:[-4,-3,1,7,12,16,19,18,13,7,1,-3],p:[.5,.45,.45,.42,.42,.4,.38,.4,.45,.5,.52,.52],amp:8,dl:4.6,wind:1.5,dir:270,f:{kueste:1,nord:1}},
+  {id:'eiswind',name:'Eiswindtal & Grat der Welt',t:[-22,-21,-15,-7,1,6,9,8,2,-6,-14,-19],p:[.35,.35,.35,.32,.3,.32,.35,.38,.4,.4,.38,.36],amp:7,dl:6.5,wind:2.2,dir:20,f:{polar:1,nord:1}},
+  {id:'cormyr',name:'Cormyr & Talländer',t:[-2,0,5,11,16,20,22,21,17,11,4,0],p:[.45,.42,.42,.42,.42,.38,.33,.33,.36,.45,.48,.48],amp:9,dl:3.5,wind:1.1,dir:250,f:{}},
+  {id:'mondmeer',name:'Mondmeer & Vaasa',t:[-12,-10,-4,4,10,15,18,17,11,4,-3,-9],p:[.45,.42,.4,.4,.42,.45,.45,.45,.45,.5,.5,.48],amp:9,dl:4.8,wind:1.4,dir:0,f:{nord:1}},
+  {id:'amn',name:'Amn & Tethyr',t:[8,9,12,15,19,23,26,26,22,17,12,9],p:[.38,.35,.32,.28,.22,.14,.08,.1,.18,.28,.36,.4],amp:10,dl:2.6,wind:1.1,dir:280,f:{kueste:1}},
+  {id:'calimshan',name:'Calimshan (heiß und trocken)',t:[12,13,17,21,25,28,30,30,27,22,17,13],p:[.12,.1,.08,.05,.03,.02,.01,.02,.04,.07,.1,.12],amp:14,dl:2,wind:1.2,dir:30,f:{wueste:1}},
+  {id:'anauroch',name:'Anauroch (Wüste, eisige Nächte)',t:[-5,-2,5,13,20,26,30,29,22,13,4,-3],p:[.08,.07,.06,.05,.04,.03,.02,.02,.03,.05,.07,.08],amp:20,dl:3.4,wind:1.5,dir:0,f:{wueste:1}},
+  {id:'chult',name:'Chult (Dschungel)',t:[25,25,26,27,27,28,28,28,27,27,26,25],p:[.55,.5,.55,.62,.72,.8,.82,.8,.75,.68,.6,.55],amp:7,dl:1,wind:1.1,dir:90,f:{tropen:1}},
+  {id:'gebirge',name:'Gebirge (Sternenspitzen, Schneefluten)',t:[-10,-9,-6,-2,3,7,10,9,5,0,-5,-8],p:[.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5],amp:9,dl:3.4,wind:2,dir:270,f:{berg:1}}
+ ]
+};
+
+/* =========================================================
+   ZUSTAND
+   ========================================================= */
+const SPEICHER='8bh-kalender';
+function neuSys(id){return id==='dsa'
+  ?{tag:DSA.abs(1049,0,1),sel:DSA.abs(1049,0,1),region:'mittelreich',seed:1049,reroll:{},notes:{},feiertage:[],helden:[]}
+  :{tag:HAR.abs(1492,0,1),sel:HAR.abs(1492,0,1),region:'schwertkueste',seed:1492,reroll:{},notes:{},feiertage:[],helden:[]}}
+let state={sys:'dsa',dunkel:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,wechsel:1,drama:1,seite:'monat',dsa:neuSys('dsa'),dnd:neuSys('dnd')};
+try{const raw=localStorage.getItem(SPEICHER);if(raw){const s=JSON.parse(raw);if(s&&s.dsa&&s.dnd)state=Object.assign(state,s,{dsa:Object.assign(neuSys('dsa'),s.dsa),dnd:Object.assign(neuSys('dnd'),s.dnd)})}}catch(e){}
+let ansicht={dsa:null,dnd:null};   /* {y, p} = angezeigter Monat */
+const cal=()=>state.sys==='dsa'?DSA:HAR;
+const S=()=>state[state.sys];
+const regionen=()=>RG[state.sys];
+const region=()=>regionen().find(r=>r.id===S().region)||regionen()[0];
+let speicherTimer=null;
+function jetztSpeichern(){clearTimeout(speicherTimer);speicherTimer=null;try{localStorage.setItem(SPEICHER,JSON.stringify(state))}catch(e){}}
+function speichern(){clearTimeout(speicherTimer);speicherTimer=setTimeout(jetztSpeichern,250)}
+window.addEventListener('pagehide',()=>{if(speicherTimer)jetztSpeichern()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&speicherTimer)jetztSpeichern()});
+
+/* =========================================================
+   WETTER
+   ========================================================= */
+const wcache=new Map();
+function climAt(R,pos){const x=pos*12-0.5;const i=Math.floor(x);const f=x-i;const s=f*f*(3-2*f);const g=arr=>arr[mod(i,12)]*(1-s)+arr[mod(i+1,12)]*s;return{t:g(R.t),p:g(R.p)}}
+const RICHT=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'];
+const RICHTK=['N','NO','O','SO','S','SW','W','NW'];
+
+function wetter(a,R=region()){
+  const C=cal(),St=S();
+  const key=[C.id,R.id,St.seed,state.wechsel,state.drama,a,St.reroll[a]||0].join('|');
+  if(wcache.has(key))return wcache.get(key);
+  const w=state.wechsel,drama=state.drama;
+  const phiT=clamp(0.8-0.25*(w-1),0.45,0.92),phiM=clamp(0.62-0.3*(w-1),0.2,0.85),phiW=0.55,phiD=0.7;
+  const sdT=3*(0.8+0.2*w);
+  let Ta=0,M=0,W=0,D=0,u=[];
+  for(let d=a-24;d<=a;d++){
+    const r=rng(hash(St.seed,C.id,R.id,d,St.reroll[d]||0));
+    const n0=gauss(r),n1=gauss(r),n2=gauss(r),n3=gauss(r);
+    Ta=phiT*Ta+Math.sqrt(1-phiT*phiT)*sdT*n0;
+    M=phiM*M+Math.sqrt(1-phiM*phiM)*n1;
+    W=phiW*W+Math.sqrt(1-phiW*phiW)*n2;
+    D=phiD*D+Math.sqrt(1-phiD*phiD)*n3;
+    u=[];for(let k=0;k<10;k++)u.push(r());
+  }
+  const pos=C.seasonPos(a);
+  const cl=climAt(R,pos);
+  const q=clamp(1-cl.p,0.01,0.995);
+  const thr=Math.log(q/(1-q))/1.702;
+  const ex=M-thr;
+  const cover=clamp(1/(1+Math.exp(-(ex+0.9)*2.2)),0,1);
+  const amp=R.amp*(1.25-0.55*cover);
+  const tm=cl.t+Ta;
+  let tmax=Math.round(tm+amp/2),tmin=Math.round(tm-amp/2);
+  let precip=ex>0?(ex<0.5?1:ex<1.2?2:ex<2.0?3:4):0;
+  let windF=R.wind+Math.abs(W)*1.15+(precip>=3?0.8:0)+(ex>1.3?0.5:0);
+  let windLvl=clamp(Math.round(windF-0.35),0,5);
+  const dirDeg=mod(R.dir+D*75,360);
+  const dirI=Math.round(dirDeg/45)%8;
+  let ptype='';
+  if(precip){const tav=(tmax+tmin)/2;ptype=tmax<=0.5?'schnee':tav<=1.5?'schneeregen':'regen'}
+  let gew=0,hagel=false;
+  if(ptype==='regen'&&tmax>=17){const ch=Math.min(0.4,0.07+(tmax-17)*0.016)*drama*(R.f.tropen?1.25:1);if(u[0]<ch){gew=clamp(precip+(u[1]<0.3?1:0),1,5);if(precip<2)precip=2}}
+  if(gew&&tmax<31&&u[2]<0.12*drama)hagel=true;
+  const herbst=pos>0.72||pos<0.06;
+  let nebel=0;
+  const fogCh=(0.1+(herbst?0.14:0)+(R.f.kueste?0.08:0)+(R.f.berg?0.08:0))*Math.sqrt(drama);
+  if(windLvl<=1&&precip<=1&&tmin>-10&&tmin<15&&!R.f.wueste&&u[3]<fogCh){nebel=1+Math.floor(u[4]*(drama>1.3?4:3.2));nebel=clamp(nebel,1,4)}
+  const sp=[];
+  if(R.f.wueste&&windLvl>=3&&u[5]<0.4*drama){sp.push('sandsturm');windLvl=Math.max(windLvl,4)}
+  if(ptype==='schnee'&&(windLvl>=4||(R.f.polar&&windLvl>=3&&precip>=2)))sp.push('schneesturm');
+  if(R.f.nord&&cover<0.38&&(pos<0.22||pos>0.82)&&u[6]<(R.f.polar?0.45:0.18)*drama)sp.push('nordlicht');
+  if(tmax>=40)sp.push('gluthitze');else if(tmax>=33)sp.push('hitze');
+  if(tmin<=-15)sp.push('eiseskaelte');else if(Ta<-5&&cl.t<6)sp.push('kaeltewelle');
+  if(tmin<0&&cover<0.4&&!precip&&!R.f.wueste)sp.push('raureif');
+  if(ptype==='schneeregen'||(precip&&ptype==='regen'&&tmin<0))sp.push('glatteis');
+  if(!R.f.wueste&&tmax>=26&&cover>0.3&&ex>-0.6)sp.push('schwuele');
+  if(R.f.tropen&&windLvl>=4&&precip>=3&&pos>0.6&&pos<0.95)sp.push('tropensturm');
+  if(R.f.berg&&ptype==='schnee'&&precip>=2)sp.push('lawinen');
+  if(R.f.kueste&&windLvl===5)sp.push('sturmflut');
+  if(R.f.wueste&&tmin<=8)sp.push('wuestennacht');
+  let sky=cover<0.15?'klar':cover<0.4?'heiter':cover<0.7?'wolkig':'bedeckt';
+  let vis=0;                                                   /* 0 gut … 4 kaum */
+  if(nebel)vis=Math.max(vis,nebel);
+  if(precip>=3)vis=Math.max(vis,1+(precip===4?1:0));
+  if(ptype==='schnee'&&precip>=2)vis=Math.max(vis,2);
+  if(sp.includes('sandsturm')||sp.includes('schneesturm'))vis=4;
+  let travel=[1,0.95,0.85,0.75,0.6][precip];
+  if(ptype==='schnee')travel*=0.85;
+  if(sp.includes('schneesturm'))travel=Math.min(travel,0.3);
+  if(sp.includes('sandsturm'))travel=Math.min(travel,0.25);
+  if(sp.includes('tropensturm'))travel=Math.min(travel,0.4);
+  if(nebel>=3)travel*=0.8;
+  if(windLvl===5)travel*=0.7;
+  if(sp.includes('glatteis'))travel*=0.8;
+  if(sp.includes('gluthitze'))travel*=0.8;
+  travel=clamp(travel,0.15,1);
+  const zeiten=['am Morgen','gegen Mittag','am Nachmittag','am Abend','in der Nacht','den ganzen Tag über'];
+  const zeit=precip>=3&&u[7]<0.55?'den ganzen Tag über':zeiten[Math.floor(u[7]*5)];
+  let icon,titel;
+  if(sp.includes('sandsturm')){icon='🌪️';titel='Sandsturm'}
+  else if(sp.includes('schneesturm')){icon='🌨️';titel='Schneesturm'}
+  else if(sp.includes('tropensturm')){icon='🌀';titel='Tropensturm'}
+  else if(gew){icon='⛈️';titel=hagel?'Gewitter mit Hagel':'Gewitter'}
+  else if(ptype==='schnee'){icon='🌨️';titel=['','Leichter Schneefall','Schneefall','Starker Schneefall','Heftiger Schneefall'][precip]}
+  else if(ptype==='schneeregen'){icon='🌨️';titel='Schneeregen'}
+  else if(ptype==='regen'){icon=precip===1?'🌦️':'🌧️';titel=['','Nieselregen','Regen','Starkregen','Wolkenbruch'][precip]}
+  else if(nebel>=2){icon='🌫️';titel=nebel>=3?'Dichter Nebel':'Nebel'}
+  else if(windLvl>=4){icon='💨';titel=windLvl===5?'Sturm':'Stürmisch'}
+  else {icon={klar:'☀️',heiter:'🌤️',wolkig:'⛅',bedeckt:'☁️'}[sky];titel={klar:'Klar und sonnig',heiter:'Heiter',wolkig:'Wolkig',bedeckt:'Bedeckt'}[sky];if(nebel===1)titel+=', dunstig'}
+  if(sp.includes('nordlicht')&&!precip)titel+=' · Nordlicht';
+  if(sp.includes('gluthitze')&&!precip)titel='Glühende Hitze';
+  const res={a,tmax,tmin,cover,sky,precip,ptype,gew,hagel,nebel,windLvl,dirI,sp,vis,travel,zeit,icon,titel,pos,region:R};
+  wcache.set(key,res);
+  if(wcache.size>5000)wcache.clear();
+  return res;
+}
+const WIND=['windstill','schwacher Wind','mäßiger Wind','frischer, böiger Wind','stürmischer Wind','Sturm'];
+const SICHT=['gut','leicht eingeschränkt','eingeschränkt','schlecht','kaum Sicht'];
+const SPNAME={sandsturm:'Sandsturm',schneesturm:'Schneesturm',nordlicht:'Nordlicht',gluthitze:'glühende Hitze',hitze:'Hitze',eiseskaelte:'Eiseskälte',kaeltewelle:'Kältewelle',raureif:'Raureif',glatteis:'Glätte',schwuele:'Schwüle',tropensturm:'Tropensturm',lawinen:'Lawinengefahr',sturmflut:'Sturmflut',wuestennacht:'eisige Nacht'};
+
+function tempWort(t){return t<=-15?'klirrend kalt':t<=-5?'bitterkalt':t<=0?'frostig':t<=6?'kalt':t<=12?'kühl':t<=18?'mild':t<=24?'angenehm warm':t<=30?'warm':t<=35?'heiß':'glühend heiß'}
+
+function wetterText(W){
+  const dsa=state.sys==='dsa';
+  const r=rng(hash(S().seed,'text',W.a,S().reroll[W.a]||0));
+  const Z=[];
+  const sonne=dsa?'die Praiosscheibe':'die Sonne';
+  if(W.sp.includes('raureif'))Z.push(pick(r,['Am Morgen glitzert Raureif auf Gräsern und Zweigen.','Der Morgen beginnt mit weißem Raureif auf jedem Halm.']));
+  if(W.nebel===1)Z.push('Dunst liegt über den Niederungen.');
+  else if(W.nebel===2)Z.push(pick(r,['Am Morgen hängt Nebel über dem Land, der sich erst gegen Mittag lichtet.','Nebelschwaden ziehen durch Senken und über Wasserläufe.']));
+  else if(W.nebel===3)Z.push(`Dichter Nebel verschluckt alles, was weiter als ein paar Dutzend ${dsa?'Schritt':'Meter'} entfernt ist.`);
+  else if(W.nebel===4)Z.push('Eine undurchdringliche Nebelwand – man sieht kaum die eigene Hand vor Augen.');
+  if(!W.precip&&W.nebel<3){
+    if(W.sky==='klar')Z.push(pick(r,[`${cap(sonne)} strahlt von einem wolkenlosen Himmel.`,'Kein Wölkchen trübt den Himmel.']));
+    else if(W.sky==='heiter')Z.push(pick(r,['Ein paar Schönwetterwolken ziehen über den sonst blauen Himmel.',`Zwischen einzelnen Wolken lacht ${sonne} hervor.`]));
+    else if(W.sky==='wolkig')Z.push(pick(r,['Wolkenfelder wechseln sich mit sonnigen Abschnitten ab.','Graue und weiße Wolken treiben über das Land.']));
+    else Z.push(pick(r,['Eine geschlossene graue Wolkendecke hängt über dem Land.','Der Himmel ist trüb und grau.']));
+  }
+  if(W.precip){
+    const z=cap(W.zeit);
+    if(W.ptype==='regen'){
+      const n=['','leichter Nieselregen','Regen','kräftiger Regen','ein Wolkenbruch nach dem anderen'][W.precip];
+      Z.push(`${z} fällt ${n}.`);
+      if(W.precip>=3&&!W.gew)Z.push(dsa?'Efferd scheint seine Schleusen geöffnet zu haben.':'Als hätte Umberlee den Himmel geöffnet.');
+    }else if(W.ptype==='schnee'){
+      const n=['','ein paar Schneeflocken','Schnee','dichter Schnee','Schnee in dicken Flocken'][W.precip];
+      Z.push(`${z} fällt ${n}.`);
+    }else Z.push(`${z} fällt nasskalter Schneeregen.`);
+  }
+  if(W.gew)Z.push(dsa?'Rondras Donner grollt über das Land, Blitze zucken aus dunklen Wolkentürmen.':'Talos tobt: Donner grollt, Blitze zucken aus dunklen Wolkentürmen.');
+  if(W.hagel)Z.push('Zwischendurch prasseln Hagelkörner nieder.');
+  const ri=RICHT[W.dirI];
+  Z.push(['Kein Lüftchen regt sich.',`Ein schwacher Wind weht aus ${ri}.`,`Ein mäßiger Wind weht aus ${ri}.`,`Ein frischer, böiger Wind bläst aus ${ri}.`,`Ein stürmischer Wind aus ${ri} zerrt an Umhängen und Zeltplanen.`,`Ein ausgewachsener Sturm tobt aus ${ri}${dsa?' – Rondra selbst scheint zu zürnen':' – Talos’ Zorn ist entfesselt'}.`][W.windLvl]);
+  Z.push(`Es ist ${tempWort(W.tmax)} (tagsüber um ${W.tmax} °C, nachts ${W.tmin} °C).`);
+  if(W.tmin<0&&W.tmax>0)Z.push('Nachts friert es.');
+  const T={
+    sandsturm:'Ein Sandsturm zieht auf: Feiner Sand dringt in jede Ritze, die Sicht schwindet.',
+    schneesturm:'Ein Schneesturm peitscht über das Land – Wege und Spuren verschwinden binnen Minuten.',
+    nordlicht:'In der Nacht flackert grün und violett das Nordlicht über den Himmel.',
+    gluthitze:`${cap(sonne)} brennt erbarmungslos, die Luft flimmert.`,
+    hitze:'Die Hitze lastet schwer auf Mensch und Tier.',
+    eiseskaelte:dsa?'Firuns eisiger Atem lässt Bärte und Brauen gefrieren.':'Aurils eisiger Atem lässt Bärte und Brauen gefrieren.',
+    kaeltewelle:'Eine Kältewelle hält das Land im Griff.',
+    glatteis:'Wege und Steine sind spiegelglatt.',
+    schwuele:'Die Luft ist drückend schwül.',
+    tropensturm:'Ein tropischer Sturm peitscht den Regen waagerecht über das Land.',
+    lawinen:'In den Hängen droht Lawinengefahr.',
+    sturmflut:'An der Küste schlagen haushohe Wellen gegen Klippen und Kaimauern.',
+    wuestennacht:'Nach Sonnenuntergang wird es empfindlich kalt.'
+  };
+  W.sp.forEach(k=>{if(T[k]&&k!=='raureif')Z.push(T[k])});
+  const M=cal().moon(W.a);
+  if(W.cover<0.6&&!W.precip&&!W.sp.includes('nordlicht'))Z.push(dsa?`In der Nacht steht das Madamal als ${M.name} am Himmel.`:`Nachts steht Selûne als ${M.name} am Himmel.`);
+  return Z.join(' ');
+}
+
+function wetterHinweise(W){
+  const dsa=state.sys==='dsa';const H=[];
+  if(W.travel<0.97)H.push(`Reisetempo etwa ${Math.round((1-W.travel)*100)} % langsamer.`);
+  if(W.vis>=3)H.push(dsa?'Sicht stark eingeschränkt: Sinnenschärfe- und Fernkampfproben deutlich erschweren (Vorschlag).':'Stark verschleiert: Sicht praktisch blockiert (wie Blindheit über kurze Distanz).');
+  else if(W.vis>=1)H.push(dsa?'Sicht eingeschränkt: Sinnenschärfe- und Fernkampfproben erschweren (Vorschlag).':'Leicht verschleiert: Nachteil auf Würfe für Weisheit (Wahrnehmung), die auf Sicht beruhen.');
+  if(W.windLvl>=4)H.push(dsa?'Starker Wind: Fernkampf erschwert, Fackeln und Lagerfeuer flackern oder erlöschen.':'Starker Wind: Nachteil auf Fernkampfangriffe, offene Flammen erlöschen, Fliegen ist kaum möglich.');
+  if(W.tmin<=-18)H.push(dsa?'Extreme Kälte: Ohne Kälteschutz drohen Unterkühlung und Erfrierungen.':'Extreme Kälte: ohne Kälteschutz jede Stunde KON-Rettungswurf SG 10, sonst 1 Stufe Erschöpfung.');
+  else if(W.tmax<=0)H.push('Warme Kleidung und ein Feuer für das Nachtlager sind nötig.');
+  if(W.tmax>=32)H.push(dsa?'Hitze: viel Wasser trinken; in Metallrüstung drohen Erschöpfung und Hitzschlag.':'Extreme Hitze: ohne ausreichend Wasser jede Stunde KON-Rettungswurf (Erschöpfung); mittlere/schwere Rüstung erschwert.');
+  if(W.precip>=3)H.push(dsa?'Lagerfeuer im Freien schwer zu entzünden, Spuren werden verwischt.':'Starker Niederschlag: leicht verschleiert, Nachteil auf Wahrnehmung (Hören), offene Flammen erlöschen.');
+  if(W.ptype==='schnee')H.push('Im frischen Schnee lassen sich Spuren leicht verfolgen.');
+  if(W.gew)H.push('Bei Gewitter: einzeln stehende Bäume, Hügelkuppen und Metallrüstung meiden.');
+  if(W.sp.includes('glatteis'))H.push('Glätte: Reiten und Kämpfen auf vereistem Boden ist gefährlich.');
+  return H;
+}
+
+function tageslicht(a){
+  const R=region(),pos=cal().seasonPos(a);
+  const L=clamp(12-R.dl*Math.cos(2*Math.PI*pos),0,24);
+  if(L>=23.6)return 'Mitternachtssonne – die Sonne geht nicht unter';
+  if(L<=0.4)return 'Polarnacht – die Sonne geht nicht auf';
+  const f=h=>{const m=Math.round(h*60);return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+  return `Aufgang ≈ ${f(12-L/2)}, Untergang ≈ ${f(12+L/2)} (${L.toFixed(1).replace('.',',')} Std. Tageslicht)`;
+}
+function jahreszeit(a){const p=cal().seasonPos(a);return p<0.245?'Winter':p<0.495?'Frühling':p<0.745?'Sommer':'Herbst'}
+
+/* =========================================================
+   FEIERTAGE
+   ========================================================= */
+function feiertage(a){
+  const C=cal(),f=C.from(a),L=[];
+  C.fixed.forEach(h=>{if(h[0]===f.s&&f.d>=h[1]&&f.d<=h[2])L.push({name:h[3],god:h[4],where:h[5],big:!!h[6]})});
+  C.movable.forEach(m=>{
+    if(m.s!==f.s)return;
+    const len=C.segLen(f.y,f.s);let tag=null;
+    for(let i=1;i<=len;i++){const x=C.abs(f.y,f.s,m.n==='last'?len+1-i:i);
+      if(m.wd!==undefined&&C.wd&&C.wd(x)===m.wd){tag=x;break}
+      if(m.moon!==undefined&&C.moon(x).age===m.moon){tag=x;break}}
+    if(tag===a)L.push({name:m.name,god:m.god,where:m.where,big:false});
+  });
+  S().feiertage.forEach(e=>{if(e.s===f.s&&e.d===f.d)L.push({name:e.name,god:'',where:'eigener Termin',big:false,own:true})});
+  S().helden.forEach(h=>{if(h.s===f.s&&h.d===f.d){const alt=h.y!=null?f.y-h.y:null;L.push({name:`🎂 Geburtstag: ${h.name}${alt!=null&&alt>=0?` (${alt} Jahre)`:''}`,god:'',where:'',big:false,geb:true})}});
+  return L;
+}
+function naechsterGrosserFeiertag(a){for(let i=1;i<=400;i++){const L=feiertage(a+i).filter(h=>h.big);if(L.length)return{tage:i,name:L[0].name,a:a+i}}return null}
+
+/* =========================================================
+   MOND ZEICHNEN
+   ========================================================= */
+function mondSVG(frac,s=44){
+  const c=s/2,r=s/2-2;const k=Math.cos(frac*2*Math.PI);const wax=frac<0.5;const rx=Math.abs(k)*r;
+  const so=wax?1:0;const si=k>0?(wax?0:1):(wax?1:0);
+  const lit=state.sys==='dsa'?'#eef0f4':'#f6efd7';
+  const p=`M ${c} ${c-r} A ${r} ${r} 0 0 ${so} ${c} ${c+r} A ${rx.toFixed(2)} ${r} 0 0 ${si} ${c} ${c-r} Z`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#2b2d3a" stroke="#8c8a80" stroke-width="1"/>${Math.abs(frac)<0.01||Math.abs(frac-1)<0.01?'':`<path d="${p}" fill="${lit}"/>`}</svg>`;
+}
+
+/* =========================================================
+   HILFSFUNKTIONEN
+   ========================================================= */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('an');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('an'),2200)}
+async function kopieren(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast('Kopiert')}
+function download(name,text,typ='application/json'){const b=new Blob([text],{type:typ});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500)}
+function dateiName(s){return String(s).replace(/[^A-Za-z0-9ÄÖÜäöüß _.-]+/g,'').replace(/\s+/g,'_')}
+function waehle(a){S().sel=a;const f=cal().from(a);ansicht[state.sys]={y:f.y,p:seiteVonSeg(f.s)};speichern();alles()}
+function seiteVonSeg(s){const M=cal().mainSegs;let p=0;for(let i=0;i<M.length;i++)if(M[i]<=s)p=i;return p}
+
+/* =========================================================
+   RENDER: HEUTE
+   ========================================================= */
+function renderHeute(){
+  const C=cal(),St=S(),a=St.sel,f=C.from(a),M=C.moon(a);
+  const istK=a===St.tag;
+  const info=C.segInfo[f.s];
+  const fe=feiertage(a);
+  const nf=naechsterGrosserFeiertag(a);
+  const eraZeile=state.sys==='dsa'?DSA.eras.slice(1).map(e=>e.fmt(e.to(f.y))).join(' · '):(HAR.leap(f.y)?'Schaltjahr (mit Schildtreffen)':'kein Schaltjahr');
+  const diff=a-St.tag;
+  $('#heute').innerHTML=`
+    <div class="zeile" style="justify-content:space-between"><h2 style="margin:0">${istK?'📌 Kampagnentag':'Ausgewählter Tag'}</h2>
+      <span class="klein-text">${istK?'':diff>0?`${diff} Tage nach dem Kampagnentag`:`${-diff} Tage vor dem Kampagnentag`}</span></div>
+    <div class="gross-datum serif" style="margin-top:6px">${esc(state.sys==='dsa'?C.fmt(a):C.fmt(a))}</div>
+    <div class="klein-text">${state.sys==='dnd'?esc(C.wdName(a))+' · ':''}${esc(eraZeile)}</div>
+    <div style="margin-top:6px"><span class="chip gold">${jahreszeit(a)}</span>${info[1]!==jahreszeit(a)?`<span class="chip">${esc(info[1])}</span>`:''}<span class="chip" title="${esc(info[0])}">${esc(info[0])}</span></div>
+    <div class="mondbox">${mondSVG(M.frac,46)}<div><b>${esc(M.body)}: ${esc(M.name)}</b>${M.sub?` <span class="klein-text">(${esc(M.sub)})</span>`:''}<br>
+      <span class="klein-text">${M.toFull===0?`heute ${M.fullName}`:`${M.fullName} in ${M.toFull} Tag${M.toFull===1?'':'en'}`} · ${M.toNew===0?`heute ${M.newName}`:`${M.newName} in ${M.toNew} Tag${M.toNew===1?'':'en'}`}</span></div></div>
+    <div class="klein-text">☀ ${esc(tageslicht(a))}</div>
+    ${fe.length?`<h3>Feiertage &amp; Termine</h3><ul class="feierliste">${fe.map(h=>`<li>${h.big?'★ ':''}<b>${esc(h.name)}</b>${h.god?` <span class="klein-text">– ${esc(h.god)}</span>`:''}${h.where?` <span class="klein-text">(${esc(h.where)})</span>`:''}</li>`).join('')}</ul>`:''}
+    ${nf?`<div class="klein-text" style="margin-top:6px">Nächstes großes Fest: <b>${esc(nf.name)}</b> in ${nf.tage} Tag${nf.tage===1?'':'en'} (${esc(C.fmt(nf.a,{wd:false}))})</div>`:''}
+    <div class="zeile" style="margin-top:12px">
+      <button id="hzur" title="Einen Tag zurück">◀</button>
+      <button id="hvor" title="Einen Tag weiter">▶</button>
+      ${istK?'':'<button id="hzumk">↩ Zum Kampagnentag</button><button id="hsetk" class="haupt">📌 Als Kampagnentag</button>'}
+      <button id="hvergeht" class="${istK?'haupt':''}" title="Kampagnendatum um einen Tag weiterstellen">⏩ Ein Tag vergeht</button>
+    </div>
+    <div class="zeile" id="hdatumform" style="margin-top:10px"></div>`;
+  $('#hzur').onclick=()=>waehle(a-1);
+  $('#hvor').onclick=()=>waehle(a+1);
+  $('#hvergeht').onclick=()=>{St.tag+=1;waehle(St.tag);toast('Ein Tag vergeht …')};
+  if(!istK){$('#hzumk').onclick=()=>waehle(St.tag);$('#hsetk').onclick=()=>{St.tag=a;speichern();alles();toast('Kampagnendatum gesetzt')}}
+  datumEingabe($('#hdatumform'),a,x=>waehle(x),'Springen');
+}
+
+/* Datum-Eingabe (Tag / Monat / Jahr / Ära) */
+function datumEingabe(el,a,cb,knopf,onChange){
+  const C=cal(),f=C.from(a);
+  const segs=[];for(let s=0;s<C.segCount();s++)segs.push(s);
+  el.innerHTML=`<input type="number" class="dt" min="1" max="30" value="${f.d}" style="width:62px" title="Tag">
+    <select class="dm">${segs.map(s=>`<option value="${s}" ${s===f.s?'selected':''}>${esc(C.segNames[s])}</option>`).join('')}</select>
+    <input type="number" class="dy" value="${f.y}" style="width:90px" title="Jahr">
+    <select class="de">${C.eras.map(e=>`<option value="${e.id}">${e.id}</option>`).join('')}</select>
+    ${knopf?`<button class="dk klein">${esc(knopf)}</button>`:''}`;
+  const lese=()=>{
+    const era=C.eras.find(e=>e.id===el.querySelector('.de').value)||C.eras[0];
+    let y=parseInt(el.querySelector('.dy').value,10);if(isNaN(y))y=f.y;y=era.from(y);
+    const s=parseInt(el.querySelector('.dm').value,10);
+    const len=C.segLen(y,s);if(len===0){toast('Schildtreffen gibt es nur in Schaltjahren');return null}
+    let d=clamp(parseInt(el.querySelector('.dt').value,10)||1,1,len);
+    return C.abs(y,s,d);
+  };
+  let letzteEra=C.eras[0];
+  el.querySelector('.de').onchange=()=>{const e=C.eras.find(x=>x.id===el.querySelector('.de').value);const yIn=parseInt(el.querySelector('.dy').value,10);const bf=letzteEra.from(yIn);el.querySelector('.dy').value=e.to(bf);letzteEra=e;onChange&&onChange(lese())};
+  if(knopf)el.querySelector('.dk').onclick=()=>{const x=lese();if(x!=null)cb(x)};
+  if(onChange)el.querySelectorAll('input,select.dm').forEach(i=>i.addEventListener('input',()=>{const x=lese();if(x!=null)onChange(x)}));
+  el.lese=lese;
+}
+
+/* =========================================================
+   RENDER: WETTER
+   ========================================================= */
+function renderWetter(){
+  const a=S().sel,W=wetter(a),C=cal();
+  const H=wetterHinweise(W);
+  const tage=[];for(let i=0;i<7;i++)tage.push(a+i);
+  $('#wetterkarte').innerHTML=`
+    <div class="zeile" style="justify-content:space-between"><h2 style="margin:0">Wetter</h2>
+      <select id="wregion" title="Region">${regionen().map(r=>`<option value="${r.id}" ${r.id===W.region.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+    <div class="wetter-haupt" style="margin-top:10px"><div class="wetter-icon">${W.icon}</div>
+      <div><div class="wetter-titel">${esc(W.titel)}</div><div class="temp">🌡 ${W.tmax} °C am Tag · ${W.tmin} °C in der Nacht</div></div></div>
+    <div class="wgrid">
+      <b>Himmel</b><span>${esc({klar:'klar',heiter:'heiter',wolkig:'wolkig',bedeckt:'bedeckt'}[W.sky])} (${Math.round(W.cover*100)} % Wolken)</span>
+      <b>Niederschlag</b><span>${W.precip?esc(`${['','leichter','mäßiger','starker','sehr starker'][W.precip]} ${({regen:'Regen',schnee:'Schnee',schneeregen:'Schneeregen'})[W.ptype]}, ${W.zeit}`):'keiner'}${W.hagel?', Hagel':''}</span>
+      <b>Wind</b><span>${esc(WIND[W.windLvl])}${W.windLvl?` aus ${RICHT[W.dirI]}`:''}</span>
+      <b>Sicht</b><span>${esc(SICHT[W.vis])}</span>
+      ${W.sp.length?`<b>Besonderes</b><span>${W.sp.map(k=>`<span class="chip rot">${esc(SPNAME[k])}</span>`).join('')}</span>`:''}
+    </div>
+    <div class="vorlesen" id="wtext">${esc(wetterText(W))}</div>
+    ${H.length?`<ul class="hinweise">${H.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`:''}
+    <div class="woche">${tage.map(x=>{const w=wetter(x);return `<button data-a="${x}" class="${x===a?'sel':''}" title="${esc(C.fmt(x))}: ${esc(w.titel)}"><span>${esc(state.sys==='dsa'?DSA.wdShort[DSA.wd(x)]:'')}${esc(state.sys==='dsa'?' '+C.from(x).d+'.':C.fmtShort(x))}</span><span class="wi">${w.icon}</span><span>${w.tmax}°/${w.tmin}°</span></button>`}).join('')}</div>
+    <div class="zeile" style="margin-top:10px">
+      <button id="wneu">🎲 Neu würfeln</button>
+      <button id="wkopie">📋 Text kopieren</button>
+      <button id="wbuehne">🎭 An die Bühne</button>
+    </div>`;
+  $('#wregion').onchange=e=>{S().region=e.target.value;speichern();alles()};
+  $$('#wetterkarte .woche button').forEach(b=>b.onclick=()=>waehle(+b.dataset.a));
+  $('#wneu').onclick=()=>{S().reroll[a]=(S().reroll[a]||0)+1;speichern();alles();toast('Wetter neu gewürfelt')};
+  $('#wkopie').onclick=()=>kopieren(`${C.fmt(a)} – ${W.region.name}\n${W.titel}, ${W.tmax} °C / ${W.tmin} °C\n${wetterText(W)}`);
+  $('#wbuehne').onclick=()=>seite('buehne');
+}
+
+/* =========================================================
+   RENDER: MONAT
+   ========================================================= */
+function renderMonat(){
+  const C=cal(),St=S();
+  if(!ansicht[state.sys]){const f=C.from(St.sel);ansicht[state.sys]={y:f.y,p:seiteVonSeg(f.s)}}
+  const V=ansicht[state.sys];
+  const seg=C.mainSegs[V.p];
+  const extra=[];if(state.sys==='dnd'){let s=seg+1;while(s<18&&C.isFest(s)){extra.push(s);s++}}
+  $('#mtitel').textContent=(seg===12&&state.sys==='dsa'?'Namenlose Tage':C.segNames[seg])+' '+C.fmtYear(V.y);
+  $('#mwahl').innerHTML=C.mainSegs.map((s,i)=>`<option value="${i}" ${i===V.p?'selected':''}>${esc(C.segNames[s])}</option>`).join('');
+  $('#mjahr').value=V.y;
+  $('#mera').textContent=state.sys==='dsa'?'BF':'DR';
+  const info=C.segInfo[seg];
+  $('#minfo').innerHTML=`${esc(info[0])} · ${esc(info[1])} · Region für das Wetter: <b>${esc(region().name)}</b>`;
+  const g=$('#mgrid');let h='';
+  const zelle=x=>{
+    const f=C.from(x),M=C.moon(x),W=wetter(x),fe=feiertage(x);
+    const kl=['tag'];if(x===St.sel)kl.push('sel');if(x===St.tag)kl.push('kampagne');if(fe.some(e=>e.big))kl.push('fest');
+    const icons=(St.notes[x]?'<span class="ic" title="Tagebuch">✎</span> ':'')+(x===St.tag?'<span class="ic" title="Kampagnentag">📌</span> ':'');
+    const mo=M.key?`<span class="mo" title="${esc(M.body+': '+M.name)}">${mondSVG(M.frac,16)}</span>`:'';
+    const ftext=fe.map(e=>(e.big?'★ ':'')+e.name).join(' · ');
+    return `<div class="${kl.join(' ')}" data-a="${x}" title="${esc(C.fmt(x))}${fe.length?'\n'+esc(ftext):''}\n${esc(W.titel)}, ${W.tmax}°/${W.tmin}°"><span class="nr">${C.isFest(f.s)?'':f.d}</span> ${icons}<span class="wx">${W.icon}</span>${C.isFest(f.s)?`<b class="serif">${esc(C.segNames[f.s])}</b>`:''}<span class="ft">${esc(ftext)}</span>${mo}</div>`;
+  };
+  if(state.sys==='dsa'){
+    g.style.gridTemplateColumns='repeat(7,1fr)';
+    h+=DSA.weekdays.map(w=>`<div class="kopfzelle">${w}</div>`).join('');
+    const start=C.abs(V.y,seg,1),off=DSA.wd(start);
+    for(let i=0;i<off;i++)h+='<div class="tag leer"></div>';
+    for(let d=0;d<C.segLen(V.y,seg);d++)h+=zelle(start+d);
+  }else{
+    g.style.gridTemplateColumns='repeat(10,1fr)';
+    for(let i=1;i<=10;i++)h+=`<div class="kopfzelle">${i}.</div>`;
+    const start=C.abs(V.y,seg,1);
+    for(let d=0;d<30;d++)h+=zelle(start+d);
+    extra.forEach(s=>{if(C.segLen(V.y,s)){const x=C.abs(V.y,s,1);h+=zelle(x).replace('class="tag','class="tag festzeile')}});
+  }
+  g.innerHTML=h;
+  g.querySelectorAll('.tag[data-a]').forEach(el=>el.onclick=()=>{S().sel=+el.dataset.a;speichern();alles()});
+  $('#mlegende').innerHTML=state.sys==='dsa'
+    ?'📌 Kampagnentag · ✎ Tagebuch · ★ großes Fest · Mondsymbol an den Madamal-Tagen Tote Mada, Kelch, Rad und Helm (immer an einem Erdstag) · Wetter für die gewählte Region'
+    :'📌 Kampagnentag · ✎ Tagebuch · ★ großes Fest · Spalten = Tage des Zehntags · Mondsymbol bei Neumond, Halbmond und Vollmond von Selûne · Festtage stehen zwischen den Monaten';
+}
+function monatSchritt(n){
+  const C=cal(),V=ansicht[state.sys];let p=V.p+n,y=V.y;const L=C.mainSegs.length;
+  while(p<0){p+=L;y--}while(p>=L){p-=L;y++}
+  ansicht[state.sys]={y,p};renderMonat();
+}
+
+/* =========================================================
+   RENDER: REISE
+   ========================================================= */
+const REISE={
+ dsa:[
+  {id:'fuss',name:'zu Fuß (≈ 4,5 Meilen/Std.)',v:4.5},
+  {id:'tross',name:'zu Fuß mit Gepäck / Tross (≈ 3,5)',v:3.5},
+  {id:'pferd',name:'Reitpferd, Reisetempo (≈ 6,5)',v:6.5},
+  {id:'eilritt',name:'Eilritt (≈ 10, nur wenige Tage durchzuhalten)',v:10},
+  {id:'kutsche',name:'Kutsche / Postkutsche (≈ 6)',v:6},
+  {id:'karren',name:'Ochsenkarren / Planwagen (≈ 3,5)',v:3.5},
+  {id:'kamel',name:'Kamel / Karawane (≈ 4,5)',v:4.5},
+  {id:'flussab',name:'Flussschiff talwärts (≈ 7)',v:7,wasser:1},
+  {id:'flussauf',name:'Flussschiff bergwärts (≈ 3)',v:3,wasser:1},
+  {id:'kogge',name:'Hochseeschiff / Kogge (≈ 8, segelt Tag und Nacht)',v:8,wasser:1,see:1},
+  {id:'otta',name:'Thorwaler Otta (≈ 10, segelt Tag und Nacht)',v:10,wasser:1,see:1}
+ ],
+ dnd:[
+  {id:'langsam',name:'zu Fuß/beritten – langsam (2 Meilen/Std., Schleichen möglich)',v:2},
+  {id:'normal',name:'zu Fuß/beritten – normal (3 Meilen/Std.)',v:3},
+  {id:'schnell',name:'zu Fuß/beritten – schnell (4 Meilen/Std., −5 passive Wahrnehmung)',v:4},
+  {id:'ruderboot',name:'Ruderboot (1,5)',v:1.5,wasser:1},
+  {id:'kielboot',name:'Kielboot (1)',v:1,wasser:1},
+  {id:'segelschiff',name:'Segelschiff (2, Tag und Nacht)',v:2,wasser:1,see:1},
+  {id:'kriegsschiff',name:'Kriegsschiff (2,5, Tag und Nacht)',v:2.5,wasser:1,see:1},
+  {id:'langschiff',name:'Langschiff (3, Tag und Nacht)',v:3,wasser:1,see:1},
+  {id:'galeere',name:'Galeere (4, Tag und Nacht)',v:4,wasser:1,see:1}
+ ]
+};
+const GELAENDE=[
+  {id:'strasse',name:'Straße (× 1)',m:1},{id:'weg',name:'Weg / Karrenpfad (× 0,85)',m:0.85},{id:'offen',name:'Grasland, offenes Land (× 0,75)',m:0.75},
+  {id:'huegel',name:'Hügelland (× 0,65)',m:0.65},{id:'wald',name:'Wald (× 0,6)',m:0.6},{id:'wueste',name:'Wüste, Sand (× 0,6)',m:0.6},
+  {id:'gebirge',name:'Gebirge (× 0,45)',m:0.45},{id:'schnee',name:'Schnee / Eis (× 0,45)',m:0.45},{id:'sumpf',name:'Sumpf / Moor (× 0,4)',m:0.4},{id:'dschungel',name:'Dschungel (× 0,35)',m:0.35}
+];
+let reiseErg=null;
+function renderReise(init){
+  const C=cal(),dsa=state.sys==='dsa';
+  if(init){
+    $('#rart').innerHTML=REISE[state.sys].map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    if(!dsa)$('#rart').value='normal';
+    $('#rgelaende').innerHTML=GELAENDE.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+    $('#rrast').innerHTML=dsa?'<option value="">kein Ruhetag</option><option value="3">jeden Praiostag</option><option value="w7">jeden 7. Reisetag</option>':'<option value="">kein Ruhetag</option><option value="z">jeden 10. Tag des Zehntags</option><option value="w7">jeden 7. Reisetag</option>';
+    $('#reinheit').textContent=dsa?'Meilen (1 aventurische Meile = 1 km)':'Meilen (1 Meile ≈ 1,6 km)';
+  }
+  const art=REISE[state.sys].find(r=>r.id===$('#rart').value)||REISE[state.sys][0];
+  $('#rgelaende').disabled=!!art.wasser;
+  const st=$('#rstunden');
+  if(art.see&&!st.dataset.manuell)st.value=24;else if(!art.see&&!st.dataset.manuell&&+st.value===24)st.value=8;
+  $('#rstundenhinweis').textContent=art.see?'Seeschiffe segeln mit Wachwechsel rund um die Uhr':dsa?'üblich: 6–8 (Gewaltmarsch 10+)':'üblich: 8 (jede Stunde darüber: KON-Rettungswurf)';
+  const start=S().sel;
+  $('#rstart').textContent=C.fmt(start)+' · '+region().name;
+  const strecke=Math.max(0,parseFloat($('#rstrecke').value)||0);
+  const g=GELAENDE.find(x=>x.id===$('#rgelaende').value)||GELAENDE[0];
+  const std=clamp(parseFloat(st.value)||8,1,24);
+  const mitW=$('#rwetter').checked;const rast=$('#rrast').value;
+  let rest=strecke,tag=start,n=0,zeilen=[],reisetage=0;
+  while(rest>0.001&&n<400){
+    const W=wetter(tag);let ruhe=false;
+    if(rast==='3'&&DSA.wd(tag)===3)ruhe=true;
+    if(rast==='z'){const f=HAR.from(tag);if(!HAR.isFest(f.s)&&f.d%10===0)ruhe=true}
+    if(rast==='w7'&&(n+1)%7===0)ruhe=true;
+    let km=0,mod=1;
+    if(!ruhe){
+      if(art.wasser){mod=mitW?(art.see?[0.35,0.7,1,1.15,0.9,0.2][W.windLvl]:[1,1,1,0.95,0.8,0.5][W.windLvl])*(W.nebel>=3?0.7:1):1}
+      else{mod=g.m*(mitW?W.travel:1)}
+      km=art.v*std*mod;
+      reisetage++;
+    }
+    const heute=Math.min(km,rest);rest-=heute;
+    zeilen.push({tag,W,km:heute,ruhe,mod});
+    if(rest<=0.001)break;
+    tag++;n++;
+  }
+  const ankunft=zeilen.length?zeilen[zeilen.length-1].tag:start;
+  const einheit=dsa?'Meilen':'Meilen';
+  const fmtZ=x=>x.toFixed(x<10?1:0).replace('.',',');
+  reiseErg={start,ankunft,strecke,art,g};
+  $('#rergebnis').innerHTML=strecke<=0?'Bitte eine Strecke eingeben.':`
+    <div class="gross serif">Ankunft: ${esc(C.fmt(ankunft))}</div>
+    <div class="klein-text">${zeilen.length} Tag${zeilen.length===1?'':'e'} unterwegs (Ankunft am ${zeilen.length}. Reisetag) · ohne Wetter wären es ${Math.ceil(strecke/(art.v*std*(art.wasser?1:g.m)))} Tage · im Schnitt ${fmtZ(strecke/zeilen.length)} ${einheit} pro Tag</div>
+    <div class="zeile" style="margin-top:8px"><button class="haupt" id="rantreten">⏩ Reise antreten (Kampagnendatum auf Ankunft)</button><button id="rkopie">📋 Reiseplan kopieren</button></div>
+    <table class="tab"><thead><tr><th>Tag</th><th>Datum</th><th>Wetter</th><th>Strecke</th><th>Tempo</th></tr></thead><tbody>
+    ${zeilen.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(C.fmt(z.tag))}</td><td>${z.W.icon} ${esc(z.W.titel)}</td><td>${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}</td><td>${z.ruhe?'–':Math.round(z.mod*100)+' %'}</td></tr>`).join('')}
+    </tbody></table>`;
+  if(strecke>0){
+    $('#rantreten').onclick=()=>{
+      const St=S();const txt=`Reise (${fmtZ(strecke)} ${einheit}, ${art.name.split(' (')[0]}) – ${zeilen.length} Tage, Ankunft ${C.fmt(ankunft)}.`;
+      St.notes[start]=(St.notes[start]?St.notes[start]+'\n':'')+'Aufbruch: '+txt;
+      St.notes[ankunft]=(St.notes[ankunft]?St.notes[ankunft]+'\n':'')+'Ankunft nach '+zeilen.length+' Tagen Reise.';
+      St.tag=ankunft;waehle(ankunft);toast('Kampagnendatum auf die Ankunft gesetzt');
+    };
+    $('#rkopie').onclick=()=>kopieren(`Reise: ${fmtZ(strecke)} ${einheit}, ${art.name}\nStart: ${C.fmt(start)} (${region().name})\nAnkunft: ${C.fmt(ankunft)} nach ${zeilen.length} Tagen\n\n`+zeilen.map((z,i)=>`${i+1}. ${C.fmt(z.tag)} – ${z.W.titel}, ${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}`).join('\n'));
+  }
+}
+
+/* =========================================================
+   RENDER: UMRECHNEN
+   ========================================================= */
+let uDatum=null;
+function renderUmrechnen(init){
+  const C=cal();
+  if(init||uDatum==null){uDatum=S().sel;datumEingabe($('#udatum'),uDatum,null,null,x=>{uDatum=x;umrechnenErgebnis()})}
+  umrechnenErgebnis();
+  const n=parseInt($('#uplus').value,10)||0;const z=S().sel+n;
+  $('#uplusergebnis').innerHTML=`<b>${esc(C.fmt(S().sel))}</b> ${n>=0?'+':'−'} ${Math.abs(n)} Tage = <span class="gross serif">${esc(C.fmt(z))}</span> <button class="klein" id="uplusgehe">Auswählen</button>`;
+  $('#uplusgehe').onclick=()=>waehle(z);
+}
+function umrechnenErgebnis(){
+  const C=cal(),a=uDatum,f=C.from(a),M=C.moon(a),fe=feiertage(a),St=S();
+  const d=a-St.tag;
+  $('#uergebnis').innerHTML=`
+    <div class="gross serif">${esc(C.fmt(a))}</div>
+    <table class="tab"><tbody>
+      ${C.eras.map(e=>`<tr><th>${esc(e.name)}</th><td>${esc(e.fmt(e.to(f.y)))}</td></tr>`).join('')}
+      <tr><th>${state.sys==='dsa'?'Wochentag':'Zehntag'}</th><td>${esc(C.wdName(a))}</td></tr>
+      <tr><th>${esc(M.body)}</th><td>${esc(M.name)}${M.sub?' ('+esc(M.sub)+')':''}</td></tr>
+      <tr><th>Jahreszeit</th><td>${jahreszeit(a)}</td></tr>
+      <tr><th>Tag im Jahr</th><td>${a-C.daysBefore(f.y)+1}. von ${C.yearLen(f.y)}</td></tr>
+      <tr><th>Feiertage</th><td>${fe.length?fe.map(e=>esc(e.name)).join(', '):'–'}</td></tr>
+      <tr><th>Abstand zum Kampagnentag</th><td>${d===0?'ist der Kampagnentag':d>0?`${d} Tage danach`:`${-d} Tage davor`}${Math.abs(d)>=365?` (≈ ${(Math.abs(d)/C.yearLen(f.y)).toFixed(1).replace('.',',')} Jahre)`:''}</td></tr>
+    </tbody></table>
+    <div class="zeile" style="margin-top:8px"><button class="klein" id="ugehe">Im Kalender anzeigen</button></div>`;
+  $('#ugehe').onclick=()=>waehle(a);
+}
+
+/* =========================================================
+   RENDER: TAGEBUCH
+   ========================================================= */
+function renderTagebuch(){
+  const C=cal(),St=S(),a=St.sel;
+  $('#tdatum').textContent=C.fmt(a);
+  const ta=$('#tnotiz');if(document.activeElement!==ta)ta.value=St.notes[a]||'';
+  const keys=Object.keys(St.notes).map(Number).filter(k=>St.notes[k]&&St.notes[k].trim()).sort((x,y)=>x-y);
+  $('#tanzahl').textContent=keys.length?`${keys.length} Einträge`:'noch keine Einträge';
+  $('#tliste').innerHTML=keys.map(k=>`<li data-a="${k}"><b>${esc(C.fmt(k))}</b>${k===St.tag?' 📌':''}<br><span class="klein-text">${esc(St.notes[k].split('\n')[0].slice(0,140))}</span></li>`).join('');
+  $$('#tliste li').forEach(li=>li.onclick=()=>waehle(+li.dataset.a));
+}
+
+/* =========================================================
+   RENDER: BÜHNE (Schnittstelle)
+   ========================================================= */
+const VORLAGEN=['Klar','Heiter','Bewölkt','Bedeckt','Nieselregen','Regen','Starkregen','Gewitter','Hagel','Schneeregen','Schneefall','Schneesturm','Nebel','Sturm','Sandsturm','Nordlicht','Hitze'];
+function buehnenDaten(a,tageszeit){
+  const C=cal(),W=wetter(a),M=C.moon(a),f=C.from(a);
+  const jz=jahreszeit(a);
+  const jzKey={Winter:'winter','Frühling':'fruehling',Sommer:'sommer',Herbst:'herbst'}[jz];
+  const phase=Math.round(M.frac*8)%8;
+  const eff=[];
+  const add=(art,stufe)=>{stufe=clamp(Math.round(stufe),1,5);eff.push({art,stufe})};
+  const wolken=Math.round(W.cover*5);if(wolken>0)add('wolken',wolken);
+  if(W.ptype==='regen')add('regen',W.precip+(W.precip>=3?1:0));
+  if(W.ptype==='schnee')add('schnee',W.precip+(W.sp.includes('schneesturm')?1:0));
+  if(W.ptype==='schneeregen'){add('regen',2);add('schnee',1)}
+  if(W.gew)add('blitze',W.gew);
+  if(W.hagel)add('hagel',3);
+  if(W.nebel)add('nebel',W.nebel+(W.nebel>=3?1:0));
+  if(W.windLvl>=2)add('wind',W.windLvl);
+  if(W.sp.includes('sandsturm'))add('sandsturm',5);
+  if(W.sp.includes('nordlicht'))add('nordlicht',3);
+  if(W.cover<0.4&&!W.precip){if(tageszeit==='nacht')add('sterne',W.cover<0.15?4:3);else add('sonne',W.sp.includes('hitze')||W.sp.includes('gluthitze')?5:3)}
+  if(tageszeit==='nacht'&&W.cover<0.7&&phase!==0)add('mond',3);
+  let vorlage;
+  if(W.sp.includes('sandsturm'))vorlage='Sandsturm';
+  else if(W.sp.includes('schneesturm'))vorlage='Schneesturm';
+  else if(W.hagel)vorlage='Hagel';
+  else if(W.gew)vorlage='Gewitter';
+  else if(W.ptype==='schnee')vorlage='Schneefall';
+  else if(W.ptype==='schneeregen')vorlage='Schneeregen';
+  else if(W.ptype==='regen')vorlage=W.precip===1?'Nieselregen':W.precip>=3?'Starkregen':'Regen';
+  else if(W.nebel>=2)vorlage='Nebel';
+  else if(W.windLvl>=4)vorlage='Sturm';
+  else if(W.sp.includes('nordlicht')&&tageszeit==='nacht')vorlage='Nordlicht';
+  else if(W.sp.includes('hitze')||W.sp.includes('gluthitze'))vorlage='Hitze';
+  else vorlage={klar:'Klar',heiter:'Heiter',wolkig:'Bewölkt',bedeckt:'Bedeckt'}[W.sky];
+  const befehle=[`!${jzKey}`,`!${tageszeit}`,`!mondphase ${phase}`,`!wetter ${vorlage}`];
+  if(W.nebel)befehle.push(`!nebel ${clamp(W.nebel+(W.nebel>=3?1:0),1,5)}`);
+  return{
+    format:'8bh-wetter',version:1,
+    system:state.sys,
+    erstellt:new Date().toISOString(),
+    datum:{text:C.fmt(a),jahr:f.y,monat:C.segNames[f.s],monatIndex:f.s,tag:f.d,wochentag:C.wdName(a),absolut:a},
+    region:{id:W.region.id,name:W.region.name},
+    jahreszeit:jzKey,tageszeit,
+    mond:{phase,name:M.name,beleuchtet:Math.round((1-Math.cos(2*Math.PI*M.frac))/2*100)/100},
+    temperatur:{tag:W.tmax,nacht:W.tmin},
+    himmel:W.sky,wolken:Math.round(W.cover*100),
+    niederschlag:{art:W.ptype||'keiner',stufe:W.precip,zeit:W.precip?W.zeit:''},
+    gewitter:W.gew,hagel:W.hagel,nebel:W.nebel,
+    wind:{stufe:W.windLvl,richtung:RICHTK[W.dirI]},
+    sicht:W.vis,
+    besonderheiten:W.sp,
+    titel:W.titel,
+    text:wetterText(W),
+    buehne:{vorlage,effekte:eff,befehle}
+  };
+}
+function renderBuehne(){
+  const a=S().sel,tz=$('#btageszeit').value;
+  const B=buehnenDaten(a,tz);
+  $('#bbefehle').innerHTML=B.buehne.befehle.map(b=>`<div class="befehl"><code>${esc(b)}</code><button class="klein" data-b="${esc(b)}">📋</button></div>`).join('')+`<p class="klein-text">Mondphase: 0 = Neumond, 4 = Vollmond. Bei <code>!wetter</code> muss es in der Bühne eine Vorlage mit diesem Namen geben (siehe unten).</p>`;
+  $$('#bbefehle button').forEach(b=>b.onclick=()=>kopieren(b.dataset.b));
+  $('#beffekte').innerHTML=`<div>${B.buehne.effekte.map(e=>`<span class="chip">${esc(e.art)} · Stufe ${e.stufe}</span>`).join('')||'<span class="klein-text">keine</span>'}</div><p class="klein-text">${esc(B.datum.text)} · ${esc(B.region.name)} · ${esc(B.titel)} · ${esc(cap(B.jahreszeit==='fruehling'?'Frühling':B.jahreszeit))}</p>`;
+  $('#balle').onclick=()=>kopieren(B.buehne.befehle.join('\n'));
+  $('#bspeichern').onclick=()=>{const D=buehnenDaten(S().sel,$('#btageszeit').value);download(dateiName(`${D.datum.text}_${D.region.name}`)+'.wetter.json',JSON.stringify(D,null,2));toast('Wetterdatei gespeichert')};
+  $('#buebergabe').onclick=()=>{const D=buehnenDaten(S().sel,$('#btageszeit').value);try{localStorage.setItem('8bh-wetter-uebergabe',JSON.stringify({zeit:Date.now(),von:'kalender-wetter',wetter:D}));toast('Wetter im Browser bereitgelegt')}catch(e){toast('Browser-Speicher nicht verfügbar')}};
+  $('#bvorlagen').innerHTML=VORLAGEN.map(v=>`<span class="chip">${esc(v)}</span>`).join('');
+}
+
+/* =========================================================
+   RENDER: EINSTELLUNGEN
+   ========================================================= */
+function renderEinstellungen(){
+  const C=cal(),St=S();
+  $('#ewechsel').value=state.wechsel;$('#ewechselw').textContent=state.wechsel<0.85?'beständig':state.wechsel>1.2?'launisch':'normal';
+  $('#edrama').value=state.drama;$('#edramaw').textContent=state.drama<0.7?'ruhig':state.drama>1.5?'dramatisch':'normal';
+  $('#eseed').value=St.seed;
+  $('#fmonat').innerHTML=Array.from({length:C.segCount()},(_,s)=>`<option value="${s}">${esc(C.segNames[s])}</option>`).join('');
+  $('#fliste').innerHTML=St.feiertage.length?St.feiertage.map((e,i)=>`<li>${esc(C.isFest(e.s)?C.segNames[e.s]:e.d+'. '+C.segNames[e.s])}: <b>${esc(e.name)}</b> <button class="klein" data-i="${i}">✕</button></li>`).join(''):'<li class="klein-text">noch keine eigenen Termine</li>';
+  $$('#fliste button').forEach(b=>b.onclick=()=>{St.feiertage.splice(+b.dataset.i,1);speichern();alles()});
+  $('#hliste').innerHTML=St.helden.length?St.helden.map((h,i)=>`<li>🎂 <b>${esc(h.name)}</b>: ${esc(C.isFest(h.s)?C.segNames[h.s]:h.d+'. '+C.segNames[h.s])}${h.y!=null?' '+esc(C.fmtYear(h.y)):''} <button class="klein" data-i="${i}">✕</button></li>`).join(''):'<li class="klein-text">noch keine Helden geladen</li>';
+  $$('#hliste button').forEach(b=>b.onclick=()=>{St.helden.splice(+b.dataset.i,1);speichern();alles()});
+}
+
+/* Geburtsdatum aus Text lesen */
+function gebLesen(txt,sys){
+  const C=sys==='dsa'?DSA:HAR;
+  const s=String(txt||'').trim();if(!s)return null;
+  const low=s.toLowerCase();
+  let seg=-1;
+  C.segNames.forEach((n,i)=>{const k=n.toLowerCase().slice(0,5);if(seg<0&&low.includes(k))seg=i});
+  if(sys==='dsa'&&seg<0&&/namenlos/.test(low))seg=12;
+  if(seg<0)return null;
+  const dm=s.match(/(\d{1,2})\s*\./)||s.match(/^\s*(\d{1,2})\b/);
+  const d=dm?parseInt(dm[1],10):1;
+  const ym=s.match(/(\d{3,5})\s*(v\.?\s*BF|BF|Hal|DR|JL)?/i);
+  let y=null;
+  if(ym){y=parseInt(ym[1],10);const e=(ym[2]||'').toLowerCase().replace(/\s/g,'');if(e.startsWith('v'))y=-y;else if(e==='hal')y+=993;else if(e==='jl')y-=1628}
+  return{s:seg,d:clamp(d,1,C.segLen(y??(sys==='dsa'?1049:1492),seg)||1),y};
+}
+
+/* =========================================================
+   GESAMT
+   ========================================================= */
+function seite(id){state.seite=id;$$('.reiter button').forEach(b=>b.classList.toggle('an',b.dataset.seite===id));$$('.seite').forEach(s=>s.classList.toggle('an',s.id==='s-'+id));speichern();renderSeite(true)}
+function renderSeite(init){
+  const id=state.seite;
+  if(id==='monat')renderMonat();
+  if(id==='reise')renderReise(init||!$('#rart').options.length);
+  if(id==='umrechnen')renderUmrechnen(init);
+  if(id==='tagebuch')renderTagebuch();
+  if(id==='buehne')renderBuehne();
+  if(id==='einstellungen')renderEinstellungen();
+}
+function alles(){
+  root.dataset.sys=state.sys;
+  root.classList.toggle('dunkel',!!state.dunkel);
+  $('#dunkelknopf').textContent=state.dunkel?'☀️':'🌙';
+  $$('.sysknopf').forEach(b=>b.classList.toggle('an',b.dataset.sys===state.sys));
+  $('#titel').textContent=state.sys==='dsa'?'Aventurischer Kalender & Wetter':'Kalender von Harptos & Wetter';
+  $('#untertitel').textContent=state.sys==='dsa'?'Zwölfgöttlicher Kalender · Madamal · Feiertage · Wetter · Reisen':'Faerûn · Selûne · Festtage · Wetter · Reisen';
+  renderHeute();renderWetter();
+  if(state.seite==='monat'){const f=cal().from(S().sel);const V=ansicht[state.sys];const p=seiteVonSeg(f.s);if(!V||V.y!==f.y||V.p!==p)ansicht[state.sys]={y:f.y,p}}
+  renderSeite(false);
+}
+
+/* ---------- Ereignisse ---------- */
+$$('.sysknopf').forEach(b=>b.onclick=()=>{if(state.sys===b.dataset.sys)return;state.sys=b.dataset.sys;uDatum=null;speichern();renderReise(true);alles();if(state.seite==='umrechnen')renderUmrechnen(true)});
+$('#dunkelknopf').onclick=()=>{state.dunkel=!state.dunkel;speichern();alles()};
+$$('.reiter button').forEach(b=>b.onclick=()=>seite(b.dataset.seite));
+$('#mzurueck').onclick=()=>monatSchritt(-1);
+$('#mvor').onclick=()=>monatSchritt(1);
+$('#mwahl').onchange=e=>{ansicht[state.sys].p=+e.target.value;renderMonat()};
+$('#mjahr').onchange=e=>{const y=parseInt(e.target.value,10);if(!isNaN(y)){ansicht[state.sys].y=y;renderMonat()}};
+$('#mheute').onclick=()=>waehle(S().tag);
+$('#mdruck').onclick=()=>window.print();
+['#rstrecke','#rart','#rgelaende','#rrast','#rwetter'].forEach(s=>$(s).addEventListener('input',()=>renderReise(false)));
+$('#rstunden').addEventListener('input',e=>{e.target.dataset.manuell='1';renderReise(false)});
+$('#rart').addEventListener('change',()=>{delete $('#rstunden').dataset.manuell;renderReise(false)});
+$('#uplus').addEventListener('input',()=>renderUmrechnen(false));
+$('#tnotiz').addEventListener('input',e=>{const St=S();const v=e.target.value;if(v.trim())St.notes[St.sel]=v;else delete St.notes[St.sel];speichern();clearTimeout(renderTagebuch._t);renderTagebuch._t=setTimeout(()=>{renderTagebuch();if(state.seite==='monat')renderMonat()},400)});
+$('#texport').onclick=()=>{const C=cal(),St=S();const keys=Object.keys(St.notes).map(Number).sort((x,y)=>x-y);if(!keys.length){toast('Noch keine Einträge');return}
+  download(`Tagebuch_${state.sys==='dsa'?'DSA':'DnD'}.txt`,keys.map(k=>`== ${C.fmt(k)} ==\n${St.notes[k]}\n`).join('\n'),'text/plain;charset=utf-8')};
+$('#btageszeit').onchange=()=>renderBuehne();
+$('#ewechsel').oninput=e=>{state.wechsel=+e.target.value;speichern();alles()};
+$('#edrama').oninput=e=>{state.drama=+e.target.value;speichern();alles()};
+$('#eseed').onchange=e=>{const v=parseInt(e.target.value,10);if(!isNaN(v)){S().seed=v;speichern();alles()}};
+$('#eseedneu').onclick=()=>{S().seed=Math.floor(Math.random()*99999);speichern();alles();toast('Neue Wetter-Welt erwürfelt')};
+$('#eneuwurf').onclick=()=>{S().reroll={};speichern();alles();toast('Zurückgesetzt')};
+$('#fneu').onclick=()=>{const n=$('#fname').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}const s=+$('#fmonat').value;const d=cal().isFest(s)?1:clamp(parseInt($('#ftag').value,10)||1,1,30);S().feiertage.push({name:n,s,d});$('#fname').value='';speichern();alles()};
+$('#hladen').onclick=()=>$('#hdatei').click();
+$('#hdatei').onchange=async e=>{
+  let ok=0,ohne=[],falsch=0;
+  for(const file of e.target.files){
+    try{const j=JSON.parse(await file.text());const h=j.held&&j.held.format?j.held:j;
+      if(h.format!=='8bh-held'){falsch++;continue}
+      const sys=String(h.system||'').startsWith('dnd')?'dnd':'dsa';
+      const name=[h.name?.vorname,h.name?.nachname].filter(Boolean).join(' ')||file.name.replace(/\.held\.json$|\.json$/,'');
+      const g=gebLesen(h.geburtsdatum,sys);
+      if(!g){ohne.push(name);continue}
+      const L=state[sys].helden;const i=L.findIndex(x=>x.name===name);const eintrag={name,...g};if(i>=0)L[i]=eintrag;else L.push(eintrag);ok++;
+    }catch(err){falsch++}
+  }
+  e.target.value='';speichern();alles();
+  toast(`${ok} Geburtstag${ok===1?'':'e'} übernommen${ohne.length?` · ohne lesbares Geburtsdatum: ${ohne.join(', ')}`:''}${falsch?` · ${falsch} Datei(en) keine Heldendatei`:''}`);
+};
+$('#ksave').onclick=()=>download('Kampagne.kalender.json',JSON.stringify({format:'8bh-kalender',version:1,gespeichert:new Date().toISOString(),daten:state},null,2));
+$('#kload').onclick=()=>$('#kdatei').click();
+$('#kdatei').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text());if(j.format!=='8bh-kalender'||!j.daten)throw 0;const s=j.daten;state=Object.assign(state,s,{dsa:Object.assign(neuSys('dsa'),s.dsa),dnd:Object.assign(neuSys('dnd'),s.dnd)});ansicht={dsa:null,dnd:null};uDatum=null;speichern();renderReise(true);alles();toast('Kalender geladen')}catch(err){toast('Das ist keine Kalender-Datei')}e.target.value=''};
+$('#kreset').onclick=()=>{if(!confirm('Kampagnendatum, Tagebuch, eigene Termine und Geburtstage für '+(state.sys==='dsa'?'DSA':'D&D')+' zurücksetzen?'))return;state[state.sys]=neuSys(state.sys);ansicht[state.sys]=null;speichern();alles()};
+root.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'){waehle(S().sel-1)}else if(e.key==='ArrowRight'){waehle(S().sel+1)}});
+root.tabIndex=-1;
+
+/* Start */
+renderReise(true);
+seite(state.seite||'monat');
+alles();
+
+/* Für Tests und andere Tools */
+window.AKW={DSA,HAR,wetter:(a)=>wetter(a),buehnenDaten,state:()=>state};
+})();
+</script>
+</body>
+</html>
