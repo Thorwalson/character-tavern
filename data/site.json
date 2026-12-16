@@ -181,7 +181,8 @@
               "icon": "💰",
               "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
               "file": "pages/beute-haendler-generator.html",
-              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc"
+              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc",
+              "logo": "assets/logo-beute-haendler-generator.png"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
