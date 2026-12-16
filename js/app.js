@@ -370,6 +370,36 @@
     document.title = n.title + ' – ' + site.title;
   }
 
+  /* Links in einer Tool-Seite (z. B. die „Öffnen“-Knöpfe im Weltenbaum), die auf eine andere Seite der Tavern zeigen,
+     bleiben im Tavern-Rahmen (#/p/<id>) – der iframe darf das Fenster nicht selbst wechseln, und die nackte Seite wäre
+     ohne Menü. Nur einfache Links ohne Ankerteil/Suchteil, ohne Sondertasten und ohne neues Fenster. */
+  function idForUrl(url) {
+    var u = String(url);
+    if (u.indexOf('#') >= 0 || u.indexOf('?') >= 0) return '';
+    for (var i = 0; i < IDX.leaves.length; i++) {
+      var f = IDX.leaves[i].item.file;
+      if (new URL(f, document.baseURI).href === u) return IDX.leaves[i].item.id;
+    }
+    return '';
+  }
+  function hookFrame(frame) {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc || doc.__ctHooked) return;
+    doc.__ctHooked = true;
+    doc.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.hasAttribute('download')) return;
+      var tg = (a.getAttribute('target') || '').toLowerCase();
+      if (tg && tg !== '_top' && tg !== '_parent' && tg !== '_self') return;
+      var id = idForUrl(a.href);
+      if (!id || a.href === doc.location.href) return;
+      e.preventDefault();
+      location.hash = '#/p/' + encodeURIComponent(id);
+    }, true);
+  }
+
   function viewPage(entry) {
     var it = entry.node;
     var bar = el('div', { class: 'pagebar' },
@@ -378,6 +408,7 @@
       el('a', { class: 'btn small gold', href: it.file, download: base(it.file) }, '⬇ Herunterladen'));
     var frame = el('iframe', { class: 'frame', src: it.file, title: it.title, allow: 'clipboard-write',
       sandbox: 'allow-scripts allow-same-origin allow-downloads allow-popups allow-forms allow-modals' });
+    frame.addEventListener('load', function () { hookFrame(frame); });
     var wrap = document.createDocumentFragment();
     wrap.append(bar, frame);
     setView(wrap, true);

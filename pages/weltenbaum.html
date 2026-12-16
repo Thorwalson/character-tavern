@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Weltenbaum</title>
+<meta name="claude:search" content="Interaktive Übersicht aller Pen-&-Paper-Werkzeuge der Character Tavern als Stammbaum. Man klickt ein Werkzeug an und sieht, was es kann, welche Dateien es von anderen Werkzeugen bekommt und an welche es weitergibt. Dazu fertige Wege wie vom Würfelwurf zum Heldenausweis oder die Vorbereitung eines Spielabends. Rustikaler Tavernen-Look mit dunklem Holz und Pergament.">
+<!-- Nur für die Standalone-Seite. Beim Einbetten in eine Website kann dieser Block weg. -->
+<style>
+html,body{margin:0;background:#1b120b}
+</style>
+</head>
+<body>
+<style>
+#wzb{--holz:#2a1b10;--holz2:#3a2616;--perg:#f1e2c0;--perg2:#e4cfa2;--tinte:#2b1d12;--gold:#e0a645;--gold2:#ffd88a;--rot:#b4442c;
+  --held:#d9963a;--welt:#5f9e57;--tisch:#5b86c9;--wurzel:#a0774c;
+  color:var(--perg);font:16px/1.55 "Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  background:radial-gradient(ellipse at 50% 0%,#4a3018 0%,transparent 60%),repeating-linear-gradient(90deg,#2a1b10 0 118px,#241709 118px 120px),var(--holz);
+  padding:clamp(14px,3vw,32px);max-width:1320px;margin:0 auto}
+#wzb *{box-sizing:border-box;min-width:0}
+#wzb h1,#wzb h2,#wzb h3{font-weight:700;color:var(--gold2);margin:0;line-height:1.1}
+#wzb button{font:inherit;cursor:pointer}
+#wzb button:focus-visible,#wzb a:focus-visible,#wzb .nd:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#wzb *,#wzb *::before,#wzb *::after{animation:none!important;transition:none!important}}
+
+#wzb header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+#wzb header h1{font-size:clamp(32px,5vw,50px);letter-spacing:.5px;text-shadow:0 2px 0 #000}
+#wzb header p{margin:6px 0 0;max-width:62ch;color:var(--perg2)}
+#wzb .filter{display:flex;flex-wrap:wrap;gap:8px}
+#wzb .filter button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #6b4a2a;background:#33210f;color:var(--perg);display:flex;align-items:center;gap:8px}
+#wzb .filter button[aria-pressed=true]{background:var(--gold);color:#2a1806;border-color:var(--gold2)}
+#wzb .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+
+#wzb .haupt{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){#wzb .haupt{grid-template-columns:minmax(0,1fr)}}
+#wzb .karte{background:linear-gradient(#20150c,#1a1009);border:2px solid #5a3b1d;border-radius:14px;box-shadow:inset 0 0 40px #000a,0 6px 20px #0008;overflow-x:auto}
+#wzb svg{display:block;width:100%;min-width:760px;height:auto}
+#wzb .hinweis{font-size:14px;color:#c9b28a;margin:8px 4px 0}
+</style>
+<div id="wzb" data-standalone>
+<header>
+  <div>
+    <h1>Der Weltenbaum</h1>
+    <p>Alle Pen-&amp;-Paper-Werkzeuge der Character Tavern und wie sie zusammenarbeiten. Die Wurzeln erschaffen den Helden, der Stamm ist die gemeinsame <b>Heldendatei</b>, die Krone sind die Werkzeuge, die damit weiterarbeiten. Tippe ein Werkzeug an.</p>
+  </div>
+  <div class="filter" role="group" aria-label="Gruppen hervorheben" id="wzbFilter"></div>
+</header>
+
+<div class="haupt">
+  <div>
+    <div class="karte" id="wzbKarte"><svg id="wzbSvg" viewBox="0 0 1200 950" role="img" aria-label="Stammbaum der Werkzeuge"></svg></div>
+    <p class="hinweis">Pfeile zeigen, wohin Daten fließen. Gestrichelt: direkte Übergabe im Browser („An Heldenausweis senden“). Auf schmalen Bildschirmen lässt sich der Baum seitlich verschieben.</p>
+  </div>
+<style>
+#wzb .tafel{background:linear-gradient(var(--perg),var(--perg2));color:var(--tinte);border-radius:12px;padding:20px 20px 22px;box-shadow:0 6px 18px #0009,inset 0 0 30px #a0773f55;position:sticky;top:12px}
+@media(max-width:980px){#wzb .tafel{position:static}}
+#wzb .tafel h2{color:var(--tinte);font-size:28px;display:flex;gap:10px;align-items:center}
+#wzb .tafel .art{font-size:14px;margin:6px 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#wzb .tafel .pill{padding:2px 10px;border-radius:999px;color:#fff;font-size:13px}
+#wzb .tafel p{margin:0 0 12px}
+#wzb .tafel h3{color:#6a3d12;font-size:17px;margin:14px 0 6px;border-bottom:1px solid #b9945a;padding-bottom:3px}
+#wzb .tafel ul{margin:0;padding:0;list-style:none}
+#wzb .tafel li{padding:5px 0;border-bottom:1px dotted #c7a76f;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#wzb .tafel li:last-child{border:0}
+#wzb .tafel .ziel{border:0;background:none;color:#7a2d12;font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px;min-height:0}
+#wzb .tafel .was{font-size:14px;color:#4a3420}
+#wzb .tafel .los{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#wzb .tafel .los a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:#6b3a14;color:#fde9c0;text-decoration:none;font-weight:700}
+#wzb .tafel .los span{font-size:14px;color:#5a4128}
+#wzb .tafel ol{margin:0;padding-left:22px}
+#wzb .tafel ol li{display:list-item;border-bottom:1px dotted #c7a76f}
+</style>
+  <aside class="tafel" id="wzbTafel" aria-live="polite"></aside>
+</div>
+
+<style>
+#wzb .wege{margin-top:28px}
+#wzb .wege h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+#wzb .wege>p{margin:0 0 14px;color:var(--perg2)}
+#wzb .wegliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+#wzb .weg{background:#2f1f11;border:1px solid #6b4a2a;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#wzb .weg h3{font-size:20px}
+#wzb .weg .schritte{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+#wzb .weg .schritte span{background:#4a3018;border-radius:6px;padding:3px 8px}
+#wzb .weg .schritte i{color:var(--gold);font-style:normal}
+#wzb .weg button{margin-top:auto;min-height:44px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font-weight:700}
+#wzb .weg button[aria-pressed=true]{background:var(--gold);color:#2a1806}
+</style>
+<section class="wege">
+  <h2>Fertige Wege durch den Baum</h2>
+  <p>Typische Abläufe, für die mehrere Werkzeuge zusammenspielen. „Weg zeigen“ nummeriert die Stationen im Baum.</p>
+  <div class="wegliste" id="wzbWege"></div>
+</section>
+
+<style>
+#wzb .dateien{margin-top:28px}
+#wzb .dateien h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}
+#wzb .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+#wzb .dgrid div{border-left:4px solid var(--gold);background:#2a1b0f;padding:10px 14px;border-radius:0 8px 8px 0}
+#wzb .dgrid b{color:var(--gold2);display:block}
+#wzb .dgrid span{font-size:15px;color:var(--perg2)}
+#wzb footer{margin-top:30px;text-align:center;font-size:14px;color:#c9b28a}
+#wzb footer a{color:var(--gold2)}
+</style>
+<section class="dateien">
+  <h2>Die Dateien, die zwischen den Werkzeugen wandern</h2>
+  <div class="dgrid" id="wzbDateien"></div>
+</section>
+<footer>made by <a href="https://8bithorizon.de" target="_blank" rel="noopener">8bithorizon.de</a> · Inoffizielles Fanprojekt. Das Schwarze Auge ist eine Marke von Ulisses Spiele, Dungeons &amp; Dragons eine Marke von Wizards of the Coast.</footer>
+</div>
+
+<script>
+{
+/* ---------- Einstellungen ----------
+   LINKS: Pfade zu den Werkzeugen. In der Character Tavern liegen alle Seiten in pages/,
+   diese Übersicht also im selben Ordner. Bei Bedarf auf Tavern-Adressen wie "../#/p/<id>" ändern. */
+const LINKS={
+  namen:[["D&D-Namensschmiede","dnd-namensgenerator.html"],["Aventurische Namensschmiede","dsa-namensgenerator.html"]],
+  schicksal:[["DSA-Schicksalsfeder","dsa-schicksalsfeder.html"],["DnD-Schicksalsfeder","dnd-schicksalsfeder.html"]],
+  ausweis:[["Heldenausweis-Werkstatt öffnen","dsa-heldenausweis.html"]],
+  puppe:[["Puppenmacher öffnen","puppenmacher.html"]],
+  token:[["Token-Werkstatt öffnen","token-werkstatt/token-werkstatt.html"]],
+  buch:[["Heldenbuch öffnen","heldenbuch.html"]],
+  taverne:[["Tavernen-Generator öffnen","tavernen-generator.html"]],
+  beute:[["Beute- & Händler-Generator öffnen","beute-haendler-generator.html"]],
+  quest:[["Auftragsbrett öffnen","quest-generator.html"]],
+  handout:[["Handout-Werkstatt öffnen","handout-werkstatt.html"]],
+  kalender:[["Kalender & Wetter öffnen","aventurischer-kalender.html"]],
+  karto:[["PnP Kartograph öffnen","pnp-kartograph.html"]],
+  buehne:[]
+};
+const LINK_ZIEL="_top";
+
+const GR={
+  wurzel:{n:"Held erschaffen",c:"var(--wurzel)",h:"#a0774c"},
+  held:{n:"Held & Figur",c:"var(--held)",h:"#d9963a"},
+  welt:{n:"Spielleitung & Welt",c:"var(--welt)",h:"#5f9e57"},
+  tisch:{n:"Am Spieltisch",c:"var(--tisch)",h:"#5b86c9"}
+};
+
+const T=[
+ {id:"namen",g:"wurzel",x:600,y:890,name:"Namensschmieden",sub:"DSA & D&D",i:"✒",
+  d:"Namen für jedes Volk, jede Kultur und jeden Beruf – einzeln oder zu Dutzenden. Die Namenslisten stecken auch in den Schicksalsfedern."},
+ {id:"schicksal",g:"wurzel",x:600,y:760,name:"Schicksalsfedern",sub:"Charakter-Randomizer",i:"🎲",
+  d:"Würfelt komplette Helden oder NSCs (DSA 4.1/5, D&D 2014/2024) – ganz zufällig oder mit festgelegten Angaben. Hier beginnt meist die Reise eines Helden."},
+ {id:"hub",g:"hub",x:600,y:600,name:"Heldendatei",sub:".held.json – die gemeinsame Sprache",i:"🛡",
+  d:"Kein eigenes Werkzeug, sondern der Stamm des Baums: Eine Heldendatei enthält Name, Volk, Werte, Aussehen und Porträt. Fast jedes Werkzeug kann sie speichern oder laden – so muss ein Held nur einmal angelegt werden."},
+ {id:"ausweis",g:"held",x:330,y:175,name:"Heldenausweis",sub:"Ausweis-Werkstatt",i:"🪪",
+  d:"Ein Personalausweis für den Helden im Plastikkarten-Format, mit Siegeln, Pergamenten, Rückseiten wie Kampf-, Klassen- und Trefferzonenkarte. Druckfertig als PDF."},
+ {id:"puppe",g:"held",x:330,y:430,name:"Puppenmacher",sub:"Figuren & Avatare",i:"🧍",
+  d:"Baukasten für Figuren aller Völker mit Emotionen und Posen – als Avatar für die PnP Bühne und Veadotube Mini, als Porträt oder Twitch-Emote."},
+ {id:"token",g:"held",x:125,y:300,name:"Token-Werkstatt",sub:"Spielfiguren",i:"⭕",
+  d:"Macht aus Bildern runde Spielmarken mit Rahmen, Nummern und Zustandsringen – und druckbare Pappaufsteller."},
+ {id:"handout",g:"welt",x:125,y:570,name:"Handout-Werkstatt",sub:"Steckbriefe, Briefe, Karten",i:"📜",
+  d:"Steckbriefe, versiegelte Briefe, Aushänge und Schatzkarten in Fetzen – zum Ausdrucken oder Zeigen am Bildschirm."},
+ {id:"buch",g:"tisch",x:600,y:85,name:"Heldenbuch",sub:"Charakterprofil",i:"📖",
+  d:"Das Zuhause eines Helden: Charakterbogen, Talente, Inventar, Aufgaben, Tagebuch, Weltkarte, Token, Avatar und Ausweis an einem Ort. Auch am Handy, als PDF ausgefüllt oder blanko."},
+ {id:"buehne",g:"tisch",x:600,y:300,name:"PnP Bühne",sub:"Windows-App für Discord",i:"🎭",
+  d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker, Würfel, Weltkarte und Reisekarte. Eigenständiges Windows-Programm, nicht im Browser."},
+ {id:"karto",g:"welt",x:870,y:170,name:"PnP Kartograph",sub:"Welt bis Stockwerk",i:"🗺",
+  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten und Nebel des Krieges."},
+ {id:"kalender",g:"welt",x:1078,y:300,name:"Kalender & Wetter",sub:"Aventurien & Faerûn",i:"🌦",
+  d:"Kampagnenkalender mit Mondphasen, Feiertagen, Reisezeit-Rechner und Wetter für jede Region – das Wetter kann direkt auf die Bühne."},
+ {id:"taverne",g:"welt",x:845,y:440,name:"Tavernen-Generator",sub:"Wirtshäuser",i:"🍺",
+  d:"Würfelt ein Wirtshaus mit Schild, Wirt, Stammgästen, Speisekarte und Gerüchten."},
+ {id:"beute",g:"welt",x:1078,y:440,name:"Beute & Händler",sub:"Schätze, Läden, Münzen",i:"💰",
+  d:"Truheninhalte mit Fallen und Schlössern, Händler mit Angebot und Feilschen, dazu ein Münzumrechner."},
+ {id:"quest",g:"welt",x:1078,y:580,name:"Auftragsbrett",sub:"Quest-Generator",i:"📋",
+  d:"Aufträge von Stadtwache, Händlern, Wirt oder Unterwelt – mit Auftraggeber, Belohnung, Wendung und Folgeauftrag."}
+];
+
+/* Verbindungen: a → b. art: datei | senden | eingebaut. beide: Daten fließen in beide Richtungen */
+const V=[
+ ["namen","schicksal","eingebaut","Namen & Völker"],
+ ["schicksal","hub","datei","speichert Helden & NSCs"],
+ ["schicksal","ausweis","senden","„An Heldenausweis senden“"],
+ ["hub","ausweis","datei","füllt den Ausweis aus"],
+ ["hub","puppe","datei","Volk, Haare, Augen … als Vorlage; Held mit Porträt zurück",1,"Vorlage ⇄ Held mit Porträt"],
+ ["hub","token","datei","Porträt & Name"],
+ ["hub","buch","datei","neues Profil aus der Heldendatei; Held zurück speichern",1,"Profil ⇄ Heldendatei"],
+ ["hub","buehne","datei","Werte für den Kampf-Tracker, NSCs"],
+ ["hub","handout","datei","Held auf den Steckbrief, Absender"],
+ ["hub","kalender","datei","Helden-Geburtstage"],
+ ["hub","taverne","datei","eine Figur wird zum Wirt; Wirt und Gäste als NSC speichern",1,"Wirt ⇄ NSC"],
+ ["hub","beute","datei","eine Figur wird zum Händler; Händler als NSC speichern",1,"Händler ⇄ NSC"],
+ ["hub","quest","datei","eine Figur wird zum Auftraggeber; Auftraggeber als NSC speichern",1,"Auftraggeber ⇄ NSC"],
+ ["puppe","token","datei","Porträt oder Puppenmacher-ZIP"],
+ ["puppe","buehne","datei","Avatar-Paket mit Emotionen"],
+ ["puppe","buch","datei","Avatar, Emotionen & Porträt"],
+ ["puppe","ausweis","senden","Held mit Porträt senden"],
+ ["token","buch","datei","Token-Bilder"],
+ ["ausweis","buch","datei","Ausweis-Bilder"],
+ ["kalender","buehne","datei","Tageswetter, Mond & Jahreszeit"],
+ ["karto","buehne","datei","Weltkarte, Reisekarte, Hintergründe"],
+ ["karto","buch","datei","Weltkarte zum Zoomen"],
+ ["taverne","ausweis","senden","Wirt oder Gast senden"],
+ ["beute","ausweis","senden","Händler senden"],
+ ["quest","ausweis","senden","Auftraggeber senden"],
+ ["buch","ausweis","senden","Held senden"]
+];
+
+const WEGE=[
+ {n:"Vom Würfelwurf zum Ausweis",s:["schicksal","ausweis"],t:["Held würfeln – Werte, Name und Aussehen stehen sofort","„An Heldenausweis senden“ – der Ausweis füllt sich selbst","Gestalten und als PDF für die Druckerei speichern"]},
+ {n:"Der eigene Held, komplett",s:["schicksal","hub","puppe","token","buch"],t:["Held würfeln oder Werte festlegen","Als Heldendatei speichern","Im Puppenmacher die Figur bauen und das Porträt speichern","In der Token-Werkstatt das Porträt laden: Token und Pappaufsteller","Im Heldenbuch alles zusammenführen: Bogen, Avatar, Token, Ausweis"]},
+ {n:"Spielabend vorbereiten",s:["karto","taverne","quest","handout","beute"],t:["Stadt auf der Karte würfeln oder zeichnen","Ein Wirtshaus mit Wirt und Gerüchten erzeugen","Am Auftragsbrett den Auftrag des Abends würfeln","Aushang oder Steckbrief als Handout drucken","Belohnung und Händler für danach bereitlegen"]},
+ {n:"Online-Runde über Discord",s:["puppe","kalender","karto","buehne"],t:["Avatar-Pakete der Helden im Puppenmacher speichern","Tageswetter im Kalender würfeln und als Wetterdatei speichern","Weltkarte oder Reisekarte im Kartographen speichern","Alles in der PnP Bühne laden – Kampf-Tracker mit den Heldendateien"]},
+ {n:"Ein NSC mit Gesicht",s:["quest","hub","puppe","ausweis"],t:["Auftraggeber am Auftragsbrett würfeln","Als Heldendatei (NSC) speichern","Im Puppenmacher eine passende Figur bauen","Ausweis oder Steckbrief für den NSC gestalten"]}
+];
+
+const DATEIEN=[
+ ["Heldendatei (.held.json)","Der Held mit Name, Werten, Aussehen und Porträt. Verstehen fast alle Werkzeuge."],
+ ["„An Heldenausweis senden“","Übergabe direkt im Browser, ohne Datei. Klappt, wenn beide Werkzeuge im selben Browser offen sind."],
+ ["Puppenmacher-ZIP","Avatar mit allen Emotionsbildern, Porträt und Heldendatei – für Bühne, Token-Werkstatt und Heldenbuch."],
+ ["Wetterdatei (.wetter.json)","Tageswetter, Mondphase und Jahreszeit aus dem Kalender für die PnP Bühne."],
+ ["Weltkarte (HTML) & Reisekarte (.reise.json)","Zoombare Karte und Reiseroute aus dem Kartographen für Bühne und Heldenbuch."],
+ ["Bilder & PDF","Token, Ausweise, Handouts und Karten als PNG oder PDF – zum Drucken oder für das Heldenbuch."]
+];
+
+/* ---------- Zeichnen ---------- */
+const svg=document.getElementById("wzbSvg"),tafel=document.getElementById("wzbTafel");
+const NS="http://www.w3.org/2000/svg";
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const W=212,H=64,HW=270,HH=80;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dim=t=>t.id==="hub"?[HW,HH]:[W,H];
+
+function rand(a,b){/* Austrittspunkt am Kasten Richtung b */
+  const[w,h]=dim(a),dx=b.x-a.x,dy=b.y-a.y;
+  const sx=Math.abs(dx)/(w/2+6),sy=Math.abs(dy)/(h/2+6),s=Math.max(sx,sy)||1;
+  return[a.x+dx/s,a.y+dy/s];
+}
+function pfad(a,b){
+  const[x1,y1]=rand(a,b),[x2,y2]=rand(b,a),mx=(x1+x2)/2,my=(y1+y2)/2;
+  const bend=(Math.abs(x2-x1)>Math.abs(y2-y1))?[mx,y1,mx,y2]:[x1,my,x2,my];
+  return`M${x1.toFixed(1)},${y1.toFixed(1)} C${bend[0].toFixed(1)},${bend[1].toFixed(1)} ${bend[2].toFixed(1)},${bend[3].toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+}
+
+const deko=`
+<defs>
+ <marker id="wzbPf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+ <radialGradient id="wzbLicht" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#e0a645" stop-opacity=".18"/><stop offset="1" stop-color="#e0a645" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wzbRinde" x1="0" x2="1"><stop offset="0" stop-color="#3b2614"/><stop offset=".5" stop-color="#5a3a1e"/><stop offset="1" stop-color="#3b2614"/></linearGradient>
+</defs>
+<rect width="1200" height="950" fill="url(#wzbLicht)"/>
+<g opacity=".55">
+ <path d="M560,940 C565,860 570,780 568,700 C566,650 560,620 540,600 L660,600 C640,620 634,650 632,700 C630,780 635,860 640,940 Z" fill="url(#wzbRinde)"/>
+ <path d="M560,930 C520,925 470,935 420,948 M640,930 C680,925 730,935 780,948 M585,935 C570,940 545,945 520,950 M615,935 C630,940 655,945 680,950" stroke="#4a2f17" stroke-width="10" fill="none" stroke-linecap="round"/>
+ <path d="M560,600 C520,520 430,470 330,440 M640,600 C690,520 780,480 860,450 M590,580 C585,480 600,380 600,300 M580,560 C480,420 400,260 330,180 M620,560 C720,420 800,250 870,175 M600,300 C600,220 600,150 600,90" stroke="#4a2f17" stroke-width="16" fill="none" stroke-linecap="round" opacity=".7"/>
+</g>
+<text x="600" y="940" text-anchor="middle" fill="#8a6a45" font-size="15" font-style="italic">Wurzeln · Held erschaffen</text>
+<text x="600" y="30" text-anchor="middle" fill="#8a6a45" font-size="15" font-style="italic">Krone · mit dem Helden weiterarbeiten</text>`;
+
+let html=deko+'<g id="wzbKanten">';
+V.forEach(([a,b,art,lab,beide],k)=>{
+  const A=byId[a],B=byId[b];
+  const farbe=art==="senden"?"#e0a645":art==="eingebaut"?"#a0774c":"#cdb48a";
+  html+=`<path class="kante" data-k="${k}" data-a="${a}" data-b="${b}" d="${pfad(A,B)}" fill="none" stroke="${farbe}" stroke-width="2.2" ${art==="senden"?'stroke-dasharray="7 6"':''} ${art==="eingebaut"?'stroke-dasharray="2 5" stroke-linecap="round"':''} marker-end="url(#wzbPf)" ${beide?'marker-start="url(#wzbPf)"':''}/>`;
+});
+html+='</g><g id="wzbLabels"></g><g id="wzbKnoten">';
+T.forEach(t=>{
+  const[w,h]=dim(t),hub=t.id==="hub",gf=hub?"#e0a645":GR[t.g].h;
+  html+=`<g class="nd" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.name)}" transform="translate(${t.x-w/2},${t.y-h/2})">
+   <rect width="${w}" height="${h}" rx="${hub?16:12}" fill="${hub?'#3a2410':'#f1e2c0'}" stroke="${gf}" stroke-width="${hub?3.5:3}"/>
+   <rect x="0" y="0" width="8" height="${h}" rx="4" fill="${gf}" ${hub?'opacity="0"':''}/>
+   <text x="${hub?w/2:22}" y="${hub?32:27}" ${hub?'text-anchor="middle"':''} font-size="${hub?23:18}" font-weight="700" fill="${hub?'#ffd88a':'#2b1d12'}">${t.i} ${esc(t.name)}</text>
+   <text x="${hub?w/2:22}" y="${hub?56:47}" ${hub?'text-anchor="middle"':''} font-size="${hub?15:14}" fill="${hub?'#e4cfa2':'#5a4128'}">${esc(t.sub)}</text>
+   <g class="nr" opacity="0"><circle cx="${w-4}" cy="4" r="15" fill="#b4442c" stroke="#fff" stroke-width="2"/><text x="${w-4}" y="9.5" text-anchor="middle" font-size="16" font-weight="700" fill="#fff"></text></g>
+  </g>`;
+});
+html+='</g>';
+svg.innerHTML=html;
+const css=document.createElement("style");
+css.textContent=`#wzb .kante{transition:opacity .2s,stroke-width .2s}#wzb .nd{cursor:pointer;transition:opacity .2s}#wzb .nd:focus{outline:none}#wzb .nd:focus-visible rect:first-child{stroke:#fff;stroke-width:4}#wzb .nd:hover rect:first-child{filter:brightness(1.07)}
+#wzb svg.fokus .kante{opacity:.08}#wzb svg.fokus .kante.an{opacity:1;stroke-width:3.4}#wzb svg.fokus .nd{opacity:.3}#wzb svg.fokus .nd.an{opacity:1}`;
+document.head.appendChild(css);
+
+const kanten=[...svg.querySelectorAll(".kante")],knoten=[...svg.querySelectorAll(".nd")],labels=svg.querySelector("#wzbLabels");
+
+function labelsZeigen(ks){
+  labels.innerHTML="";
+  ks.forEach(p=>{
+    const[a,b,art,lab0,,kurz]=V[p.dataset.k],lab=kurz||lab0,L=p.getTotalLength(),pt=p.getPointAtLength(L*.5);
+    const g=document.createElementNS(NS,"g"),tx=document.createElementNS(NS,"text");
+    tx.setAttribute("x",pt.x);tx.setAttribute("y",pt.y+4);tx.setAttribute("text-anchor","middle");tx.setAttribute("font-size","12.5");tx.setAttribute("fill","#2b1d12");tx.textContent=lab;
+    g.appendChild(tx);labels.appendChild(g);
+    const bb=tx.getBBox(),r=document.createElementNS(NS,"rect");
+    r.setAttribute("x",bb.x-6);r.setAttribute("y",bb.y-3);r.setAttribute("width",bb.width+12);r.setAttribute("height",bb.height+6);r.setAttribute("rx",6);
+    r.setAttribute("fill",art==="senden"?"#ffd88a":"#f1e2c0");r.setAttribute("stroke","#6b4a2a");
+    g.insertBefore(r,tx);
+  });
+}
+function reset(){
+  svg.classList.remove("fokus");kanten.forEach(k=>k.classList.remove("an"));knoten.forEach(n=>{n.classList.remove("an");n.querySelector(".nr").setAttribute("opacity","0")});labels.innerHTML="";
+  document.querySelectorAll("#wzbWege button,#wzbFilter button").forEach(b=>b.setAttribute("aria-pressed","false"));
+}
+
+function waehle(id){
+  reset();
+  const t=byId[id];svg.classList.add("fokus");
+  const meine=kanten.filter(k=>k.dataset.a===id||k.dataset.b===id);
+  meine.forEach(k=>{k.classList.add("an");svg.querySelector(`.nd[data-id="${k.dataset.a}"]`).classList.add("an");svg.querySelector(`.nd[data-id="${k.dataset.b}"]`).classList.add("an")});
+  svg.querySelector(`.nd[data-id="${id}"]`).classList.add("an");
+  labelsZeigen(meine);
+  const rein=[],raus=[];
+  V.forEach(([a,b,art,lab,beide])=>{
+    if(b===id){rein.push([a,lab,art]);if(beide)raus.push([a,lab,art])}
+    if(a===id){raus.push([b,lab,art]);if(beide)rein.push([b,lab,art])}
+  });
+  const zeile=([o,lab,art])=>`<li><button class="ziel" data-geh="${o}">${byId[o].i} ${esc(byId[o].name)}</button><span class="was">${art==="senden"?"🪪 ":""}${esc(lab)}</span></li>`;
+  const gr=t.id==="hub"?{n:"Stamm",h:"#8a5a20"}:GR[t.g];
+  const links=(LINKS[id]||[]).map(([n,h])=>`<a href="${esc(h)}" target="${LINK_ZIEL}">${esc(n)}</a>`).join("");
+  tafel.innerHTML=`<h2>${t.i} ${esc(t.name)}</h2>
+   <div class="art"><span class="pill" style="background:${gr.h}">${gr.n}</span>${esc(t.sub)}</div>
+   <p>${esc(t.d)}</p>
+   ${rein.length?`<h3>Bekommt von</h3><ul>${rein.map(zeile).join("")}</ul>`:""}
+   ${raus.length?`<h3>Gibt weiter an</h3><ul>${raus.map(zeile).join("")}</ul>`:""}
+   <div class="los">${links||(id==="buehne"?"<span>Eigenständiges Windows-Programm – nicht im Browser.</span>":"")}</div>`;
+}
+
+function startTafel(){
+  tafel.innerHTML=`<h2>🌳 So liest du den Baum</h2>
+   <p>Jedes Kästchen ist ein Werkzeug. Tippe eines an, um zu sehen, was es kann und mit wem es Daten tauscht.</p>
+   <h3>Die vier Äste</h3>
+   <ul>${Object.values(GR).map(g=>`<li><span class="dot" style="background:${g.h}"></span><b>${g.n}</b></li>`).join("")}</ul>
+   <h3>Linien</h3>
+   <ul><li><b>durchgezogen</b><span class="was">Datei speichern und im anderen Werkzeug laden</span></li>
+   <li><b>gestrichelt, gold</b><span class="was">„An Heldenausweis senden“ – direkte Übergabe</span></li>
+   <li><b>gepunktet</b><span class="was">fest eingebaut</span></li></ul>
+   <div class="los"><button class="ziel" data-geh="hub">Mit dem Stamm beginnen: 🛡 Heldendatei</button></div>`;
+}
+
+/* Filter */
+const fl=document.getElementById("wzbFilter");
+fl.innerHTML=Object.entries(GR).map(([k,g])=>`<button aria-pressed="false" data-gr="${k}"><span class="dot" style="background:${g.h}"></span>${g.n}</button>`).join("");
+fl.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const an=b.getAttribute("aria-pressed")==="true";reset();
+  if(an){startTafel();return}
+  b.setAttribute("aria-pressed","true");svg.classList.add("fokus");
+  const ids=T.filter(t=>t.g===b.dataset.gr).map(t=>t.id);
+  knoten.forEach(n=>ids.includes(n.dataset.id)&&n.classList.add("an"));
+  kanten.forEach(k=>(ids.includes(k.dataset.a)&&ids.includes(k.dataset.b))&&k.classList.add("an"));
+  const g=GR[b.dataset.gr];
+  tafel.innerHTML=`<h2><span class="dot" style="background:${g.h};width:18px;height:18px"></span>${g.n}</h2><ul>${T.filter(t=>t.g===b.dataset.gr).map(t=>`<li><button class="ziel" data-geh="${t.id}">${t.i} ${esc(t.name)}</button><span class="was">${esc(t.sub)}</span></li>`).join("")}</ul>`;
+});
+
+/* Wege */
+const wl=document.getElementById("wzbWege");
+wl.innerHTML=WEGE.map((w,i)=>`<div class="weg"><h3>${esc(w.n)}</h3><div class="schritte">${w.s.map(s=>`<span>${byId[s].i} ${esc(byId[s].name)}</span>`).join("<i>→</i>")}</div><button aria-pressed="false" data-weg="${i}">Weg zeigen</button></div>`).join("");
+wl.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const w=WEGE[b.dataset.weg];reset();b.setAttribute("aria-pressed","true");svg.classList.add("fokus");
+  w.s.forEach((s,i)=>{const n=svg.querySelector(`.nd[data-id="${s}"]`);n.classList.add("an");const nr=n.querySelector(".nr");nr.setAttribute("opacity","1");nr.querySelector("text").textContent=i+1});
+  const ks=[];
+  for(let i=0;i<w.s.length-1;i++){
+    const a=w.s[i],c=w.s[i+1];
+    let k=kanten.find(k=>(k.dataset.a===a&&k.dataset.b===c)||(k.dataset.a===c&&k.dataset.b===a));
+    if(!k){k=kanten.find(k=>k.dataset.a===a&&k.dataset.b==="hub")||kanten.find(k=>k.dataset.a==="hub"&&k.dataset.b===a);const k2=kanten.find(k=>(k.dataset.a==="hub"&&k.dataset.b===c)||(k.dataset.a===c&&k.dataset.b==="hub"));if(k2){k2.classList.add("an");ks.push(k2)}svg.querySelector('.nd[data-id="hub"]').classList.add("an")}
+    if(k){k.classList.add("an");ks.push(k)}
+  }
+  labelsZeigen(ks);
+  tafel.innerHTML=`<h2>🧭 ${esc(w.n)}</h2><ol>${w.t.map((x,i)=>`<li><b>${byId[w.s[Math.min(i,w.s.length-1)]]?.i||""}</b> ${esc(x)}</li>`).join("")}</ol>`;
+  document.getElementById("wzbKarte").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+document.getElementById("wzbDateien").innerHTML=DATEIEN.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+
+svg.addEventListener("click",e=>{const n=e.target.closest(".nd");if(n)waehle(n.dataset.id);else{reset();startTafel()}});
+svg.addEventListener("keydown",e=>{const n=e.target.closest(".nd");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();waehle(n.dataset.id)}});
+tafel.addEventListener("click",e=>{const b=e.target.closest("[data-geh]");if(b)waehle(b.dataset.geh)});
+startTafel();
+const kb=document.getElementById("wzbKarte");kb.scrollLeft=(kb.scrollWidth-kb.clientWidth)/2;
+}
+</script>
+</body>
+</html>

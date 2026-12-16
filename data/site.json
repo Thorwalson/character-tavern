@@ -10,6 +10,10 @@
         "text": "Die Character Tavern ist eine Sammlung von Namensgeneratoren und Charakter-Randomizern für Rollenspiele und Online-Welten. Jede Seite ist ein eigenes kleines Werkzeug – du kannst sie direkt im Browser benutzen oder dir herunterladen und offline verwenden."
       },
       {
+        "heading": "Was kann ich hier alles machen?",
+        "text": "Wirf einen Blick auf den Weltenbaum: Er zeigt alle Werkzeuge als Baum und welches seine Dateien an welches weitergibt – etwa vom Würfelwurf der Schicksalsfeder über den Heldenausweis bis zum Spielabend. Ein Klick auf ein Tool zeigt, was es kann und wohin es führt."
+      },
+      {
         "heading": "Du kannst dich nicht entscheiden?",
         "text": "Dann überlass die Wahl einfach dem Schicksal. Die Zufallscharaktere würfeln dir Volk, Klasse und mehr – und wenn dir das Ergebnis nicht gefällt, wird einfach neu gewürfelt."
       },
@@ -65,6 +69,14 @@
       "logo": "assets/logo-pnp.png",
       "desc": "Helden und Namen für den Spieltisch.",
       "children": [
+        {
+          "id": "weltenbaum",
+          "title": "Weltenbaum",
+          "icon": "🌳",
+          "file": "pages/weltenbaum.html",
+          "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
+          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools"
+        },
         {
           "id": "dnd",
           "title": "D&D",
@@ -316,12 +328,24 @@
             "title": "Quest-Generator „Das Auftragsbrett“",
             "desc": "Aufträge und Missionen mit Auftraggeber, Belohnung und Wendung für DSA und D&D – eine Datei, offline nutzbar (ca. 0,1 MB).",
             "file": "pages/quest-generator.html"
+          },
+          {
+            "title": "Weltenbaum",
+            "desc": "Übersicht aller Werkzeuge als Baum – wer mit wem zusammenarbeitet (läuft im Browser, ohne Internet).",
+            "file": "pages/weltenbaum.html"
           }
         ]
       }
     ]
   },
   "news": [
+    {
+      "date": "2026-12-17",
+      "kind": "neu",
+      "title": "Neu: Der Weltenbaum",
+      "text": "Ein Überblick über alle Werkzeuge der Tavern als Baum: Klick ein Tool an und sieh, von wem es Dateien bekommt und an wen es sie weitergibt – dazu fünf fertige Wege, z. B. „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
+      "link": "weltenbaum"
+    },
     {
       "date": "2026-12-16",
       "kind": "neu",
