@@ -244,7 +244,7 @@
     var desc = el('div', { class: 'row', style: 'margin-top:.4rem' },
       el('label', { class: 'grow' }, 'Kurzbeschreibung (Karte auf der Startseite / Übersicht)', inputBind(t, 'desc', '', 'Kurzer Text …')));
     var kw = el('div', { class: 'row', style: 'margin-top:.4rem' },
-      el('label', { class: 'grow' }, 'Suchbegriffe (für die Suche, mit Komma oder Leerzeichen getrennt – optional)', inputBind(t, 'keywords', '', 'z. B. würfeln, zufällig, NSC, Karte')));
+      el('label', { class: 'grow' }, 'Suchbegriffe (für die Suche, mit Komma oder Leerzeichen getrennt – der erste ist der wichtigste – optional)', inputBind(t, 'keywords', '', 'z. B. würfeln, zufällig, NSC, Karte')));
     var card = el('div', { class: 'item ' + (group ? 'group' : 'page') }, head, desc, kw);
 
     if (group) {

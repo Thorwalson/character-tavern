@@ -183,6 +183,32 @@
               "file": "pages/beute-haendler-generator.html",
               "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc",
               "logo": "assets/logo-beute-haendler-generator.png"
+            },
+            {
+              "id": "pnp-kartograph",
+              "title": "PnP Kartograph",
+              "icon": "🗺",
+              "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
+              "file": "pages/pnp-kartograph.html",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html",
+              "logo": "assets/logo-pnp-kartograph.png"
+            },
+            {
+              "id": "heldenbuch",
+              "title": "Heldenbuch",
+              "icon": "📖",
+              "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
+              "file": "pages/heldenbuch.html",
+              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis",
+              "logo": "assets/logo-heldenbuch.png"
+            },
+            {
+              "id": "quest-generator",
+              "title": "Quest-Generator",
+              "icon": "📋",
+              "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
+              "file": "pages/quest-generator.html",
+              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -275,12 +301,48 @@
             "title": "Beute- & Händler-Generator",
             "desc": "Beute, Händler, Preislisten und Münz-Umrechner für DSA und D&D – eine Datei, offline nutzbar (ca. 0,1 MB).",
             "file": "pages/beute-haendler-generator.html"
+          },
+          {
+            "title": "PnP Kartograph",
+            "desc": "Karten zeichnen und würfeln – Welt, Region, Stadt, Dungeon, Gebäude – eine Datei, offline nutzbar (ca. 0,8 MB).",
+            "file": "pages/pnp-kartograph.html"
+          },
+          {
+            "title": "Heldenbuch",
+            "desc": "Charakterprofil für DSA und D&D mit Bogen, Inventar, Tagebuch und PDF-Druck – eine Datei, offline nutzbar (ca. 1 MB).",
+            "file": "pages/heldenbuch.html"
+          },
+          {
+            "title": "Quest-Generator „Das Auftragsbrett“",
+            "desc": "Aufträge und Missionen mit Auftraggeber, Belohnung und Wendung für DSA und D&D – eine Datei, offline nutzbar (ca. 0,1 MB).",
+            "file": "pages/quest-generator.html"
           }
         ]
       }
     ]
   },
   "news": [
+    {
+      "date": "2026-12-16",
+      "kind": "neu",
+      "title": "Quest-Generator „Das Auftragsbrett“",
+      "text": "Aufträge und Missionen für DSA und D&D: von Stadtwache, Händlern, Wirt, Adel, Tempel oder Unterwelt – mit Auftraggeber, Belohnung, Wendung und Folgeauftrag. Dazu Questbrett, Questbuch und ein Aushang als PNG. Der Auftraggeber lässt sich als Heldendatei speichern und an den Heldenausweis senden.",
+      "link": "quest-generator"
+    },
+    {
+      "date": "2026-12-16",
+      "kind": "neu",
+      "title": "Heldenbuch",
+      "text": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken – ausgefüllt oder blanko – und per Heldendatei oder „An Heldenausweis senden“ weitergeben.",
+      "link": "heldenbuch"
+    },
+    {
+      "date": "2026-12-16",
+      "kind": "neu",
+      "title": "PnP Kartograph",
+      "text": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken, ineinander verschachtelt und stufenlos zoombar. Mit Navigation und Reiseroute, Nebel des Krieges, PDF- und PNG-Export, Hintergründen für die PnP Bühne und einer Weltkarte als eigene HTML-Datei.",
+      "link": "pnp-kartograph"
+    },
     {
       "date": "2026-12-15",
       "kind": "neu",

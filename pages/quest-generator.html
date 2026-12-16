@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Auftragsbrett – Quest- & Missions-Generator</title>
+<!-- Inoffizielles Fanprojekt. Das Schwarze Auge ist eine Marke der Ulisses Spiele GmbH, Dungeons & Dragons eine Marke von Wizards of the Coast. Keine offiziellen Inhalte. -->
+<style>
+:root{--rot:#8b1a1a;--gold:#c9a227;--papier:#f6ecd4;--papier2:#efe0bd;--tinte:#2b1d0e;--rand:#c8ad78;--meister:#6b2e7a;--bg:#e9dcc0;--karte:#fbf5e6;--feld:#fffaf0}
+body[data-system=dnd]{--rot:#a4161a;--gold:#b8b8c8}
+body.dunkel{--papier:#1f1a17;--papier2:#2a231e;--tinte:#eadfc8;--rand:#4c3f33;--bg:#141110;--karte:#231d19;--feld:#2c2520;--meister:#c69be0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;background:var(--bg);color:var(--tinte);font-size:15px}
+header{background:linear-gradient(180deg,var(--rot),color-mix(in srgb,var(--rot) 70%,black));color:#fff8e6;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--gold)}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header h1 small{display:block;font-size:12px;font-weight:normal;opacity:.85}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tab{background:rgba(255,255,255,.12);color:#fff8e6;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:6px 6px 0 0;cursor:pointer;font:inherit;font-weight:bold}
+.tab.aktiv{background:var(--gold);color:#2b1d0e}
+.leiste{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header select,header button.k{font:inherit;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);color:#fff8e6;cursor:pointer}
+header select option{color:#000}
+main{display:grid;grid-template-columns:310px 1fr 300px;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media (max-width:1150px){main{grid-template-columns:290px 1fr}aside.rechts{grid-column:1/-1}}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+.panel{background:var(--karte);border:1px solid var(--rand);border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.panel h2{margin:0 0 10px;font-size:17px;color:var(--rot);border-bottom:1px solid var(--rand);padding-bottom:6px}
+body.dunkel .panel h2,body.dunkel .sek h3{color:var(--gold)}
+.vg{display:grid;grid-template-columns:1fr;gap:7px}
+.vg label{font-size:12px;opacity:.8;display:block;margin-bottom:2px}
+.vg select,.vg input{width:100%;font:inherit;font-size:14px;padding:5px 7px;border-radius:6px;border:1px solid var(--rand);background:var(--feld);color:var(--tinte)}
+.vg .zwei{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vg h4{margin:8px 0 0;font-size:13px;color:var(--rot);text-transform:uppercase;letter-spacing:.6px}
+body.dunkel .vg h4{color:var(--gold)}
+button.gross{width:100%;font:inherit;font-size:17px;font-weight:bold;padding:11px;border:none;border-radius:8px;background:var(--rot);color:#fff8e6;cursor:pointer;margin-top:10px;box-shadow:0 2px 0 color-mix(in srgb,var(--rot) 60%,black)}
+button.gross:hover{filter:brightness(1.1)}
+button.mittel{font:inherit;font-size:13px;padding:7px 10px;border-radius:7px;border:1px solid var(--rand);background:var(--feld);color:var(--tinte);cursor:pointer}
+button.mittel:hover{border-color:var(--rot)}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hinweis{font-size:12.5px;opacity:.75;line-height:1.4}
+#quest{background:var(--karte);border:1px solid var(--rand);border-radius:10px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.1);min-height:300px}
+.leer{padding:60px 20px;text-align:center;opacity:.7;font-size:17px}
+.karte-kopf{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--rand);padding-bottom:10px;margin-bottom:6px}
+.portrait{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex:none}
+.kopf-text{flex:1;min-width:0}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.badges span{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--papier2);border:1px solid var(--rand)}
+.sek{margin-top:14px}
+.sek h3{margin:0 0 6px;font-size:16px;color:var(--rot)}
+.feld{display:grid;grid-template-columns:190px 1fr auto;gap:8px;align-items:start;padding:5px 0;border-bottom:1px dashed color-mix(in srgb,var(--rand) 60%,transparent)}
+.feld.gross{grid-template-columns:1fr auto;border:none}
+.feld.gross .wert{font-size:28px;font-weight:bold;color:var(--rot);line-height:1.15}
+body.dunkel .feld.gross .wert{color:var(--gold)}
+.feld label{font-size:12.5px;font-weight:bold;opacity:.8;padding-top:3px}
+.feld.meister label{color:var(--meister);opacity:1}
+.wert{line-height:1.45;padding:2px 5px;border-radius:5px;outline:none;white-space:pre-wrap}
+.wert:hover{background:var(--feld)}
+.wert:focus{background:var(--feld);box-shadow:0 0 0 2px var(--gold)}
+.feld[data-k=zitat] .wert{font-style:italic}
+.knoepfe{display:flex;gap:2px;opacity:.55}
+.feld:hover .knoepfe{opacity:1}
+.knoepfe button{background:none;border:1px solid transparent;border-radius:5px;cursor:pointer;font-size:15px;padding:1px 4px}
+.knoepfe button:hover{border-color:var(--rand)}
+.knoepfe .lock.an{background:var(--gold);border-color:var(--gold)}
+.feld:has(.lock.an) .knoepfe{opacity:1}
+body.spieler .meister{display:none}
+body.spieler #spieler{background:var(--gold);color:#2b1d0e}
+.export{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:2px solid var(--rand)}
+.eintrag{border:1px solid var(--rand);border-radius:8px;padding:8px;margin-bottom:7px;background:var(--feld)}
+.e-titel{font-weight:bold}
+.e-info{font-size:12px;opacity:.75;margin:2px 0 5px}
+.e-knoepfe{display:flex;gap:4px}
+.e-knoepfe select{flex:1;font:inherit;font-size:12px;border-radius:5px;border:1px solid var(--rand);background:var(--karte);color:var(--tinte)}
+.e-knoepfe button{font-size:12px;border:1px solid var(--rand);background:var(--karte);color:var(--tinte);border-radius:5px;cursor:pointer;padding:2px 7px}
+dialog{border:none;border-radius:12px;padding:0;max-width:1100px;width:95vw;background:#5b3f25 radial-gradient(circle at 30% 20%,#6d4c2d,#4a321c);color:var(--tinte);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.brett-kopf{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#fff3d6}
+.brett-kopf h2{margin:0;font-size:20px;flex:1}
+#brett-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;padding:10px 22px 26px}
+.zettel{background:#f3e4c0;color:#3a2410;padding:16px 14px 12px;border-radius:2px;transform:rotate(var(--rot));box-shadow:2px 4px 10px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column;gap:6px}
+.zettel::before{content:"";position:absolute;top:6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#666;box-shadow:inset -2px -2px 0 #333}
+.z-art{font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-top:6px}
+.z-titel{font-weight:bold;font-size:17px}
+.z-zitat{font-style:italic;font-size:13px;line-height:1.35;flex:1}
+.z-geber{font-size:12.5px}
+.z-lohn{font-size:12.5px;font-weight:bold}
+.z-nehmen{font:inherit;font-size:13px;border:1px solid #8b5a2b;background:#fff6e0;border-radius:5px;padding:5px;cursor:pointer}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#2b1d0e;color:#fff3d6;padding:10px 18px;border-radius:8px;transition:.25s;z-index:99;max-width:90vw;opacity:0}
+#toast.an{transform:translateX(-50%);opacity:1}
+footer{text-align:center;padding:18px;font-size:12.5px;opacity:.8}
+footer a{color:inherit;font-weight:bold}
+@media print{header,aside,footer,.export,.knoepfe,#toast{display:none!important}main{display:block;padding:0}#quest{border:none;box-shadow:none}body{background:#fff;color:#000}.feld{break-inside:avoid}}
+</style>
+</head>
+<body data-system="dsa">
+<header>
+  <h1>📜 Das Auftragsbrett<small>Quest- & Missions-Generator für Pen & Paper</small></h1>
+  <div class="tabs"><button class="tab" data-sys="dsa">DSA</button><button class="tab" data-sys="dnd">D&amp;D</button></div>
+  <div class="leiste">
+    <label style="font-size:13px">Regeln <select id="regeln"></select></label>
+    <button class="k" id="spieler" title="Meister-Infos (🎭) ausblenden, z. B. für Bildschirm teilen">👁 Spieleransicht</button>
+    <button class="k" id="speichern" title="Aktuelle Quest als .quest.json speichern">💾 Speichern</button>
+    <button class="k" id="laden" title=".quest.json, .questbuch.json oder .held.json laden (auch per Ziehen auf die Seite)">📂 Laden</button>
+    <button class="k" id="dunkel" title="Darkmode">🌙</button>
+    <input type="file" id="datei" accept=".json,application/json" hidden>
+    <input type="file" id="bilddatei" accept="image/*" hidden>
+  </div>
+</header>
+
+<main>
+  <aside class="panel links">
+    <h2>⚙ Vorgaben</h2>
+    <div class="vg">
+      <p class="hinweis" style="margin:0">Alles auf „Zufall“ lassen oder festlegen, was feststehen soll – der Rest wird passend dazu gewürfelt.</p>
+      <h4>Ort</h4>
+      <div><label for="v-region">Region</label><select id="v-region"></select></div>
+      <div class="zwei">
+        <div><label for="v-stadt">Stadt / Dorf</label><input id="v-stadt" list="dl-stadt" placeholder="🎲 Zufall"><datalist id="dl-stadt"></datalist></div>
+        <div><label for="v-groesse">Ortsgröße</label><select id="v-groesse"></select></div>
+      </div>
+      <h4>Auftraggeber</h4>
+      <div class="zwei">
+        <div><label for="v-gruppe">Wer?</label><select id="v-gruppe"></select></div>
+        <div><label for="v-beruf">Beruf</label><input id="v-beruf" list="dl-beruf" placeholder="🎲 Zufall"><datalist id="dl-beruf"></datalist></div>
+      </div>
+      <div><label for="v-herkunft">Kommt aus (Stadt)</label><input id="v-herkunft" list="dl-herkunft" placeholder="🎲 Zufall (oft von hier)"><datalist id="dl-herkunft"></datalist></div>
+      <div class="zwei">
+        <div><label for="v-volk">Volk</label><select id="v-volk"></select></div>
+        <div><label for="v-geschlecht">Geschlecht</label><select id="v-geschlecht"></select></div>
+      </div>
+      <div><label for="v-name">Name</label><input id="v-name" placeholder="🎲 Zufall"></div>
+      <h4>Auftrag</h4>
+      <div><label for="v-art">Art der Quest</label><select id="v-art"></select></div>
+      <div class="zwei">
+        <div><label for="v-schwierig">Schwierigkeit</label><select id="v-schwierig"></select></div>
+        <div id="row-stufe"><label for="v-stufe">Heldenstufe</label><input id="v-stufe" type="number" min="1" max="20" value="3"></div>
+      </div>
+      <div class="zwei">
+        <div><label for="v-dauer">Dauer</label><select id="v-dauer"></select></div>
+        <div><label for="v-moral">Moral</label><select id="v-moral"></select></div>
+      </div>
+      <div><label for="v-wendung">Überraschende Wendung</label><select id="v-wendung"></select></div>
+    </div>
+    <button class="gross" id="wuerfeln">🎲 Quest würfeln</button>
+    <div class="knopfreihe">
+      <button class="mittel" id="brett-knopf" title="Sechs Aushänge auf einmal – die Spieler suchen sich einen aus">📋 Questbrett (6)</button>
+      <button class="mittel" id="v-reset">↺ Vorgaben leeren</button>
+    </div>
+    <p class="hinweis">🔒 an einem Feld der Quest = bleibt beim Würfeln erhalten. 🎲 = nur dieses Feld neu. Jeder Text lässt sich anklicken und ändern.</p>
+  </aside>
+
+  <section>
+    <div id="quest"></div>
+    <div class="export">
+      <button class="mittel" id="folge" title="Neue Quest beim empfohlenen Kontakt in der anderen Stadt">➡ Folgeauftrag</button>
+      <button class="mittel" id="buch-add">📖 Ins Questbuch</button>
+      <button class="mittel" id="png" title="Aushang für die Spieler, ohne Meister-Infos">🖼 Aushang als PNG</button>
+      <button class="mittel" id="text">📋 Text kopieren</button>
+      <button class="mittel" id="drucken">🖨 Drucken</button>
+      <button class="mittel" id="bild" title="Bild des Auftraggebers (auch per Ziehen oder Strg+V)">🙂 Bild</button>
+      <button class="mittel" id="held" title="Auftraggeber als Heldendatei (NSC) speichern">🛡 Als Heldendatei</button>
+      <button class="mittel" id="ausweis">🪪 An Heldenausweis senden</button>
+    </div>
+  </section>
+
+  <aside class="panel rechts">
+    <h2>📖 Questbuch</h2>
+    <div id="buch-liste"></div>
+    <div class="knopfreihe"><button class="mittel" id="buch-export">💾 Questbuch speichern</button></div>
+    <p class="hinweis">Laden geht über 📂 oben (Datei <em>.questbuch.json</em>).</p>
+  </aside>
+</main>
+
+<dialog id="brett">
+  <div class="brett-kopf"><h2>📋 Das Questbrett</h2><button class="mittel" id="brett-neu">🎲 Neu würfeln</button><button class="mittel" id="brett-zu">✕ Schließen</button></div>
+  <div id="brett-liste"></div>
+</dialog>
+<div id="toast"></div>
+
+<footer>
+  made by <a href="https://8bithorizon.de" target="_blank" rel="noopener">8bithorizon.de</a> · Quest-Generator v0.1 · Inoffizielles Fanprojekt – Das Schwarze Auge ist eine Marke der Ulisses Spiele GmbH, Dungeons &amp; Dragons eine Marke von Wizards of the Coast.
+</footer>
+<script>
+/* ===== Daten: Quest- & Auftrags-Generator (8-bit Horizon) ===== */
+const D = {};
+
+/* ---------- Regionen & Städte (Größe 1 Dorf, 2 Kleinstadt, 3 Stadt, 4 Großstadt) ---------- */
+D.regionen = {
+  dsa: {
+    mittelreich: { n: "Mittelreich", kultur: "mittel", muenze: "Dukaten, Silbertaler, Heller", staedte: [["Gareth",4],["Angbar",3],["Elenvina",3],["Ferdok",3],["Greifenfurt",2],["Perricum",3],["Baliho",2],["Punin",3],["Havena",3],["Trallop",2],["Rommilys",2]] },
+    horas: { n: "Horasreich", kultur: "horas", muenze: "Horasdor, Dukaten, Silbertaler", staedte: [["Vinsalt",4],["Kuslik",3],["Grangor",3],["Belhanka",3],["Methumis",3],["Bethana",2],["Arivor",2]] },
+    born: { n: "Bornland", kultur: "born", muenze: "Batzen, Groschen, Deut", staedte: [["Festum",4],["Norburg",3],["Neersand",2],["Vallusa",2],["Riva",3],["Ilsur",2]] },
+    thorwal: { n: "Thorwal & Nordlande", kultur: "thorwal", muenze: "Dukaten, Silbertaler (oft Hacksilber)", staedte: [["Thorwal",3],["Prem",3],["Olport",2],["Waskir",2],["Varnheim",2]] },
+    tulamid: { n: "Tulamidenlande", kultur: "tulamid", muenze: "Dinar, Schekel, Hallah", staedte: [["Khunchom",4],["Fasar",4],["Rashdul",3],["Mherwed",3],["Unau",2],["Zorgan",3],["Baburin",2]] },
+    sueden: { n: "Al'Anfa & Süden", kultur: "sueden", muenze: "Dublonen, Oreal, Kleiner Oreal", staedte: [["Al'Anfa",4],["Mengbilla",3],["Brabak",3],["Sylla",2],["Chorhop",2],["Charypso",2]] },
+    nostria: { n: "Nostria & Andergast", kultur: "nostria", muenze: "Dukaten, Silbertaler, Heller", staedte: [["Nostria",2],["Andergast",2],["Salza",2],["Joborn",1]] },
+    svellt: { n: "Svellttal & Bergland", kultur: "mittel", muenze: "Dukaten, Silbertaler, Heller", staedte: [["Lowangen",3],["Tiefhusen",2],["Gashok",2]] }
+  },
+  dnd: {
+    schwert: { n: "Schwertküste", kultur: "chond", muenze: "Gold-, Silber-, Kupfermünzen", staedte: [["Tiefwasser",4],["Baldurs Tor",4],["Niewinter",3],["Dolchfurt",1],["Luskan",3]] },
+    norden: { n: "Der Norden", kultur: "illusk", muenze: "Gold-, Silber-, Kupfermünzen", staedte: [["Silbrigmond",3],["Mirabar",3],["Bryn Shander",2],["Triboar",2],["Langsattel",1]] },
+    amn: { n: "Amn & Tethyr", kultur: "chond", muenze: "Danter, Gold- und Silbermünzen", staedte: [["Athkatla",4],["Esmeltaran",3],["Zazesspur",3],["Crimmor",3]] },
+    calim: { n: "Calimshan", kultur: "calish", muenze: "Kronen, Gold- und Silbermünzen", staedte: [["Calimhafen",4],["Memnon",3],["Manshaka",3]] },
+    cormyr: { n: "Cormyr & Tal-Lande", kultur: "chond", muenze: "Goldlöwen, Silberfalken, Kupferdaumen", staedte: [["Suzail",4],["Arabel",3],["Schattental",1],["Immersee",2]] },
+    mondsee: { n: "Mondsee", kultur: "chond", muenze: "Gold-, Silber-, Kupfermünzen", staedte: [["Mulmaster",3],["Hillsfar",3],["Phlan",2],["Melvaunt",3]] }
+  }
+};
+D.groessen = { 1: "Dorf", 2: "Kleinstadt", 3: "Stadt", 4: "Großstadt" };
+
+/* Dörfer: Vorsilbe + Nachsilbe je Kultur */
+D.dorf = {
+  mittel: [["Eber","Hasel","Wolfs","Krähen","Birken","Ochsen","Mühl","Tannen","Hirsch","Brunn"],["bach","hausen","heim","feld","grund","au","rode","furt"]],
+  horas: [["Ponte ","Villa ","Monte ","Castel ","Porto "],["Bella","Verde","Rossa","Alba","d'Oro","Sereno"]],
+  born: [["Birken","Moos","Sumpf","Fichten","Wolfs","Bären"],["dorf","katen","hof","witz","ow","hagen"]],
+  thorwal: [["Hjal","Ottas","Skjal","Rund","Trond","Swaf"],["vik","heim","stad","fjord","holm"]],
+  tulamid: [["Al-","Bir ","Ras ","Dschebel ","Kafr "],["Mahmud","Sahra","Amin","Jamal","Rafik"]],
+  sueden: [["Puerto ","San ","Villa ","Costa "],["Selva","Mora","Palma","Verde","Oscura"]],
+  nostria: [["Kraut","Moor","Eichen","Rüben","Krähen","Farn"],["winkel","grund","hofen","bruch","stedt"]],
+  chond: [["Grün","Stein","Krähen","Weiden","Eichen","Kessel"],["furt","brück","hain","tal","mühle","au"]],
+  illusk: [["Frost","Wolfs","Eis","Kiesel","Rabens"],["hall","feste","stadt","grund","furt"]],
+  calish: [["Bir ","Kafr ","Ras ","Al-"],["Hazir","Sabad","Mekka","Nurim","Qadir"]]
+};
+
+/* ---------- Völker ---------- */
+D.voelker = {
+  dsa: [["Mensch",88],["Zwerg",6],["Halbelf",3],["Elf",3]],
+  dnd: [["Mensch",50],["Zwerg",10],["Halbling",10],["Elf",8],["Halbelf",7],["Gnom",5],["Halbork",5],["Tiefling",3],["Drachenblütiger",2]]
+};
+D.volkW = { Mensch:"Mensch", Zwerg:"Zwergin", Elf:"Elfe", Halbelf:"Halbelfe", Halbling:"Halbling", Gnom:"Gnomin", Halbork:"Halborkin", Tiefling:"Tiefling", "Drachenblütiger":"Drachenblütige" };
+D.volkAlter = { Mensch:[16,70], Zwerg:[40,300], Elf:[60,500], Halbelf:[18,120], Halbling:[18,110], Gnom:[30,300], Halbork:[15,60], Tiefling:[16,80], "Drachenblütiger":[15,70] };
+
+/* ---------- Namen ---------- */
+D.namen = {
+  mittel: { m:["Alrik","Answin","Bernhelm","Bosper","Brin","Delo","Ernbrecht","Gerbald","Hagen","Helmbrecht","Leomar","Odilbert","Raul","Reto","Ugdan","Wulfhart","Yendor","Gerion","Torben","Rondrian","Praiodan","Wolfhelm"],
+           w:["Alwene","Ardare","Answine","Gilia","Hesindiane","Irmegunde","Jorinde","Linje","Rahjane","Traviane","Ulmjane","Walpurga","Yolande","Praiodane","Gunelde","Lanzelinde","Rondrike","Efferdane"],
+           n:["Hollerbusch","Mühlenbach","Brenner","Kappenstein","Sturmfels","Weidener","Tannhaus","Ochsenwies","Grauhaar","Steinbrecher","Krummholz","Feldmann","Ehrwald","Hirschfurt","Gerstenkorn","Lindenhof"] },
+  horas: { m:["Amando","Bartolo","Cusimo","Dario","Ettore","Fabrizio","Giacomo","Leonardo","Marbello","Riccardo","Tankredo","Vittorio","Ugolino","Orsino"],
+           w:["Aurelia","Bianca","Chiara","Delia","Fiorella","Giulia","Isida","Lucinda","Morena","Rahjalina","Sophia","Valeria","Ilaria","Ottavia"],
+           n:["Ascanio","della Pietra","Corvo","Marbelli","Sartori","Lucrezzi","Venturini","di Kuslik","Ferrante","Montebello","Caliandro","Zanetti","di Grangor"] },
+  born: { m:["Bogumil","Danilo","Jadwin","Mirko","Ottokar","Pjerow","Radek","Stanislaw","Wenzel","Zoltan","Boronew","Jaromir"],
+          w:["Dunja","Irina","Jadwiga","Ludmilla","Milena","Nadja","Swantja","Tatjana","Wanja","Olga","Jelena","Rada"],
+          n:["Birkenhain","Krawitz","Morenko","Pelzrich","Wolodin","Wjassin","Sewerski","Notmark","Firunsfeld","Kolodny","Ilsurin"] },
+  thorwal: { m:["Asgrimm","Beorn","Eldgrimm","Gerdan","Hjalmar","Isleif","Jurge","Knut","Ottar","Ragnar","Sven","Tjalf","Ulfgar","Yngvar","Torben","Halvar"],
+             w:["Asleif","Brynja","Eilif","Gudrun","Hjalda","Ingrun","Ragna","Sigrun","Thora","Tjalva","Yrsa","Swanhild","Garhelt"],
+             n:[] },
+  tulamid: { m:["Achmad","Dschelef","Faruk","Habled","Kazim","Machmud","Omar","Rashid","Selim","Tarik","Yussuf","Zahir","Mustafa","Nedim"],
+             w:["Aischa","Dschamila","Fatime","Leilah","Mirhiban","Nedime","Rabia","Samira","Sulibeth","Yasmina","Zuleika","Shahane"],
+             n:[] },
+  sueden: { m:["Aurelio","Bal","Esindio","Goldo","Lucio","Marbo","Oderin","Rafael","Tito","Valerio","Amir","Honorio"],
+            w:["Ancala","Dorinja","Esmeralda","Imelda","Kasimira","Lucida","Mirella","Nerissa","Ramira","Yaquiria","Belisetha"],
+            n:["Calbarras","Dorantes","Mendoz","Paxalla","Quenadar","Sarenco","Velasquo","Terdilion","Zornbacke","Ulfhart"] },
+  nostria: { m:["Arnulf","Baldur","Efferdan","Grimwald","Holdwin","Lutger","Oswin","Rodebert","Wendel","Wolfrat","Kasimir"],
+             w:["Adelgunde","Berta","Ermengard","Gisla","Hildegund","Irmtraud","Mechthild","Roswitha","Wilburga","Kunigunde","Ilsabe"],
+             n:["Ackermann","Eichholz","Farnwald","Gerstenacker","Hasenfuß","Krähenfels","Moorbach","Rübsam","Tannenzapf","Wurzelgrund"] },
+  zwerg_dsa: { m:["Arxosch","Barbrosch","Dorgrim","Fargol","Grimbart","Hjalmosch","Murgol","Ortosch","Thorgrim","Xorbosch","Angram","Gilemon"],
+               w:["Agrima","Bolgarna","Dragasa","Gundra","Ilmora","Murka","Sindra","Atosch","Tasha","Gruschna"], n:[] },
+  elf_dsa: { m:["Aldarin","Calamir","Fiarell","Ilonir","Lariel","Mandarel","Salarin","Fenvar","Ilmiar"],
+             w:["Alena","Elani","Fialla","Ilmeara","Liara","Mirafiel","Sanya","Tiralla","Yasmira"],
+             n:["Morgentau","Silberblatt","Sternenglanz","Wipfelwind","Nebelsang","Mondglanz","Flussauge"] },
+  chond: { m:["Darvin","Dorn","Evendur","Gorstag","Grim","Helm","Malark","Morn","Randal","Stedd","Aldric","Corwin","Jhaeros"],
+           w:["Arveene","Esvele","Jhessail","Kerri","Lureene","Miri","Rowan","Shandri","Tessele","Alys","Maerla"],
+           n:["Kronenglanz","Buckmann","Drachenzorn","Abendwald","Graukastell","Hochhirsch","Bernholz","Falkenrain","Eichenschild","Silberbach"] },
+  illusk: { m:["Ander","Blath","Bran","Frath","Geth","Lander","Luth","Malcer","Stor","Taman","Urth"],
+            w:["Amafrey","Betha","Cefrey","Kethra","Mara","Olga","Silifrey","Westra","Hilde"],
+            n:["Hellholz","Helder","Hornrabe","Lackmann","Sturmwind","Windfluss","Frostbach"] },
+  calish: { m:["Aseir","Bardeid","Haseid","Khemed","Mehmen","Sudeiman","Zasheir","Rashid","Faruq"],
+            w:["Atala","Ceidil","Hama","Jasmal","Meilil","Seipora","Yasheira","Zasheida","Nuriya"],
+            n:["Basha","Dumein","Jassan","Khalid","Mostana","Pashar","Rein","el-Sabbar"] },
+  zwerg_dnd: { m:["Adrik","Baern","Barendd","Brottor","Dain","Darrak","Eberk","Fargrim","Gardain","Harbek","Kildrak","Morgran","Orsik","Rurik","Thoradin","Tordek","Vondal"],
+               w:["Artin","Audhild","Bardryn","Dagnal","Diesa","Eldeth","Gunnloda","Helja","Kathra","Kristryd","Mardred","Riswynn","Torbera","Vistra"],
+               n:["Feuerschmied","Frostbart","Eisenfaust","Steinhauer","Ambossbrecher","Goldader","Tiefgrund","Hammerhand"] },
+  elf_dnd: { m:["Adran","Aelar","Aramil","Arannis","Berrian","Carric","Erevan","Galinndan","Ivellios","Laucian","Peren","Quarion","Soveliss","Thamior","Varis"],
+             w:["Adrie","Althaea","Birel","Caelynn","Enna","Ielenia","Keyleth","Leshanna","Lia","Meriele","Naivara","Quelenna","Sariel","Shava","Valanthe"],
+             n:["Silberwedel","Mondflüstern","Nachtbrise","Sternenblume","Goldblüte","Mondbach","Edelsteinblüte","Diamanttau"] },
+  halbling: { m:["Alton","Cade","Corrin","Eldon","Errich","Finnan","Garret","Lindal","Lyle","Merric","Milo","Osborn","Perrin","Roscoe","Wellby"],
+              w:["Andry","Bree","Callie","Cora","Euphemia","Jillian","Kithri","Lavinia","Lidda","Merla","Nedda","Portia","Seraphina","Verna"],
+              n:["Gutfass","Grünflasche","Hochhügel","Teeblatt","Dornhecke","Unterast","Kieselwurf","Honigtopf"] },
+  gnom: { m:["Alston","Alvyn","Boddynock","Brocc","Burgell","Dimble","Erky","Fonkin","Gerbo","Gimble","Glim","Orryn","Seebo","Sindri","Zook"],
+          w:["Bimpnottin","Breena","Caramip","Carlin","Donella","Ellywick","Lilli","Lorilla","Nissa","Nyx","Orla","Roywyn","Zanna"],
+          n:["Beren","Daergel","Folkor","Garrick","Nackle","Murnig","Ningel","Raulnor","Scheppen","Turen"] },
+  halbork: { m:["Dench","Feng","Gell","Henk","Holg","Imsh","Keth","Krusk","Mhurren","Ront","Shump","Thokk"],
+             w:["Baggi","Emen","Engong","Kansif","Myev","Neega","Ovak","Ownka","Shautha","Sutha","Vola","Yevelda"], n:[] },
+  tiefling: { m:["Akmenos","Amnon","Barakas","Damakos","Ekemon","Iados","Kairon","Leucis","Melech","Mordai","Morthos","Skamos"],
+              w:["Akta","Anakis","Bryseis","Criella","Damaia","Kallista","Lerissa","Makaria","Nemeia","Orianna","Rieta"],
+              n:[], tugend:["Hoffnung","Gesang","Zuversicht","Ehrfurcht","Tapferkeit","Trauer","Zufall","Wahrheit"] },
+  drache: { m:["Arjhan","Balasar","Bharash","Donaar","Ghesh","Heskan","Kriv","Medrash","Mehen","Nadarr","Rhogar","Torinn"],
+            w:["Akra","Biri","Daar","Farideh","Harann","Jheri","Kava","Korinn","Mishann","Perra","Sora","Thava"],
+            n:["Kerrhylon","Delmirev","Myastan","Nemmonis","Norixius","Turnuroth","Yarjerit","Daardendrian"] }
+};
+D.beinamen = { m:["der Fuchs","Einauge","Schwarzbart","der Schlitzer","Rotfaust","Narbengesicht","der Lächler","Krummfinger","Rattenkönig","der Graue","Zahnlücke","der Prediger","Sieben-Finger"], w:["die Füchsin","Einauge","die Klinge","Rotfaust","die Schlange","Narbengesicht","die Lächlerin","Krummfinger","die Graue","Zahnlücke","Sieben-Finger","die Elster","die Witwe"] };
+
+/* ---------- Auftraggeber-Gruppen & Berufe ---------- */
+/* Beruf: "männlich|weiblich" (neutral wird gebildet) */
+D.gruppen = {
+  wache:    { n:"Stadtwache", geld:1.0, alter:[20,55], berufe:["Weibel|Weibelin","Gardist|Gardistin","Hauptmann der Stadtwache|Hauptfrau der Stadtwache","Büttel|Büttelin","Torwächter|Torwächterin","Kerkermeister|Kerkermeisterin","Wachhabender|Wachhabende"] },
+  haendler: { n:"Händler", geld:1.3, alter:[25,65], berufe:["Tuchhändler|Tuchhändlerin","Gewürzhändler|Gewürzhändlerin","Weinhändler|Weinhändlerin","Pelzhändler|Pelzhändlerin","Krämer|Krämerin","Fernhändler|Fernhändlerin","Pferdehändler|Pferdehändlerin","Salzhändler|Salzhändlerin","Kontorvorsteher|Kontorvorsteherin","Getreidehändler|Getreidehändlerin"] },
+  wirt:     { n:"Wirtshaus", geld:0.7, alter:[25,65], berufe:["Wirt|Wirtin","Schankknecht|Schankmagd","Herbergsvater|Herbergsmutter","Koch|Köchin","Braumeister|Braumeisterin"] },
+  handwerk: { n:"Handwerk", geld:0.8, alter:[18,65], berufe:["Schmied|Schmiedin","Zimmermann|Zimmerin","Gerber|Gerberin","Bäcker|Bäckerin","Brauer|Brauerin","Steinmetz|Steinmetzin","Schneider|Schneiderin","Töpfer|Töpferin","Seiler|Seilerin","Bootsbauer|Bootsbauerin","Glasbläser|Glasbläserin","Goldschmied|Goldschmiedin","Färber|Färberin","Kerzenzieher|Kerzenzieherin"] },
+  adel:     { n:"Adel & Rat", geld:2.0, alter:[22,70], berufe:["Edler|Edle","Ritter|Ritterin","Ratsherr|Ratsherrin","Bürgermeister|Bürgermeisterin","Vogt|Vögtin","Baron|Baronin","Haushofmeister|Haushofmeisterin","Kastellan|Kastellanin"] },
+  tempel:   { n:"Tempel", geld:0.9, alter:[18,75], berufe:null },
+  gelehrt:  { n:"Gelehrte & Magie", geld:1.3, alter:[22,80], berufe:["Magier|Magierin","Alchimist|Alchimistin","Bibliothekar|Bibliothekarin","Gelehrter|Gelehrte","Kartograph|Kartographin","Astrologe|Astrologin","Medicus|Medica","Schreiber|Schreiberin","Apotheker|Apothekerin"] },
+  land:     { n:"Land & Dorf", geld:0.4, alter:[16,75], berufe:["Bauer|Bäuerin","Schäfer|Schäferin","Jäger|Jägerin","Holzfäller|Holzfällerin","Köhler|Köhlerin","Fischer|Fischerin","Imker|Imkerin","Fährmann|Fährfrau","Müller|Müllerin","Winzer|Winzerin","Hirte|Hirtin"] },
+  unterwelt:{ n:"Unterwelt", geld:1.2, alter:[16,60], berufe:["Hehler|Hehlerin","Schmuggler|Schmugglerin","Spieler|Spielerin","Taschendieb|Taschendiebin","Bettelkönig|Bettelkönigin","Pfandleiher|Pfandleiherin","Geldverleiher|Geldverleiherin","Fälscher|Fälscherin"] },
+  zufall:   { n:"Zufällige Begegnung", geld:0.5, alter:[14,75], berufe:["Bettler|Bettlerin","Reisender|Reisende","Pilger|Pilgerin","Witwer|Witwe","Söldner|Söldnerin","Bote|Botin","Gaukler|Gauklerin","Barde|Bardin","verwundeter Abenteurer|verwundete Abenteurerin","Fahrender Händler|Fahrende Händlerin","Kräuterkundiger|Kräuterfrau","Seemann|Seefrau","Flüchtling|Flüchtling","Straßenjunge|Straßenmädchen"] }
+};
+D.tempelBerufe = {
+  dsa: ["Praios-Geweihter|Praios-Geweihte","Peraine-Geweihter|Peraine-Geweihte","Boron-Geweihter|Boron-Geweihte","Travia-Geweihter|Travia-Geweihte","Efferd-Geweihter|Efferd-Geweihte","Rondra-Geweihter|Rondra-Geweihte","Phex-Geweihter|Phex-Geweihte","Hesinde-Geweihter|Hesinde-Geweihte","Tsa-Geweihter|Tsa-Geweihte","Firun-Geweihter|Firun-Geweihte","Tempeldiener|Tempeldienerin","Novize|Novizin"],
+  dnd: ["Priester des Lathander|Priesterin des Lathander","Priester der Tymora|Priesterin der Tymora","Priester der Chauntea|Priesterin der Chauntea","Priester des Tyr|Priesterin des Tyr","Priester des Kelemvor|Priesterin des Kelemvor","Priester der Waukeen|Priesterin der Waukeen","Priester des Oghma|Priesterin des Oghma","Priester der Selûne|Priesterin der Selûne","Priester des Helm|Priesterin des Helm","Akolyth|Akolythin","Tempeldiener|Tempeldienerin"]
+};
+D.goetter = { dsa:["Praios","Rondra","Efferd","Travia","Boron","Hesinde","Firun","Tsa","Phex","Peraine","Ingerimm","Rahja"], dnd:["Lathander","Tymora","Chauntea","Tyr","Kelemvor","Waukeen","Oghma","Selûne","Helm","Torm","Mielikki","Moradin"] };
+
+/* ---------- Quest-Arten ---------- */
+D.arten = {
+  ungeheuer: "Ungeheuer & Plage", eskorte: "Geleitschutz", lieferung: "Botengang & Lieferung", wieder: "Gestohlenes zurückholen",
+  ermittlung: "Ermittlung", vermisst: "Vermisst & Rettung", kopfgeld: "Kopfgeld", sammeln: "Sammeln & Besorgen",
+  bewachen: "Bewachen & Beschützen", erkundung: "Erkundung", diplomatie: "Schlichten & Verhandeln", heimlich: "Zwielichtiger Auftrag",
+  spuk: "Spuk & Fluch", alltag: "Kleiner Gefallen"
+};
+D.artGewicht = {
+  wache:    { kopfgeld:5, ermittlung:5, ungeheuer:3, vermisst:3, bewachen:3, eskorte:2, erkundung:2, spuk:1, lieferung:1 },
+  haendler: { eskorte:5, wieder:5, lieferung:5, ermittlung:2, bewachen:3, heimlich:2, diplomatie:2, ungeheuer:1, sammeln:1 },
+  wirt:     { ungeheuer:3, alltag:5, wieder:2, lieferung:3, ermittlung:2, vermisst:2, spuk:2, diplomatie:2 },
+  handwerk: { sammeln:3, lieferung:3, wieder:4, ermittlung:2, alltag:3, ungeheuer:2, vermisst:1, diplomatie:1 },
+  adel:     { eskorte:3, diplomatie:4, ermittlung:3, vermisst:3, ungeheuer:3, erkundung:2, heimlich:3, wieder:2, bewachen:2, kopfgeld:1 },
+  tempel:   { spuk:5, vermisst:2, wieder:3, eskorte:3, lieferung:2, sammeln:2, ungeheuer:3, diplomatie:1 },
+  gelehrt:  { sammeln:5, erkundung:4, wieder:3, spuk:2, eskorte:2, lieferung:2, ungeheuer:1, heimlich:1 },
+  land:     { ungeheuer:6, vermisst:3, wieder:2, alltag:3, spuk:2, diplomatie:2, bewachen:2 },
+  unterwelt:{ heimlich:7, lieferung:3, wieder:3, kopfgeld:2, ermittlung:2, bewachen:1, diplomatie:1 },
+  zufall:   { vermisst:4, wieder:3, lieferung:3, eskorte:3, ungeheuer:2, spuk:2, alltag:2, ermittlung:1 }
+};
+
+D.schwierig = { leicht:"Leicht", mittel:"Mittel", schwer:"Schwer", toedlich:"Tödlich" };
+D.dauer = { stunden:"Ein paar Stunden", tag:"Ein Tag", tage:"Mehrere Tage", wochen:"Wochen" };
+D.dauerFaktor = { stunden:0.5, tag:1, tage:1.6, wochen:2.6 };
+D.moral = { ehrbar:"Ehrbar", grau:"Grauzone", zwielichtig:"Zwielichtig" };
+
+/* ---------- Objekte (Nominativ = Akkusativ: nur weibl./sächl./Plural) ---------- */
+D.objekte = {
+  allg: ["das Familienamulett","die Schatulle mit den Ersparnissen","das Erbschwert des Großvaters","die Urkunde über das Haus","die Silberkette der Großmutter","das Familiensiegel","die bemalte Truhe aus der Heimat","das Kästchen mit den Liebesbriefen"],
+  wache: ["die Soldkasse der Wache","das Beweisstück aus dem Mordfall","*die Schlüssel zum Kerker","das Banner der Torwache","die Liste der Spitzel"],
+  haendler: ["eine Kiste Safran","*die Ballen feinster Seide","das Rechnungsbuch des Kontors","eine Ladung Zwergenbier","*die Wechselbriefe","die Musterkiste mit den Edelsteinen","das Fass mit dem Jahrgangswein"],
+  wirt: ["das Rezeptbuch der Großmutter","die Kasse des Abends","das Fass Jahrgangswein","das Wirtshausschild","die Hausziege Berta"],
+  handwerk: ["das Meisterwerkzeug","die Gussform für das Zunftsiegel","das bestellte Prunkschwert für den Vogt","*die Zeichnungen des Meisterstücks","die Lieferung Eisenerz","das Zunftbuch"],
+  adel: ["das Siegel des Hauses","die Mitgift-Truhe","das Wappenschwert","*die Briefe der Baronin","die Familienchronik","das Diadem der Ahnfrau"],
+  tempel: ["die Reliquie","das heilige Buch","die Opferschale","das Votivbild","die geweihte Glocke","*die Gebeine der Heiligen"],
+  gelehrt: ["das Zauberbuch","die Sternkarte","die Kristallkugel","das Manuskript","die Phiole mit dem Elixier","die Karte der alten Mine"],
+  land: ["die Zuchtstute","die preisgekrönte Sau","*die Ziegen","das Saatgut","*die Bienenkörbe","die Pflugschar"],
+  unterwelt: ["die Beute vom letzten Bruch","das Notizbuch mit den Namen","die Schmuggelware","*die gefälschten Siegel","*die Schuldscheine"],
+  zufall: ["das Medaillon mit dem Bild der Mutter","die Reisetasche mit allen Papieren","die Laute","das Pilgerabzeichen","die Karte zu einem Versteck","das letzte Geld"]
+};
+D.lieferDinge = ["eine versiegelte Nachricht","eine Kiste mit zerbrechlicher Ware","ein in Wachstuch gewickeltes Paket","eine Medizin, die schnell ankommen muss","eine Brautgabe","eine Schatulle, die nicht geöffnet werden darf","ein Bündel Briefe","eine Ladung Wein","eine Urne mit der Asche eines Verwandten","eine Brieftaube im Korb"];
+D.lieferDingeUnter = ["ein Päckchen, über dessen Inhalt man besser nicht spricht","eine Ladung Rauschkraut","gefälschte Münzen","ein gestohlenes Gemälde","eine Liste mit Namen"];
+
+D.kraeuter = {
+  dsa: ["Wirselkraut","Einbeeren","Donfstängel","Alraunen","Belmart","Tarnele","Gulmond","Thonnysblüten","Feuermoos","Vragieswurzel","Joruga","Vierblättrige Einbeeren"],
+  dnd: ["Silberblatt","Mondblüten","Wolfsbann","Blutkraut","Nachtschatten","Feenpilze","Sternmoos","Drachenzunge","Eulenbärfedern","Spinnenseide einer Riesenspinne","Trollblut","Basiliskenaugen"]
+};
+
+/* ---------- Gegner ---------- */
+D.gegner = {
+  dsa: {
+    leicht: [["Riesenratten","eine Plage Riesenratten",1],["Wölfe","ein Trupp streunender Wölfe",1],["Wildschweine","eine Rotte Wildschweine",1],["Goblins","eine Bande von drei Goblins",1],["Strauchdiebe","ein Paar Strauchdiebe",1],["Gruftasseln","ein Nest Gruftasseln",1]],
+    mittel: [["Wölfe","ein Wolfsrudel",1],["Goblins","eine Goblinbande",1],["Orks","ein Ork-Spähtrupp",1],["Höhlenbär","ein Höhlenbär",0],["Harpyien","ein Harpyienpaar",1],["Räuber","eine Räuberbande",1],["Skelette","eine Handvoll ruheloser Skelette",1]],
+    schwer: [["Oger","ein Oger",0],["Orks","eine Orkrotte mit Anführer",1],["Ghule","eine Meute Ghule aus der alten Gruft",1],["Waldschrat","ein zorniger Waldschrat",0],["Sumpfranzen","ein Sumpfranzen",0],["Grimwölfe","ein Grimwolf-Rudel",1],["Räuber","eine gut bewaffnete Räuberbande mit einem Magier",1]],
+    toedlich: [["Troll","ein Troll",0],["Lindwurm","ein Lindwurm",0],["Mantikor","ein Mantikor",0],["Chimäre","eine Chimäre",0],["Dämon","ein beschworener Dämon",0],["Riesenlindwurm","ein Riesenlindwurm",0]]
+  },
+  dnd: {
+    b1: [["Riesenratten","ein Schwarm Riesenratten (HG 1/8)",1],["Wölfe","ein Wolfsrudel (HG 1/4)",1],["Goblins","eine Goblinbande (HG 1/4)",1],["Kobolde","ein Koboldstamm (HG 1/8)",1],["Banditen","eine Banditenbande (HG 1/8)",1],["Stirge","ein Schwarm Stirge (HG 1/8)",1],["Zombies","eine Handvoll Zombies (HG 1/4)",1]],
+    b2: [["Grottenschrate","eine Bande Grottenschrate (HG 1)",1],["Oger","ein Oger (HG 2)",0],["Eulenbär","ein Eulenbär (HG 3)",0],["Ghule","ein Rudel Ghule (HG 1)",1],["Orks","ein Orktrupp mit Kriegshäuptling (HG 4)",1],["Harpyien","ein Harpyienschwarm (HG 1)",1],["Troll","ein Troll (HG 5)",0]],
+    b3: [["Hügelriese","ein Hügelriese (HG 5)",0],["Wyvern","ein Wyvern (HG 6)",0],["Vampirbrut","eine Vampirbrut (HG 5)",0],["Medusa","eine Medusa (HG 6)",0],["Drache","ein junger Grüner Drache (HG 8)",0],["Oni","ein Oni (HG 7)",0]],
+    b4: [["Drache","ein ausgewachsener Roter Drache (HG 17)",0],["Behir","ein Behir (HG 11)",0],["Eisriesen","eine Eisriesen-Sippe (HG 8)",1],["Vampir","ein Vampir (HG 13)",0],["Betrachter","ein Betrachter (HG 13)",0],["Lich","ein Lich (HG 21)",0]]
+  }
+};
+D.spukGegner = {
+  dsa: ["ein ruheloser Geist","ein Poltergeist","ein Reigen Irrlichter im Moor","ein Fluch auf dem Haus","eine Wiedergängerin","ein Nachtalb","ein Gespenst mit unerledigter Schuld"],
+  dnd: ["ein ruheloser Geist (Geist, HG 4)","ein Poltergeist","ein Reigen Irrlichter (HG 2)","ein Fluch auf dem Haus","ein Gespenst (HG 1)","ein Schatten (HG 1/2)","eine Todesfee (HG 4)"]
+};
+
+/* ---------- Proben ---------- */
+D.proben = {
+  dsa41: { faehrte:"Fährtensuchen", sinne:"Sinnenschärfe", menschen:"Menschenkenntnis", ueberreden:"Überreden", ueberzeugen:"Überzeugen", gassen:"Gassenwissen", wildnis:"Wildnisleben", pflanzen:"Pflanzenkunde", schleichen:"Schleichen", verstecken:"Sich Verstecken", etikette:"Etikette", magie:"Magiekunde", goetter:"Götter/Kulte", orient:"Orientierung", tier:"Tierkunde", feilschen:"Handeln", einschuechtern:"Überreden (Einschüchtern)", schloesser:"Schlösser Knacken", sagen:"Sagen/Legenden", reiten:"Reiten" },
+  dsa5:  { faehrte:"Fährtensuchen", sinne:"Sinnesschärfe", menschen:"Menschenkenntnis", ueberreden:"Überreden", ueberzeugen:"Überzeugen", gassen:"Gassenwissen", wildnis:"Wildnisleben", pflanzen:"Pflanzenkunde", schleichen:"Verbergen (Schleichen)", verstecken:"Verbergen", etikette:"Etikette", magie:"Magiekunde", goetter:"Götter & Kulte", orient:"Orientierung", tier:"Tierkunde", feilschen:"Handel (Feilschen)", einschuechtern:"Einschüchtern", schloesser:"Schlösserknacken", sagen:"Sagen & Legenden", reiten:"Reiten" },
+  dnd:   { faehrte:"Überlebenskunst", sinne:"Wahrnehmung", menschen:"Motiv erkennen", ueberreden:"Überzeugen", ueberzeugen:"Überzeugen", gassen:"Nachforschungen", wildnis:"Überlebenskunst", pflanzen:"Naturkunde", schleichen:"Heimlichkeit", verstecken:"Heimlichkeit", etikette:"Geschichte", magie:"Arkane Kunde", goetter:"Religion", orient:"Überlebenskunst", tier:"Mit Tieren umgehen", feilschen:"Überzeugen", einschuechtern:"Einschüchtern", schloesser:"Diebeswerkzeug", sagen:"Geschichte", reiten:"Mit Tieren umgehen" }
+};
+
+/* ---------- Quest-Vorlagen ----------
+Platzhalter: {name} {vorname} {beruf} {stadt} {herkunft} {ziel} {objekt} {Objekt} {ding} {person} {rel} {relAkk} {relDat} {meinRel} {meinRelAkk}
+{gegner} {gegnerKurz} {gegnerSatz} {feind} {feindBeruf} {gesucht} {verbrechen} {kraut} {gott} {zielstadt} {richtung} {entf} {frist} {Er} {er} {ihn} {ihm} {taverne} {gasse} */
+D.q = {
+  ungeheuer: {
+    titel: ["{GegnerKurz} am {zielKurz}","Die Plage von {stadt}","Was nachts aus dem Wald kommt","Jagd auf {gegnerKurz}","Keine Ruhe am {zielKurz}"],
+    zitat: ["Seit Wochen {gegnerVerb} am {zielKurz}. Erst die Hühner, dann die Hunde – ich will nicht wissen, was als Nächstes kommt. Macht dem ein Ende!",
+            "Ihr seht aus, als könntet ihr mit einer Klinge umgehen. {GegnerSatz}, draußen beim {zielKurz}. Niemand traut sich mehr hin.",
+            "Ich zahle, was ich kann, wenn ihr mir diese Brut vom Hals schafft. {GegnerSatz} – ich hab sie mit eigenen Augen gesehen.",
+            "Die Wache sagt, es sei nicht ihre Sache, weil es außerhalb der Mauern ist. Also frag ich euch: Räumt am {zielKurz} auf."],
+    meister: ["Am {ziel} hat sich {gegner} eingenistet. Die Spuren sind leicht zu finden, das Versteck weniger.","{Gegner} plündert seit einiger Zeit das Umland; der Unterschlupf liegt beim {ziel}."],
+    ziel: ["alten Steinbruch","verlassenen Gehöft","Hohlweg hinter der Mühle","Bachlauf im Wald","Grabhügel","eingestürzten Turm","Kellergewölbe unter dem Speicher","Rand des Moores","Waldsaum","alten Brunnen"],
+    hindern: ["Dornengestrüpp und steile Hänge","Nebel am frühen Morgen","eine morsche Brücke","Fallen, die ein Wilderer aufgestellt hat","eine Bauernfamilie, die sich weigert, ihr Haus zu verlassen","Jungtiere im Bau – töten oder verschonen?"],
+    spuren: ["Kratzspuren an den Zäunen","ein zerfetzter Futtersack","Hufe? Nein – Krallen. Abdrücke im Schlamm","ein Hirte, der etwas gesehen haben will","Blutspuren, die zum {zielKurz} führen"],
+    proben: [["faehrte",2],["sinne",1],["tier",1],["wildnis",0]],
+    wendung: ["Die Wesen sind selbst nur auf der Flucht – etwas Größeres hat sie aus ihrem Revier vertrieben.","{Gegner} wurde absichtlich hergelockt: {feind} will das Land billig kaufen.","Im Unterschlupf liegt die Leiche eines vermissten Jägers – mit einem Messer im Rücken.","Die Wesen verteidigen nur ihre Jungen; ein Druide oder eine Hexe bittet um Gnade für sie."]
+  },
+  eskorte: {
+    titel: ["Sicher nach {zielstadt}","Der lange Weg nach {zielstadt}","Geleit für {vorname}","Fracht mit Begleitschutz"],
+    zitat: ["Ich muss nach {zielstadt}, und auf der Straße treibt sich Gesindel herum. Begleitet mich – ihr reitet auf meine Kosten.",
+            "Mein Wagen bricht in drei Tagen nach {zielstadt} auf. Ich brauche Klingen, die nicht davonlaufen, wenn es ernst wird.",
+            "Bringt {meinRelAkk} heil nach {zielstadt}. {PersonEr} darf nicht wissen, dass ich euch bezahle – {personEr} ist zu stolz."],
+    meister: ["Reise nach {zielstadt}, {entf}. Unterwegs: {hinderKurz}.","Geleitschutz für einen Wagenzug nach {zielstadt} ({entf})."],
+    ziel: ["die Reichsstraße","den Pass über die Berge","die Küstenstraße","den Flusspfad","den alten Handelsweg durch den Wald"],
+    hindern: ["Wegelagerer an einer Furt","ein gebrochenes Wagenrad im Regen","ein Zöllner, der mehr verlangt, als ihm zusteht","ein Unwetter","ein Mitreisender mit einem Geheimnis","Wölfe in der Nacht"],
+    spuren: ["Der Kutscher kennt eine Abkürzung – die er besser nicht nehmen sollte","In der letzten Herberge wurde nach dem Wagenzug gefragt","Eine Kiste ist schwerer, als sie sein sollte"],
+    proben: [["orient",0],["sinne",1],["reiten",0],["menschen",1]],
+    wendung: ["In einer der Kisten ist geschmuggelte Ware – und die Räuber wissen davon.","Der Auftraggeber flieht vor Gläubigern und will nicht ankommen, sondern verschwinden.","Ein Mitreisender ist ein gesuchter Verbrecher; die Wache von {zielstadt} wartet schon.","Die Räuber sind hungernde Bauern, die nach einer Missernte keine Wahl hatten."]
+  },
+  lieferung: {
+    titel: ["Ein Brief für {zielstadt}","Eilige Fracht","Das Päckchen","Bote wider Willen"],
+    zitat: ["Bringt {ding} nach {zielstadt}, zu {empf}. Fragt nicht, öffnet nichts – und seid schnell.",
+            "Ich kann hier nicht weg, und die Post ist zu langsam. {Ding} muss bis {frist} in {zielstadt} sein.",
+            "Meine Familie in {zielstadt} wartet seit Monaten auf Nachricht von mir. Bringt {ding} hin, ich vertraue euch."],
+    meister: ["Lieferung nach {zielstadt} an {empf} – {entf}.","{Ding} muss nach {zielstadt} – jemand anderes hat großes Interesse daran, dass es dort nie ankommt."],
+    ziel: [], hindern: ["Ein Fremder, der viel Geld für das Päckchen bietet","Der Empfänger ist umgezogen","Ein Zöllner will hineinsehen","Diebe in der Herberge","Das Paket fängt an zu riechen"],
+    spuren: ["Ein Siegel, das die Helden nicht kennen","Jemand folgt ihnen seit dem Stadttor","Der Empfänger hat einen Ruf"],
+    proben: [["orient",0],["sinne",1],["ueberreden",1],["gassen",1]],
+    wendung: ["Die Nachricht ist ein Todesurteil – für den Empfänger.","Das Paket ist leer; die Helden sind nur Köder, damit der echte Bote unbehelligt reist.","Der Empfänger ist seit einer Woche tot, die Erben streiten.","Der Inhalt ist gestohlen – und der Bestohlene wartet in {zielstadt}."]
+  },
+  wieder: {
+    titel: ["Gestohlen!","{Objekt} {ist} fort","Wer stahl {objekt}?","Zurück zu {vorname}"],
+    zitat: ["Man hat mir {objekt} gestohlen! Letzte Nacht, während ich schlief. Holt {es} zurück, und ihr sollt es nicht bereuen.",
+            "{Objekt} {ist} weg. Ich weiß sogar, wer es war – {feind}. Aber beweisen kann ich nichts.",
+            "Es geht nicht ums Geld. {Objekt} {ist} das Letzte, was mir von meiner Familie geblieben ist. Bitte."],
+    meister: ["{Objekt} {wurde} gestohlen und {liegt} jetzt {versteck}.","Der Dieb hat {objekt} bereits an einen Hehler weiterverkauft; die Beute liegt {versteck}."],
+    versteck: ["in einem Lagerhaus am Hafen","bei einem Hehler in der {gasse}","im Keller einer Spelunke","in einem Räuberlager im Wald","im Haus von {feind}","auf einem Schiff, das in zwei Tagen ausläuft"],
+    ziel: [], hindern: ["Der Hehler hat Freunde in der Unterwelt","Das Versteck wird bewacht","Ein Rivale sucht dasselbe Stück","Der Dieb ist ein Kind, das hungert"],
+    spuren: ["Ein Fußabdruck im Blumenbeet","Ein Nachbar hat einen Mann mit Kapuze gesehen","Ein Fetzen Stoff am Fenster","Der Hehler in der {gasse} weiß mehr"],
+    proben: [["gassen",1],["sinne",1],["menschen",1],["schloesser",2]],
+    wendung: ["Es wurde gar nicht gestohlen – der Auftraggeber hat es selbst verpfändet und schämt sich.","{Objekt} {gehoerte} ursprünglich {feind}; der Auftraggeber hat die Sache einst selbst gestohlen.","Das Stück ist eine Fälschung; das Original ist längst woanders.","Der Dieb wollte es nur zurückgeben – an den rechtmäßigen Besitzer."]
+  },
+  ermittlung: {
+    titel: ["Ein Rätsel in der {gasse}","Wer war es?","Schatten über {stadt}","Die Sache mit {feindVorname}"],
+    zitat: ["Seit dem Mondwechsel {vorfall}. Die Leute reden schon von Flüchen. Findet heraus, wer dahintersteckt.",
+            "Ich darf es offiziell nicht sagen, aber seit Kurzem {vorfall}, und ich traue meinen eigenen Leuten nicht mehr. Ihr seid fremd hier – das ist gut.",
+            "Es ist schlimm: Seit Tagen {vorfall}. Jeder verdächtigt jeden. Bringt mir einen Namen und einen Beweis."],
+    vorfall: ["verschwinden in der {gasse} nachts Fässer aus den Lagern","wurde der Brunnen am Markt vergiftet","brannten zwei Scheunen ab","wurde ein Ratsherr tot im Kanal gefunden","tauchen gefälschte Münzen auf dem Markt auf","sterben im Viertel Hunde und Katzen","wird nachts in den Tempel eingebrochen, ohne dass etwas fehlt"],
+    meister: ["Hinter allem steckt {feind}. Motiv: Geld, Rache oder Angst – die Helden müssen es herausfinden.","Der Täter ist jemand, dem der Auftraggeber vertraut: {feind}."],
+    ziel: [], hindern: ["Zeugen, die lügen","Ein Wachmann, der bestochen wurde","Ein falscher Verdächtiger, den der Mob schon hängen will","Spuren, die absichtlich gelegt wurden"],
+    spuren: ["Ein Zeuge, der nur gegen Bezahlung redet","Schlamm einer bestimmten Farbe an den Stiefeln","Ein abgebrochener Siegelring","Eine Liste mit Zahlen in einem Versteck","Ein Bettler, der alles sieht"],
+    proben: [["menschen",2],["gassen",1],["sinne",2],["ueberreden",1]],
+    wendung: ["Der Auftraggeber selbst hat etwas zu verbergen und will nur wissen, was die Helden herausfinden.","Es gibt zwei Täter, die nichts voneinander wissen.","Das Opfer war in Wahrheit der Erpresser.","{Feind} ist unschuldig – jemand will {ihn2} loswerden."]
+  },
+  vermisst: {
+    titel: ["Wo ist {person}?","Spurlos verschwunden","Die Suche nach {person}","Nicht heimgekehrt"],
+    zitat: ["{MeinRel} ist seit {tage} Tagen verschwunden. {PersonEr} wollte nur kurz {wohin} – und kam nie zurück.",
+            "Bitte, ihr müsst mir helfen. {MeinRel} ist fort. Die Wache sagt, {personEr} sei bestimmt nur durchgebrannt. Das glaube ich nicht.",
+            "Ich habe {meinRelAkk} zum {zielKurz} geschickt. Es war meine Schuld. Bringt {personIhn} zurück – lebend, wenn die Götter wollen."],
+    wohin: ["zum Markt","in den Wald, Holz sammeln","zu einer Freundin ins Nachbardorf","zum Hafen","Kräuter holen","zum Tempel"],
+    meister: ["{Person} wird am {ziel} festgehalten. Bewacht von: {gegner}.","{Person} ist am {ziel} in Schwierigkeiten – verletzt, gefangen oder verirrt."],
+    ziel: ["alten Kloster","Räuberlager im Wald","Höhlensystem in den Hügeln","Schmugglerversteck an der Küste","verfallenen Wachturm","Moor","Lager der Gaukler"],
+    hindern: ["Die Spur verliert sich am Fluss","Falsche Hinweise von Dorfbewohnern","Ein Unwetter verwischt alles","Wachen am Versteck"],
+    spuren: ["Ein verlorener Schuh am Wegrand","Ein Fuhrmann, der jemanden mitgenommen hat","Ein Brief unter dem Kopfkissen","Der beste Freund weiß mehr, als er sagt"],
+    proben: [["faehrte",2],["menschen",1],["sinne",1],["orient",1]],
+    wendung: ["{Person} ist freiwillig gegangen – aus Liebe, oder um vor dem Auftraggeber zu fliehen.","{Person} hat sich einem Kult angeschlossen und will nicht gerettet werden.","{Person} ist schon wieder zu Hause – aber verändert.","Die Entführer wollen kein Lösegeld, sondern etwas, das nur der Auftraggeber besitzt."]
+  },
+  kopfgeld: {
+    titel: ["Gesucht: {gesucht}","Kopfgeld auf {gesuchtKurz}","Tot oder lebendig","Die Jagd auf {gesuchtKurz}"],
+    zitat: ["{Gesucht}. {Verbrechen}. Bringt mir {gesuchtKurz} – lebend, wenn möglich. Der Richter will {sein2} Geständnis.",
+            "Für {gesucht} zahlt die Stadt gutes Geld. {Verbrechen}. Man hat {ihn2} zuletzt {gesehen} gesehen.",
+            "Ihr kennt den Steckbrief? {Gesucht}. Ich will, dass das endlich aufhört."],
+    verbrechen: ["Raubmord an einem Kaufmann","Brandstiftung im Hafen","Ausbruch aus dem Kerker","Überfälle auf der Reichsstraße","Hochverrat","Pferdediebstahl in großem Stil","Mord an einem Wachmann","Falschmünzerei"],
+    gesehen: ["in einer Spelunke am Hafen","auf dem Weg zur Grenze","bei den Köhlern im Wald","in einem Dorf eine halbe Tagesreise entfernt","unter Gauklern"],
+    meister: ["{GesuchtKurz} versteckt sich im {ziel} und hat Freunde, die {ihn2} warnen.","{GesuchtKurz} plant, die Gegend in Kürze zu verlassen; Unterschlupf im {ziel}."],
+    ziel: ["Köhlerlager im Wald","Wrack am Strand","Jagdhaus in den Bergen","Gauklerlager vor der Stadt","alten Zollhaus an der Grenze","Hinterhaus einer Spelunke"],
+    hindern: ["Die Bande des Gesuchten","Andere Kopfgeldjäger","Die Bevölkerung hält zu dem Gesuchten","Ein Hinterhalt"],
+    spuren: ["Ein Informant will Geld","Eine Geliebte, die auf Nachricht wartet","Der Steckbrief zeigt ein altes Bild","Eine Pfandleihe hat seine Waffe"],
+    proben: [["gassen",2],["faehrte",1],["menschen",1],["schleichen",1]],
+    wendung: ["{GesuchtKurz} ist unschuldig und wurde von {feind} hereingelegt.","{GesuchtKurz} bietet den Helden das Doppelte, wenn sie {ihn2} laufen lassen.","Der Auftraggeber will {gesuchtKurz} tot sehen, damit {er2} nicht redet."]
+  },
+  sammeln: {
+    titel: ["Kräuter für {vorname}","Was im Moor wächst","Die seltene Zutat","Auf der Suche nach {kraut}"],
+    zitat: ["Ich brauche {kraut}, und zwar frisch. Zu finden nur am {zielKurz} – und da will niemand hin.",
+            "Für meine Arbeit fehlt mir eine Kleinigkeit: {kraut}. Bringt mir genug davon, und ich zahle gut.",
+            "Jemand ist krank, und ohne {kraut} wird es nicht besser. Bitte beeilt euch."],
+    meister: ["Zu finden am {ziel}: {kraut}. Dort haust {gegner}.","Am {ziel} gibt es {kraut} – aber jemand anderes erntet dort auch."],
+    ziel: ["Rand des Moores","Hang des Galgenhügels","Grund einer Schlucht","Ufer des Sees","Bachufer hinter der verlassenen Hexenkate","Felsen hinter dem Wasserfall"],
+    hindern: ["Das Kraut wächst nur bei Vollmond","Ein Konkurrent will es zuerst","Giftige Doppelgänger, die gleich aussehen","Schwieriges Gelände"],
+    spuren: ["Eine alte Kräuterfrau kennt die Stelle","Ein Buch mit einer Zeichnung","Ein Jäger hat es dort gesehen"],
+    proben: [["pflanzen",2],["wildnis",1],["orient",1],["sinne",0]],
+    wendung: ["Die Zutat ist für ein Gift bestimmt.","Das Kraut gehört einem Dryaden-/Feenwesen, das es zurückfordert.","Der kranke Mensch ist in Wahrheit {feind} – und der Auftraggeber will {ihn2} gar nicht heilen."]
+  },
+  bewachen: {
+    titel: ["Drei Nächte Wache","Schutz für {vorname}","Niemand kommt hinein","Ungebetene Gäste"],
+    zitat: ["Ich habe eine Drohung erhalten. Bleibt bei mir, bis {frist}. Tag und Nacht.",
+            "Das Lager in der {gasse} wurde zweimal aufgebrochen. Bewacht es drei Nächte, dann sehen wir weiter.",
+            "Bei der Feier am Markttag darf nichts schiefgehen. {Feind} hat angekündigt, sie zu stören."],
+    meister: ["{Feind} plant zuzuschlagen – auf einem Weg, mit dem keiner rechnet.","Der Angriff kommt in der zweiten Nacht, durch {weg}."],
+    weg: ["einen alten Kellergang","das Dach","bestochenes Personal","einen vergifteten Wein"],
+    ziel: [], hindern: ["Lange, ereignislose Stunden","Ein Ablenkungsfeuer","Verdächtiges Personal","Ein ungebetener Gast mit Charme"],
+    spuren: ["Der Drohbrief hat eine auffällige Handschrift","Ein Bediensteter wurde neu eingestellt","Kratzspuren am Schloss"],
+    proben: [["sinne",2],["menschen",1],["einschuechtern",0],["verstecken",0]],
+    wendung: ["Die Drohung hat der Auftraggeber selbst geschrieben – für Mitleid oder Versicherung.","Der Angreifer will nicht töten, sondern ein Geheimnis veröffentlichen.","Der Anschlag gilt nicht dem Auftraggeber, sondern einem der Gäste."]
+  },
+  erkundung: {
+    titel: ["Was liegt hinter dem {zielKurz}?","Die vergessene Ruine","Weiße Flecken","Das stille Dorf"],
+    zitat: ["Niemand war seit Jahren am {zielKurz}. Ich will wissen, was dort ist – zeichnet mir alles auf.",
+            "Von dort kommt keine Nachricht mehr. Geht hin, schaut nach und kommt zurück. Mehr nicht.",
+            "Es gibt alte Berichte über den {zielKurz}. Ich will wissen, ob sie stimmen."],
+    meister: ["Am {ziel} lauert {gegner}, dazu ein altes Geheimnis.","Am {ziel} ist es nicht so verlassen, wie man glaubt: {gegner} hat sich dort eingerichtet."],
+    ziel: ["verfallenen Bergfried auf dem Hügel","verlassenen Zwergenstollen","Pass über das Gebirge","Dorf am See, aus dem niemand mehr kommt","versunkenen Tempel im Wald","alten Leuchtturm"],
+    hindern: ["Einsturzgefahr","Keine Karte, falsche Karte","Schlechtes Wetter","Verwirrende Gänge"],
+    spuren: ["Eine verblasste Karte im Archiv","Ein alter Mann, der als Kind dort war","Eine Inschrift, die niemand lesen kann"],
+    proben: [["orient",2],["sinne",1],["sagen",1],["wildnis",1]],
+    wendung: ["Die Ruine ist nicht leer – dort leben Flüchtlinge, die nicht gefunden werden wollen.","Der Auftraggeber will nur wissen, ob dort Gold liegt – und wird die Helden danach loswerden wollen.","Die Karten der Helden machen den Ort für Plünderer zugänglich."]
+  },
+  diplomatie: {
+    titel: ["Streit um {streitKurz}","Die Fehde","Worte statt Klingen","Ein heikler Auftrag"],
+    zitat: ["Zwischen mir und {feind} gibt es Streit um {streit}. Redet mit {ihm2}, bevor es Blut gibt.",
+            "Ich brauche jemanden, der für mich verhandelt. {Feind} hört nicht auf mich – vielleicht auf euch.",
+            "Es geht um {streit}. Bringt {feind} dazu, einzulenken. Wie, ist eure Sache."],
+    streit: ["eine Weide an der Grenze","eine alte Schuld","das Wasserrecht am Bach","eine geplatzte Verlobung","einen Marktstand","ein Erbe","die Ehre der Familie"],
+    meister: ["{Feind} hat eigene gute Gründe und ein Geheimnis, das den Streit auflösen könnte.","Hinter dem Streit steckt ein Dritter, der von der Fehde profitiert."],
+    ziel: [], hindern: ["Beide Seiten lügen ein bisschen","Ein Heißsporn auf jeder Seite","Ein alter Vertrag, den niemand findet"],
+    spuren: ["Ein Vertrag im Stadtarchiv","Die Großmutter erinnert sich an alles","Ein gemeinsamer Freund"],
+    proben: [["ueberzeugen",2],["menschen",1],["etikette",1],["ueberreden",1]],
+    wendung: ["{Feind} und der Auftraggeber sind heimlich verwandt.","Der Streit ist nur Vorwand – es geht um etwas ganz anderes.","Die Helden sollen scheitern, damit der Auftraggeber einen Grund für Gewalt hat."]
+  },
+  heimlich: {
+    titel: ["Ein Gefallen unter Freunden","Nachts in der {gasse}","Kein Wort zu niemandem","Die Sache mit {feindVorname}"],
+    zitat: ["Ich brauche etwas aus dem Haus von {feind}. Ein kleines Buch. Niemand wird verletzt, niemand merkt etwas.",
+            "Eine Ladung muss durch das Tor, ohne dass die Wache hineinsieht. Ihr kümmert euch darum.",
+            "{Feind} schuldet mir Geld. Erinnert {ihn2} daran. Freundlich. Am Anfang."],
+    meister: ["Das Ziel ist {feind}; der Auftrag ist illegal – wer erwischt wird, landet im Kerker.","Der Auftrag führt in das Haus von {feind}, das besser bewacht ist als gedacht."],
+    ziel: [], hindern: ["Ein Wachhund","Ein Nachtwächter mit festem Rundgang","Ein Schloss besserer Machart","Ein Zeuge"],
+    spuren: ["Der Rundgang der Nachtwache","Ein Dienstbote, der bestechlich ist","Ein Plan des Hauses"],
+    proben: [["schleichen",2],["schloesser",2],["verstecken",1],["einschuechtern",1]],
+    wendung: ["Der Auftraggeber will die Helden als Sündenböcke an die Wache verraten.","Im Haus finden die Helden etwas viel Gefährlicheres als das Gesuchte.","{Feind} wartet schon – jemand hat geredet."]
+  },
+  spuk: {
+    titel: ["Es spukt im {zielKurz}","Die Stimme im Gemäuer","Ruhe für die Toten","Der Fluch"],
+    zitat: ["Nachts hört man Schritte im {zielKurz}. Türen knallen, Kerzen gehen aus. {SpukGegner}, sagen die Leute.",
+            "Ich weiß, es klingt verrückt. Aber seit {tage} Tagen träume ich jede Nacht dasselbe – und morgens liegt Erde in meinem Bett.",
+            "Bei {gott}: Etwas Unheiliges geht um. Findet heraus, was die Toten wollen, und gebt es ihnen."],
+    meister: ["Hinter dem Spuk steckt {spukGegner}. Ursache: {ursache}.","{SpukGegner} – ausgelöst, weil {ursache}."],
+    ursache: ["ein Grab entweiht wurde","ein Mord nie gesühnt wurde","ein Versprechen gebrochen wurde","ein verfluchter Gegenstand verkauft wurde","jemand den Spuk nur vortäuscht"],
+    ziel: ["alten Pfarrhaus","Kellergewölbe","Glockenturm","Haus der Witwe","Beinhaus","Weinkeller","Uhrenturm"],
+    hindern: ["Angst und Aberglaube der Dorfleute","Ein Priester, der nicht helfen will","Dinge, die nicht sein können"],
+    spuren: ["Ein Grabstein ohne Namen","Ein altes Tagebuch","Die Großmutter erzählt eine Geschichte","Kalte Stellen im Raum"],
+    proben: [["goetter",2],["sagen",1],["magie",1],["sinne",1]],
+    wendung: ["Der Geist ist harmlos und will nur, dass ein Unrecht aufgeklärt wird – durch den Auftraggeber begangen.","Der Spuk ist vorgetäuscht, um das Haus billig zu bekommen.","Der Fluch geht auf die Helden über, wenn sie nicht aufpassen."]
+  },
+  alltag: {
+    titel: ["Ein kleiner Gefallen","Ärger mit {feindVorname}","Alle Hände voll zu tun","Das Fest"],
+    zitat: ["{Alltag}. Ich kann das nicht selbst – helft ihr mir?",
+            "Nichts Großes, wirklich. {Alltag}. Für euch ist das ein Kinderspiel.",
+            "Ihr habt doch Zeit, oder? {Alltag}."],
+    alltagG: {
+      wirt: ["Ein Raufbold vergrault seit Tagen meine Gäste – schafft ihn mir vom Hals","Die Brauerei liefert nicht mehr – holt mir drei Fässer","Ein Stammgast schuldet mir zehn Abende Bier – treibt es ein","Zum Fest brauche ich Leute, die Tische tragen und für Ruhe sorgen","Eine Ratte so groß wie ein Hund wohnt in meinem Keller","Ein Lieferant betrügt mich beim Gewicht"],
+      handwerk: ["Ein Kunde zahlt seit Monaten nicht – treibt das Geld ein","Ich brauche Holz aus dem Wald, aber der Förster hat es mir verboten","Mein Lehrling hat sich mit der Zunft angelegt – bügelt das aus","Jemand kopiert meine Arbeiten und verkauft sie billiger"],
+      land: ["Meine Ziege ist auf das Dach des Tempels gestiegen","Der Zaun zur Weide ist eingerissen und die Kühe sind im Feld des Nachbarn","Ein Fuchs holt jede Nacht ein Huhn","Die Ernte muss rein, bevor das Unwetter kommt"],
+      allg: ["Ich muss einen Brief schreiben, kann aber nicht schreiben – und es ist heikel","Mein Hund ist weggelaufen, er hört auf den Namen Brutus","Jemand muss für mich auf dem Markt um einen guten Preis feilschen","Ein Nachbar hat meinen Brunnen zugeschüttet"]
+    },
+    meister: ["Der Auftrag ist harmlos, aber {feind} hat ein Auge darauf.","Klein, aber mit Folgen: {feind} fühlt sich auf den Schlips getreten."],
+    ziel: [], hindern: ["Betrunkene","Ein stures Tier","Ein beleidigter Zunftmeister","Regen"],
+    spuren: ["Die Nachbarn wissen alles","Der Schankjunge hat etwas gesehen"],
+    proben: [["ueberreden",0],["einschuechtern",0],["feilschen",0],["tier",0]],
+    wendung: ["Einer der Beteiligten ist ein Neffe des Bürgermeisters.","Aus dem Gefallen wird eine Fehde.","{Vorname} verschweigt, warum {er} es nicht selbst tun kann."]
+  }
+};
+
+/* ---------- Auftraggeber: Orte, Wiederfinden, Treffpunkt, Zusatz ---------- */
+D.wo = {
+  wache: ["in der Wachstube am {tor}","in der Kaserne beim {tor}","im Turm über dem {tor}"],
+  haendler: ["im Kontor in der {gasse}","an {seinem} Marktstand am Markt","im Lagerhaus am Hafen","im Haus mit dem grünen Schild in der {gasse}"],
+  wirt: ["hinter dem Tresen der Taverne „{taverne}“","in der Küche der Taverne „{taverne}“"],
+  handwerk: ["in {seiner} Werkstatt in der {gasse}","in der Zunftstube in der {gasse}"],
+  adel: ["im Stadthaus am Ratsplatz","auf dem Gut vor dem {tor}","im Rathaus, Zimmer des Rates"],
+  tempel: ["im Tempel {des} {gott} am {platz}","in der Sakristei des {gott}-Tempels"],
+  gelehrt: ["im Turm am Stadtrand","in der Bibliothek in der {gasse}","im Laboratorium über der Apotheke in der {gasse}"],
+  land: ["auf {seinem} Hof vor dem {tor}","in der Hütte am Waldrand","an der Fähre unten am Fluss","in der Mühle am Bach"],
+  unterwelt: ["im Hinterzimmer der Spelunke „{taverne}“","bei den Lagerhäusern in der {gasse}","im Badehaus in der {gasse}"],
+  zufall: ["in der Taverne „{taverne}“, wo {er} ein Zimmer genommen hat","unter der Brücke beim Fischmarkt","in der Pilgerherberge am {platz}","auf dem Markt, am Brunnen"]
+};
+D.wann = {
+  wache: ["Tagsüber; nach {anrede} fragen","Ab der Mittagsglocke bis zum Wachwechsel","Jeden Morgen beim Appell"],
+  haendler: ["Werktags von früh bis zum Abendläuten","Vormittags – nachmittags ist {er} im Hafen","Bis zum Ablauf der Frist – dann reist {er} ab"],
+  wirt: ["Jeden Abend, das Haus schließt spät","Den ganzen Tag, außer zur Marktzeit"],
+  handwerk: ["Tagsüber – man hört {ihn} schon von Weitem","Außer am Feiertag jeden Tag"],
+  adel: ["Nur mit Anmeldung beim Diener; Losung: „{losung}“","Nachmittags zur Audienzstunde"],
+  tempel: ["Nach der Morgenandacht","Zu jeder Stunde, der Tempel schläft nie"],
+  gelehrt: ["Nur abends – tagsüber wird nicht gestört","Wenn das Licht im Fenster brennt"],
+  land: ["Bei Sonnenaufgang und Sonnenuntergang, dazwischen auf dem Feld","Immer – {er} geht nirgendwohin"],
+  unterwelt: ["Nach Mitternacht; Losung: „{losung}“","Man findet {ihn} nicht – {er} findet euch, wenn man dort nach dem „{deckname}“ fragt"],
+  zufall: ["Bis zum Ablauf der Frist – dann zieht {er} weiter","Jeden Abend, wenn die Laternen angehen","Am selben Ort, jeden Tag zur Mittagsglocke"]
+};
+D.treff = {
+  wache: ["Ein Aushang am Wachhaus","Ein Gardist spricht die Helden am Tor an","Die Helden werden zur Wache bestellt, weil sie sich in einer Rauferei bewährt haben"],
+  haendler: ["Ein Aushang am Schwarzen Brett des Marktes","{Er} spricht die Helden beim Einkaufen an","Ein Laufbursche überbringt eine Einladung ins Kontor"],
+  wirt: ["Beim Bier, ganz nebenbei, als die Helden zahlen wollen","Ein Zettel an der Wand hinter dem Tresen","{Er} setzt sich unaufgefordert an den Tisch der Helden"],
+  handwerk: ["Ein Aushang an der Zunftstube","Die Helden lassen bei {ihm} etwas reparieren","{Er} hört von den Helden über einen Stammgast"],
+  adel: ["Ein Bote mit Siegelbrief in der Herberge","Eine Einladung zum Abendessen","Ein Aushang im Rathaus"],
+  tempel: ["Nach einem Gottesdienst","Ein Novize sucht in den Tavernen nach Helfern","Ein Aushang am Tempeltor"],
+  gelehrt: ["Ein seltsam formulierter Aushang am Schwarzen Brett","Ein Brief unbekannter Herkunft","Ein Rabe bringt eine Nachricht"],
+  land: ["{Er} steht am Wegrand und winkt","Im Dorfkrug, als die Helden einkehren","Der Dorfvorsteher schickt {ihn}"],
+  unterwelt: ["Ein Zettel in der Tasche, von dem niemand weiß, wie er dahin kam","Ein Kind flüstert: „Jemand will euch sprechen.“","Im Hinterzimmer eines Würfelspiels"],
+  zufall: ["Eine zufällige Begegnung auf der Straße","{Er} rempelt einen der Helden an – mit Absicht","Am Lagerfeuer einer Herberge","{Er} bittet am Brunnen um Hilfe"]
+};
+D.zusatz = {
+  wache: ["Ein Gefallen bei der Stadtwache – kleine Vergehen werden übersehen","Ein Empfehlungsschreiben des Hauptmanns","Freies Quartier in der Kaserne für eine Woche","Ein Passierschein für alle Tore"],
+  haendler: ["Dauerhaft 10 % Nachlass bei {vorname}","Ein Stück aus dem Sortiment nach Wahl","Plätze im nächsten Wagenzug","Ein Kontakt zu einem Händler in {zielstadt}"],
+  wirt: ["Eine Woche Kost und Logis frei","Ein Fass vom besten Bier","Das beste Zimmer, wann immer ihr wollt","Ein Platz am Stammtisch – und alle Gerüchte zuerst"],
+  handwerk: ["Eine Arbeit in guter Qualität zum halben Preis","Kostenlose Reparaturen für ein Jahr","Ein Meisterstück als Geschenk"],
+  adel: ["Eine Einladung zum Bankett – Kontakte zum Adel","Ein Pferd aus dem Stall","Die Gunst des Hauses","Ein Schutzbrief mit Siegel"],
+  tempel: ["Der Segen {des} {gott}","Heilung im Tempel ohne Spende","Ein geweihtes Amulett","Ein Platz im Gebet der Geweihten"],
+  gelehrt: ["Ein Heiltrank","Zugang zur Bibliothek","Ein magischer Gegenstand wird kostenlos untersucht","Eine Abschrift eines seltenen Textes"],
+  land: ["Proviant für eine Woche","Ein Schlafplatz im Heu, so oft ihr wollt","Ein junges Maultier","Honig, Käse und ein Krug Selbstgebrannter"],
+  unterwelt: ["Ein Kontakt in der Unterwelt","Gefälschte Papiere","Stillschweigen über eine Sache, die euch betrifft","Ein Gefallen, einzulösen wann ihr wollt"],
+  zufall: ["Eine Karte zu einem alten Versteck (vielleicht echt)","Ein Glücksbringer","Ewige Dankbarkeit – und ein Lied über eure Taten","Ein Hinweis auf etwas Größeres"]
+};
+
+/* ---------- Person: Geschichte, Erscheinung, Persönlichkeit ---------- */
+D.grund = ["um der Enge des Elternhauses zu entkommen","nachdem ein Feuer das Familiengeschäft vernichtet hatte","der Liebe wegen","als Lehrling bei einem entfernten Verwandten","auf der Flucht vor Gläubigern","weil es dort Arbeit gab","nach dem Tod der Eltern","um ein neues Leben anzufangen","mit einem Wagenzug, und blieb einfach","weil man {ihn} in der Heimat nicht mehr haben wollte"];
+D.heimisch = ["Geboren und aufgewachsen in {stadt} – kennt jede Gasse.","Die Familie lebt seit Generationen in {stadt}.","Ein Kind von {stadt}; hat die Stadt nie länger als eine Woche verlassen."];
+D.werdegang = {
+  wache: ["Diente {n} Jahre im Heer, bevor {er} zur Stadtwache ging.","Kam über einen Onkel zur Wache und hat sich hochgearbeitet.","Wurde nach einer Verletzung vom Frontdienst in die Stadt versetzt."],
+  haendler: ["Hat mit einem Bauchladen angefangen und besitzt heute ein kleines Kontor.","Führt das Geschäft der Eltern weiter – nicht ganz so erfolgreich.","Reiste jahrelang mit Karawanen, bevor {er} sesshaft wurde."],
+  wirt: ["Hat das Wirtshaus vom Schwiegervater übernommen.","Sparte zwanzig Jahre als Schankknecht, um sich das Haus zu kaufen.","Gewann das Wirtshaus angeblich beim Kartenspiel."],
+  handwerk: ["Lernte bei einem strengen Meister und ist seit {n} Jahren selbst Meister.","Arbeitet in der Werkstatt, die schon {sein} Großvater führte.","Hat das Handwerk spät gelernt, nach einem anderen Leben."],
+  adel: ["Stammt aus altem, aber verarmtem Haus.","Erbte das Amt unerwartet, als der ältere Bruder starb.","Hat sich die Stellung gekauft – das vergessen die Alteingesessenen nicht."],
+  tempel: ["Wurde als Waise vom Tempel aufgenommen.","Hörte als junger Mensch den Ruf der Götter und folgte ihm.","War einst Söldner, bevor {er} sein Leben dem Glauben widmete."],
+  gelehrt: ["Studierte an einer Akademie und wurde wegen eines Streits fortgeschickt.","Lernte bei einem kauzigen Lehrmeister, dessen Bücher {er} geerbt hat.","Ist Autodidakt und ein wenig stolz darauf."],
+  land: ["Bewirtschaftet das Land, wie es schon die Eltern taten.","Kam als Tagelöhner und blieb, als {er} die Tochter des Bauern heiratete.","Lebt einfach, aber zufrieden – bis jetzt."],
+  unterwelt: ["Wuchs auf der Straße auf und kennt jeden Bettler beim Namen.","Saß zwei Jahre im Kerker und hat dort Freunde gefunden.","Führt nach außen ein ehrbares Geschäft."],
+  zufall: ["Ist seit Monaten unterwegs und kennt kaum jemanden in {stadt}.","Hat in den letzten Jahren viel verloren.","Lebt von der Hand in den Mund."]
+};
+D.lage = ["Lebt mit Partner und drei Kindern.","Verwitwet, lebt allein mit einer Katze.","Unverheiratet – und wird ständig darauf angesprochen.","Pflegt einen kranken Elternteil.","Frisch verlobt.","Hat Schulden, von denen die Familie nichts weiß.","Lebt mit zwei Geschwistern unter einem Dach – und streitet ständig.","Hat einen Sohn, der zur See gefahren ist."];
+D.ruf = ["Gilt als ehrlich, aber geizig.","Gilt als freundlich und hilfsbereit.","Wird respektiert, aber nicht gemocht.","Steht im Ruf, nachtragend zu sein.","Ist beliebt – vor allem bei Kindern und Hunden.","Man sagt, {er} habe Glück im Spiel und Pech in der Liebe.","Ist als Klatschmaul bekannt.","Gilt als verschroben."];
+D.geheimnis = {
+  allg: ["Hat vor Jahren jemanden bestohlen, der heute mächtig ist.","Ist heimlich verliebt in {feind}.","Ist nicht der, für den {er} sich ausgibt – der Name ist falsch.","Hat ein Kind in {herkunft}, von dem niemand weiß.","Spielt heimlich und hat hohe Schulden.","Hört nachts Stimmen.","Arbeitet als Spitzel für {feind}.","Hat beim letzten Feuer nicht geholfen, sondern zugesehen."],
+  wache: ["Lässt sich von Schmugglern bezahlen.","Hat einen Unschuldigen an den Galgen gebracht."],
+  haendler: ["Die Waagen sind gefälscht.","Handelt heimlich mit Hehlern."],
+  adel: ["Die Ahnentafel ist gefälscht.","Ist pleite."],
+  tempel: ["Zweifelt am eigenen Glauben.","Hat Tempelgold veruntreut, um einem Freund zu helfen."],
+  gelehrt: ["Experimentiert mit verbotener Magie.","Das berühmte Werk ist abgeschrieben."],
+  unterwelt: ["Ist ein Spitzel der Stadtwache.","Will aussteigen und plant die Flucht."]
+};
+D.statur = ["schmächtig","drahtig","kräftig","untersetzt","hager","rundlich","hochgewachsen","stämmig","zierlich","breitschultrig"];
+D.haare = ["blondes","rotes","braunes","schwarzes","graues","weißes","straßenköterblondes","kupferfarbenes","dünnes, graumeliertes","lockiges braunes"];
+D.frisur = ["kurz geschoren","zu einem Zopf gebunden","wirr und ungekämmt","sorgsam geölt","unter einer Haube verborgen","lang und offen","halbe Glatze"];
+D.kennz = ["eine Narbe über der Augenbraue","ein fehlender Schneidezahn","Sommersprossen","eine Tätowierung am Handgelenk","ein Muttermal am Kinn","schiefe Nase","ein Ohrring aus Messing","Tintenflecken an den Fingern","ein Holzbein","eine Augenklappe","Schwielen an den Händen","auffallend grüne Augen","Lachfältchen","ein Bart, der bessere Tage gesehen hat"];
+D.kleidung = {
+  wache: ["einen Wappenrock der Stadtwache, ein wenig zu eng","ein Kettenhemd, den Helm unter dem Arm","einen Gambeson mit dem Stadtwappen"],
+  haendler: ["einen teuren Mantel mit Pelzbesatz","schlichte, aber gute Kleidung und viele Ringe","eine Weste mit Geldkatze am Gürtel"],
+  wirt: ["eine fleckige Schürze","ein Hemd mit hochgekrempelten Ärmeln","ein Tuch über der Schulter, mit dem ständig Krüge poliert werden"],
+  handwerk: ["eine Lederschürze mit Brandlöchern","staubige Arbeitskleidung","einen Kittel voller Späne"],
+  adel: ["Samt und Seide, das Wappen am Kragen","einen edlen Reitmantel","Spitzenkragen und Siegelring"],
+  tempel: ["ein Ornat in den Farben des Tempels","eine einfache Robe","ein Gewand mit dem Zeichen {des} {gott}"],
+  gelehrt: ["eine fleckige Robe voller Taschen","eine Brille an einer Kette","Tintenflecken auf allem, was {er} trägt"],
+  land: ["grobes Leinen und schlammige Stiefel","einen Strohhut und eine geflickte Hose","einen Umhang aus Schafwolle"],
+  unterwelt: ["einen dunklen Umhang mit Kapuze","bunte, etwas zu auffällige Kleider","feine Kleidung, die nicht ganz passt – vermutlich gestohlen"],
+  zufall: ["einen zerschlissenen Reisemantel","Kleidung, die schon bessere Tage gesehen hat","Lumpen, aber saubere"]
+};
+D.eigenart = ["knackt mit den Fingerknöcheln","lacht zu laut über eigene Witze","spricht von sich in der dritten Person","kaut ständig auf etwas herum","traut niemandem, der Rot trägt","sammelt Knöpfe","zitiert ständig Sprichwörter","schaut einem nie in die Augen","ist abergläubisch und klopft auf Holz","riecht stark nach Knoblauch","verbessert ständig die Aussprache anderer","nennt alle „Kindchen“","zählt beim Reden an den Fingern ab","hat immer einen Hund dabei","summt ununterbrochen"];
+D.sprechweise = ["leise und bedacht","laut und polternd","schnell, fast atemlos","gestelzt und förmlich","stotternd, wenn aufgeregt","mit derbem Humor","flüsternd, als wäre jemand im Nebenraum","jammernd","herablassend","sehr höflich, fast unterwürfig"];
+D.akzent = {
+  mittel: "mit garethischem Zungenschlag", horas: "streut bosparanische Brocken ein", born: "langsam, mit bornischer Mundart",
+  thorwal: "mit rollendem R und Flüchen bei Swafnir", tulamid: "blumig, mit vielen Anrufungen der Götter", sueden: "im singenden Tonfall des Südens",
+  nostria: "in derbem Landdialekt", chond: "mit dem Akzent der Schwertküste", illusk: "kurz angebunden wie im Norden", calish: "blumig und umständlich, wie in Calimshan"
+};
+D.haltung = ["dankbar und ein wenig unterwürfig","misstrauisch – zahlt erst, wenn es erledigt ist","herablassend: Abenteurer sind Gesindel","ehrlich begeistert von Helden","nervös, schaut sich ständig um","geschäftsmäßig und kühl","freundlich, aber verschweigt etwas","verzweifelt"];
+
+/* ---------- Kleinteile ---------- */
+D.gassen = ["Gerbergasse","Kupfergasse","Fischergasse","Hafengasse","Krämergasse","Schmiedegasse","Rattengasse","Brunnengasse","Gauklergasse","Seilergasse","Speichergasse","Färbergasse","Salzgasse","Kesselgasse"];
+D.plaetze = { dsa:["Praiosplatz","Marktplatz","Tempelplatz","Rondraplatz"], dnd:["Marktplatz","Tempelplatz","Brunnenplatz","Händlerplatz"] };
+D.tore = { dsa:["Praiostor","Firuntor","Rahjator","Efferdtor","Alten Tor","Hafentor"], dnd:["Nordtor","Südtor","Osttor","Westtor","Hafentor","Alten Tor"] };
+D.richtung = { dsa:["firunwärts (nach Norden)","praioswärts (nach Süden)","rahjawärts (nach Osten)","efferdwärts (nach Westen)"], dnd:["nördlich","südlich","östlich","westlich"] };
+D.losung = ["Der Rabe fliegt um Mitternacht","Ich suche den Mann mit dem roten Hut","Phex mag Würfel","Der Fisch stinkt vom Kopf","Drei Krähen auf dem Dach","Die Kerze brennt an beiden Enden"];
+D.decknamen = ["Fuchs","Grauen","Elster","Schneider","Kapitän","Witwe","Krummen"];
+D.taverneM = ["Krug","Hirsch","Eber","Anker","Greif","Drachen","Ochsen","Hammer","Bären","Raben","Keiler","Schwan","Fass"];
+D.taverneF = ["Ziege","Gans","Laterne","Krone","Rose","Sau","Harfe","Eule","Kogge","Axt"];
+D.taverneA = ["Goldenen","Lustigen","Roten","Schiefen","Einäugigen","Durstigen","Alten","Tanzenden","Grünen","Singenden","Blauen","Fetten"];
+D.monate = { dsa:["Praios","Rondra","Efferd","Travia","Boron","Hesinde","Firun","Tsa","Phex","Peraine","Ingerimm","Rahja"], dnd:["Hammer","Alturiak","Ches","Tarsakh","Mirtul","Kythorn","Flammenleite","Eleasias","Eleint","Marpenoth","Uktar","Nachtal"] };
+D.wochentage = { dsa:["Windstag","Erdstag","Markttag","Praiostag","Rohalstag","Feuertag","Wassertag"], dnd:["dem nächsten Zehntag","dem nächsten Markttag"] };
+D.fristen = ["binnen drei Tagen","bis zum nächsten {wochentag}","vor dem nächsten Neumond","bis zum Ende des Monats {monat}","so schnell wie möglich","bis zum Fest in zwei Wochen","vor Einbruch des Winters"];
+D.relationen = [["Tochter","f"],["Sohn","m"],["Bruder","m"],["Schwester","f"],["Neffe","m"],["Nichte","f"],["Lehrling","m"],["Knecht","m"],["Magd","f"],["Verlobter","m"],["Verlobte","f"],["Ehemann","m"],["Ehefrau","f"],["Geselle","m"],["Gesellin","f"]];
+D.relGruppe = { wache:[["Kamerad","m"],["Kameradin","f"],["Spitzel","m"]], adel:[["Erbe","m"],["Erbin","f"],["Page","m"],["Zofe","f"]], tempel:[["Novize","m"],["Novizin","f"]], gelehrt:[["Schüler","m"],["Schülerin","f"]] };
+
+/* ===== Quest- & Auftrags-Generator – Logik ===== */
+const VERSION = "0.1";
+const STORE = "8bh-quest-generator";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const R = Math.random;
+const rnd = (a, b) => a + Math.floor(R() * (b - a + 1));
+const pick = a => a[Math.floor(R() * a.length)];
+const chance = p => R() < p;
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function wpick(obj) { // {key:weight} oder [[item,w]]
+  const arr = Array.isArray(obj) ? obj : Object.entries(obj);
+  let sum = 0; arr.forEach(([, w]) => sum += w);
+  let r = R() * sum;
+  for (const [k, w] of arr) { if ((r -= w) < 0) return k; }
+  return arr[arr.length - 1][0];
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------- Zustand ---------- */
+let S = {
+  system: "dsa", regeln: { dsa: "dsa41", dnd: "dnd2024" }, dunkel: false, spieler: false,
+  vorgaben: {}, quest: null, locks: {}, buch: []
+};
+const VORGABE_FELDER = ["region","stadt","groesse","gruppe","beruf","art","schwierig","stufe","dauer","moral","wendung","herkunft","volk","geschlecht","name"];
+
+/* ---------- Hilfen: Geschlecht, Pronomen, Beruf ---------- */
+function berufForm(b, g) {
+  let [m, w] = b.split("|"); const ww = w || m;
+  if (g === "d") { const ms = m.split(" "), ws = ww.split(" "); if (ms.length > 1 && ms.slice(1).join(" ") === ws.slice(1).join(" ")) return berufForm(ms[0] + "|" + ws[0], "d") + " " + ms.slice(1).join(" "); }
+  if (g === "m") return m; if (g === "w") return ww;
+  if (m === ww) return m;
+  if (ww.startsWith(m)) return m + "*" + ww.slice(m.length);
+  if (m.endsWith("r") && m.slice(0, -1) === ww) return ww + "*r";
+  return m + "/" + ww;
+}
+function pron(g, vorname) {
+  if (g === "m") return { er: "er", Er: "Er", ihn: "ihn", ihm: "ihm", sein: "sein", seine: "seine", seinem: "seinem", seiner: "seiner" };
+  if (g === "w") return { er: "sie", Er: "Sie", ihn: "sie", ihm: "ihr", sein: "ihr", seine: "ihre", seinem: "ihrem", seiner: "ihrer" };
+  const gen = /[sxzß]$/.test(vorname) ? vorname + "’" : vorname + "s";
+  return { er: vorname, Er: vorname, ihn: vorname, ihm: vorname, sein: gen, seine: gen, seinem: gen, seiner: gen };
+}
+function poss(base, nounG, kasus) { // base: "mein" | "sein" | "ihr"
+  const end = { m: { nom: "", akk: "en", dat: "em" }, f: { nom: "e", akk: "e", dat: "er" }, n: { nom: "", akk: "", dat: "em" } };
+  return base + end[nounG][kasus];
+}
+function volkForm(v, g) { return g === "w" ? (D.volkW[v] || v) : v; }
+
+/* ---------- Namen ---------- */
+function kulturFuer(volk, regionKultur, sys) {
+  if (sys === "dsa") {
+    if (volk === "Zwerg") return "zwerg_dsa";
+    if (volk === "Elf") return "elf_dsa";
+    return regionKultur;
+  }
+  return { Zwerg: "zwerg_dnd", Elf: "elf_dnd", Halbling: "halbling", Gnom: "gnom", Halbork: "halbork", Tiefling: "tiefling", "Drachenblütiger": "drache" }[volk] || regionKultur;
+}
+function nameGen(kultur, g, volk, sys, regionKultur) {
+  const gg = g === "d" ? (chance(.5) ? "m" : "w") : g;
+  const L = D.namen[kultur] || D.namen.mittel;
+  let vor = pick(L[gg]), nach = "";
+  if (volk === "Halbelf") { vor = pick((sys === "dsa" ? D.namen.elf_dsa : D.namen.elf_dnd)[gg]); }
+  if (kultur === "thorwal") nach = pick(D.namen.thorwal.m) + (gg === "w" ? "sdottir" : "sson");
+  else if (kultur === "tulamid") nach = (gg === "w" ? "saba " : "ibn ") + pick(D.namen.tulamid.m);
+  else if (kultur === "zwerg_dsa") nach = (gg === "w" ? "Tochter des " : "Sohn des ") + pick(D.namen.zwerg_dsa.m);
+  else if (kultur === "halbork") nach = chance(.5) ? pick(D.namen[regionKultur || "chond"].n) : "";
+  else if (kultur === "tiefling" && chance(.4)) { vor = pick(L.tugend); nach = ""; }
+  else if (L.n && L.n.length) nach = pick(L.n);
+  if (volk === "Halbelf" && !nach) nach = pick((D.namen[regionKultur] || D.namen.mittel).n || [""]);
+  return { vorname: vor, nachname: nach };
+}
+
+/* ---------- Orte ---------- */
+function alleStaedte(sys) {
+  const out = [];
+  for (const [rk, r] of Object.entries(D.regionen[sys])) for (const [n, gr] of r.staedte) out.push({ n, gr, region: rk });
+  return out;
+}
+function findeStadt(sys, name) {
+  if (!name) return null;
+  const l = name.trim().toLowerCase();
+  return alleStaedte(sys).find(s => s.n.toLowerCase() === l) || null;
+}
+function dorfName(kultur) {
+  const d = D.dorf[kultur] || D.dorf.mittel;
+  return pick(d[0]) + pick(d[1]);
+}
+function taverneName() {
+  return chance(.55) ? "Zum " + pick(D.taverneA) + " " + pick(D.taverneM) : "Zur " + pick(D.taverneA) + " " + pick(D.taverneF);
+}
+
+/* ---------- Kontext würfeln ---------- */
+function vg(k) { const v = S.vorgaben[k]; return (v === undefined || v === null || v === "" || v === "zufall") ? null : v; }
+
+function neuerKontext(alt, locks) {
+  const sys = S.system, c = { sys, regeln: S.regeln[sys] };
+  const keep = (key) => !!(alt && locks && FELDER.some(f => f[4] === key && locks[f[0]]));
+  const regs = D.regionen[sys];
+
+  // Ort
+  const vStadt = vg("stadt"), stadtInfo = findeStadt(sys, vStadt);
+  c.region = vg("region") || (stadtInfo && stadtInfo.region) || pick(Object.keys(regs));
+  if (!regs[c.region]) c.region = pick(Object.keys(regs));
+  const reg = regs[c.region];
+  if (vStadt) { c.stadt = stadtInfo ? stadtInfo.n : vStadt.trim(); c.groesse = +(vg("groesse") || (stadtInfo ? stadtInfo.gr : 2)); }
+  else {
+    const gr = vg("groesse");
+    if (gr == 1 || (!gr && chance(.2))) { c.stadt = dorfName(reg.kultur); c.groesse = 1; }
+    else {
+      let pool = reg.staedte.filter(s => !gr || s[1] == gr);
+      if (!pool.length) pool = reg.staedte;
+      const s = pick(pool); c.stadt = s[0]; c.groesse = +(gr || s[1]);
+    }
+  }
+  if (keep("ort")) { c.stadt = alt.stadt; c.region = alt.region; c.groesse = alt.groesse; }
+  c.gasse = pick(D.gassen); c.tor = pick(D.tore[sys]); c.platz = pick(D.plaetze[sys]); c.taverne = taverneName();
+
+  // Auftraggeber-Gruppe & Beruf
+  const vBeruf = vg("beruf");
+  let gruppeAusBeruf = null;
+  if (vBeruf) gruppeAusBeruf = gruppeVonBeruf(vBeruf, sys);
+  c.gruppe = vg("gruppe") || gruppeAusBeruf || wpick(c.groesse === 1
+    ? { land: 6, wirt: 3, tempel: 2, handwerk: 2, zufall: 3, wache: 1, unterwelt: 1, adel: 1 }
+    : { wache: 3, haendler: 3, wirt: 3, handwerk: 3, adel: 2, tempel: 2, gelehrt: 2, land: c.groesse <= 2 ? 2 : 1, unterwelt: 2, zufall: 3 });
+  const berufe = c.gruppe === "tempel" ? D.tempelBerufe[sys] : D.gruppen[c.gruppe].berufe;
+  c.berufRoh = vBeruf ? (findeBerufRoh(vBeruf, sys) || vBeruf) : pick(berufe);
+  if (keep("beruf")) { c.gruppe = alt.gruppe; c.berufRoh = alt.berufRoh; }
+  // Gott (Tempel)
+  const gm = c.berufRoh.match(/^(\w+)-Geweiht/) || c.berufRoh.match(/(?:des|der) ([\wû]+)\|/);
+  c.gott = gm ? gm[1] : pick(D.goetter[sys]);
+
+  // Moral & Art
+  c.moral = vg("moral") || (c.gruppe === "unterwelt" ? wpick({ grau: 4, zwielichtig: 5, ehrbar: 1 }) : wpick({ ehrbar: 8, grau: 2, zwielichtig: 0.5 }));
+  let gew = Object.assign({}, D.artGewicht[c.gruppe]);
+  if (c.moral === "ehrbar") delete gew.heimlich;
+  if (c.moral === "zwielichtig") gew.heimlich = (gew.heimlich || 0) + 6;
+  if (!Object.keys(gew).length) gew = { alltag: 1 };
+  c.art = vg("art") || wpick(gew);
+  if (c.art === "heimlich" && c.moral === "ehrbar") c.moral = "grau";
+  if (keep("art")) { c.art = alt.art; c.moral = alt.moral; }
+
+  // Schwierigkeit & Dauer
+  c.schwierig = vg("schwierig") || wpick({ leicht: 3, mittel: 5, schwer: 3, toedlich: 1 });
+  if (c.art === "alltag" && !vg("schwierig")) c.schwierig = chance(.7) ? "leicht" : "mittel";
+  c.stufe = Math.max(1, Math.min(20, +(vg("stufe") || 3)));
+  const dauerStd = { alltag: "stunden", lieferung: "tage", eskorte: "tage", erkundung: "tage", bewachen: "tage", ermittlung: "tage", diplomatie: "tag", heimlich: "stunden", ungeheuer: "tag", vermisst: "tag", kopfgeld: "tage", sammeln: "tag", wieder: "tag", spuk: "tag" };
+  c.dauer = vg("dauer") || (chance(.7) ? dauerStd[c.art] : pick(Object.keys(D.dauer)));
+
+  // Herkunft
+  const vHerk = vg("herkunft");
+  if (vHerk) {
+    const hi = findeStadt(sys, vHerk);
+    c.herkunft = hi ? hi.n : vHerk.trim(); c.herkunftRegion = hi ? hi.region : c.region;
+  } else if (chance(c.gruppe === "zufall" && /Reisend|Pilger|Söldner|Bote|Gaukler|Barde|Abenteurer|Fahrend|Seemann|Flüchtling/.test(c.berufRoh) ? 0 : .6)) { c.herkunft = c.stadt; c.herkunftRegion = c.region; }
+  else {
+    const andere = alleStaedte(sys).filter(s => s.n !== c.stadt);
+    const gleiche = andere.filter(s => s.region === c.region);
+    const s = (gleiche.length && chance(.45)) ? pick(gleiche) : pick(andere);
+    c.herkunft = s.n; c.herkunftRegion = s.region;
+  }
+  if (keep("herkunft")) { c.herkunft = alt.herkunft; c.herkunftRegion = alt.herkunftRegion; }
+  c.kulturRegion = regs[c.herkunftRegion] ? regs[c.herkunftRegion].kultur : reg.kultur;
+  c.kulturStadt = reg.kultur;
+
+  // Person
+  c.volk = vg("volk") || wpick(D.voelker[sys]);
+  const vG = vg("geschlecht");
+  c.g = vG || (c.berufRoh.split("|")[0] === "Witwer" ? (chance(.75) ? "w" : "m") : (chance(.5) ? "m" : "w"));
+  const vName = vg("name");
+  const kul = kulturFuer(c.volk, c.kulturRegion, sys);
+  if (vName) { const t = vName.trim().split(/\s+/); c.vorname = t[0]; c.nachname = t.slice(1).join(" "); }
+  else Object.assign(c, nameGen(kul, c.g, c.volk, sys, c.kulturRegion));
+  const ga = D.gruppen[c.gruppe].alter, va = D.volkAlter[c.volk] || [16, 70];
+  const isKind = /Straßen/.test(c.berufRoh);
+  c.alter = isKind ? rnd(9, 13) : Math.round(va[0] + (va[1] - va[0]) * ((rnd(ga[0], ga[1]) - 14) / 70));
+  if (keep("name")) ["vorname", "nachname", "g", "volk", "alter"].forEach(k => c[k] = alt[k]);
+  c.portrait = (alt && keep("name")) ? alt.portrait : (S.importPortrait || "");
+
+  // Nebenfiguren
+  const pg = chance(.5) ? "m" : "w";
+  c.feind = Object.assign({ g: pg }, nameGen(kulturFuer("Mensch", reg.kultur, sys), pg, "Mensch", sys, reg.kultur));
+  const fg = pick(Object.keys(D.gruppen).filter(k => k !== "zufall"));
+  c.feind.beruf = berufForm(pick(fg === "tempel" ? D.tempelBerufe[sys] : D.gruppen[fg].berufe), pg);
+  const rels = (D.relGruppe[c.gruppe] || []).concat(D.relationen);
+  const rel = pick(rels);
+  c.person = Object.assign({ rel: rel[0], relG: rel[1], g: rel[1] === "f" ? "w" : "m" }, nameGen(kul, rel[1] === "f" ? "w" : "m", c.volk === "Halbelf" ? "Mensch" : c.volk, sys, c.kulturRegion));
+  if (["Lehrling", "Spitzel", "Page"].includes(rel[0])) { c.person.g = chance(.5) ? "m" : "w"; Object.assign(c.person, nameGen(kul, c.person.g, "Mensch", sys, c.kulturRegion)); }
+  if (c.person.nachname === c.nachname || ["thorwal","tulamid","zwerg_dsa"].includes(kul)) c.person.nachname = "";
+  const gsg = chance(.7) ? "m" : "w";
+  c.gesucht = Object.assign({ g: gsg, bei: pick(D.beinamen[gsg]) }, nameGen(kulturFuer("Mensch", reg.kultur, sys), gsg, "Mensch", sys, reg.kultur));
+
+  // Quest-Details
+  const Q = D.q[c.art];
+  const objPool = (D.objekte[c.gruppe] || []).concat(D.objekte.allg);
+  c.objekt = pick(objPool);
+  c.ding = c.moral === "zwielichtig" || c.gruppe === "unterwelt" ? pick(D.lieferDinge.concat(D.lieferDingeUnter)) : pick(D.lieferDinge);
+  c.kraut = pick(D.kraeuter[sys]);
+  c.gegner = waehleGegner(c);
+  c.spukGegner = pick(D.spukGegner[sys]);
+  c.ziel = Q.ziel && Q.ziel.length ? pick(Q.ziel) : "";
+  c.versteck = Q.versteck ? pick(Q.versteck) : "";
+  c.vorfall = Q.vorfall ? pick(Q.vorfall) : "";
+  c.streit = Q.streit ? pick(Q.streit) : "";
+  c.weg = Q.weg ? pick(Q.weg) : "";
+  c.ursache = Q.ursache ? pick(Q.ursache) : "";
+  c.wohin = Q.wohin ? pick(Q.wohin) : "";
+  c.verbrechen = Q.verbrechen ? pick(Q.verbrechen) : pick(D.q.kopfgeld.verbrechen);
+  c.gesehen = pick(D.q.kopfgeld.gesehen);
+  const ag = D.q.alltag.alltagG;
+  c.alltag = pick((ag[c.gruppe] || []).concat(ag.allg));
+  c.tage = rnd(2, 12);
+  c.n = rnd(3, 20);
+  c.losung = pick(D.losung); c.deckname = pick(D.decknamen);
+  c.hindern = Q.hindern.slice().sort(() => R() - .5).slice(0, c.schwierig === "leicht" ? 1 : c.schwierig === "toedlich" ? 3 : 2);
+  c.spuren = Q.spuren.slice().sort(() => R() - .5).slice(0, 2);
+  c.wendungAn = S.vorgaben.wendung === "immer" ? true : S.vorgaben.wendung === "nie" ? false : chance(.5);
+
+  // Zielstadt (Lieferung, Geleit, Folgeauftrag)
+  const andere = alleStaedte(sys).filter(s => s.n !== c.stadt);
+  let zs;
+  if (c.herkunft !== c.stadt && chance(.5)) zs = findeStadt(sys, c.herkunft) || { n: c.herkunft, region: c.herkunftRegion };
+  else { const gl = andere.filter(s => s.region === c.region); zs = (gl.length && chance(.6)) ? pick(gl) : pick(andere); }
+  c.zielstadt = zs.n;
+  const tageReise = zs.region === c.region ? rnd(2, 7) : rnd(8, 24);
+  c.entf = sys === "dsa" ? `etwa ${tageReise} Tagesreisen (rund ${tageReise * 30} Meilen)` : `etwa ${tageReise} Tagesreisen (rund ${tageReise * 38} km)`;
+  const eg = chance(.5) ? "m" : "w";
+  const ek = regs[zs.region] ? regs[zs.region].kultur : reg.kultur;
+  const en = nameGen(kulturFuer("Mensch", ek, sys), eg, "Mensch", sys, ek);
+  c.empf = `${en.vorname} ${en.nachname}`.trim() + ", " + berufForm(pick(D.gruppen[pick(["haendler", "handwerk", "adel", "gelehrt", "wirt"])].berufe), eg);
+  // Frist
+  c.frist = pick(D.fristen).replace("{wochentag}", pick(D.wochentage[sys])).replace("{monat}", pick(D.monate[sys]));
+
+  // Folgeauftrag
+  const fs = chance(.4) && c.herkunft !== c.stadt ? (findeStadt(sys, c.herkunft) || pick(andere)) : pick(andere);
+  const fgg = pick(["haendler", "adel", "tempel", "gelehrt", "wache", "wirt", "handwerk", "unterwelt"]);
+  const fgG = chance(.5) ? "m" : "w";
+  const fk = regs[fs.region] ? regs[fs.region].kultur : reg.kultur;
+  c.folge = Object.assign({ stadt: fs.n, region: fs.region, gruppe: fgg, g: fgG, berufRoh: pick(fgg === "tempel" ? D.tempelBerufe[sys] : D.gruppen[fgg].berufe) },
+    nameGen(kulturFuer("Mensch", fk, sys), fgG, "Mensch", sys, fk));
+
+  // Belohnung
+  c.lohn = berechneLohn(c);
+  if (keep("belohnung")) c.lohn = alt.lohn;
+  if (keep("zielort")) ["ziel", "versteck", "zielstadt", "entf", "empf"].forEach(k => c[k] = alt[k]);
+  if (keep("gegner")) c.gegner = alt.gegner;
+  return c;
+}
+
+function gruppeVonBeruf(b, sys) {
+  const l = b.toLowerCase();
+  for (const [k, gr] of Object.entries(D.gruppen)) {
+    const list = k === "tempel" ? D.tempelBerufe[sys] : gr.berufe;
+    if (list.some(x => x.toLowerCase().split("|").some(f => f === l))) return k;
+  }
+  if (/geweiht|priester|akolyth|novize/.test(l)) return "tempel";
+  return null;
+}
+function findeBerufRoh(b, sys) {
+  const l = b.toLowerCase();
+  for (const [k, gr] of Object.entries(D.gruppen)) {
+    const list = k === "tempel" ? D.tempelBerufe[sys] : gr.berufe;
+    const f = list.find(x => x.toLowerCase().split("|").some(y => y === l));
+    if (f) return f;
+  }
+  return null;
+}
+
+function waehleGegner(c) {
+  if (c.sys === "dsa") return pick(D.gegner.dsa[c.schwierig]);
+  let band = c.stufe <= 4 ? 1 : c.stufe <= 10 ? 2 : c.stufe <= 16 ? 3 : 4;
+  if (c.schwierig === "leicht") band--; if (c.schwierig === "toedlich") band++;
+  band = Math.max(1, Math.min(4, band));
+  return pick(D.gegner.dnd["b" + band]);
+}
+
+function berechneLohn(c) {
+  const fakt = D.gruppen[c.gruppe].geld * ({ 1: .7, 2: .85, 3: 1, 4: 1.2 }[c.groesse] || 1) * D.dauerFaktor[c.dauer] * (c.moral === "zwielichtig" ? 1.4 : c.moral === "grau" ? 1.15 : 1);
+  const l = { mehr: rnd(2, 6) * 5, vorschuss: chance(.35), zusatz: chance(.6) ? pick(D.zusatz[c.gruppe]) : "" };
+  if (/Straßen|Bettler/.test(c.berufRoh)) { l.arm = true; l.betrag = c.sys === "dsa" ? rnd(3, 9) : rnd(2, 8); return l; }
+  if (c.sys === "dsa") {
+    const b = { leicht: [10, 40], mittel: [40, 150], schwer: [150, 500], toedlich: [500, 2000] }[c.schwierig];
+    let s = rnd(b[0], b[1]) * fakt;
+    s = s >= 100 ? Math.round(s / 10) * 10 : Math.max(1, Math.round(s));
+    l.betrag = s; // Silbertaler
+  } else {
+    const b = { leicht: [3, 8], mittel: [10, 20], schwer: [25, 50], toedlich: [60, 120] }[c.schwierig];
+    let gm = rnd(b[0], b[1]) * Math.max(1, c.stufe * c.stufe) * fakt;
+    gm = gm >= 1000 ? Math.round(gm / 50) * 50 : gm >= 100 ? Math.round(gm / 5) * 5 : Math.max(1, Math.round(gm));
+    l.betrag = gm;
+  }
+  return l;
+}
+function geldText(c, betrag) {
+  if (c.sys === "dsa") {
+    const d = Math.floor(betrag / 10), s = betrag % 10;
+    return [d ? `${d} Dukaten` : "", s ? `${s} Silbertaler` : ""].filter(Boolean).join(" ") || "ein paar Heller";
+  }
+  return `${betrag.toLocaleString("de-DE")} GM`;
+}
+
+/* ---------- Platzhalter ---------- */
+function tokens(c) {
+  const p = pron(c.g, c.vorname);
+  const pr = c.person, pp = pron(pr.g, pr.vorname);
+  const p2src = c.art === "kopfgeld" ? c.gesucht : c.feind; const p2 = pron(p2src.g, p2src.vorname);
+  const relG = pr.relG === "f" ? "f" : "m";
+  const og = objInfo(c.objekt);
+  const gegKurz = c.gegner[0], gegLang = c.gegner[1], gegPl = !!c.gegner[2];
+  const art1 = gegLang.split(" ")[0];
+  const art = art1 === "eine" ? "eine" : "ein";
+  const gegSatz = gegPl ? `es sind ${gegKurz}` : `es ist ${art} ${gegKurz}`;
+  const gegVerb = gegPl ? `treiben ${gegKurz} ihr Unwesen` : `treibt ${art} ${gegKurz} ${art === "eine" ? "ihr" : "sein"} Unwesen`;
+  const gesBei = /^(der|die) /.test(c.gesucht.bei) ? `„${c.gesucht.bei}“` : c.gesucht.bei;
+  const name = `${c.vorname} ${c.nachname}`.trim();
+  const beruf = berufForm(c.berufRoh, c.g);
+  const anredeBeruf = beruf.replace(/ der Stadtwache$/, "").replace(/\/-?frau|\*in/, "");
+  const goettin = ["Rondra", "Travia", "Hesinde", "Tsa", "Peraine", "Rahja", "Tymora", "Chauntea", "Waukeen", "Selûne", "Mielikki"].includes(c.gott);
+  const meinRel = poss("mein", relG, "nom") + " " + pr.rel + " " + pr.vorname;
+  return {
+    name, vorname: c.vorname, Vorname: c.vorname, nachname: c.nachname || c.vorname, beruf, stadt: c.stadt, herkunft: c.herkunft,
+    anrede: `${anredeBeruf} ${c.nachname && !/^(Sohn|Tochter|ibn|saba) /.test(c.nachname) ? c.nachname : c.vorname}`,
+    er: p.er, Er: p.Er, ihn: p.ihn, ihm: p.ihm, sein: p.sein, seine: p.seine, seinem: p.seinem, seiner: p.seiner,
+    er2: p2.er, ihn2: p2.ihn, ihm2: p2.ihm, sein2: p2.sein,
+    person: pr.vorname, Person: pr.vorname, PersonEr: pp.Er, personEr: pp.er, personIhn: pp.ihn,
+    meinRel, MeinRel: cap(meinRel), meinRelAkk: poss("mein", relG, "akk") + " " + pr.rel + " " + pr.vorname,
+    rel: pr.rel,
+    objekt: og.txt, Objekt: cap(og.txt), objektKurz: og.txt, ist: og.pl ? "sind" : "ist", wurde: og.pl ? "wurden" : "wurde", liegt: og.pl ? "liegen" : "liegt", gehoerte: og.pl ? "gehörten" : "gehörte", es: og.es,
+    ding: c.ding, Ding: cap(c.ding), kraut: c.kraut, Kraut: cap(c.kraut),
+    gegner: gegLang, Gegner: cap(gegLang), gegnerKurz: gegKurz, GegnerKurz: cap(gegKurz), gegnerSatz: gegSatz, GegnerSatz: cap(gegSatz), gegnerVerb: gegVerb,
+    spukGegner: c.spukGegner, SpukGegner: cap(c.spukGegner), ursache: c.ursache,
+    ziel: c.ziel, zielKurz: c.ziel, versteck: c.versteck, vorfall: c.vorfall, streit: c.streit, streitKurz: c.streit, weg: c.weg, wohin: c.wohin,
+    alltag: c.alltag, Alltag: cap(c.alltag), tage: c.tage, n: c.n,
+    feind: `${c.feind.vorname} ${c.feind.nachname}`.trim(), Feind: `${c.feind.vorname} ${c.feind.nachname}`.trim(), feindVorname: c.feind.vorname,
+    gesucht: `${c.gesucht.vorname} ${gesBei}`, Gesucht: `${c.gesucht.vorname} ${gesBei}`, gesuchtKurz: c.gesucht.vorname, GesuchtKurz: c.gesucht.vorname,
+    verbrechen: c.verbrechen, Verbrechen: "Gesucht wegen " + c.verbrechen, gesehen: c.gesehen,
+    zielstadt: c.zielstadt, entf: c.entf, empf: c.empf, frist: c.frist, hinderKurz: c.hindern[0] || "",
+    gott: c.gott, des: goettin ? "der" : "des",
+    gasse: c.gasse, tor: c.tor, platz: c.platz, taverne: c.taverne, losung: c.losung, deckname: c.deckname
+  };
+}
+function objInfo(o) {
+  const pl = o.startsWith("*"); const txt = pl ? o.slice(1) : o;
+  const a = txt.split(" ")[0];
+  const es = pl ? "sie" : (a === "das" || a === "ein") ? "es" : "sie";
+  return { txt, pl, es };
+}
+function fill(tpl, c, T) {
+  T = T || tokens(c);
+  let s = tpl;
+  for (let i = 0; i < 4; i++) {
+    const n = s.replace(/\{(\w+)\}/g, (m, k) => (T[k] !== undefined ? T[k] : m));
+    if (n === s) break; s = n;
+  }
+  return s;
+}
+
+/* ---------- Felder ---------- */
+const FELDER = [
+  // [key, label, sektion, meister?, ctxSperre]
+  ["titel", "Titel", "kopf", 0],
+  ["name", "Name", "geber", 0, "name"],
+  ["beruf", "Beruf · Volk · Alter", "geber", 0, "beruf"],
+  ["herkunft", "Herkunft", "geber", 0, "herkunft"],
+  ["erscheinung", "Erscheinung", "geber", 0],
+  ["eigenart", "Eigenart & Sprechweise", "geber", 0],
+  ["haltung", "Haltung zu den Helden", "geber", 0],
+  ["geschichte", "Geschichte", "geber", 0],
+  ["geheimnis", "Geheimnis", "geber", 1],
+  ["treff", "So erfahren die Helden davon", "auftrag", 0],
+  ["zitat", "Der Auftrag (in eigenen Worten)", "auftrag", 0, "art"],
+  ["meister", "Worum es wirklich geht", "auftrag", 1],
+  ["zielort", "Ort des Geschehens", "auftrag", 0, "zielort"],
+  ["beteiligte", "Beteiligte", "auftrag", 1],
+  ["gefahren", "Gefahren & Hindernisse", "auftrag", 1, "gegner"],
+  ["spuren", "Erste Spuren", "auftrag", 0],
+  ["proben", "Mögliche Proben", "auftrag", 1],
+  ["belohnung", "Voraussichtliche Belohnung", "lohn", 0, "belohnung"],
+  ["verhandeln", "Verhandeln", "lohn", 1],
+  ["frist", "Frist", "lohn", 0],
+  ["wiederfinden", "Abschluss – hier findet man", "lohn", 0],
+  ["wendung", "Wendung", "ende", 1],
+  ["folge", "Folgeauftrag", "ende", 1]
+];
+
+function erzeuge(c, key) {
+  const T = tokens(c), Q = D.q[c.art], f = t => fill(t, c, T);
+  const sys = c.sys, rg = c.regeln;
+  switch (key) {
+    case "titel": return f(pick(Q.titel));
+    case "name": return T.name;
+    case "beruf": {
+      const v = volkForm(c.volk, c.g);
+      return `${T.beruf} · ${v} · ${c.alter} Jahre`;
+    }
+    case "herkunft": {
+      if (c.herkunft === c.stadt) return `${c.stadt} (stammt von hier)`;
+      const rn = D.regionen[sys][c.herkunftRegion]; return `${c.herkunft}${rn ? " (" + rn.n + ")" : ""} – lebt jetzt in ${c.stadt}`;
+    }
+    case "erscheinung": {
+      let x = `${cap(pick(D.statur))}, ${pick(D.haare)} Haar, ${pick(D.frisur)}; ${pick(D.kennz)}.`;
+      if (c.volk === "Zwerg" && c.g !== "w") x += " Der Bart ist zu Zöpfen geflochten.";
+      if (c.volk === "Elf" || c.volk === "Halbelf") x += " Spitze Ohren, feine Züge.";
+      if (c.volk === "Tiefling") x += ` Geschwungene Hörner und ein unruhiger Schwanz; Haut in ${pick(["Rot", "Violett", "Aschgrau", "Blau"])}.`;
+      if (c.volk === "Drachenblütiger") x = `${cap(pick(D.statur))}, Schuppen in ${pick(["Bronze", "Kupfer", "Gold", "Silber", "Rot", "Blau", "Grün", "Weiß"])}; ${pick(D.kennz)}.`;
+      if (c.volk === "Halbling" || c.volk === "Gnom") x += " Reicht einem Menschen kaum bis zur Brust.";
+      if (c.volk === "Halbork") x += " Hervorstehende Hauer, grünliche Haut.";
+      return x + " Trägt " + fill(pick(D.kleidung[c.gruppe]), c, T) + ".";
+    }
+    case "eigenart": {
+      let sp = pick(D.sprechweise);
+      if (c.kulturRegion !== c.kulturStadt || chance(.3)) { const a = D.akzent[c.kulturRegion]; if (a) sp += ", " + a; }
+      return `${cap(pick(D.eigenart))}. Spricht ${sp}.`;
+    }
+    case "haltung": return cap(pick(D.haltung)) + ".";
+    case "geschichte": {
+      const teile = [];
+      if (/Straßen/.test(c.berufRoh)) {
+        teile.push(`Lebt seit ${rnd(2, 6)} Jahren auf den Straßen von ${c.stadt}.`, pick(["Kennt jeden Schleichweg und jeden Hund beim Namen.", "Hat eine kleine Bande, die auf jedes Wort hört.", "Teilt alles mit einer einäugigen Katze."]));
+        const b = bezug(c, T); if (b) teile.push(b);
+        return teile.join(" ");
+      }
+      if (c.herkunft === c.stadt) teile.push(f(pick(D.heimisch)));
+      else teile.push(`Stammt aus ${c.herkunft} und kam vor ${rnd(2, 25)} Jahren nach ${c.stadt}, ${f(pick(D.grund))}.`);
+      teile.push(c.gruppe === "zufall" && c.herkunft === c.stadt ? pick(["Hat in den letzten Jahren viel verloren.", "Lebt von der Hand in den Mund.", "Kennt die Stadt besser als die meisten – von unten."]) : f(pick(D.werdegang[c.gruppe])));
+      teile.push(pick(D.lage));
+      teile.push(f(pick(D.ruf)));
+      const b = bezug(c, T); if (b) teile.push(b);
+      return teile.join(" ");
+    }
+    case "geheimnis": return f(pick((D.geheimnis[c.gruppe] || []).concat(D.geheimnis.allg)));
+    case "treff": return f(pick(D.treff[c.gruppe])) + ".";
+    case "zitat": return "„" + f(pick(Q.zitat)) + "“";
+    case "meister": return f(pick(Q.meister));
+    case "zielort": return zielortText(c, T);
+    case "beteiligte": return beteiligte(c, T);
+    case "gefahren": {
+      const g = [];
+      if (["ungeheuer", "vermisst", "sammeln", "erkundung", "eskorte", "kopfgeld"].includes(c.art)) g.push("Gegner: " + T.gegner);
+      if (c.art === "spuk") g.push("Ursache des Spuks: " + T.spukGegner);
+      return g.concat(c.hindern.map(h => fill(h, c, T))).join(" · ");
+    }
+    case "spuren": return c.spuren.map(s => cap(fill(s, c, T))).join(" · ");
+    case "proben": return probenText(c, Q.proben);
+    case "belohnung": return lohnText(c, T);
+    case "verhandeln": {
+      const l = c.lohn;
+      if (l.arm) return "Nicht verhandelbar – mehr hat " + T.er + " nicht.";
+      const pr = probeName(c, c.art === "heimlich" ? "einschuechtern" : "feilschen");
+      return `Bis zu +${l.mehr} % mit ${pr}` + (l.vorschuss ? ". Ein Viertel gibt es als Vorschuss." : ". Kein Vorschuss – gezahlt wird bei Erfolg.");
+    }
+    case "frist": return cap(c.frist) + ".";
+    case "wiederfinden": return cap(f(pick(D.wo[c.gruppe]))) + ". " + cap(f(pick(D.wann[c.gruppe]))) + ".";
+    case "wendung": return c.wendungAn ? f(pick(Q.wendung)) : "Keine – der Auftrag ist, was er scheint.";
+    case "folge": {
+      const fo = c.folge; const fb = berufForm(fo.berufRoh, fo.g);
+      return `Bei Erfolg empfiehlt ${T.name} die Helden an ${fo.vorname} ${fo.nachname} (${fb}) in ${fo.stadt}, ${fo.g === "w" ? "die" : "der"} genau solche Leute sucht.`.replace("  ", " ");
+    }
+  }
+  return "";
+}
+function bezug(c, T) {
+  const f = t => fill(t, c, T);
+  switch (c.art) {
+    case "wieder": return c.herkunft !== c.stadt ? f("{Objekt} {ist} das Einzige, was {er} aus {herkunft} mitgebracht hat.") : f("{Objekt} {ist} seit Generationen im Besitz der Familie.");
+    case "vermisst": return f(pick(["Seit {person} fort ist, findet {er} keinen Schlaf.", "Gibt sich die Schuld am Verschwinden von {person}."]));
+    case "lieferung": return c.zielstadt === c.herkunft ? f("In {herkunft} lebt noch Familie, mit der {er} sich zerstritten hat.") : f("Hat Geschäftspartner in {zielstadt}, denen {er} nicht ganz traut.");
+    case "eskorte": return f(pick(["Will in {zielstadt} einen Neuanfang wagen.", "Hat in {zielstadt} ein Geschäft in Aussicht."]));
+    case "kopfgeld": return c.gruppe === "wache" ? f("Hat {gesuchtKurz} schon einmal verhaftet – und laufen lassen müssen.") : f("{GesuchtKurz} hat {ihm} einst übel mitgespielt.");
+    case "spuk": return f("Hat seit Beginn des Spuks kaum ein Auge zugetan.");
+    case "ungeheuer": return f("Hat durch die Biester schon " + pick(["zwei Ziegen", "den Hofhund", "einen Knecht", "die halbe Ernte", "ein Pferd"]) + " verloren.");
+    case "sammeln": return f("Braucht die Zutat für ein Werk, an dem {er} seit Jahren arbeitet.");
+    case "erkundung": return f("Träumt seit der Kindheit von diesem Ort.");
+    default: return f(pick(["Kennt {feind} seit Kindertagen – damals waren sie Freunde.", "Hat mit {feind} noch eine Rechnung offen.", "Ist {feind} einmal öffentlich auf die Füße getreten."]));
+  }
+}
+function zielortText(c, T) {
+  const r = pick(D.richtung[c.sys]);
+  const nah = c.sys === "dsa" ? `${rnd(1, 4) === 1 ? "eine halbe Tagesreise" : rnd(2, 9) + " Meilen"} ${r} von ${c.stadt}` : `${rnd(3, 15)} km ${r} von ${c.stadt}`;
+  switch (c.art) {
+    case "ungeheuer": case "vermisst": case "sammeln": case "erkundung": return `Am ${c.ziel}, ${nah}`;
+    case "spuk": return `Im ${c.ziel} in ${c.stadt}`;
+    case "kopfgeld": return `Im ${c.ziel}, ${nah}`;
+    case "eskorte": return `Über ${c.ziel} nach ${c.zielstadt} – ${c.entf}`;
+    case "lieferung": return `${c.empf} in ${c.zielstadt} – ${c.entf}`;
+    case "wieder": return `Beute liegt ${fill(c.versteck, c, T)} (${c.stadt})`;
+    case "heimlich": return `Haus von ${T.feind} in der ${c.gasse}, ${c.stadt}`;
+    case "bewachen": return `${c.gasse}, ${c.stadt}`;
+    default: return `${c.stadt}, vor allem rund um die ${c.gasse}`;
+  }
+}
+function beteiligte(c, T) {
+  const out = [];
+  if (!["ungeheuer", "sammeln", "erkundung", "lieferung"].includes(c.art)) out.push(`${T.feind} (${c.feind.beruf})`);
+  if (["vermisst", "eskorte"].includes(c.art)) out.push(`${c.person.vorname}${c.person.nachname ? " " + c.person.nachname : ""} (${c.person.rel} von ${c.vorname})`);
+  if (c.art === "kopfgeld") out.push(`${T.gesucht} – ${c.verbrechen}`);
+  if (c.art === "lieferung") out.push(c.empf + " (Empfänger)");
+  return out.join(" · ") || "Keine weiteren";
+}
+function probeName(c, key, mod) {
+  const rg = c.regeln, dsa = c.sys === "dsa";
+  const n = D.proben[dsa ? rg : "dnd"][key] || key;
+  const diff = { leicht: 0, mittel: 1, schwer: 2, toedlich: 3 }[c.schwierig];
+  mod = mod ?? 1;
+  if (!dsa) return `${n} SG ${10 + diff * 3 + mod}`;
+  if (rg === "dsa41") { const m = diff * 3 + mod - 1; return `${n} ${m > 0 ? "+" + m : m < 0 ? "−" + (-m) : "±0"}`; }
+  const m = -Math.round((diff * 3 + mod - 1) / 3); return `${n} ${m < 0 ? "−" + (-m) : m > 0 ? "+" + m : "±0"}`;
+}
+function probenText(c, list) { return list.map(([k, m]) => probeName(c, k, m)).join(" · "); }
+function lohnText(c, T) {
+  const l = c.lohn;
+  if (l.arm) return c.sys === "dsa" ? `${l.betrag} Heller, ein glänzender Knopf und ein feierliches Versprechen` : `${l.betrag} Kupfermünzen, ein glänzender Knopf und ein feierliches Versprechen`;
+  let t = geldText(c, l.betrag) + " für die Gruppe";
+  if (c.sys === "dsa") { const reg = D.regionen.dsa[c.region]; const m1 = reg ? reg.muenze.split(",")[0] : "Dukaten"; if (m1 !== "Dukaten") t += ` (zahlt in ${m1})`; }
+  else if (c.region === "cormyr") t += " (in Goldlöwen)";
+  if (l.zusatz) t += ". Dazu: " + fill(l.zusatz, c, T);
+  return t;
+}
+
+/* ---------- Quest erzeugen ---------- */
+function wuerfleAlles() {
+  const alt = S.quest;
+  const c = neuerKontext(alt && alt.ctx, S.locks);
+  const texte = {};
+  for (const [k] of FELDER) texte[k] = (alt && S.locks[k] && alt.texte[k] !== undefined) ? alt.texte[k] : erzeuge(c, k);
+  S.quest = { ctx: c, texte };
+  render(); speichern();
+}
+function wuerfleFeld(k) {
+  if (!S.quest) return;
+  const c = S.quest.ctx;
+  if (k === "name") { Object.assign(c, nameGen(kulturFuer(c.volk, c.kulturRegion, c.sys), c.g, c.volk, c.sys, c.kulturRegion)); }
+  if (k === "belohnung") c.lohn = berechneLohn(c);
+  if (k === "gefahren") { c.gegner = waehleGegner(c); const Q = D.q[c.art]; c.hindern = Q.hindern.slice().sort(() => R() - .5).slice(0, c.hindern.length || 2); }
+  if (k === "spuren") c.spuren = D.q[c.art].spuren.slice().sort(() => R() - .5).slice(0, 2);
+  if (k === "wendung") c.wendungAn = true;
+  if (k === "frist") c.frist = pick(D.fristen).replace("{wochentag}", pick(D.wochentage[c.sys])).replace("{monat}", pick(D.monate[c.sys]));
+  const vorher = S.quest.texte[k]; let neu = erzeuge(c, k);
+  for (let i = 0; i < 8 && neu === vorher && !["name", "beruf", "herkunft"].includes(k); i++) neu = erzeuge(c, k);
+  S.quest.texte[k] = neu;
+  render(); speichern();
+}
+
+/* ---------- Rendern ---------- */
+const SEKTIONEN = { geber: "👤 Auftraggeber", auftrag: "📜 Der Auftrag", lohn: "💰 Belohnung & Abschluss", ende: "🎭 Für den Meister" };
+function render() {
+  document.body.dataset.system = S.system;
+  document.body.classList.toggle("dunkel", S.dunkel);
+  document.body.classList.toggle("spieler", S.spieler);
+  $$(".tab").forEach(b => b.classList.toggle("aktiv", b.dataset.sys === S.system));
+  renderRegeln(); renderVorgaben();
+  const box = $("#quest");
+  if (!S.quest) { box.innerHTML = `<div class="leer">🎲 Würfle deine erste Quest – links kannst du alles vorgeben, was feststehen soll.</div>`; renderBuch(); return; }
+  const q = S.quest, c = q.ctx;
+  const badges = [D.arten[c.art], c.sys === "dsa" ? D.schwierig[c.schwierig] : `${D.schwierig[c.schwierig]} · Stufe ${c.stufe}`, D.dauer[c.dauer], D.moral[c.moral], `${c.stadt} (${D.groessen[c.groesse] || ""})`];
+  let h = `<div class="karte-kopf">${c.portrait ? `<img class="portrait" src="${c.portrait}" alt="">` : ""}<div class="kopf-text">
+    <div class="badges">${badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>
+    ${feldHTML("titel", true)}</div></div>`;
+  for (const [sek, titel] of Object.entries(SEKTIONEN)) {
+    const fs = FELDER.filter(f => f[2] === sek);
+    h += `<section class="sek sek-${sek} ${fs.every(f => f[3]) ? "meister" : ""}"><h3>${titel}</h3>${fs.map(f => feldHTML(f[0])).join("")}</section>`;
+  }
+  box.innerHTML = h;
+  renderBuch();
+}
+function feldHTML(k, gross) {
+  const f = FELDER.find(x => x[0] === k), q = S.quest;
+  const locked = !!S.locks[k];
+  return `<div class="feld ${f[3] ? "meister" : ""} ${gross ? "gross" : ""}" data-k="${k}">
+    ${gross ? "" : `<label>${f[3] ? "🎭 " : ""}${f[1]}</label>`}
+    <div class="wert" contenteditable="true" spellcheck="false">${esc(q.texte[k])}</div>
+    <div class="knoepfe"><button class="lock ${locked ? "an" : ""}" title="Sperren: bleibt beim Würfeln erhalten">${locked ? "🔒" : "🔓"}</button><button class="w1" title="Nur dieses Feld neu würfeln">🎲</button></div></div>`;
+}
+function renderRegeln() {
+  const sel = $("#regeln");
+  const opts = S.system === "dsa" ? [["dsa41", "DSA 4.1"], ["dsa5", "DSA 5"]] : [["dnd2014", "D&D 2014"], ["dnd2024", "D&D 2024"]];
+  sel.innerHTML = opts.map(([v, t]) => `<option value="${v}" ${S.regeln[S.system] === v ? "selected" : ""}>${t}</option>`).join("");
+}
+function opt(v, t, cur) { return `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(t)}</option>`; }
+function renderVorgaben() {
+  const v = S.vorgaben, sys = S.system;
+  if (v.region && !D.regionen[sys][v.region]) { v.region = ""; v.stadt = ""; }
+  if (v.volk && !D.voelker[sys].some(x => x[0] === v.volk)) v.volk = "";
+  const z = '<option value="">🎲 Zufall</option>';
+  $("#v-region").innerHTML = z + Object.entries(D.regionen[sys]).map(([k, r]) => opt(k, r.n, v.region)).join("");
+  const st = v.region ? D.regionen[sys][v.region].staedte.map(s => s[0]) : alleStaedte(sys).map(s => s.n);
+  $("#dl-stadt").innerHTML = st.map(s => `<option value="${esc(s)}">`).join("");
+  $("#dl-herkunft").innerHTML = alleStaedte(sys).map(s => `<option value="${esc(s.n)}">`).join("");
+  $("#v-groesse").innerHTML = z + Object.entries(D.groessen).map(([k, t]) => opt(k, t, v.groesse)).join("");
+  $("#v-gruppe").innerHTML = z + Object.entries(D.gruppen).map(([k, g]) => opt(k, g.n, v.gruppe)).join("");
+  const gl = v.gruppe ? [v.gruppe] : Object.keys(D.gruppen);
+  const bl = [];
+  gl.forEach(g => (g === "tempel" ? D.tempelBerufe[sys] : D.gruppen[g].berufe).forEach(b => b.split("|").forEach(x => bl.push(x))));
+  $("#dl-beruf").innerHTML = [...new Set(bl)].map(b => `<option value="${esc(b)}">`).join("");
+  $("#v-art").innerHTML = z + Object.entries(D.arten).map(([k, t]) => opt(k, t, v.art)).join("");
+  $("#v-schwierig").innerHTML = z + Object.entries(D.schwierig).map(([k, t]) => opt(k, t, v.schwierig)).join("");
+  $("#v-dauer").innerHTML = z + Object.entries(D.dauer).map(([k, t]) => opt(k, t, v.dauer)).join("");
+  $("#v-moral").innerHTML = z + Object.entries(D.moral).map(([k, t]) => opt(k, t, v.moral)).join("");
+  $("#v-wendung").innerHTML = [["", "🎲 Vielleicht"], ["immer", "Immer"], ["nie", "Nie"]].map(([k, t]) => opt(k, t, v.wendung || "")).join("");
+  $("#v-volk").innerHTML = z + D.voelker[sys].map(([n]) => opt(n, n, v.volk)).join("");
+  $("#v-geschlecht").innerHTML = z + [["m", "männlich"], ["w", "weiblich"], ["d", "divers"]].map(([k, t]) => opt(k, t, v.geschlecht)).join("");
+  ["stadt", "beruf", "herkunft", "name"].forEach(k => { const el = $("#v-" + k); if (document.activeElement !== el) el.value = v[k] || ""; });
+  $("#v-stufe").value = v.stufe || 3;
+  $("#row-stufe").style.display = sys === "dnd" ? "" : "none";
+}
+
+/* ---------- Questbuch ---------- */
+const STATUS = { offen: "📌 Angeboten", angenommen: "⚔ Angenommen", erledigt: "✅ Erledigt", gescheitert: "✖ Gescheitert" };
+function renderBuch() {
+  const el = $("#buch-liste");
+  const list = S.buch.filter(b => b.system === S.system);
+  if (!list.length) { el.innerHTML = `<p class="hinweis">Noch leer. „📖 Ins Questbuch“ merkt die aktuelle Quest – mit Status, damit du im Spiel den Überblick behältst.</p>`; return; }
+  el.innerHTML = list.map(b => `<div class="eintrag" data-id="${b.id}">
+    <div class="e-titel">${esc(b.quest.texte.titel)}</div>
+    <div class="e-info">${esc(b.quest.texte.name)} · ${esc(b.quest.ctx.stadt)} · ${esc(D.arten[b.quest.ctx.art])}</div>
+    <div class="e-knoepfe"><select class="e-status">${Object.entries(STATUS).map(([k, t]) => opt(k, t, b.status)).join("")}</select>
+    <button class="e-laden" title="Öffnen">📂</button><button class="e-weg" title="Löschen">✕</button></div></div>`).join("");
+}
+function insBuch() {
+  if (!S.quest) return;
+  merkeTexte();
+  S.buch.unshift({ id: Date.now().toString(36) + rnd(100, 999), system: S.system, status: "offen", quest: clone(S.quest) });
+  renderBuch(); speichern(); toast("Im Questbuch gemerkt");
+}
+
+/* ---------- Questbrett (6 Quests) ---------- */
+function questbrett() {
+  const stapel = [];
+  for (let i = 0; i < 6; i++) {
+    const c = neuerKontext(null, {});
+    const texte = {}; FELDER.forEach(([k]) => texte[k] = erzeuge(c, k));
+    stapel.push({ ctx: c, texte });
+  }
+  S.brett = stapel;
+  $("#brett-liste").innerHTML = stapel.map((q, i) => `<div class="zettel" style="--rot:${(R() * 4 - 2).toFixed(1)}deg">
+    <div class="z-art">${esc(D.arten[q.ctx.art])}</div>
+    <div class="z-titel">${esc(q.texte.titel)}</div>
+    <div class="z-zitat">${esc(q.texte.zitat.length > 170 ? q.texte.zitat.slice(0, 168) + "…“" : q.texte.zitat)}</div>
+    <div class="z-geber">— ${esc(q.texte.name)}, ${esc(berufForm(q.ctx.berufRoh, q.ctx.g))}</div>
+    <div class="z-lohn">💰 ${esc(q.ctx.lohn.arm ? "kaum etwas" : geldText(q.ctx, q.ctx.lohn.betrag))} · ${esc(D.schwierig[q.ctx.schwierig])}</div>
+    <button data-i="${i}" class="z-nehmen">Übernehmen</button></div>`).join("");
+  $("#brett").showModal();
+}
+
+/* ---------- Folgeauftrag ---------- */
+function folgeauftrag() {
+  if (!S.quest) return;
+  const fo = S.quest.ctx.folge;
+  S.vorgaben = Object.assign({}, S.vorgaben, { region: fo.region, stadt: fo.stadt, groesse: "", gruppe: fo.gruppe, beruf: berufForm(fo.berufRoh, fo.g), geschlecht: fo.g, name: `${fo.vorname} ${fo.nachname}`.trim(), herkunft: "", art: "", volk: "Mensch" });
+  S.locks = {}; S.importPortrait = "";
+  wuerfleAlles();
+  toast("Folgeauftrag in " + fo.stadt + " – die Vorgaben sind gesetzt");
+}
+
+/* ---------- Text-Export ---------- */
+function merkeTexte() {
+  if (!S.quest) return;
+  $$("#quest .feld").forEach(el => { S.quest.texte[el.dataset.k] = el.querySelector(".wert").innerText.trim(); });
+}
+function alsText(meister = true) {
+  merkeTexte();
+  const q = S.quest, c = q.ctx;
+  let t = `# ${q.texte.titel}\n${D.arten[c.art]} · ${D.schwierig[c.schwierig]}${c.sys === "dnd" ? " · Stufe " + c.stufe : ""} · ${D.dauer[c.dauer]} · ${D.moral[c.moral]} · ${c.stadt}\n`;
+  for (const [sek, titel] of Object.entries(SEKTIONEN)) {
+    const fs = FELDER.filter(f => f[2] === sek && (meister || !f[3]));
+    if (!fs.length) continue;
+    t += `\n## ${titel.replace(/^\S+ /, "")}\n`;
+    fs.forEach(f => t += `**${f[1]}:** ${q.texte[f[0]]}\n`);
+  }
+  return t + "\n— Quest-Generator · made by 8bithorizon.de\n";
+}
+
+/* ---------- Heldendatei (.held.json) ---------- */
+function heldDatei() {
+  merkeTexte();
+  const c = S.quest.ctx, t = S.quest.texte, sys = c.sys, rg = c.regeln;
+  const dsa = sys === "dsa";
+  const kulturName = { mittel: "Mittelreicher", horas: "Horasier", born: "Bornländer", thorwal: "Thorwaler", tulamid: "Tulamide", sueden: "Südländer", nostria: "Nostrier" };
+  let eig, werte;
+  if (dsa) {
+    const e = k => rnd(9, 13);
+    eig = { MU: e(), KL: e(), IN: e(), CH: e(), FF: e(), GE: e(), KO: e(), KK: e() };
+    if (c.gruppe === "wache") { eig.MU += 1; eig.KK += 1; } if (c.gruppe === "gelehrt") { eig.KL += 2; } if (c.gruppe === "haendler") { eig.CH += 1; eig.IN += 1; }
+    if (rg === "dsa41") {
+      const zw = c.volk === "Zwerg";
+      werte = { LeP: Math.round((eig.KO * 2 + eig.KK) / 2) + (zw ? 11 : 10), AuP: Math.round((eig.MU + eig.KO + eig.GE) / 2) + 10, AsP: /Magier/.test(c.berufRoh) ? Math.round((eig.MU + eig.IN + eig.CH) / 2) + 12 : "–", KaP: /Geweiht/.test(c.berufRoh) ? 24 : "–",
+        MR: Math.round((eig.MU + eig.KL + eig.KO) / 5) - 4, INI: Math.round((eig.MU * 2 + eig.IN + eig.GE) / 5), AT: Math.round((eig.MU + eig.GE + eig.KK) / 5), PA: Math.round((eig.IN + eig.GE + eig.KK) / 5), FK: Math.round((eig.IN + eig.FF + eig.KK) / 5), WS: Math.ceil(eig.KO / 2), GS: zw ? 6 : 8 };
+    } else {
+      werte = { LeP: 5 + eig.KO * 2, AsP: /Magier/.test(c.berufRoh) ? 20 + eig.KL : "–", KaP: /Geweiht/.test(c.berufRoh) ? 20 + eig.MU : "–", SK: Math.round((eig.MU + eig.KL + eig.IN) / 6) - 5, ZK: Math.round((eig.KO * 2 + eig.KK) / 6) - 5, AW: Math.round(eig.GE / 2), INI: Math.round((eig.MU + eig.GE) / 2), GS: 8, SchiP: 3 };
+    }
+  } else {
+    const e = () => rnd(8, 14);
+    eig = { STR: e(), GES: e(), KON: e(), INT: e(), WEI: e(), CHA: e() };
+    const mod = x => Math.floor((x - 10) / 2), sg = x => (x >= 0 ? "+" : "") + x;
+    werte = { TP: Math.max(4, 4 + mod(eig.KON)), RK: 10 + mod(eig.GES), INI: sg(mod(eig.GES)), "ÜB": "+2", PW: 10 + mod(eig.WEI), BEW: (["Zwerg", "Halbling", "Gnom"].includes(c.volk) ? "7,5 m" : "9 m") };
+  }
+  return {
+    format: "8bh-held", version: 1, system: rg, erstellt: new Date().toISOString(), rolle: "nsc",
+    name: { vorname: c.vorname, nachname: c.nachname || "", beiname: "" },
+    geschlecht: { m: "männlich", w: "weiblich", d: "divers" }[c.g],
+    volk: volkForm(c.volk, c.g), kultur: dsa ? (c.volk === "Mensch" || c.volk === "Halbelf" ? (kulturName[c.kulturRegion] || "") : c.volk) : "",
+    profession: "", beruf: berufForm(c.berufRoh, c.g), klassen: [], stufe: 0,
+    hintergrund: "", gesinnung: "", glaube: c.gruppe === "tempel" ? c.gott : "", heimat: c.herkunft, geburtsdatum: "", alter: String(c.alter), erfahrung: "",
+    aussehen: { groesse: "", augen: "", haare: "", haut: "", kennzeichen: t.erscheinung, statur: "" },
+    eigenschaften: eig, werte,
+    persoenlichkeit: { charakterzuege: t.haltung, eigenart: t.eigenart, antrieb: t.zitat, geheimnis: t.geheimnis, sprechweise: "", haltung: t.haltung, besitz: "" },
+    portrait: c.portrait || "", notizen: `${t.titel}\n${t.geschichte}\nZu finden: ${t.wiederfinden}`,
+    quelle: { tool: "quest-generator", version: 1, daten: { quest: S.quest } }
+  };
+}
+function dateiName(s) { return s.replace(/[^\p{L}\p{N} _.-]/gu, "").trim().replace(/\s+/g, "_") || "Quest"; }
+function download(name, data, typ = "application/json") {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: typ });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function anAusweis() {
+  if (!S.quest) return;
+  const held = heldDatei();
+  const pack = { zeit: Date.now(), von: "quest-generator", held };
+  try { localStorage.setItem("8bh-held-uebergabe", JSON.stringify(pack)); }
+  catch (e) { held.portrait = ""; localStorage.setItem("8bh-held-uebergabe", JSON.stringify(pack)); }
+  if (/^https?:/.test(location.protocol)) {
+    try { const r = await fetch("dsa-heldenausweis.html", { method: "HEAD" }); if (r.ok) { window.open("dsa-heldenausweis.html#held-uebergabe", "_blank"); toast("An den Heldenausweis gesendet"); return; } } catch (e) { }
+  }
+  toast("Bereitgelegt! Öffne jetzt die Heldenausweis-Werkstatt im selben Browser – sie übernimmt den NSC.", 5000);
+}
+
+/* ---------- Laden ---------- */
+function ladeDatei(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    let d; try { d = JSON.parse(fr.result); } catch (e) { toast("Die Datei konnte nicht gelesen werden."); return; }
+    if (d.format === "8bh-quest") {
+      S.system = d.system || S.system; S.quest = d.quest; S.locks = d.locks || {}; if (d.vorgaben) S.vorgaben = d.vorgaben;
+      if (d.quest && d.quest.ctx && d.quest.ctx.regeln) S.regeln[S.system] = d.quest.ctx.regeln;
+      render(); speichern(); toast("Quest geladen");
+    } else if (d.format === "8bh-questbuch") {
+      const ids = new Set(S.buch.map(b => b.id)); (d.buch || []).forEach(b => { if (!ids.has(b.id)) S.buch.push(b); });
+      renderBuch(); speichern(); toast(`${(d.buch || []).length} Einträge ins Questbuch übernommen`);
+    } else if (d.format === "8bh-held") {
+      heldUebernehmen(d);
+    } else toast("Unbekanntes Dateiformat.");
+  };
+  fr.readAsText(file);
+}
+function heldUebernehmen(h) {
+  const sys = /^dnd/.test(h.system) ? "dnd" : "dsa";
+  if (sys !== S.system) S.vorgaben = {};
+  S.system = sys; if (h.system) S.regeln[sys] = h.system;
+  const g = /weib/i.test(h.geschlecht) ? "w" : /div/i.test(h.geschlecht) ? "d" : "m";
+  const volkRoh = (h.volk || "").replace(/in$/, "").replace(/e$/, "");
+  const volk = D.voelker[sys].map(v => v[0]).find(v => v === h.volk || v === volkRoh || D.volkW[v] === h.volk) || "Mensch";
+  const beruf = h.beruf || h.profession || (h.klassen && h.klassen[0] && h.klassen[0].klasse) || "";
+  const v = S.vorgaben;
+  v.name = `${h.name?.vorname || ""} ${h.name?.nachname || ""}`.trim(); v.geschlecht = g; v.volk = volk;
+  if (beruf) { v.beruf = beruf; const gr = gruppeVonBeruf(beruf, sys); v.gruppe = gr || v.gruppe || ""; }
+  if (h.heimat) v.herkunft = h.heimat;
+  S.importPortrait = h.portrait || "";
+  S.locks = {};
+  wuerfleAlles();
+  const c = S.quest.ctx;
+  if (h.alter && !isNaN(+h.alter)) c.alter = +h.alter;
+  const a = h.aussehen || {}, p = h.persoenlichkeit || {};
+  const ers = [a.statur, a.groesse, a.haare && "Haare: " + a.haare, a.augen && "Augen: " + a.augen, a.kennzeichen].filter(Boolean).join(", ");
+  const t = S.quest.texte;
+  t.beruf = erzeuge(c, "beruf");
+  if (ers) t.erscheinung = cap(ers) + ".";
+  if (p.eigenart || p.sprechweise) t.eigenart = [p.eigenart, p.sprechweise && "Spricht " + p.sprechweise].filter(Boolean).join(". ") + ".";
+  if (p.haltung) t.haltung = p.haltung;
+  if (p.geheimnis) t.geheimnis = p.geheimnis;
+  ["name", "beruf", "herkunft"].forEach(k => S.locks[k] = true);
+  if (ers) S.locks.erscheinung = true;
+  render(); speichern();
+  toast(`${v.name} ist jetzt Auftraggeber${g === "w" ? "in" : ""} – Angaben gesperrt 🔒`);
+}
+
+/* ---------- Aushang-PNG ---------- */
+function wrap(ctx, text, maxW) {
+  const words = text.split(/\s+/), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+function aushangPNG() {
+  merkeTexte();
+  const q = S.quest, c = q.ctx, t = q.texte;
+  const W = 1200, serif = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif", ink = "#3a2410";
+  const kopf = c.art === "kopfgeld" ? "GESUCHT" : c.moral === "zwielichtig" ? "DISKRETE HILFE GESUCHT" : c.art === "alltag" ? "HELFENDE HÄNDE GESUCHT" : "AUFTRAG";
+  const melde = t.wiederfinden ? t.wiederfinden.charAt(0).toLowerCase() + t.wiederfinden.slice(1) : "";
+  // Layout vorab berechnen
+  const m = document.createElement("canvas").getContext("2d");
+  const bloecke = [];
+  const add = (font, text, lh, maxW, gap = 0) => { m.font = font; bloecke.push({ font, lines: wrap(m, text, maxW), lh, gap }); };
+  add(`bold ${kopf.length > 12 ? 70 : 96}px ${serif}`, kopf, 100, W - 220);
+  add(`italic 32px ${serif}`, `— ${c.stadt} —`, 46, W - 300, 10);
+  add(`bold 56px ${serif}`, t.titel, 64, W - 300, 30);
+  bloecke.push({ linie: true, gap: 30 });
+  add(`38px ${serif}`, t.zitat.replace(/^„|“$/g, ""), 52, W - 300);
+  add(`bold 44px ${serif}`, c.art === "kopfgeld" ? "Kopfgeld" : "Belohnung", 56, W - 300, 40);
+  add(`36px ${serif}`, t.belohnung, 48, W - 320);
+  add(`italic 32px ${serif}`, `Zu melden bei ${t.name} – ${melde}`, 44, W - 320, 36);
+  let inhalt = 150;
+  bloecke.forEach(b => inhalt += (b.gap || 0) + (b.linie ? 0 : b.lines.length * b.lh));
+  const tab = 250, H = Math.round(inhalt + 120 + tab + 60);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const g = x.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, Math.max(W, H) * .65);
+  g.addColorStop(0, "#f3e4c0"); g.addColorStop(.7, "#e6cf9c"); g.addColorStop(1, "#c9a66b");
+  x.fillStyle = g;
+  x.beginPath(); x.moveTo(30, 40);
+  for (let i = 30; i <= W - 30; i += 40) x.lineTo(i, 30 + R() * 14);
+  for (let i = 30; i <= H - 30; i += 40) x.lineTo(W - 30 - R() * 14, i);
+  for (let i = W - 30; i >= 30; i -= 40) x.lineTo(i, H - 30 - R() * 14);
+  for (let i = H - 30; i >= 30; i -= 40) x.lineTo(30 + R() * 14, i);
+  x.closePath(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 25; x.fill(); x.shadowBlur = 0;
+  x.save(); x.clip();
+  for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(120,80,30,${(R() * .06).toFixed(3)})`; x.beginPath(); x.arc(R() * W, R() * H, 20 + R() * 120, 0, 7); x.fill(); }
+  x.restore();
+  const ty = H - tab - 50;
+  x.strokeStyle = "rgba(90,50,20,.55)"; x.lineWidth = 4; x.strokeRect(80, 100, W - 160, ty - 120);
+  x.lineWidth = 1.5; x.strokeRect(92, 112, W - 184, ty - 144);
+  x.fillStyle = "#555"; x.beginPath(); x.arc(W / 2, 62, 13, 0, 7); x.fill(); x.fillStyle = "#999"; x.beginPath(); x.arc(W / 2 - 4, 58, 5, 0, 7); x.fill();
+  x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  let y = 150;
+  bloecke.forEach(b => {
+    y += b.gap || 0;
+    if (b.linie) { x.beginPath(); x.moveTo(300, y - 12); x.lineTo(W - 300, y - 12); x.lineWidth = 2; x.strokeStyle = "rgba(58,36,16,.6)"; x.stroke(); return; }
+    x.font = b.font; b.lines.forEach(l => { y += b.lh; x.fillText(l, W / 2, y - b.lh * .22); });
+  });
+  // Abreißzettel
+  const n = 7, tw = (W - 160) / n;
+  x.setLineDash([8, 8]); x.strokeStyle = "rgba(90,50,20,.6)"; x.lineWidth = 1.5;
+  x.beginPath(); x.moveTo(80, ty); x.lineTo(W - 80, ty); x.stroke();
+  for (let i = 1; i < n; i++) { x.beginPath(); x.moveTo(80 + i * tw, ty); x.lineTo(80 + i * tw, H - 45); x.stroke(); }
+  x.setLineDash([]);
+  const zettel = `${c.vorname} · ${c.gruppe === "wirt" ? c.taverne : c.stadt}`;
+  let fs = 26; x.font = `${fs}px ${serif}`;
+  while (x.measureText(zettel).width > tab - 30 && fs > 14) { fs--; x.font = `${fs}px ${serif}`; }
+  x.textBaseline = "middle";
+  for (let i = 0; i < n; i++) { x.save(); x.translate(80 + i * tw + tw / 2, ty + tab / 2 + 5); x.rotate(-Math.PI / 2); x.fillText(zettel, 0, 0); x.restore(); }
+  cv.toBlob(b => download(dateiName(t.titel) + "_Aushang.png", b), "image/png");
+}
+
+/* ---------- Speichern ---------- */
+function speichern() {
+  try { const s = Object.assign({}, S); delete s.brett; localStorage.setItem(STORE, JSON.stringify(s)); }
+  catch (e) { try { const s = Object.assign({}, S, { buch: S.buch.map(b => { const k = clone(b); if (k.quest.ctx) k.quest.ctx.portrait = ""; return k; }) }); delete s.brett; localStorage.setItem(STORE, JSON.stringify(s)); } catch (e2) { } }
+}
+function laden() {
+  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s) S = Object.assign(S, s); } catch (e) { }
+}
+let toastT;
+function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.classList.add("an"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("an"), ms); }
+
+/* ---------- Ereignisse ---------- */
+function init() {
+  laden();
+  $$(".tab").forEach(b => b.onclick = () => { merkeTexte(); if (S.system === b.dataset.sys) return; S.system = b.dataset.sys; S.vorgaben = {}; S.locks = {}; S.importPortrait = ""; S.quest = null; wuerfleAlles(); });
+  $("#regeln").onchange = e => { S.regeln[S.system] = e.target.value; if (S.quest) { S.quest.ctx.regeln = e.target.value; S.quest.texte.proben = erzeuge(S.quest.ctx, "proben"); S.quest.texte.verhandeln = erzeuge(S.quest.ctx, "verhandeln"); } render(); speichern(); };
+  $("#dunkel").onclick = () => { S.dunkel = !S.dunkel; render(); speichern(); };
+  $("#spieler").onclick = () => { merkeTexte(); S.spieler = !S.spieler; render(); speichern(); };
+  VORGABE_FELDER.forEach(k => {
+    const el = $("#v-" + k); if (!el) return;
+    el.addEventListener("change", () => { S.vorgaben[k] = el.value; if (k === "region") S.vorgaben.stadt = ""; if (k === "gruppe") S.vorgaben.beruf = ""; renderVorgaben(); speichern(); });
+  });
+  $("#v-reset").onclick = () => { S.vorgaben = {}; S.importPortrait = ""; renderVorgaben(); speichern(); toast("Vorgaben zurückgesetzt – alles wieder Zufall"); };
+  $("#wuerfeln").onclick = () => { merkeTexte(); wuerfleAlles(); };
+  $("#brett-knopf").onclick = questbrett;
+  $("#brett-zu").onclick = () => $("#brett").close();
+  $("#brett-neu").onclick = questbrett;
+  $("#brett-liste").onclick = e => { const b = e.target.closest(".z-nehmen"); if (!b) return; S.quest = S.brett[+b.dataset.i]; S.locks = {}; $("#brett").close(); render(); speichern(); };
+  $("#quest").addEventListener("click", e => {
+    const f = e.target.closest(".feld"); if (!f) return; const k = f.dataset.k;
+    if (e.target.closest(".lock")) { merkeTexte(); S.locks[k] = !S.locks[k]; render(); speichern(); }
+    if (e.target.closest(".w1")) { merkeTexte(); wuerfleFeld(k); }
+  });
+  $("#quest").addEventListener("input", e => { const f = e.target.closest(".feld"); if (f) { S.quest.texte[f.dataset.k] = e.target.innerText; speichernVerz(); } });
+  $("#folge").onclick = folgeauftrag;
+  $("#buch-add").onclick = insBuch;
+  $("#buch-liste").addEventListener("click", e => {
+    const el = e.target.closest(".eintrag"); if (!el) return; const b = S.buch.find(x => x.id === el.dataset.id); if (!b) return;
+    if (e.target.closest(".e-laden")) { S.quest = clone(b.quest); S.locks = {}; render(); speichern(); }
+    if (e.target.closest(".e-weg")) { if (confirmLoeschen(el)) { S.buch = S.buch.filter(x => x !== b); renderBuch(); speichern(); } }
+  });
+  $("#buch-liste").addEventListener("change", e => { const el = e.target.closest(".eintrag"); const b = el && S.buch.find(x => x.id === el.dataset.id); if (b) { b.status = e.target.value; speichern(); } });
+  $("#buch-export").onclick = () => download("Questbuch.questbuch.json", JSON.stringify({ format: "8bh-questbuch", version: 1, buch: S.buch }, null, 1));
+  $("#speichern").onclick = () => { if (!S.quest) return; merkeTexte(); download(dateiName(S.quest.texte.titel) + ".quest.json", JSON.stringify({ format: "8bh-quest", version: 1, system: S.system, quest: S.quest, locks: S.locks, vorgaben: S.vorgaben }, null, 1)); };
+  $("#laden").onclick = () => $("#datei").click();
+  $("#datei").onchange = e => { const f = e.target.files[0]; if (f) ladeDatei(f); e.target.value = ""; };
+  $("#bild").onclick = () => $("#bilddatei").click();
+  $("#bilddatei").onchange = e => { const f = e.target.files[0]; if (!f || !S.quest) return; bildLaden(f); e.target.value = ""; };
+  document.addEventListener("dragover", e => e.preventDefault());
+  document.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return; if (/^image\//.test(f.type)) bildLaden(f); else ladeDatei(f); });
+  document.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it && S.quest && !e.target.closest("[contenteditable]")) bildLaden(it.getAsFile()); });
+  $("#text").onclick = async () => { if (!S.quest) return; const t = alsText(!S.spieler); try { await navigator.clipboard.writeText(t); toast("Text kopiert" + (S.spieler ? " (Spieleransicht, ohne Meister-Infos)" : "")); } catch (e) { download(dateiName(S.quest.texte.titel) + ".txt", t, "text/plain"); } };
+  $("#png").onclick = () => S.quest && aushangPNG();
+  $("#drucken").onclick = () => { merkeTexte(); window.print(); };
+  $("#held").onclick = () => { if (!S.quest) return; const h = heldDatei(); download(dateiName(`${h.name.vorname} ${h.name.nachname}`) + ".held.json", JSON.stringify(h, null, 1)); };
+  $("#ausweis").onclick = anAusweis;
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#brett").open) $("#brett").close(); });
+  if (!S.quest) wuerfleAlles(); else render();
+}
+function confirmLoeschen(el) {
+  if (el.dataset.sicher) return true;
+  el.dataset.sicher = "1"; el.querySelector(".e-weg").textContent = "Sicher?"; setTimeout(() => { if (el.isConnected) { delete el.dataset.sicher; el.querySelector(".e-weg").textContent = "✕"; } }, 2500);
+  return false;
+}
+let spT; function speichernVerz() { clearTimeout(spT); spT = setTimeout(speichern, 600); }
+function bildLaden(f) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image(); img.onload = () => {
+      const s = 512, cv = document.createElement("canvas"); cv.width = cv.height = s;
+      const m = Math.min(img.width, img.height), x = cv.getContext("2d");
+      x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+      if (S.quest) { S.quest.ctx.portrait = cv.toDataURL("image/png"); merkeTexte(); render(); speichern(); toast("Bild übernommen"); }
+    }; img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+}
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+</body>
+</html>

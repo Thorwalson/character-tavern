@@ -121,6 +121,7 @@
     function add(it) {
       it.path = it.path || [];
       it.hay = { t: norm(it.title), k: norm(it.kw), d: norm(it.desc), p: norm(it.path.map(function (p) { return p.title; }).join(' ')) };
+      it.hay.k1 = it.hay.k.split(/[\s,;]+/)[0] || ''; // erster Suchbegriff = Haupt-Suchbegriff
       out.push(it);
     }
     (function walk(list, path) {
@@ -142,6 +143,7 @@
       tokens.forEach(function (t) {
         var s = 0;
         if (it.hay.t.indexOf(t) >= 0) s = it.hay.t.split(/[^a-z0-9]+/).some(function (w) { return w.indexOf(t) === 0; }) ? 14 : 10;
+        else if (it.hay.k1.indexOf(t) === 0) s = 9;
         else if (it.hay.k.indexOf(t) >= 0) s = 7;
         else if (it.hay.d.indexOf(t) >= 0) s = 4;
         else if (it.hay.p.indexOf(t) >= 0) s = 2;
