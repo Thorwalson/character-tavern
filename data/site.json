@@ -41,7 +41,8 @@
           "icon": "🌳",
           "file": "pages/weltenbaum.html",
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
-          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools"
+          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools",
+          "logo": "assets/logo-weltenbaum.png"
         },
         {
           "id": "dnd",
