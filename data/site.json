@@ -123,9 +123,9 @@
               "title": "Puppenmacher",
               "icon": "🧙",
               "logo": "assets/logo-puppenmacher.png",
-              "desc": "Helden als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis.",
+              "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne"
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin"
             },
             {
               "id": "tavernen-generator",
@@ -138,11 +138,11 @@
             },
             {
               "id": "aventurischer-kalender",
-              "title": "Aventurischer Kalender & Wetter",
+              "title": "Kalender & Wetter",
               "icon": "📅",
-              "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, D&D nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
+              "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, Faerûn nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
               "file": "pages/aventurischer-kalender.html",
-              "keywords": "kalender datum wetter mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise",
+              "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn",
               "logo": "assets/logo-aventurischer-kalender.png"
             },
             {
@@ -311,7 +311,7 @@
             "file": "pages/tavernen-generator.html"
           },
           {
-            "title": "Aventurischer Kalender & Wetter",
+            "title": "Kalender & Wetter",
             "desc": "Kalender, Mondphasen, Wetter und Reisezeit für Aventurien und die Vergessenen Reiche.",
             "file": "pages/aventurischer-kalender.html"
           },
@@ -357,6 +357,20 @@
   "news": [
     {
       "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Kalender & Wetter",
+      "text": "Der Aventurische Kalender heißt jetzt „Kalender & Wetter“ – Aventurien und Faerûn unter einem Namen. Dazu sein Medaillon im Kopf der Seite und die Fußzeile von 8bithorizon.de.",
+      "link": "aventurischer-kalender"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Medaillons für Tavernen-Generator, Handout-Werkstatt und Beute- & Händler-Generator",
+      "text": "Alle drei tragen jetzt ihr Medaillon im Kopf der Seite und die Fußzeile von 8bithorizon.de; der Tavernen-Generator sieht auf dem Handy außerdem besser aus.",
+      "link": "tavernen-generator"
+    },
+    {
+      "date": "2026-12-22",
       "kind": "neu",
       "title": "Neu: PnP Weltenchronik",
       "text": "Aus einer Karte des PnP Kartographen wird eine Welt mit Geschichte: Weltgeschichte, Hauptstory (One-Shot oder 3 bis 10 Akte), Nebenstorys und Figuren – auf Wunsch als Solo-Abenteuerbuch für 1–2 Spieler. Im Kartographen schickt „📜 Chronik“ die Karte direkt hierher; die Figuren gehen als Heldendatei an Puppenmacher und Heldenausweis. Der Weltenbaum zeigt sie jetzt ebenfalls.",
@@ -380,7 +394,7 @@
       "date": "2026-12-22",
       "kind": "update",
       "title": "Update: Puppenmacher",
-      "text": "Mehr Figuren und Ausrüstung, unter anderem Golems und Kronen, dazu die Fußzeile von 8bithorizon.de.",
+      "text": "Viele neue Berufs- und Klassen-Vorlagen – von Händlerin, Wirt und Stadtwache über Alchimistin und Nekromant bis Mönch, Gaukler und Feenfürst –, dazu Golems, Kronen und die Fußzeile von 8bithorizon.de. Figuren aus der PnP Weltenchronik lassen sich direkt übernehmen.",
       "link": "puppenmacher"
     },
     {

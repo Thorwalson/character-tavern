@@ -570,7 +570,7 @@ function fist(x, y, r, col, m, ang = 0) {
   return s;
 }
 function handPos(a) { const d = [a.w[0] - a.e[0], a.w[1] - a.e[1]], len = Math.hypot(...d) || 1; return [a.w[0] + d[0] / len * a.hr * .55, a.w[1] + d[1] / len * a.hr * .55]; }
-function drawHands(g, c) {
+function drawHands0(g, c) {
   let s = '';
   for (const m of ARMS()) {
     const a = g.A[m], [x, y] = handPos(a), ang = a.f * m * -1;
@@ -1208,7 +1208,7 @@ function drawHairFront0(g, c) {
 function hatClip(g, c, s) {
   const h = c.hat; if (!s || !h || ['kein', 'krone', 'stirnband', 'kapuze', 'gugel'].includes(h)) return s;
   const { hx, top, hh, rx } = g;
-  const r = { helm: [rx + 3, rx + 3, top + hh * .32], hoernerhelm: [rx + 3, rx + 3, top + hh * .32], spitzhut: [rx * 1.75, rx * 1.75, top + hh * .2 - 1], barett: [rx + 4, rx + 8, top + hh * .17], kopftuch: [rx + 3, rx + 3, top + hh * .28] }[h];
+  const r = { helm: [rx + 3, rx + 3, top + hh * .32], hoernerhelm: [rx + 3, rx + 3, top + hh * .32], spitzhut: [rx * 1.75, rx * 1.75, top + hh * .2 - 1], barett: [rx + 4, rx + 8, top + hh * .17], kopftuch: [rx + 3, rx + 3, top + hh * .28], strohhut: [rx + 3, rx + 3, top + hh * .22], dreispitz: [rx + 3, rx + 3, top + hh * .22], narrenkappe: [rx + 3, rx + 3, top + hh * .24], pilgerhut: [rx + 3, rx + 3, top + hh * .2], zauberhut: [rx * 2.1, rx * 2.1, top + hh * .29] }[h];
   if (!r) return s;
   const id = 'hcl' + (UID++), X0 = hx - r[0], X1 = hx + r[1], Y = r[2];
   return `<defs><clipPath id="${id}"><path clip-rule="evenodd" d="M${f(hx - 400)},${f(top - 400)} H${f(hx + 400)} V${f(top + 900)} H${f(hx - 400)}Z M${f(X0)},${f(top - 400)} H${f(X1)} V${f(Y)} H${f(X0)}Z"/></clipPath></defs><g clip-path="url(#${id})">${s}</g>`;
@@ -1957,7 +1957,679 @@ function branch(g, th, len, bark, leaf, k, low) {
 
 function drawEars(g, c) { const t = earType(c); return (c.marks === 'fell' ? furRuff(g, c) : '') + (NEW_EARS.has(t) && !g.skel ? earsX(g, c, t) : drawEars0(g, c)); }
 
-function drawHat(g, c, phase) {
+/* ===== v0.13: Teile für neue Klassen-Vorlagen (Händler, Wirt, Stadtwache, Gelehrter, Handwerker, Heiler, Bauer) ===== */
+const PT = p => f(p[0]) + ',' + f(p[1]);
+const POLE = new Set(['speer', 'hellebarde', 'mistgabel']);
+const GRIP_X = { schreibfeder: .3 };
+/* Waffen & Werkzeug in der Waffenhand: o = {x1,y1 (Griffende), x2,y2 (Kopf), P(a,b), hw, c1 (Farbe 1), c2, sc, len, glow} */
+const WEAPON_X = {
+  hellebarde(o) {
+    const { x1, y1, P, hw, c1 } = o;
+    let s = limbs([[x1, y1, ...P(4, 0), 3.8 * hw]], WGRIP || '#7a5232', 1.8);
+    s += pth(poly([P(0, -2.8), P(23, 0), P(0, 2.8)]), c1, { sw: 1.6, sd: 1.2, hd: 1 });
+    s += pth(`M${PT(P(-3, 2))} Q${PT(P(3, 10))} ${PT(P(-1, 18))} L${PT(P(-23, 17))} Q${PT(P(-15, 10))} ${PT(P(-20, 2))}Z`, c1, { sw: 1.8, sd: 2, hd: 1.4 });
+    s += pth(poly([P(-7, -2), P(-12, -12), P(-16, -11), P(-15, -2)]), c1, { sw: 1.5, sd: 1, hd: .8 });
+    s += line(`M${PT(P(-25, -3))} L${PT(P(-25, 3))} M${PT(P(-29, -3))} L${PT(P(-29, 3))}`, shade(c1, -.4), 1.4);
+    if (DETAIL || o.glow) s += line(`M${PT(P(-2, 15))} Q${PT(P(-10, 16))} ${PT(P(-20, 15))}`, o.glow ? shade(c1, .7) : shade(c1, .45), 1.4);
+    return s;
+  },
+  mistgabel(o) {
+    const { x1, y1, P, hw, c1 } = o;
+    let s = limbs([[x1, y1, ...P(-9, 0), 3.8 * hw]], WGRIP || '#8a6a42', 1.8);
+    s += limbs([[...P(-12, 0), ...P(-3, 0), 4.8 * hw]], shade(c1, -.2), 1.4);
+    const T = [`M${PT(P(-4, 0))} Q${PT(P(-4, -9))} ${PT(P(4, -9))} L${PT(P(19, -8))}`, `M${PT(P(-4, 0))} Q${PT(P(-4, 9))} ${PT(P(4, 9))} L${PT(P(19, 8))}`, `M${PT(P(-4, 0))} L${PT(P(20, 0))}`];
+    for (const d of T) s += line(d, OL, 4.4 * hw);
+    for (const d of T) s += line(d, c1, 2.3 * hw);
+    return s;
+  },
+  schmiedehammer(o) {
+    const { x1, y1, P, hw, c1 } = o;
+    let s = limbs([[x1, y1, ...P(2, 0), 4 * hw]], WGRIP || '#7a5232', 1.8);
+    s += pth(poly([P(4, -10), P(4, 5), P(1.5, 13), P(-5.5, 13), P(-8, 5), P(-8, -10)]), c1, { sw: 1.9, sd: 2, hd: 1.4 });
+    s += pth(poly([P(4.6, -11), P(4.6, -7.5), P(-8.6, -7.5), P(-8.6, -11)]), shade(c1, -.2), { sw: 1.4, flat: true });
+    return s;
+  },
+  schreibfeder(o) {
+    const { x1, y1, x2, y2, P, c1, len, sc } = o, L0 = len / sc, fc = c1 || '#f4f0e6';
+    let s = line(`M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}`, OL, 2.6) + line(`M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}`, '#efe6cf', 1.3);
+    const vane = `M${PT(P(-L0 * .38, 0))} Q${PT(P(-L0 * .6, 5.5))} ${PT(P(-L0 * 1.04, 1.5))} Q${PT(P(-L0 * .72, -3.4))} ${PT(P(-L0 * .38, 0))}Z`;
+    s += pth(vane, fc, { sw: 1.4, sd: 1, hd: .8 });
+    if (DETAIL) s += line(`M${PT(P(-L0 * .5, 0))} l${f((P(-L0 * .6, 3)[0] - P(-L0 * .5, 0)[0]))},${f((P(-L0 * .6, 3)[1] - P(-L0 * .5, 0)[1]))} M${PT(P(-L0 * .7, .6))} l${f((P(-L0 * .8, 3.4)[0] - P(-L0 * .7, .6)[0]))},${f((P(-L0 * .8, 3.4)[1] - P(-L0 * .7, .6)[1]))}`, shade(fc, -.25), .8);
+    s += pth(poly([P(-2, -1.3), P(3, 0), P(-2, 1.3)]), '#2a2438', { sw: .8, flat: true });
+    return s;
+  },
+};
+/* Gegenstände in der Nebenhand (x,y = Hand, gd = Richtung, m = Seite) */
+const OFF_X = {
+  waage(g, c, x, y, gd, m, sc) {
+    const c1 = c.oCol1 || '#c99d3a', y1 = y + 7 * sc, w = 15 * sc, py = y + 23 * sc; let s = '';
+    s += `<circle cx="${f(x)}" cy="${f(y - 1)}" r="${f(3 * sc)}" fill="none" stroke="${OL}" stroke-width="2.6"/><circle cx="${f(x)}" cy="${f(y - 1)}" r="${f(3 * sc)}" fill="none" stroke="${c1}" stroke-width="1.3"/>`;
+    s += line(`M${f(x)},${f(y + 2)} V${f(y1)}`, OL, 3) + line(`M${f(x)},${f(y + 2)} V${f(y1)}`, c1, 1.6);
+    s += limbs([[x - w, y1, x + w, y1, 2.6 * sc]], c1, 1.3);
+    for (const e of [-1, 1]) {
+      const bx = x + e * w, ch = `M${f(bx)},${f(y1)} L${f(bx - 6 * sc)},${f(py)} M${f(bx)},${f(y1)} L${f(bx + 6 * sc)},${f(py)}`;
+      s += line(ch, shade(c1, -.35), 1);
+      s += pth(`M${f(bx - 7.5 * sc)},${f(py)} Q${f(bx)},${f(py + 7 * sc)} ${f(bx + 7.5 * sc)},${f(py)}Z`, c1, { sw: 1.5, sd: 1, hd: .8 });
+      if (e === m) for (const [dx, dy] of [[-2.4, -1.2], [1.6, -1.6], [-.2, -3]]) s += ell(bx + dx * sc, py + dy * sc, 2.6 * sc, 1.1 * sc, '#e2b53c', { sw: .8 });
+    }
+    s += circ(x, y1, 1.8 * sc, shade(c1, .3), { sw: .8 });
+    return s;
+  },
+  schriftrolle(g, c, x, y, gd, m, sc) {
+    const c2 = c.oCol2 || '#8e2f2f', a = [x - gd[0] * 9 * sc, y - gd[1] * 9 * sc], b = [x + gd[0] * 21 * sc, y + gd[1] * 21 * sc], ang = Math.atan2(gd[1], gd[0]) / RAD, n = [-gd[1], gd[0]];
+    const d = `M${PT(a)} L${PT(b)}`, paper = '#efe2bf'; let s = '';
+    s += `<path d="${d}" stroke="${OL}" stroke-width="${f(12.5 * sc)}" stroke-linecap="butt" fill="none"/><path d="${d}" stroke="${paper}" stroke-width="${f(10 * sc)}" stroke-linecap="butt" fill="none"/>`;
+    if (DETAIL) s += `<path d="${d}" stroke="${shade(paper, -.12)}" stroke-width="${f(3 * sc)}" stroke-linecap="butt" fill="none" transform="translate(${f(n[0] * 2.5 * sc)},${f(n[1] * 2.5 * sc)})"/>`;
+    for (const p of [a, b]) s += sell(p[0], p[1], 2.2 * sc, 6.4 * sc, '#d8c79a', { sw: 1.3, rot: ang });
+    const mid = [L(a[0], b[0], .62), L(a[1], b[1], .62)];
+    s += line(`M${f(mid[0] - n[0] * 6.4 * sc)},${f(mid[1] - n[1] * 6.4 * sc)} L${f(mid[0] + n[0] * 6.4 * sc)},${f(mid[1] + n[1] * 6.4 * sc)}`, c2, 2.4 * sc);
+    s += circ(mid[0] + n[0] * 5 * sc, mid[1] + n[1] * 5 * sc, 2.8 * sc, shade(c2, -.1), { sw: 1 });
+    return s;
+  },
+  krug(g, c, x, y, gd, m, sc) { return drawDrink(g, { ...c, drink: 'krug' }, x, y, m, 6); },
+  zange(g, c, x, y, gd, m, sc) {
+    const c1 = c.oCol1 || '#4a4a50', n = [-gd[1], gd[0]], A = (a, b) => [x + (gd[0] * a + n[0] * b) * sc, y + (gd[1] * a + n[1] * b) * sc]; let s = '';
+    const arms = [`M${PT(A(-9, -1.8))} L${PT(A(20, -1.1))} Q${PT(A(25, -3))} ${PT(A(30, -1.2))}`, `M${PT(A(-9, 1.8))} L${PT(A(20, 1.1))} Q${PT(A(25, 3))} ${PT(A(30, 1.2))}`];
+    for (const d of arms) s += line(d, OL, 3.8);
+    for (const d of arms) s += line(d, c1, 2.1);
+    s += circ(...A(19, 0), 1.6 * sc, '#a7adb3', { sw: .8 });
+    const hot = A(33, 0);
+    s += `<circle cx="${f(hot[0])}" cy="${f(hot[1])}" r="${f(10 * sc)}" fill="#ff8a2a" opacity=".28"/>`;
+    s += pth(poly([A(28, -3.6), A(38, -3), A(38, 3), A(28, 3.6)]), '#ff9a3a', { sw: 1.4, flat: true }) + fillOnly(poly([A(30, -1.4), A(36, -1.2), A(36, 1.2), A(30, 1.4)]), '#ffe066', .9);
+    g.minY = Math.min(g.minY, hot[1] - 12);
+    return s;
+  },
+  moerser(g, c, x, y, gd, m, sc) {
+    const c1 = c.oCol1 || '#9a968c', by = y - 5 * sc, w = 11 * sc; let s = '';
+    s += line(`M${f(x + m * 2 * sc)},${f(by - 6 * sc)} L${f(x - m * 9 * sc)},${f(by - 22 * sc)}`, OL, 7 * sc) + line(`M${f(x + m * 2 * sc)},${f(by - 6 * sc)} L${f(x - m * 9 * sc)},${f(by - 22 * sc)}`, shade(c1, .15), 5 * sc);
+    s += pth(`M${f(x - w)},${f(by - 6 * sc)} Q${f(x - w)},${f(by + 8 * sc)} ${f(x)},${f(by + 8 * sc)} Q${f(x + w)},${f(by + 8 * sc)} ${f(x + w)},${f(by - 6 * sc)}Z`, c1, { sw: 1.8, sd: 1.6, hd: 1.2 });
+    s += ell(x, by - 6 * sc, w, 3 * sc, shade(c1, -.25), { sw: 1.4 }) + ell(x, by - 5.6 * sc, w * .8, 2 * sc, '#5a8a3a', { sw: 0 });
+    s += pth(`M${f(x - w * .9)},${f(by + 8 * sc)} h${f(w * 1.8)} v${f(2.4 * sc)} h${f(-w * 1.8)}z`, shade(c1, -.15), { sw: 1.3, flat: true });
+    g.minY = Math.min(g.minY, by - 26 * sc);
+    return s;
+  },
+  sichel(g, c, x, y, gd, m, sc) {
+    const c1 = c.oCol1 || '#c9ced2', n = [-gd[1] * m, gd[0] * m], A = (a, b) => [x + (gd[0] * a + n[0] * b) * sc, y + (gd[1] * a + n[1] * b) * sc]; let s = '';
+    s += limbs([[...A(-7, 0), ...A(9, 0), 4.6]], '#8a6a42', 1.6);
+    s += pth(`M${PT(A(8, -1.6))} C${PT(A(30, -4))} ${PT(A(36, 20))} ${PT(A(16, 25))} C${PT(A(27, 15))} ${PT(A(23, 3))} ${PT(A(8, 2.2))}Z`, c1, { sw: 1.6, sd: 1.4, hd: 1.1 });
+    if (DETAIL) s += line(`M${PT(A(12, -.4))} C${PT(A(27, -1.5))} ${PT(A(31, 15))} ${PT(A(20, 22))}`, shade(c1, .5), 1);
+    s += limbs([[...A(7, -2.6), ...A(7, 2.6), 2.2]], '#a7adb3', 1.1);
+    const t = A(28, 8); g.minY = Math.min(g.minY, t[1] - 22 * sc);
+    return s;
+  },
+};
+const OFF_GROUP_X = ['Werkzeug & Alltag', { waage: 'Waage', schriftrolle: 'Schriftrolle (Siegel = Farbe 2)', krug: 'Bierkrug', zange: 'Schmiedezange (mit glühendem Eisen)', moerser: 'Mörser & Stößel', sichel: 'Sichel' }];
+
+/* Strohhut */
+function strawHat(g, c, col) {
+  const { hx, rx, top, hh } = g, k = g.k || 1, by = top + hh * .24, bw = rx * 1.95, ch = 15 * k, band = c.hatCol2 || '#8e2f2f'; let s = '';
+  s += pth(ellPath(hx, by, bw, 6.5 * k), col, { sd: 2, hd: 1.4 });
+  if (DETAIL) { let d = ''; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, c0 = Math.cos(a), s0 = Math.sin(a); if (s0 < -.2) continue; d += `M${f(hx + c0 * rx * .95)},${f(by + s0 * 3 * k)} L${f(hx + c0 * bw * .92)},${f(by + s0 * 5.6 * k)} `; } s += line(d, shade(col, -.25), .8); }
+  const crown = `M${f(hx - rx * .82)},${f(by + 1)} C${f(hx - rx * .88)},${f(top - ch)} ${f(hx + rx * .88)},${f(top - ch)} ${f(hx + rx * .82)},${f(by + 1)} Q${f(hx)},${f(by + 4 * k)} ${f(hx - rx * .82)},${f(by + 1)}Z`;
+  s += pth(crown, col, { sd: 2.4, hd: 1.6 });
+  if (DETAIL) s += clipTo(crown, line(`M${f(hx - rx)},${f(top - ch * .2)} Q${f(hx)},${f(top - ch * .05)} ${f(hx + rx)},${f(top - ch * .2)} M${f(hx - rx)},${f(top + ch * .12)} Q${f(hx)},${f(top + ch * .3)} ${f(hx + rx)},${f(top + ch * .12)}`, shade(col, -.25), .9));
+  s += pth(`M${f(hx - rx * .84)},${f(by - 5 * k)} Q${f(hx)},${f(by - 2 * k)} ${f(hx + rx * .84)},${f(by - 5 * k)} L${f(hx + rx * .83)},${f(by)} Q${f(hx)},${f(by + 3 * k)} ${f(hx - rx * .83)},${f(by)}Z`, band, { sw: 1.4, sd: 1, hd: .8 });
+  g.minY = Math.min(g.minY, top - ch * .72 - 3);
+  return s;
+}
+
+/* Brille */
+const GLASSES = { keine: 'Keine', rund: 'Rund', eckig: 'Eckig', halb: 'Halbmond (Lesebrille)' };
+function lensPath(t, x, y, r) {
+  if (t === 'eckig') return `M${f(x - r * 1.08)},${f(y - r * .72)} H${f(x + r * 1.08)} V${f(y + r * .72)} H${f(x - r * 1.08)}Z`;
+  if (t === 'halb') return `M${f(x - r * 1.02)},${f(y - r * .05)} H${f(x + r * 1.02)} Q${f(x + r)},${f(y + r * .9)} ${f(x)},${f(y + r * .9)} Q${f(x - r)},${f(y + r * .9)} ${f(x - r * 1.02)},${f(y - r * .05)}Z`;
+  return ellPath(x, y, r, r * .94);
+}
+function drawGlasses(g, c) {
+  const t = c.glasses; if (!t || t === 'keine' || g.skel) return '';
+  if (t === 'schutz') return drawGoggles(g, c, false);
+  if (t === 'schutzstirn') return '';
+  const { hx, rx, eyeY, eyeDx } = g, k = g.k || 1, fr = c.glassesCol || '#3a2a1e', r = 6.6 * k; let s = '';
+  const glass = d => `<path d="${d}" fill="#dff0f8" opacity=".22"/>` + `<path d="${d}" fill="none" stroke="${OL}" stroke-width="${f(3.2 * k)}"/><path d="${d}" fill="none" stroke="${fr}" stroke-width="${f(1.7 * k)}"/>`;
+  if (c._side) {
+    const sd = c._swap ? -1 : 1, ex = hx + sd * eyeDx + 2 * k, ly = t === 'halb' ? eyeY + 2.5 * k : eyeY;
+    s += line(`M${f(ex - 1 * k)},${f(ly - r * .5)} L${f(hx - rx * .12)},${f(eyeY - 2 * k)} Q${f(hx - rx * .3)},${f(eyeY - 1 * k)} ${f(hx - rx * .32)},${f(eyeY + 4 * k)}`, OL, 3 * k) + line(`M${f(ex - 1 * k)},${f(ly - r * .5)} L${f(hx - rx * .12)},${f(eyeY - 2 * k)} Q${f(hx - rx * .3)},${f(eyeY - 1 * k)} ${f(hx - rx * .32)},${f(eyeY + 4 * k)}`, fr, 1.6 * k);
+    s += glass(t === 'halb' ? `M${f(ex)},${f(ly - r * .1)} Q${f(ex + r * .55)},${f(ly + r * .2)} ${f(ex + r * .2)},${f(ly + r * .85)} Q${f(ex - r * .2)},${f(ly + r * .5)} ${f(ex)},${f(ly - r * .1)}Z` : ellPath(ex + r * .2, ly, r * .42, r * (t === 'eckig' ? .74 : .94)));
+    return s;
+  }
+  const ly = t === 'halb' ? eyeY + 3 * k : eyeY;
+  for (const m of [1, -1]) {
+    const x = hx + m * eyeDx;
+    s += line(`M${f(x + m * r * 1.02)},${f(ly - r * .3)} L${f(hx + m * rx * .97)},${f(eyeY - 2.5 * k)}`, OL, 3 * k) + line(`M${f(x + m * r * 1.02)},${f(ly - r * .3)} L${f(hx + m * rx * .97)},${f(eyeY - 2.5 * k)}`, fr, 1.6 * k);
+    s += glass(lensPath(t, x, ly, r));
+    if (DETAIL) s += line(`M${f(x - r * .5)},${f(ly - r * .35)} q${f(r * .25)},${f(-r * .3)} ${f(r * .6)},${f(-r * .35)}`, '#fff', 1.1 * k, 'opacity=".75"');
+  }
+  const bl = hx - eyeDx + r * 1.02, br = hx + eyeDx - r * 1.02, byy = ly - r * (t === 'halb' ? .05 : .25);
+  s += line(`M${f(bl)},${f(byy)} Q${f(hx)},${f(byy - 4 * k)} ${f(br)},${f(byy)}`, OL, 3 * k) + line(`M${f(bl)},${f(byy)} Q${f(hx)},${f(byy - 4 * k)} ${f(br)},${f(byy)}`, fr, 1.6 * k);
+  return s;
+}
+
+/* Stoffschürze (Wirt, Händler, Heiler …) */
+const SCHUERZE = { keine: 'Keine', latz: 'Latzschürze (mit Brustteil)', huefte: 'Hüftschürze' };
+function drawSchuerze(g, c) {
+  const t = c.schuerze; if (!t || t === 'keine') return '';
+  const { cx, shY, chestY, waistY, hipY, kneeY, crotch, hi, sh } = g, col = c.schuerzeCol || '#e8e4da', wy = hipY - 11, y1 = Math.min(L(crotch, kneeY, .85), g.ground - 6);
+  const tw = y => (g.tw ? g.tw(y) : sh * .8); let s = '';
+  const tie = (x0, x1) => line(`M${f(x0)},${f(wy)} Q${f(cx)},${f(wy + 2)} ${f(x1)},${f(wy)}`, OL, 5) + line(`M${f(x0)},${f(wy)} Q${f(cx)},${f(wy + 2)} ${f(x1)},${f(wy)}`, shade(col, -.06), 3);
+  if (c._back) {
+    s += tie(cx - tw(wy) - 1, cx + tw(wy) + 1);
+    for (const m of [1, -1]) s += sell(cx + m * 5, wy, 5.5, 3.4, shade(col, -.04), { sw: 1.4, rot: m * 20 }) + pth(poly([[cx + m * 1.5, wy + 1], [cx + m * 7, wy + 15], [cx + m * 3.5, wy + 16], [cx, wy + 2]]), shade(col, -.04), { sw: 1.3 });
+    if (t === 'latz') s += line(`M${f(cx - g.nw - 2)},${f(shY - 4)} L${f(cx - tw(chestY) * .5)},${f(waistY)} M${f(cx + g.nw + 2)},${f(shY - 4)} L${f(cx + tw(chestY) * .5)},${f(waistY)}`, OL, 4) + line(`M${f(cx - g.nw - 2)},${f(shY - 4)} L${f(cx - tw(chestY) * .5)},${f(waistY)} M${f(cx + g.nw + 2)},${f(shY - 4)} L${f(cx + tw(chestY) * .5)},${f(waistY)}`, col, 2.4);
+    return s;
+  }
+  if (c._side) {
+    const fx = y => cx + tw(y) + 2;
+    const pts = [[fx(wy) - 7, wy], [fx(wy) + 1, wy], [fx(y1) + 4, y1], [fx(y1) - 9, y1 + 1]];
+    if (t === 'latz') pts.unshift([fx(chestY - 6) - 3, chestY - 6], [fx(chestY - 6) + 1, chestY - 6]);
+    s += tie(cx - tw(wy) * .2, fx(wy));
+    s += pth(poly(t === 'latz' ? [pts[0], pts[1], pts[3], pts[4], pts[5], pts[2]] : pts), col, { sw: 1.8, sd: 1.4, hd: 1 });
+    if (t === 'latz') s += line(`M${f(fx(chestY - 6) - 2)},${f(chestY - 6)} L${f(cx + g.nw * .3)},${f(shY - 4)}`, OL, 4) + line(`M${f(fx(chestY - 6) - 2)},${f(chestY - 6)} L${f(cx + g.nw * .3)},${f(shY - 4)}`, col, 2.4);
+    return s;
+  }
+  const bw = sh * .36, w0 = Math.max(tw(wy) * .78, hi * .7), w1 = hi * .86;
+  s += tie(cx - tw(wy) - 1.5, cx + tw(wy) + 1.5);
+  const P = t === 'latz'
+    ? [[cx - bw, chestY - 7], [cx + bw, chestY - 7], [cx + bw * 1.05, wy - 2], [cx + w0, wy + 2], [cx + w1, y1], [cx, y1 + 2], [cx - w1, y1], [cx - w0, wy + 2], [cx - bw * 1.05, wy - 2]]
+    : [[cx - w0, wy - 1], [cx + w0, wy - 1], [cx + w1, y1], [cx, y1 + 2], [cx - w1, y1]];
+  s += pth(smooth(P), col, { sd: 2, hd: 1.4 });
+  if (t === 'latz') s += line(`M${f(cx - bw + 1.5)},${f(chestY - 6)} L${f(cx - g.nw - 1)},${f(shY - 4)} M${f(cx + bw - 1.5)},${f(chestY - 6)} L${f(cx + g.nw + 1)},${f(shY - 4)}`, OL, 4.2) + line(`M${f(cx - bw + 1.5)},${f(chestY - 6)} L${f(cx - g.nw - 1)},${f(shY - 4)} M${f(cx + bw - 1.5)},${f(chestY - 6)} L${f(cx + g.nw + 1)},${f(shY - 4)}`, col, 2.6);
+  const py0 = L(wy, y1, .2), py1 = L(wy, y1, .45);
+  s += `<path d="M${f(cx - w0 * .55)},${f(py0)} H${f(cx + w0 * .55)} V${f(py1)} Q${f(cx)},${f(py1 + 2)} ${f(cx - w0 * .55)},${f(py1)}Z" fill="${shade(col, -.04)}" stroke="${shade(col, -.35)}" stroke-width="1.2"/>`;
+  if (DETAIL) s += line(`M${f(cx)},${f(py0)} V${f(py1 + 1)} M${f(cx - w1 * .55)},${f(L(wy, y1, .55))} L${f(cx - w1 * .62)},${f(y1 - 2)} M${f(cx + w1 * .55)},${f(L(wy, y1, .55))} L${f(cx + w1 * .62)},${f(y1 - 2)}`, shade(col, -.22), 1);
+  return s;
+}
+
+/* Gürtel: Tintenfass mit Feder, Fläschchen */
+function beltItemX(it, x, y) {
+  if (it === 'tinte') return line(`M${f(x)},${f(y - 2)} v3`, '#5a3a22', 1.4) + pth(`M${f(x + 1)},${f(y + 3)} L${f(x + 9)},${f(y - 13)}`, '#efe6cf', { sw: 1 }) + line(`M${f(x + 1)},${f(y + 3)} L${f(x + 9)},${f(y - 13)}`, OL, 2.2) + line(`M${f(x + 1)},${f(y + 3)} L${f(x + 9)},${f(y - 13)}`, '#efe6cf', 1) + pth(`M${f(x + 5)},${f(y - 5)} Q${f(x + 11)},${f(y - 9)} ${f(x + 11)},${f(y - 16)} Q${f(x + 6)},${f(y - 12)} ${f(x + 5)},${f(y - 5)}Z`, '#f4f0e6', { sw: 1, flat: true }) + pth(`M${f(x - 3)},${f(y + 2)} h6 v2 q4,1 4,5 v5 q0,3 -3,3 h-8 q-3,0 -3,-3 v-5 q0,-4 4,-5z`, '#2a2438', { sw: 1.3, sd: 1, hd: .8 }) + `<rect x="${f(x - 2.4)}" y="${f(y)}" width="4.8" height="2.6" rx=".8" fill="#9a6a3c" stroke="${OL}" stroke-width=".8"/>`;
+  if (it === 'flaeschchen') { let s = line(`M${f(x - 6)},${f(y)} H${f(x + 6)}`, '#5a3a22', 2.4); [['#c0392b', -4.5], ['#3d9a52', 0], ['#2f7fd0', 4.5]].forEach(([lc, dx]) => { s += `<rect x="${f(x + dx - 1.8)}" y="${f(y - 1)}" width="3.6" height="11" rx="1.6" fill="#dfeff5" stroke="${OL}" stroke-width="1"/><rect x="${f(x + dx - 1.2)}" y="${f(y + 4)}" width="2.4" height="5.6" rx="1" fill="${lc}"/><rect x="${f(x + dx - 1.4)}" y="${f(y - 2.6)}" width="2.8" height="2" fill="#9a6a3c" stroke="${OL}" stroke-width=".6"/>`; }); return s; }
+  return '';
+}
+
+/* ===== v0.30: Teile für Klassen-Vorlagen Priorität B (Kult, Nekromant, Häuptling, Gildenmeister, Meuchler, Alchimist, Seefahrer) ===== */
+/* Säbel (Waffenhand) */
+WEAPON_X.saebel = function (o) {
+  const { x1, y1, x2, y2, ux, uy, nx, ny, P, hw, c1, c2 } = o;
+  const g0 = [L(x1, x2, .24), L(y1, y2, .24)], bw = 3.4 * hw, len = Math.hypot(x2 - x1, y2 - y1), bl = len * .76;
+  const B = (t, b) => [g0[0] + ux * bl * t + nx * b, g0[1] + uy * bl * t + ny * b];
+  let s = limbs([[x1, y1, ...g0, 4 * hw]], WGRIP || '#3a2616', 1.8) + circ(x1 - ux * 2, y1 - uy * 2, 3 * hw, c2, { sw: 1.4 });
+  // Klinge: Rücken (−) gerade, Schneide (+) gebogen; Spitze biegt zur Schneide
+  const tip = B(1, 5 * hw);
+  s += pth(`M${PT(B(0, -bw * .7))} Q${PT(B(.62, -bw * .9))} ${PT(tip)} Q${PT(B(.7, bw * 1.9 + 4 * hw))} ${PT(B(0, bw))}Z`, c1, { sw: 1.7, sd: 1.5, hd: 1.1 });
+  s += line(`M${PT(B(.06, -bw * .2))} Q${PT(B(.6, -bw * .25))} ${PT(B(.92, 3 * hw))}`, o.glow ? shade(c1, .7) : shade(c1, -.22), o.glow ? 1.6 : .9);
+  // Parierstange + Korb (Bügel zur Faust)
+  s += limbs([[...B(0, -7 * hw), ...B(0, 7 * hw), 3 * hw]], c2, 1.4);
+  s += line(`M${PT(B(0, -6.5 * hw))} Q${PT([L(x1, g0[0], .45) - nx * 11 * hw, L(y1, g0[1], .45) - ny * 11 * hw])} ${PT([x1 - nx * 2 * hw, y1 - ny * 2 * hw])}`, OL, 3.6 * hw) + line(`M${PT(B(0, -6.5 * hw))} Q${PT([L(x1, g0[0], .45) - nx * 11 * hw, L(y1, g0[1], .45) - ny * 11 * hw])} ${PT([x1 - nx * 2 * hw, y1 - ny * 2 * hw])}`, c2, 2 * hw);
+  return s;
+};
+/* Nebenhand: Alchemie-Kolben, Ritualdolch */
+OFF_X.kolben = function (g, c, x, y, gd, m, sc) {
+  const liq = c.oCol2 && c.oCol2 !== '#7fd0ff' ? c.oCol2 : '#7aff6a', up = [gd[0], gd[1]], n = [-gd[1], gd[0]];
+  const A = (a, b) => [x + (up[0] * a + n[0] * b) * sc, y + (up[1] * a + n[1] * b) * sc];
+  const bc = A(9, 0), r = 9 * sc, glass = '#dfeff5'; let s = '';
+  s += `<circle cx="${f(bc[0])}" cy="${f(bc[1])}" r="${f(18 * sc)}" fill="${liq}" opacity=".22"/>`;
+  s += limbs([[...A(14, 0), ...A(31, 0), 6.4 * sc]], glass, 1.6);
+  s += sell(bc[0], bc[1], r, r, glass, { sw: 1.8 });
+  s += fillOnly(`M${f(bc[0] - r * .92)},${f(bc[1] + r * .1)} A${f(r * .92)},${f(r * .92)} 0 0 0 ${f(bc[0] + r * .92)},${f(bc[1] + r * .1)} Q${f(bc[0])},${f(bc[1] - r * .2)} ${f(bc[0] - r * .92)},${f(bc[1] + r * .1)}Z`, liq, .92);
+  s += line(`M${PT(A(31.5, -4))} L${PT(A(31.5, 4))}`, OL, 3) + line(`M${PT(A(31.5, -3.4))} L${PT(A(31.5, 3.4))}`, '#9a6a3c', 1.8);
+  for (const [a, b, rr] of [[36, -2, 2.2], [42, 2, 1.8], [47, -1, 1.4]]) s += `<circle cx="${f(A(a, b)[0])}" cy="${f(A(a, b)[1])}" r="${f(rr * sc)}" fill="${liq}" opacity=".55" stroke="${OL}" stroke-width=".7"/>`;
+  s += line(`M${f(bc[0] - r * .45)},${f(bc[1] - r * .45)} q${f(r * .2)},${f(-r * .25)} ${f(r * .5)},${f(-r * .3)}`, '#fff', 1.2, 'opacity=".8"');
+  if (DETAIL) for (const [a, b] of [[7, -3], [10, 3], [5, 2]]) s += `<circle cx="${f(A(a, b)[0])}" cy="${f(A(a, b)[1])}" r="${f(1.1 * sc)}" fill="#fff" opacity=".75"/>`;
+  g.minY = Math.min(g.minY, A(48, 0)[1] - 4);
+  return s;
+};
+OFF_X.ritualdolch = function (g, c, x, y, gd, m, sc) {
+  const bl = c.oCol2 && c.oCol2 !== '#7fd0ff' ? c.oCol2 : '#c9ced2', hc = c.oCol1 && c.oCol1 !== '#6b4426' ? c.oCol1 : '#2a1c24', n = [-gd[1] * m, gd[0] * m];
+  const A = (a, b) => [x + (gd[0] * a + n[0] * b) * sc, y + (gd[1] * a + n[1] * b) * sc]; let s = '';
+  s += limbs([[...A(-8, 0), ...A(4, 0), 4.4]], hc, 1.5) + circ(...A(-10, 0), 2.8 * sc, '#c0392b', { sw: 1.2 });
+  let e1 = `M${PT(A(5, -2.6))}`, e2 = '';
+  const N = 6; for (let i = 1; i <= N; i++) { const a = 5 + i * 3.6, w = 2.6 * (1 - i / (N + 1.4)), wv = (i % 2 ? 1.6 : -1.6) * (1 - i / (N + 2)); e1 += ` L${PT(A(a, -w + wv))}`; e2 = ` L${PT(A(a, w + wv))}` + e2; }
+  s += pth(`${e1} L${PT(A(29, 0))}${e2} L${PT(A(5, 2.6))}Z`, bl, { sw: 1.4, sd: 1, hd: .8 });
+  s += limbs([[...A(5, -7), ...A(5, 7), 2.6]], '#c99d3a', 1.2);
+  if (DETAIL) s += line(`M${PT(A(8, 0))} L${PT(A(24, 0))}`, shade(bl, .45), .8);
+  g.minY = Math.min(g.minY, A(30, 0)[1] - 4);
+  return s;
+};
+/* Maske: Tuch vor Mund & Nase oder Augenmaske */
+const MASKS = { keine: 'Keine', tuch: 'Tuch vor Mund & Nase', augen: 'Augenmaske' };
+function drawMask(g, c) {
+  const t = c.mask; if (!t || t === 'keine' || g.skel) return '';
+  const { hx, rx, eyeY, noseY, mouthY, chin, eyeDx } = g, k = g.k || 1, col = c.maskCol || '#1f1f24', dk = shade(col, -.3); let s = '';
+  if (c._side) {
+    if (t === 'tuch') {
+      s += pth(smooth([[hx - rx * .45, eyeY + 6 * k], [hx + rx * .3, eyeY + 4 * k], [hx + rx + 7 * k, noseY - 1 * k], [hx + rx + 5 * k, mouthY + 3 * k], [hx + rx * .75, chin + 9 * k], [hx + rx * .1, chin + 3 * k], [hx - rx * .4, mouthY]]), col, { sd: 2, hd: 1.4 });
+      s += line(`M${f(hx + rx * .5)},${f(noseY + 2 * k)} Q${f(hx + rx * .8)},${f(mouthY)} ${f(hx + rx * .65)},${f(chin + 4 * k)}`, dk, 1.1);
+    } else {
+      const ex = hx + (c._swap ? -1 : 1) * eyeDx;
+      s += `<path fill-rule="evenodd" d="M${f(hx - rx * .5)},${f(eyeY - 5 * k)} L${f(ex + 7 * k)},${f(eyeY - 6 * k)} L${f(ex + 6 * k)},${f(eyeY + 5 * k)} L${f(hx - rx * .5)},${f(eyeY + 5 * k)}Z ${ellPath(ex, eyeY, 4.8 * k, 3.8 * k)}" fill="${col}" stroke="${OL}" stroke-width="1.8"/>`;
+    }
+    return s;
+  }
+  if (t === 'tuch') {
+    const d = `M${f(hx - rx * .99)},${f(eyeY + 5.5 * k)} Q${f(hx)},${f(eyeY + 1 * k)} ${f(hx + rx * .99)},${f(eyeY + 5.5 * k)} L${f(hx + rx * .93)},${f(mouthY + 4 * k)} Q${f(hx + rx * .62)},${f(chin + 4 * k)} ${f(hx)},${f(chin + 12 * k)} Q${f(hx - rx * .62)},${f(chin + 4 * k)} ${f(hx - rx * .93)},${f(mouthY + 4 * k)}Z`;
+    s += pth(d, col, { sd: 2.2, hd: 1.6 });
+    s += line(`M${f(hx - rx * .55)},${f(noseY + 4 * k)} Q${f(hx - rx * .3)},${f(mouthY + 4 * k)} ${f(hx - rx * .2)},${f(chin + 5 * k)} M${f(hx + rx * .55)},${f(noseY + 4 * k)} Q${f(hx + rx * .3)},${f(mouthY + 4 * k)} ${f(hx + rx * .2)},${f(chin + 5 * k)} M${f(hx - rx * .25)},${f(eyeY + 6 * k)} Q${f(hx)},${f(noseY + 1 * k)} ${f(hx + rx * .25)},${f(eyeY + 6 * k)}`, dk, 1.1);
+    return s;
+  }
+  let holes = ''; for (const m of [1, -1]) holes += ' ' + ellPath(hx + m * eyeDx, eyeY, 5.4 * k, 4.3 * k);
+  s += `<path fill-rule="evenodd" d="M${f(hx - rx * 1.01)},${f(eyeY - 4 * k)} Q${f(hx)},${f(eyeY - 10 * k)} ${f(hx + rx * 1.01)},${f(eyeY - 4 * k)} L${f(hx + rx * .99)},${f(eyeY + 5 * k)} Q${f(hx + eyeDx * .5)},${f(eyeY + 7 * k)} ${f(hx)},${f(eyeY + 3 * k)} Q${f(hx - eyeDx * .5)},${f(eyeY + 7 * k)} ${f(hx - rx * .99)},${f(eyeY + 5 * k)}Z${holes}" fill="${col}" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  return s;
+}
+function drawMaskBack(g, c) {
+  const t = c.mask, gl = c.glasses; if (g.skel) return '';
+  const { hx, rx, eyeY, noseY } = g, k = g.k || 1; let s = '';
+  const band = (y, col, w) => line(`M${f(hx - rx * .98)},${f(y)} Q${f(hx)},${f(y + 3 * k)} ${f(hx + rx * .98)},${f(y)}`, OL, w + 2.4) + line(`M${f(hx - rx * .98)},${f(y)} Q${f(hx)},${f(y + 3 * k)} ${f(hx + rx * .98)},${f(y)}`, col, w);
+  if (t && t !== 'keine') {
+    const col = c.maskCol || '#1f1f24', y = t === 'tuch' ? noseY + 1 * k : eyeY;
+    s += band(y, col, (t === 'tuch' ? 6 : 5) * k);
+    s += sell(hx, y + 2 * k, 4.2 * k, 3.4 * k, col, { sw: 1.4 });
+    for (const m of [1, -1]) s += pth(poly([[hx + m * 1 * k, y + 3 * k], [hx + m * 6 * k, y + 18 * k], [hx + m * 2.5 * k, y + 19 * k], [hx, y + 4 * k]]), col, { sw: 1.3 });
+  }
+  if (gl === 'schutz') s += band(eyeY, '#4a3222', 4.4 * k);
+  return s;
+}
+/* Schutzbrille (vor den Augen oder auf der Stirn) */
+GLASSES.schutz = 'Schutzbrille';
+GLASSES.schutzstirn = 'Schutzbrille auf der Stirn';
+function goggleLens(x, y, r, rim, sq = 1) {
+  return pth(ellPath(x, y, r * 1.18, r * 1.18 * sq), rim, { sw: 1.7, sd: 1.2, hd: 1 }) + pth(ellPath(x, y, r * .82, r * .82 * sq), '#7fb8a8', { sw: 1.3, flat: true }) + `<path d="${ellPath(x - r * .2, y - r * .25 * sq, r * .3, r * .18 * sq)}" fill="#fff" opacity=".7"/>`;
+}
+function drawGoggles(g, c, onForehead) {
+  const { hx, rx, eyeY, eyeDx, top, hh } = g, k = g.k || 1, rim = c.glassesCol || '#b8862e', strap = '#4a3222', r = 7 * k; let s = '';
+  const y = onForehead ? top + hh * .3 : eyeY, sq = onForehead ? .7 : 1;
+  const sband = (x0, x1, yy) => line(`M${f(x0)},${f(yy)} L${f(x1)},${f(yy)}`, OL, 6 * k) + line(`M${f(x0)},${f(yy)} L${f(x1)},${f(yy)}`, strap, 4 * k);
+  if (c._back) return onForehead ? line(`M${f(hx - rx * .99)},${f(y)} Q${f(hx)},${f(y + 3 * k)} ${f(hx + rx * .99)},${f(y)}`, OL, 6.4 * k) + line(`M${f(hx - rx * .99)},${f(y)} Q${f(hx)},${f(y + 3 * k)} ${f(hx + rx * .99)},${f(y)}`, strap, 4.2 * k) : '';
+  if (c._side) {
+    const ex = hx + (c._swap ? -1 : 1) * eyeDx + (onForehead ? 0 : 2 * k);
+    s += line(`M${f(hx - rx * .6)},${f(y + (onForehead ? -2 : 0) * k)} L${f(ex)},${f(y)}`, OL, 6.2 * k) + line(`M${f(hx - rx * .6)},${f(y + (onForehead ? -2 : 0) * k)} L${f(ex)},${f(y)}`, strap, 4.2 * k);
+    s += pth(`M${f(ex - 2 * k)},${f(y - r * sq)} h${f(5 * k)} v${f(2 * r * sq)} h${f(-5 * k)}z`, shade(rim, -.15), { sw: 1.5, flat: true }) + pth(ellPath(ex + 3.5 * k, y, r * .55, r * 1.15 * sq), rim, { sw: 1.6, sd: 1, hd: .8 }) + pth(ellPath(ex + 4.2 * k, y, r * .32, r * .85 * sq), '#7fb8a8', { sw: 1.1, flat: true });
+    return `<g>${s}</g>`;
+  }
+  for (const m of [1, -1]) s += sband(hx + m * (eyeDx + r * 1.1), hx + m * rx * 1.0, y - 1 * k);
+  for (const m of [1, -1]) s += goggleLens(hx + m * eyeDx, y, r, rim, sq);
+  s += line(`M${f(hx - eyeDx + r)},${f(y)} Q${f(hx)},${f(y - 3 * k)} ${f(hx + eyeDx - r)},${f(y)}`, OL, 4 * k) + line(`M${f(hx - eyeDx + r)},${f(y)} Q${f(hx)},${f(y - 3 * k)} ${f(hx + eyeDx - r)},${f(y)}`, rim, 2.4 * k);
+  return s;
+}
+/* Schärpe (statt Gürtel) */
+function drawSash(g, c) {
+  const { cx, hipY } = g, h = 11, y = hipY - 11, w = g.tw(y + h / 2) + 3.5, col = c.beltCol || '#a82a2a', vw = g.view || 'vorne', dk = shade(col, -.28);
+  let s = pth(`M${f(cx - w)},${f(y)} Q${f(cx)},${f(y + 3)} ${f(cx + w)},${f(y)} L${f(cx + w)},${f(y + h)} Q${f(cx)},${f(y + h + 3)} ${f(cx - w)},${f(y + h)}Z`, col, { sw: 1.8, sd: 1.5, hd: 1.2 });
+  s += line(`M${f(cx - w + 2)},${f(y + h * .38)} Q${f(cx)},${f(y + h * .38 + 2.6)} ${f(cx + w - 2)},${f(y + h * .38)} M${f(cx - w + 2)},${f(y + h * .72)} Q${f(cx)},${f(y + h * .72 + 2.6)} ${f(cx + w - 2)},${f(y + h * .72)}`, dk, 1);
+  if (vw === 'hinten') return s;
+  const kx = vw === 'vorne' ? cx - w * .6 : cx + w * .15, ky = y + h * .5;
+  for (const [a, b, c2] of [[-1, 1, 0], [1, .8, 1]]) {
+    const ex = kx + a * 6, ey = y + h + 20 * b;
+    s += pth(poly([[kx + a * 1, ky + 2], [ex - 3, ey], [ex + 4, ey + 2], [kx + a * 3.5, ky + 2]]), c2 ? shade(col, -.06) : col, { sw: 1.4, sd: 1, hd: .8 });
+    if (DETAIL) s += line(`M${f(ex - 3)},${f(ey)} l-1,4 M${f(ex)},${f(ey + 1)} l0,4 M${f(ex + 3)},${f(ey + 2)} l1,4`, dk, 1);
+  }
+  s += sell(kx, ky, 5.6, 6.6, shade(col, .06), { sw: 1.6 });
+  return s;
+}
+/* Halsschmuck: Amtskette, Knochenkragen */
+const NECK_X = {
+  amtskette(g, c) {
+    const { cx, shY, sh, chestY } = g, met = c.jewelCol || '#e2b53c', gem = c.gemCol || '#c0392b'; let s = '';
+    const x1 = cx - sh * .62, x2 = cx + sh * .62, y0 = shY + 1, yb = Math.max(chestY + 2, shY + 22);
+    const at = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (yb + 8) + t * t * y0];
+    for (let i = 0; i <= 12; i++) { const t = i / 12, [x, y] = at(t); if (Math.abs(t - .5) < .04) continue; s += i % 2 ? sell(x, y, 2.6, 2.2, met, { sw: 1.1 }) : `<rect x="${f(x - 3.2)}" y="${f(y - 2.4)}" width="6.4" height="4.8" rx="1" fill="${met}" stroke="${OL}" stroke-width="1.1"/>`; }
+    const [mx, my] = at(.5);
+    s += sell(mx, my + 7, 7.5, 7.5, met, { sw: 1.6 }) + sell(mx, my + 7, 4.6, 4.6, shade(met, -.15), { sw: 1 }) + sell(mx, my + 7, 2.4, 2.4, gem, { sw: .9 }) + `<circle cx="${f(mx - 1)}" cy="${f(my + 6)}" r=".9" fill="#fff" opacity=".8"/>`;
+    return s;
+  },
+  knochenkragen(g, c) {
+    const { cx, shY, sh } = g, bone = '#ece4cc', rx = sh * .78, ry = 17, y0 = shY - 3; let s = '';
+    const pts = [];
+    for (let i = 0; i <= 10; i++) { const a = (12 + i * 15.6) * RAD; pts.push([Math.cos(a), Math.sin(a)]); }
+    for (const [ca, sa] of pts) {
+      const p1 = [cx + ca * rx * .5, y0 + sa * ry * .45], p2 = [cx + ca * rx, y0 + sa * ry + 4];
+      s += line(`M${PT(p1)} L${PT(p2)}`, OL, 5.6) + line(`M${PT(p1)} L${PT(p2)}`, bone, 3.6);
+      for (const p of [p1, p2]) s += circ(p[0], p[1], 2.3, bone, { sw: 1 });
+    }
+    s += skullIcon(cx, y0 + ry + 3, 6) + skullIcon(cx - rx * .62, y0 + ry * .7 + 2, 4.2) + skullIcon(cx + rx * .62, y0 + ry * .7 + 2, 4.2);
+    return s;
+  },
+};
+/* Dreispitz */
+function triHat(g, c, col) {
+  const { hx, rx, top, hh } = g, k = g.k || 1, trim = c.hatCol2 || '#c99d3a'; let s = '';
+  s += pth(`M${f(hx - rx * .72)},${f(top + hh * .2)} C${f(hx - rx * .75)},${f(top - 12 * k)} ${f(hx + rx * .75)},${f(top - 12 * k)} ${f(hx + rx * .72)},${f(top + hh * .2)}Z`, shade(col, -.12), { sd: 2, hd: 1.2 });
+  const brim = `M${f(hx - rx * 1.38)},${f(top + hh * .06)} Q${f(hx - rx * .7)},${f(top + hh * .3)} ${f(hx)},${f(top + hh * .36)} Q${f(hx + rx * .7)},${f(top + hh * .3)} ${f(hx + rx * 1.38)},${f(top + hh * .06)} Q${f(hx + rx * .95)},${f(top - 7 * k)} ${f(hx + rx * .3)},${f(top + 1 * k)} Q${f(hx)},${f(top + 3 * k)} ${f(hx - rx * .3)},${f(top + 1 * k)} Q${f(hx - rx * .95)},${f(top - 7 * k)} ${f(hx - rx * 1.38)},${f(top + hh * .06)}Z`;
+  s += pth(brim, col, { sd: 2.4, hd: 1.6 });
+  s += `<path d="M${f(hx - rx * 1.3)},${f(top + hh * .07)} Q${f(hx - rx * .7)},${f(top + hh * .28)} ${f(hx)},${f(top + hh * .33)} Q${f(hx + rx * .7)},${f(top + hh * .28)} ${f(hx + rx * 1.3)},${f(top + hh * .07)}" fill="none" stroke="${trim}" stroke-width="${f(2.2 * k)}"/>`;
+  if (DETAIL) s += sell(hx + rx * .55, top + hh * .14, 3.2 * k, 3.2 * k, trim, { sw: 1 });
+  g.minY = Math.min(g.minY, top - 10 * k);
+  return s;
+}
+
+OFF_GROUP_X[1].kolben = 'Alchemie-Kolben (Farbe 2 = Flüssigkeit)';
+
+/* ===== v0.31: Teile für Klassen-Vorlagen Priorität C (Mönch, Zauberer, Bettler, Pilger, Gaukler, Zauberlehrling, Erfinder, Feenfürst) ===== */
+/* --- kleine Formen --- */
+function star4(x, y, r, col, op = 1) { return `<path d="M${f(x)},${f(y - r)} Q${f(x + r * .18)},${f(y - r * .18)} ${f(x + r)},${f(y)} Q${f(x + r * .18)},${f(y + r * .18)} ${f(x)},${f(y + r)} Q${f(x - r * .18)},${f(y + r * .18)} ${f(x - r)},${f(y)} Q${f(x - r * .18)},${f(y - r * .18)} ${f(x)},${f(y - r)}Z" fill="${col}"${op < 1 ? ` opacity="${op}"` : ''}/>`; }
+function star5d(x, y, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + f(x + Math.cos(a) * rr) + ',' + f(y + Math.sin(a) * rr); } return d + 'Z'; }
+function leafD(x, y, l, w, rot) { const a = rot * RAD, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, P = (t, o) => f(x + ux * l * t + nx * o) + ',' + f(y + uy * l * t + ny * o); return `M${P(0, 0)} Q${P(.42, w)} ${P(1, 0)} Q${P(.42, -w)} ${P(0, 0)}Z`; }
+const sh0 = (x, a) => (a ? shade(x, a) : x);
+
+/* --- Muster auf Oberteil, Hose und Umhang ---
+   Die Kleidung wird ganz normal gezeichnet; danach wird ihre Grundfarbe (und deren Schattierungen) durch ein SVG-Muster ersetzt. */
+const CLOTH_PATS = { keine: 'Keins', flicken: 'Flicken & Risse (zerlumpt)', rauten: 'Rauten (Harlekin)', zweifarbig: 'Zweifarbig (links / rechts geteilt)', sterne: 'Sterne & Monde', blaetter: 'Blätter & Blüten' };
+const CLOAK_PATS = { keins: 'Keins', schimmer: 'Schimmernd (Feenstoff)', sterne: 'Sternenhimmel', blaetter: 'Blätter & Blüten', flicken: 'Flicken & Risse' };
+function patTile(kind, base, pc, g) {
+  const id = 'cp' + (UID++), dk = shade(base, -.35);
+  const wrap = (w, h, inner, x = 0, y = 0) => [id, `<pattern id="${id}" x="${f(x)}" y="${f(y)}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="${base}"/>${inner}</pattern>`];
+  if (kind === 'zweifarbig') return wrap(4000, 4000, `<rect x="2000" width="2000" height="4000" fill="${pc}"/>`, g.cx - 2000, -2000);
+  if (kind === 'rauten') return wrap(16, 22, `<path d="M8,0 L16,11 L8,22 L0,11Z" fill="${pc}"/><path d="M8,0 L16,11 L8,22 L0,11Z" fill="none" stroke="${dk}" stroke-width=".6" opacity=".55"/>`, g.cx - 8, 0);
+  if (kind === 'sterne') return wrap(34, 34, `<path d="${star5d(8, 9, 3.8)}" fill="${pc}"/><path d="${star5d(25, 25, 2.7)}" fill="${pc}"/><path d="M23,3 A5.2,5.2 0 1 0 29.5,11.5 A4,4 0 1 1 23,3Z" fill="${pc}"/><circle cx="6" cy="27" r="1" fill="${pc}"/><circle cx="16" cy="18" r=".9" fill="${pc}"/><circle cx="31" cy="31" r=".8" fill="${pc}"/>`, g.cx - 17, 0);
+  if (kind === 'blaetter') {
+    const l2 = shade(pc, -.18), vein = shade(pc, -.45), fl = '#f6d6ee';
+    let inner = `<path d="${leafD(2, 13, 12, 3.8, -38)}" fill="${pc}"/><path d="${leafD(15, 26, 11, 3.4, -150)}" fill="${l2}"/><path d="${leafD(17, 13, 9, 3, 32)}" fill="${l2}"/>`;
+    inner += `<path d="M2,13 l9.5,-7.4 M15,26 l-9.5,-5.5 M17,13 l7.6,4.8" fill="none" stroke="${vein}" stroke-width=".55"/>`;
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; inner += `<circle cx="${f(23 + Math.cos(a) * 1.9)}" cy="${f(5 + Math.sin(a) * 1.9)}" r="1.55" fill="${fl}"/>`; }
+    inner += `<circle cx="23" cy="5" r="1.05" fill="#ffd24a"/>`;
+    return wrap(28, 28, inner, g.cx - 14, 0);
+  }
+  if (kind === 'flicken') {
+    const st = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" stroke="${dk}" stroke-width=".8"/><rect x="${x + 1.6}" y="${y + 1.6}" width="${w - 3.2}" height="${h - 3.2}" fill="none" stroke="${shade(col, -.45)}" stroke-width=".7" stroke-dasharray="1.4 1.2"/>`;
+    let inner = `<g transform="rotate(-7 13 15)">${st(5, 8, 16, 13, pc)}</g><g transform="rotate(9 40 44)">${st(33, 36, 14, 16, shade(pc, .22))}</g>`;
+    inner += `<path d="M39,7 l3,4 -2,3 4,4 -1.5,4.5" fill="none" stroke="${shade(base, -.55)}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    inner += `<ellipse cx="13" cy="49" rx="2.8" ry="1.9" fill="${shade(base, -.6)}"/><path d="M10,47 l-1.2,-1.4 M16,47 l1.3,-1.3 M13,51.5 v1.6" stroke="${dk}" stroke-width=".7"/>`;
+    inner += `<path d="M27,24 q3,1 5,0 M50,57 q2.5,1.2 4.5,0" fill="none" stroke="${dk}" stroke-width=".7"/>`;
+    return wrap(58, 64, inner, g.cx - 29, 0);
+  }
+  if (kind === 'schimmer') {
+    let inner = `<path d="M0,40 L40,0 L40,12 L12,40Z" fill="#fff" opacity=".16"/><path d="M0,15 L15,0 L21,0 L0,21Z" fill="${pc}" opacity=".2"/>`;
+    inner += star4(9, 9, 2.7, '#fff', .92) + star4(29, 19, 1.9, '#fff', .85) + star4(17, 31, 2.3, '#fff', .8);
+    inner += `<circle cx="33" cy="34" r=".85" fill="#fff" opacity=".85"/><circle cx="4" cy="24" r=".75" fill="#fff" opacity=".75"/><circle cx="22" cy="6" r=".7" fill="#fff" opacity=".7"/>`;
+    return wrap(40, 40, inner, g.cx - 20, 0);
+  }
+  return wrap(4, 4, '');
+}
+const PAT_A = [0, -.05, -.06, -.08, -.1, -.12, -.15, -.2, .05, .06, .1, .12], PAT_B = [0, -.24, .4];
+function patternize(s, base, kind, pc, g) {
+  if (!s || !kind || kind === 'keine' || kind === 'keins' || !base || base[0] !== '#' || !pc) return s;
+  let defs = ''; const seen = new Set();
+  for (const a of PAT_A) for (const b of PAT_B) {
+    const hx = sh0(sh0(base, a), b); if (seen.has(hx)) continue; seen.add(hx);
+    const key = `fill="${hx}"`, key2 = `stroke="${hx}"`; if (!s.includes(key) && !s.includes(key2)) continue;
+    const [id, d] = patTile(kind, hx, sh0(sh0(pc, a), b), g); defs += d;
+    s = s.split(key).join(`fill="url(#${id})"`).split(key2).join(`stroke="url(#${id})"`);
+  }
+  return defs ? `<defs>${defs}</defs>${s}` : s;
+}
+function drawTop(g, c, phase) {
+  let s = drawTop0(g, c, phase); const k = c.clothPat; if (!k || k === 'keine' || g.skel) return s;
+  const pc = c.patCol || '#e2b53c';
+  s = patternize(s, c.topCol, k, pc, g);
+  if (c.patPants && c.pants === 'rock' && c.pantsCol !== c.topCol) s = patternize(s, c.pantsCol, k, c.pantsCol === pc ? c.topCol : pc, g);
+  return s;
+}
+function drawPants(g, c) {
+  const s = drawPants0(g, c); if (!c.patPants || !c.clothPat || c.clothPat === 'keine' || g.skel) return s;
+  const pc = c.patCol || '#e2b53c'; return patternize(s, c.pantsCol, c.clothPat, c.pantsCol === pc ? c.topCol : pc, g);
+}
+function drawCloak(g, c, phase) {
+  let s = drawCloak0(g, c, phase);
+  if (s && c.cloakPat && c.cloakPat !== 'keins') s = patternize(s, c.cloakCol, c.cloakPat, c.cloakPat === 'schimmer' ? '#ff9ae6' : (c.patCol || '#e2b53c'), g);
+  if (c.collar && c.collar !== 'keiner' && !g.skel && ((phase === 'front' && g.view !== 'hinten') || (phase === 'back' && g.view === 'hinten'))) s += drawCollar(g, c);
+  return s;
+}
+
+/* --- Kragen: Narrenkragen, Blätterkragen, Halskrause (in allen Ansichten) --- */
+const COLLARS = { keiner: 'Keiner', narr: 'Narrenkragen (Zacken & Schellen)', blaetter: 'Blätterkragen', ruesche: 'Halskrause (Rüsche)' };
+function bell(x, y, r) { return circ(x, y, r, '#e2b53c', { sw: 1.2 }) + line(`M${f(x - r * .55)},${f(y + r * .3)} H${f(x + r * .55)}`, '#6b4a1a', .9) + `<circle cx="${f(x - r * .35)}" cy="${f(y - r * .35)}" r="${f(r * .28)}" fill="#fff" opacity=".8"/>`; }
+function drawCollar(g, c) {
+  const t = c.collar, { cx, shY, sh, nw } = g, k = g.k || 1, c1 = c.collarCol || '#c0392b', c2 = c.collarCol2 || '#e2b53c', side = !!g.side; let s = '';
+  const y0 = shY - 4 * k, x0 = side ? cx + 2 : cx;
+  const Ri = side ? Math.max(g.tw(shY) * .55, nw + 2) + 2 : nw + 4, Riy = 6.5 * k;
+  const E = (rx, ry, th) => [x0 + Math.cos(th) * rx, y0 + Math.sin(th) * ry];
+  const th0 = -.22, th1 = Math.PI + .22;
+  if (t === 'narr') {
+    const Rx = side ? g.tw(g.chestY) * .95 + 6 : sh * .92 + 4, Ry = 22 * k, n = side ? 6 : 8, tips = [];
+    for (let i = 0; i < n; i++) {
+      const ta = th0 + (th1 - th0) * i / n, tb = th0 + (th1 - th0) * (i + 1) / n, tm = (ta + tb) / 2, tip = E(Rx, Ry, tm);
+      s += pth(poly([E(Ri, Riy, ta - .04), tip, E(Ri, Riy, tb + .04)]), i % 2 ? c2 : c1, { sw: 1.5, sd: 1.2, hd: .9 });
+      tips.push(tip);
+    }
+    const band = `M${PT(E(Ri, Riy, th0))} A${f(Ri)},${f(Riy)} 0 0 1 ${PT(E(Ri, Riy, th1))}`;
+    s += line(band, OL, 6.2 * k) + line(band, c2, 4 * k);
+    for (const [x, y] of tips) s += bell(x, y + 2.6 * k, 3.1 * k);
+    return s;
+  }
+  if (t === 'blaetter') {
+    const Rx = side ? g.tw(g.chestY) * .9 + 4 : sh * .85 + 2, Ry = 19 * k, n = side ? 7 : 11;
+    for (const pass of [0, 1]) for (let i = 0; i < n; i++) {
+      if (i % 2 !== pass) continue;
+      const tm = th0 + (th1 - th0) * (i + .5) / n, [ax, ay] = E(Ri - 1, Riy - 1, tm), [bx, by] = E(Rx, Ry, tm), ang = Math.atan2(by - ay, bx - ax) / RAD, len = Math.hypot(bx - ax, by - ay) + 6 * k;
+      const col = pass ? c2 : c1;
+      s += pth(leafD(ax, ay, len, 6.2 * k, ang), col, { sw: 1.4, sd: 1, hd: .8 }) + line(`M${f(ax)},${f(ay)} L${f(ax + Math.cos(ang * RAD) * len * .85)},${f(ay + Math.sin(ang * RAD) * len * .85)}`, shade(col, -.38), .8);
+    }
+    for (const tm of side ? [.9, 2.2] : [.55, 1.57, 2.6]) { const [x, y] = E(Ri + 5 * k, Riy + 4 * k, tm); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; s += circ(x + Math.cos(a) * 2.3 * k, y + Math.sin(a) * 2.3 * k, 1.9 * k, '#f6d6ee', { sw: .7 }); } s += circ(x, y, 1.3 * k, '#ffd24a', { sw: .6 }); }
+    return s;
+  }
+  if (t === 'ruesche') {
+    const Rx = (side ? Math.max(g.tw(shY) * .6, nw + 2) : nw) + 13 * k, Ry = 9.5 * k, n = 18; let d = '';
+    for (let i = 0; i <= n; i++) {
+      const a = Math.PI * 2 * i / n, a2 = Math.PI * 2 * (i + .5) / n, [x, y] = E(Rx, Ry, a), [xm, ym] = E(Rx * 1.09, Ry * 1.2, a2);
+      d += i ? ` Q${f(xm)},${f(ym)} ${f(x)},${f(y)}` : `M${f(x)},${f(y)}`;
+    }
+    const inner = ellPath(x0, y0 + 1, Ri - 1, Riy * .7);
+    s += `<path fill-rule="evenodd" d="${d}Z ${inner}" fill="${c1}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    let pl = ''; for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n, [x1, y1] = E(Ri + 1, Riy * .8, a), [x2, y2] = E(Rx * .96, Ry * .92, a); pl += `M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}`; }
+    s += line(pl, shade(c1, -.28), .9);
+    return s;
+  }
+  return s;
+}
+
+/* --- Leuchtende Hände mit Funken, Wickelbinden --- */
+function handGlowAt(x, y, r, col, m) {
+  const id = 'hg' + (UID++);
+  let s = `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".32" stop-color="${col}" stop-opacity=".6"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 2.7)}" fill="url(#${id})"/>`;
+  s += line(`M${f(x)},${f(y - r * .9)} q${f(m * r * .9)},${f(-r * 1.2)} ${f(m * r * .2)},${f(-r * 2.5)} q${f(-m * r * .6)},${f(-r * .8)} ${f(m * r * .1)},${f(-r * 1.6)}`, col, 1.3, 'opacity=".75" stroke-dasharray="2 2.6"');
+  for (const [dx, dy, rr] of [[-1.6, -1.9, 2.4], [1.75, -1.25, 1.8], [.35, -3, 2], [-2.25, .25, 1.4], [2.1, 1.05, 1.3], [-.95, -3.8, 1.15]]) {
+    const sx = x + dx * r * m, sy = y + dy * r; s += star4(sx, sy, rr * 1.8, col) + star4(sx, sy, rr * .85, '#fff');
+  }
+  return s;
+}
+function drawHands(g, c) {
+  let s = drawHands0(g, c); if (g.skel) return s;
+  for (const m of ARMS()) {
+    const a = g.A[m]; if (a.limb === 'fehlt') continue;
+    const [x, y] = handPos(a), r = a.hr;
+    if (c.armWraps && a.limb === 'normal') {
+      const col = c.wrapCol || '#e8e4da', p = P2(a.w, .62, [x, y]);
+      s += limbs([[...a.w, ...p, r * 1.45]], col, 1.4);
+      const ang = Math.atan2(p[1] - a.w[1], p[0] - a.w[0]), nx = -Math.sin(ang) * r * .7, ny = Math.cos(ang) * r * .7, q = P2(a.w, .5, p);
+      s += line(`M${f(q[0] - nx - Math.cos(ang) * 1.5)},${f(q[1] - ny - Math.sin(ang) * 1.5)} L${f(q[0] + nx + Math.cos(ang) * 1.5)},${f(q[1] + ny + Math.sin(ang) * 1.5)}`, shade(col, -.3), 1);
+    }
+    if (c.handGlow) s += handGlowAt(x, y, r, c.magicCol || '#7fd0ff', m);
+  }
+  return s;
+}
+function drawBracers(g, c) {
+  let s = drawBracers0(g, c); if (!c.armWraps || g.skel) return s;
+  const col = c.wrapCol || '#e8e4da', d = shade(col, -.3);
+  for (const m of ARMS()) {
+    const a = g.A[m]; if (a.limb === 'fehlt') continue;
+    const p1 = P2(a.e, c.top === 'robe' ? .74 : .3, a.w), p2 = a.w, w = a.w2 + 3.4;
+    s += limbs([[...p1, ...p2, w]], col);
+    const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, n = c.top === 'robe' ? 2 : 5, hw = w * .5 - .4;
+    let dd = ''; for (let i = 1; i < n; i++) { const t = i / n, x = L(p1[0], p2[0], t), y = L(p1[1], p2[1], t); dd += `M${f(x - nx * hw - ux * 2.2)},${f(y - ny * hw - uy * 2.2)} L${f(x + nx * hw + ux * 2.2)},${f(y + ny * hw + uy * 2.2)}`; }
+    s += line(dd, d, 1);
+  }
+  return s;
+}
+
+/* --- Gürtel: Kordel (Kutte) und Werkzeuggürtel --- */
+function drawKordel(g, c) {
+  const { cx, hipY } = g, y = hipY - 7, w = g.tw(y) + 2.5, col = c.beltCol || '#d8c8a0', dk = shade(col, -.38), vw = g.view || 'vorne';
+  const rope = d => line(d, OL, 6) + line(d, col, 3.8) + line(d, dk, .9, 'stroke-dasharray="1.4 2.1"');
+  let s = rope(`M${f(cx - w)},${f(y)} Q${f(cx)},${f(y + 3)} ${f(cx + w)},${f(y)}`);
+  if (vw === 'hinten') return s;
+  const kx = vw === 'vorne' ? cx + w * .42 : cx + w * .3, ky = y + 1.6;
+  for (const [dx, len] of [[-1, 46], [1, 36]]) {
+    const ex = kx + dx * 4.5, ey = ky + len;
+    s += rope(`M${f(kx + dx)},${f(ky + 2)} Q${f(kx + dx * 5)},${f(ky + len * .5)} ${f(ex)},${f(ey)}`);
+    const tas = `M${f(ex - 2.2)},${f(ey + 3)} l-1,7 M${f(ex)},${f(ey + 3.5)} v7.5 M${f(ex + 2.2)},${f(ey + 3)} l1,7`;
+    s += line(tas, OL, 3) + line(tas, col, 1.4) + sell(ex, ey + 1.5, 3, 3.3, col, { sw: 1.3 });
+  }
+  s += sell(kx, ky, 4.8, 4.2, col, { sw: 1.5 }) + line(`M${f(kx - 2.5)},${f(ky - 1)} q2.5,2 5,0`, dk, .9);
+  return s;
+}
+function toolsAt(px, py, which, met) {
+  let s = '';
+  for (const [t, ox] of which) {
+    const x = px + ox;
+    if (t === 'hammer') s += limbs([[x, py + 4, x, py - 15, 3.2]], '#7a5232', 1.3) + pth(poly([[x - 7, py - 21], [x + 3, py - 21], [x + 3, py - 15.5], [x - 7, py - 15.5]]), met, { sw: 1.3, sd: .8, hd: .6 });
+    if (t === 'schrauber') s += limbs([[x, py - 4, x, py - 19, 1.6]], met, 1) + limbs([[x, py + 3, x, py - 5, 4.2]], '#c0392b', 1.3);
+    if (t === 'schluessel') s += limbs([[x, py + 3, x, py - 13, 3]], met, 1.3) + `<path fill-rule="evenodd" d="${ellPath(x, py - 16.5, 4.4, 4.4)} M${f(x - 1.6)},${f(py - 22)} h3.2 v4.2 h-3.2Z" fill="${met}" stroke="${OL}" stroke-width="1.3"/>`;
+    if (t === 'zange') s += line(`M${f(x - 2)},${f(py + 3)} L${f(x)},${f(py - 10)} L${f(x - 1.2)},${f(py - 17)} M${f(x + 2)},${f(py + 3)} L${f(x)},${f(py - 10)} L${f(x + 1.2)},${f(py - 17)}`, OL, 3.6) + line(`M${f(x - 2)},${f(py + 3)} L${f(x)},${f(py - 10)} L${f(x - 1.2)},${f(py - 17)} M${f(x + 2)},${f(py + 3)} L${f(x)},${f(py - 10)} L${f(x + 1.2)},${f(py - 17)}`, met, 1.8);
+  }
+  return s;
+}
+function drawToolBelt(g, c) {
+  const { cx, hipY } = g, h = 10, y = hipY - 10, w = g.tw(y + h / 2) + 3.5, col = c.beltCol || '#5a3a22', met = c.metalCol || '#a7adb3', vw = g.view || 'vorne', dk = shade(col, -.32);
+  let s = pth(`M${f(cx - w)},${f(y)} Q${f(cx)},${f(y + 2)} ${f(cx + w)},${f(y)} L${f(cx + w)},${f(y + h)} Q${f(cx)},${f(y + h + 2)} ${f(cx - w)},${f(y + h)}Z`, col, { sw: 1.8, sd: 1.5, hd: 1.2 });
+  if (DETAIL) s += line(`M${f(cx - w + 2)},${f(y + 2)} Q${f(cx)},${f(y + 4)} ${f(cx + w - 2)},${f(y + 2)} M${f(cx - w + 2)},${f(y + h - 2)} Q${f(cx)},${f(y + h)} ${f(cx + w - 2)},${f(y + h - 2)}`, shade(col, .3), .8, 'stroke-dasharray="2 2"');
+  const pouch = (px, py, pw, ph) => pth(`M${f(px - pw)},${f(py)} L${f(px + pw)},${f(py)} L${f(px + pw * .92)},${f(py + ph)} Q${f(px)},${f(py + ph + 3)} ${f(px - pw * .92)},${f(py + ph)}Z`, shade(col, .12), { sw: 1.6, sd: 1.2, hd: .9 }) + line(`M${f(px - pw + 1.5)},${f(py + 4)} H${f(px + pw - 1.5)}`, dk, 1) + circ(px, py + 6.5, 1.4, met, { sw: .7 });
+  if (vw === 'hinten') return s + pouch(cx + w * .35, y + 2, 7, 13);
+  if (vw === 'links' || vw === 'rechts') return s + toolsAt(cx + w * .15, y + 1, [['hammer', -3], ['schluessel', 4]], met) + pouch(cx + w * .15, y + 2, 8, 15);
+  s += `<rect x="${f(cx - 5)}" y="${f(y - 1)}" width="10" height="${f(h + 3)}" rx="1.5" fill="none" stroke="${met}" stroke-width="2.4"/>`;
+  s += toolsAt(cx - w * .56, y + 1, [['hammer', -2], ['schrauber', 4]], met) + pouch(cx - w * .56, y + 2, 8, 15);
+  s += toolsAt(cx + w * .56, y + 1, [['schluessel', -3], ['zange', 3.5]], met) + pouch(cx + w * .56, y + 2, 8, 15);
+  return s;
+}
+
+/* --- Halsschmuck: Gebetskette --- */
+NECK_X.gebetskette = function (g, c) {
+  const { cx, shY, nw } = g, bead = '#7a5232', x1 = cx - nw - 3, x2 = cx + nw + 3, y0 = shY - 3, dip = 24, met = c.jewelCol || '#c99d3a';
+  const at = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (shY + dip) + t * t * y0];
+  let s = line(`M${f(x1)},${f(y0)} Q${f(cx)},${f(shY + dip)} ${f(x2)},${f(y0)}`, OL, 1.4);
+  for (let i = 0; i <= 18; i++) { const t = i / 18; if (Math.abs(t - .5) < .03) continue; const [x, y] = at(t); s += `<circle cx="${f(x)}" cy="${f(y)}" r="${i % 6 === 3 ? 2.5 : 1.9}" fill="${i % 6 === 3 ? '#a8743e' : bead}" stroke="${OL}" stroke-width=".7"/>`; }
+  const [mx, my] = at(.5);
+  s += line(`M${f(mx)},${f(my)} V${f(my + 6)}`, OL, 1.4) + circ(mx, my + 2.5, 1.8, bead, { sw: .7 });
+  s += sell(mx, my + 11, 5.4, 5.4, '#9a6a3c', { sw: 1.3 }) + `<circle cx="${f(mx)}" cy="${f(my + 11)}" r="3" fill="none" stroke="${met}" stroke-width="1.2"/><circle cx="${f(mx)}" cy="${f(my + 11)}" r="1.1" fill="${met}"/>`;
+  return s;
+};
+
+/* --- Nebenhand: Jonglierbälle, Bettelschale, Zahnrad --- */
+OFF_X.baelle = function (g, c, x, y, gd, m, sc) {
+  const cols = ['#c0392b', '#e2b53c', '#2f7fd0'], r = 5.4 * sc; let s = '';
+  const p0 = [x, y - 6 * sc], p1 = [x - m * 15 * sc, y - 42 * sc], p2 = [x + m * 7 * sc, y - 64 * sc];
+  s += line(`M${PT(p0)} Q${f(x - m * 28 * sc)},${f(y - 28 * sc)} ${PT(p1)} Q${f(x - m * 8 * sc)},${f(y - 70 * sc)} ${PT(p2)}`, '#ffffff', 1.4, 'opacity=".6" stroke-dasharray="2.5 3.2"');
+  [p0, p1, p2].forEach((p, i) => {
+    s += sell(p[0], p[1], r, r, cols[i], { sw: 1.5 });
+    s += clipTo(ellPath(p[0], p[1], r, r), line(`M${f(p[0] - r)},${f(p[1] + r * .25)} Q${f(p[0])},${f(p[1] - r * .35)} ${f(p[0] + r)},${f(p[1] + r * .25)}`, shade(cols[(i + 1) % 3], .1), 2.2 * sc));
+    s += `<circle cx="${f(p[0] - r * .35)}" cy="${f(p[1] - r * .4)}" r="${f(r * .25)}" fill="#fff" opacity=".8"/>`;
+  });
+  g.minY = Math.min(g.minY, p2[1] - r - 4);
+  return s;
+};
+OFF_X.bettelschale = function (g, c, x, y, gd, m, sc) {
+  const wood = c.oCol1 && c.oCol1 !== '#6b4426' ? c.oCol1 : '#8a5a32', bx = x, by = y - 6 * sc, rx = 13 * sc, ry = 4.2 * sc; let s = '';
+  s += pth(`M${f(bx - rx)},${f(by)} Q${f(bx - rx * .92)},${f(by + rx * .95)} ${f(bx)},${f(by + rx * .88)} Q${f(bx + rx * .92)},${f(by + rx * .95)} ${f(bx + rx)},${f(by)}Z`, wood, { sw: 1.7, sd: 1.4, hd: 1 });
+  s += pth(ellPath(bx, by, rx, ry), shade(wood, -.35), { sw: 1.5, flat: true });
+  s += sell(bx - 3.5 * sc, by + .4 * sc, 3.6 * sc, 1.5 * sc, '#e2b53c', { sw: .8, flat: true }) + sell(bx + 4 * sc, by - .6 * sc, 3.2 * sc, 1.3 * sc, '#c9ced2', { sw: .8, flat: true });
+  if (DETAIL) s += line(`M${f(bx - rx * .7)},${f(by + rx * .35)} Q${f(bx)},${f(by + rx * .55)} ${f(bx + rx * .7)},${f(by + rx * .35)}`, shade(wood, -.3), .9);
+  g.minY = Math.min(g.minY, by - ry - 3);
+  return s;
+};
+OFF_X.zahnrad = function (g, c, x, y, gd, m, sc) {
+  const met = c.oCol1 && c.oCol1 !== '#6b4426' ? c.oCol1 : '#b8862e', gx = x + m * 2 * sc, gy = y - 13 * sc, R = 11.5 * sc, n = 10; let d = '';
+  for (let i = 0; i < n * 4; i++) { const a = (i + .5) / (n * 4) * Math.PI * 2, rr = [R, R, R * .76, R * .76][i % 4]; d += (i ? 'L' : 'M') + f(gx + Math.cos(a) * rr) + ',' + f(gy + Math.sin(a) * rr); }
+  let s = `<path fill-rule="evenodd" d="${d}Z ${ellPath(gx, gy, R * .3, R * .3)}" fill="${met}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  s += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(R * .55)}" fill="none" stroke="${shade(met, -.35)}" stroke-width="1.1"/><circle cx="${f(gx - R * .35)}" cy="${f(gy - R * .35)}" r="${f(R * .12)}" fill="#fff" opacity=".7"/>`;
+  g.minY = Math.min(g.minY, gy - R - 3);
+  return s;
+};
+OFF_GROUP_X[1].baelle = 'Jonglierbälle';
+OFF_GROUP_X[1].bettelschale = 'Bettelschale (Holz = Farbe 1)';
+OFF_GROUP_X[1].zahnrad = 'Zahnrad (Farbe 1)';
+
+/* --- Waffenhand: Schraubenschlüssel --- */
+WEAPON_X.schraubenschluessel = function (o) {
+  const { x1, y1, P, hw, c1 } = o, met = c1 || '#a7adb3';
+  let s = limbs([[x1, y1, ...P(-9, 0), 4.6 * hw]], met, 1.8);
+  s += pth(poly([P(-15, -6.5), P(-2, -9), P(3.5, -8), P(5, -3.4), P(-2.5, -2.8), P(-2.5, 2.8), P(5, 3.4), P(3.5, 8), P(-2, 9), P(-15, 6.5)]), met, { sw: 1.8, sd: 1.4, hd: 1 });
+  if (DETAIL) s += line(`M${PT([L(x1, P(-14, 0)[0], .1), L(y1, P(-14, 0)[1], .1)])} L${PT(P(-16, 0))}`, shade(met, .45), 1);
+  return s;
+};
+
+/* --- Stabspitze: Pilgerstab mit Kalebasse --- */
+function staffKalebasse(x2, y2, ux, uy, nx, ny, sc, shaft) {
+  sc *= 1.45; const P = (a, b) => [x2 + (ux * a + nx * b) * sc, y2 + (uy * a + ny * b) * sc]; let s = '';
+  const wood = shaft || '#7a5232';
+  s += sell(...P(1.5, 0), 4 * sc, 4 * sc, shade(wood, .12), { sw: 1.6 });
+  const [ax, ay] = P(-9, 0), sd = nx >= 0 ? 1 : -1, gx = ax + sd * 5.5 * sc, gy = ay + 7 * sc, gc = '#c9963a';
+  s += line(`M${PT(P(-11, -2.6))} L${PT(P(-7, 2.6))} M${PT(P(-13, -2.6))} L${PT(P(-9, 2.6))}`, '#c9b48a', 1.5);
+  s += line(`M${f(ax)},${f(ay)} Q${f(ax + sd * 4 * sc)},${f(ay + 2 * sc)} ${f(gx)},${f(gy)}`, '#c9b48a', 1.3);
+  s += sell(gx, gy + 11 * sc, 5.6 * sc, 6.4 * sc, gc, { sw: 1.5 }) + sell(gx, gy + 3.6 * sc, 3.2 * sc, 3.6 * sc, gc, { sw: 1.4 });
+  s += `<rect x="${f(gx - 1.4 * sc)}" y="${f(gy - 1 * sc)}" width="${f(2.8 * sc)}" height="${f(2.2 * sc)}" fill="#7a5232" stroke="${OL}" stroke-width=".8"/>`;
+  s += line(`M${f(gx - 3.2 * sc)},${f(gy + 6.4 * sc)} Q${f(gx)},${f(gy + 7.6 * sc)} ${f(gx + 3.2 * sc)},${f(gy + 6.4 * sc)}`, '#8a5a22', 1) + `<circle cx="${f(gx - 2 * sc)}" cy="${f(gy + 9 * sc)}" r="${f(1.2 * sc)}" fill="#fff" opacity=".6"/>`;
+  return s;
+}
+
+/* --- Kopfbedeckungen: Narrenkappe, Pilgerhut, großer Zauberhut --- */
+function jesterCap(g, c, col) {
+  const { hx, rx, top, hh } = g, k = g.k || 1, c2 = c.hatCol2 || '#e2b53c', by = top + hh * .26; let s = '';
+  const Q = p => f(p[0]) + ',' + f(p[1]);
+  const horn = (b1, q1, tip, q2, b2, cl) => pth(`M${Q(b1)} Q${Q(q1)} ${Q(tip)} Q${Q(q2)} ${Q(b2)}Z`, cl, { sd: 1.8, hd: 1.2 });
+  const tC = [hx + rx * .22, top - hh * .92], tL = [hx - rx * 1.82, top + hh * .36], tR = [hx + rx * 1.82, top + hh * .36];
+  s += horn([hx - rx * .34, top - 2 * k], [hx - rx * .6, top - hh * .6], tC, [hx + rx * .72, top - hh * .4], [hx + rx * .34, top - 2 * k], c2);
+  s += horn([hx - rx * .96, by - 3 * k], [hx - rx * 1.32, top + hh * .02], tL, [hx - rx * 1.5, top - hh * .44], [hx - rx * .22, top - 4 * k], col);
+  s += horn([hx + rx * .96, by - 3 * k], [hx + rx * 1.32, top + hh * .02], tR, [hx + rx * 1.5, top - hh * .44], [hx + rx * .22, top - 4 * k], col);
+  s += pth(`M${f(hx)},${f(top - 6 * k)} Q${f(hx - rx * .97)},${f(top - 5 * k)} ${f(hx - rx * 1.03)},${f(by)} L${f(hx)},${f(by + 2 * k)}Z`, c2, { sd: 1.6, hd: 1.1 });
+  s += pth(`M${f(hx)},${f(top - 6 * k)} Q${f(hx + rx * .97)},${f(top - 5 * k)} ${f(hx + rx * 1.03)},${f(by)} L${f(hx)},${f(by + 2 * k)}Z`, col, { sd: 1.6, hd: 1.1 });
+  let zz = `M${f(hx - rx * 1.05)},${f(by - 4 * k)} Q${f(hx)},${f(by - 1 * k)} ${f(hx + rx * 1.05)},${f(by - 4 * k)}`;
+  const n = 9; for (let i = n; i >= 0; i--) { const t = i / n, x = L(hx - rx * 1.04, hx + rx * 1.04, t), yb = by + 2 * k + Math.sin(t * Math.PI) * 2.5 * k; zz += ` L${f(x)},${f(yb + (i % 2 ? 3.2 * k : 0))}`; }
+  s += pth(zz + 'Z', '#e2b53c', { sw: 1.5, sd: 1, hd: .8 });
+  for (const p of [tC, tL, tR]) s += bell(p[0], p[1] + 2 * k, 3.6 * k);
+  g.minY = Math.min(g.minY, tC[1] - 6 * k);
+  return s;
+}
+function scallop(x, y, r) {
+  const rim = '#efe6cf';
+  let s = pth(`M${f(x)},${f(y + r * .9)} L${f(x - r)},${f(y - r * .15)} Q${f(x)},${f(y - r * 1.3)} ${f(x + r)},${f(y - r * .15)}Z`, rim, { sw: 1.3, sd: .8, hd: .6 });
+  let d = ''; for (let i = 1; i < 6; i++) { const t = i / 6, ex = L(x - r, x + r, t), ey = y - r * .15 - Math.sin(t * Math.PI) * r * .62; d += `M${f(x)},${f(y + r * .85)} L${f(ex)},${f(ey)}`; }
+  s += line(d, shade(rim, -.35), .8);
+  s += pth(poly([[x - r * .32, y + r * .62], [x + r * .32, y + r * .62], [x + r * .26, y + r * 1.02], [x - r * .26, y + r * 1.02]]), shade(rim, -.08), { sw: 1, flat: true });
+  return s;
+}
+function pilgrimHat(g, c, col) {
+  const { hx, rx, top, hh } = g, k = g.k || 1, by = top + hh * .22, band = c.hatCol2 || '#2a1c14'; let s = '';
+  s += pth(ellPath(hx, by, rx * 2.05, 7 * k), col, { sd: 2, hd: 1.4 });
+  const crown = `M${f(hx - rx * .84)},${f(by + 1)} C${f(hx - rx * .9)},${f(top - 15 * k)} ${f(hx + rx * .9)},${f(top - 15 * k)} ${f(hx + rx * .84)},${f(by + 1)} Q${f(hx)},${f(by + 4 * k)} ${f(hx - rx * .84)},${f(by + 1)}Z`;
+  s += pth(crown, shade(col, .06), { sd: 2.2, hd: 1.5 });
+  s += pth(`M${f(hx - rx * .86)},${f(by - 5 * k)} Q${f(hx)},${f(by - 2 * k)} ${f(hx + rx * .86)},${f(by - 5 * k)} L${f(hx + rx * .85)},${f(by)} Q${f(hx)},${f(by + 3 * k)} ${f(hx - rx * .85)},${f(by)}Z`, band, { sw: 1.4, sd: 1, hd: .8 });
+  g.minY = Math.min(g.minY, top - 13 * k);
+  if (c._back) return s;
+  if (c._side) {
+    s += pth(`M${f(hx + rx * .2)},${f(by + 3 * k)} Q${f(hx + rx * 1.75)},${f(by + 5 * k)} ${f(hx + rx * 1.95)},${f(by - 7 * k)} Q${f(hx + rx * 2.02)},${f(by - 19 * k)} ${f(hx + rx * 1.55)},${f(by - 19 * k)} Q${f(hx + rx * 1.05)},${f(by - 16 * k)} ${f(hx + rx * .45)},${f(by - 8 * k)}Z`, col, { sd: 2, hd: 1.4 });
+    if (DETAIL) s += line(`M${f(hx + rx * .5)},${f(by - 4 * k)} Q${f(hx + rx * 1.5)},${f(by - 3 * k)} ${f(hx + rx * 1.75)},${f(by - 14 * k)}`, shade(col, -.3), 1);
+    return s + scallop(hx + rx * 1.42, by - 8 * k, 5.4 * k);
+  }
+  s += pth(`M${f(hx - rx * 1.3)},${f(by + 3 * k)} Q${f(hx - rx * .62)},${f(by - 21 * k)} ${f(hx)},${f(by - 22 * k)} Q${f(hx + rx * .62)},${f(by - 21 * k)} ${f(hx + rx * 1.3)},${f(by + 3 * k)} Q${f(hx)},${f(by + 7 * k)} ${f(hx - rx * 1.3)},${f(by + 3 * k)}Z`, col, { sd: 2.2, hd: 1.5 });
+  if (DETAIL) s += line(`M${f(hx - rx * 1.1)},${f(by + 1 * k)} Q${f(hx)},${f(by - 19 * k)} ${f(hx + rx * 1.1)},${f(by + 1 * k)}`, shade(col, -.3), 1);
+  s += scallop(hx, by - 9 * k, 6.4 * k);
+  return s;
+}
+function bigWizardHat(g, c, col) {
+  const { hx, rx, top, hh } = g, k = g.k || 1, by = top + hh * .31, dec = c.hatCol2 || '#e2b53c'; let s = '';
+  const cone = smooth([[hx - rx * .98, by], [hx - rx * .6, top - hh * .3], [hx - rx * .2, top - hh * 1.02], [hx + rx * .42, top - hh * 1.42], [hx + rx * 1.32, top - hh * 1.06], [hx + rx * .78, top - hh * .98], [hx + rx * .44, top - hh * .45], [hx + rx * .98, by]]);
+  s += pth(cone, col, { sd: 2.6, hd: 1.8 });
+  let deco = `<path d="${star5d(hx - rx * .3, top - hh * .12, 5 * k)}" fill="${dec}"/><path d="${star5d(hx + rx * .22, top - hh * .78, 3.6 * k)}" fill="${dec}"/>`;
+  deco += `<path d="M${f(hx + rx * .3)},${f(top - hh * .25)} a${f(5 * k)},${f(5 * k)} 0 1 0 ${f(6 * k)},${f(7 * k)} a${f(3.8 * k)},${f(3.8 * k)} 0 1 1 ${f(-6 * k)},${f(-7 * k)}Z" fill="${dec}"/>`;
+  deco += `<circle cx="${f(hx - rx * .12)}" cy="${f(top - hh * .48)}" r="${f(1.3 * k)}" fill="${dec}"/><circle cx="${f(hx + rx * .62)}" cy="${f(top + hh * .08)}" r="${f(1.1 * k)}" fill="${dec}"/>`;
+  deco += line(`M${f(hx - rx * .05)},${f(top - hh * .95)} q${f(rx * .2)},${f(hh * .2)} ${f(rx * .05)},${f(hh * .42)} M${f(hx + rx * .55)},${f(top - hh * 1.2)} q${f(-rx * .1)},${f(hh * .12)} ${f(rx * .05)},${f(hh * .2)}`, shade(col, -.3), 1.1);
+  s += clipTo(cone, deco);
+  s += pth(ellPath(hx, by + 1, rx * 2.2, 7.5 * k), shade(col, -.04), { sd: 2, hd: 1.4 });
+  s += pth(`M${f(hx - rx * .97)},${f(by - 7 * k)} Q${f(hx)},${f(by - 4 * k)} ${f(hx + rx * .97)},${f(by - 7 * k)} L${f(hx + rx * .98)},${f(by - .5 * k)} Q${f(hx)},${f(by + 2.5 * k)} ${f(hx - rx * .98)},${f(by - .5 * k)}Z`, dec, { sw: 1.5, sd: 1, hd: .8 });
+  g.minY = Math.min(g.minY, top - hh * 1.48);
+  return s;
+}
+
+function drawHat(g, c, phase) { return (c.glasses === 'schutzstirn' && phase !== 'back' && !g.skel ? drawGoggles(g, c, true) : '') + drawHat0(g, c, phase); }
+function drawHat0(g, c, phase) {
   const h = c.hat; if (!h || h === 'kein') return '';
   const { hx, top, hh, rx, hy, chin, shY, k } = g, col = c.hatCol || '#3b2a5a', met = c.metalCol; let s = '';
   if (h === 'kapuze' || h === 'gugel') {
@@ -1992,6 +2664,16 @@ function drawHat(g, c, phase) {
     s += pth(smooth([[hx - rx - 4, top + hh * .2], [hx - rx * .7, top - 8], [hx + rx * .4, top - 12], [hx + rx + 8, top - 2], [hx + rx + 2, top + hh * .2]]), col);
     s += line(`M${f(hx + rx * .6)},${f(top - 6)} q${f(10)},-18 ${f(24)},-22`, OL, 4) + line(`M${f(hx + rx * .6)},${f(top - 6)} q${f(10)},-18 ${f(24)},-22`, c.hatCol2 || '#e8e4da', 2.2);
     g.minY = Math.min(g.minY, top - 30);
+  } else if (h === 'dreispitz') {
+    s += triHat(g, c, col);
+  } else if (h === 'narrenkappe') {
+    s += jesterCap(g, c, col);
+  } else if (h === 'pilgerhut') {
+    s += pilgrimHat(g, c, col);
+  } else if (h === 'zauberhut') {
+    s += bigWizardHat(g, c, col);
+  } else if (h === 'strohhut') {
+    s += strawHat(g, c, col);
   } else if (h === 'kopftuch') {
     const fyy = top + hh * .3;
     s += pth(smooth([[hx - rx - 3, fyy + 6], [hx - rx - 3, top + hh * .1], [hx - rx * .5, top - 6], [hx + rx * .3, top - 7], [hx + rx + 3, top + hh * .1], [hx + rx + 3, fyy + 6], [hx + rx * .5, fyy - 1], [hx, fyy - 3], [hx - rx * .5, fyy - 1]]), col);
@@ -2168,7 +2850,7 @@ function bustLines(g, col) {
   const { cx, chestY, sh, bust } = g, d = shade(col, -.28), bx = sh * .42 + Math.max(0, bust - 6) * .35;
   return line(`M${f(cx - bx - 6)},${f(chestY + 2)} Q${f(cx - bx)},${f(chestY + 6 + bust * .6)} ${f(cx - 2)},${f(chestY + 3)}M${f(cx + bx + 6)},${f(chestY + 2)} Q${f(cx + bx)},${f(chestY + 6 + bust * .6)} ${f(cx + 2)},${f(chestY + 3)}`, d, 1.4);
 }
-function drawPants(g, c) {
+function drawPants0(g, c) {
   const { cx, hipY, crotch } = g, col = c.pantsCol, t = c.pants; let s = '';
   if (t === 'rock') return '';
   const sideHip = (y0) => { if (!g.side) return ''; const id = 'ph' + (UID++); return `<defs><clipPath id="${id}"><rect x="0" y="${f(y0)}" width="400" height="${f(crotch + 8 - y0)}"/></clipPath></defs><g clip-path="url(#${id})">${pth(torsoPath(g, 1.5), col)}</g>`; };
@@ -2221,7 +2903,7 @@ function drawGreaves(g, c) {
   }
   return s;
 }
-function drawTop(g, c, phase) {
+function drawTop0(g, c, phase) {
   const t = c.top, col = c.topCol, { hipY, kneeY, ankleY, crotch } = g; let s = '';
   if (t === 'bandeau') { if (phase !== 'torso') return ''; const y1 = g.chestY - 6 - g.bust * .3, y2 = g.chestY + 7 + g.bust * .5, w1 = g.tw(y1) + 1.5, w2 = g.tw(y2) + 1.5; return pth(`M${f(g.cx - w1)},${f(y1)} Q${f(g.cx)},${f(y1 - 2)} ${f(g.cx + w1)},${f(y1)} L${f(g.cx + w2)},${f(y2)} Q${f(g.cx)},${f(y2 + 2)} ${f(g.cx - w2)},${f(y2)}Z`, col, { sw: 1.6 }); }
   if (phase === 'skirt') {
@@ -2335,6 +3017,9 @@ function drawArmor(g, c, phase) {
 }
 function drawBelt(g, c) {
   if (!c.belt || c.belt === 'keiner') return '';
+  if (c.belt === 'schaerpe') return drawSash(g, c);
+  if (c.belt === 'kordel') return drawKordel(g, c);
+  if (c.belt === 'werkzeug') return drawToolBelt(g, c);
   const { cx, hipY } = g, h = c.belt === 'breit' ? 10 : 6.5, y = hipY - 9, w = g.tw(y + h / 2) + 3, col = c.beltCol;
   let s = pth(`M${f(cx - w)},${f(y)} Q${f(cx)},${f(y + 2)} ${f(cx + w)},${f(y)} L${f(cx + w)},${f(y + h)} Q${f(cx)},${f(y + h + 2)} ${f(cx - w)},${f(y + h)}Z`, col, { sw: 1.8, sd: 1.5, hd: 1.2 });
   const vw = g.view || 'vorne';
@@ -2393,7 +3078,7 @@ function drawStrap(g, c) {
   if (DETAIL) for (const t of [.15, .62, .82]) s += `<circle cx="${f(L(x1, x2, t))}" cy="${f(L(y1, y2, t))}" r="1.3" fill="${c.metalCol}"/>`;
   return s;
 }
-function drawBracers(g, c) {
+function drawBracers0(g, c) {
   if (!c.bracers) return '';
   const col = c.armorCol; let s = '';
   for (const m of ARMS()) {
@@ -2404,7 +3089,7 @@ function drawBracers(g, c) {
   }
   return s;
 }
-function drawCloak(g, c, phase) {
+function drawCloak0(g, c, phase) {
   if (!c.cloak) return '';
   const { cx, shY, sh, hi, ground, nw } = g, col = c.cloakCol;
   if (g.side) { // Seitenansicht: Umhang hängt hinter dem Rücken, vorne nur der Schulterteil und die Schließe
@@ -2422,11 +3107,11 @@ function drawCloak(g, c, phase) {
 /* ---------- Schmuck & Accessoires ---------- */
 const JEWEL = {
   earrings: { keine: 'Keine', ringe: 'Ringe', stecker: 'Stecker mit Stein', mehrere: 'Mehrere Ringe', haenger: 'Kristall-Hänger', federn: 'Federn', zahn: 'Reißzahn', knochen: 'Knochen', totenkopf: 'Totenkopf' },
-  necklace: { keine: 'Keine', stein: 'Kette mit Stein', kristall: 'Kristall-Anhänger', totenkopf: 'Totenkopf', totenkoepfe: 'Totenkopf-Kette', zaehne: 'Zahn- & Krallenkette', amulett: 'Runen-Amulett', hammer: 'Hammer-Anhänger', mond: 'Mondsichel', perlen: 'Perlenkette', torques: 'Torques (Halsreif)', feder: 'Feder' },
+  necklace: { keine: 'Keine', stein: 'Kette mit Stein', kristall: 'Kristall-Anhänger', totenkopf: 'Totenkopf', totenkoepfe: 'Totenkopf-Kette', zaehne: 'Zahn- & Krallenkette', amulett: 'Runen-Amulett', hammer: 'Hammer-Anhänger', mond: 'Mondsichel', perlen: 'Perlenkette', torques: 'Torques (Halsreif)', feder: 'Feder', amtskette: 'Amtskette (Gilde/Bürgermeister)', knochenkragen: 'Knochenkragen', gebetskette: 'Gebetskette (Holzperlen)' },
   circlet: { keine: 'Kein', stirnreif: 'Stirnreif', juwelkette: 'Stirnkette mit Juwel', runenreif: 'Runenreif (leuchtet)', dornen: 'Dornenreif' },
   piercings: { nasenring: 'Nasenring', nasenstecker: 'Nasenstecker', septum: 'Septum', lippe: 'Lippenring', augenbraue: 'Augenbraue' },
   bracelets: { keine: 'Keine', metall: 'Metallreife', perlen: 'Perlen', leder: 'Lederband', runen: 'Runenreif (leuchtet)' },
-  beltItems: { schaedel: 'Schädel', trank: 'Trankflasche', kraeuter: 'Kräuterbündel', muenzbeutel: 'Münzbeutel', horn: 'Trinkhorn', schluessel: 'Schlüsselbund', wuerfel: 'Würfelbeutel' },
+  beltItems: { schaedel: 'Schädel', trank: 'Trankflasche', kraeuter: 'Kräuterbündel', muenzbeutel: 'Münzbeutel', horn: 'Trinkhorn', schluessel: 'Schlüsselbund', wuerfel: 'Würfelbeutel', tinte: 'Tintenfass & Feder', flaeschchen: 'Fläschchen (3)' },
   hairDeco: { federn: 'Federn', blume: 'Blume', perlen: 'Perlen im Haar & Bart', knochen: 'Knochen' },
   clasp: { rund: 'Rund', kristall: 'Kristall', totenkopf: 'Totenkopf', stern: 'Stern' },
 };
@@ -2461,6 +3146,7 @@ function drawJewelry(g, c, phase) {
   const { cx, shY, hx, rx, top, hh, noseY, mouthY, eyeY, eyeDx, k } = g, met = c.jewelCol || c.metalCol || '#c99d3a', gem = c.gemCol || '#3fb6c8'; let s = '';
   if (phase === 'neck') {
     const t = jv(c, 'necklace', 'stein'); if (t === 'keine') return s;
+    if (NECK_X[t]) return s + NECK_X[t](g, c);
     const x1 = cx - g.nw - 3, x2 = cx + g.nw + 3, y0 = shY - 3, dip = t === 'totenkoepfe' || t === 'zaehne' || t === 'perlen' ? 20 : 14;
     const chain = `M${f(x1)},${f(y0)} Q${f(cx)},${f(shY + dip)} ${f(x2)},${f(y0)}`;
     const at = tt => [(1 - tt) * (1 - tt) * x1 + 2 * (1 - tt) * tt * cx + tt * tt * x2, (1 - tt) * (1 - tt) * y0 + 2 * (1 - tt) * tt * (shY + dip) + tt * tt * y0];
@@ -2547,6 +3233,7 @@ function drawJewelry(g, c, phase) {
       const sl = slots[i % slots.length];
       let x = cx + w * sl; const y = by;
       if (vw === 'rechts' || vw === 'links') { if ((vw === 'rechts') !== (sl < 0)) return; x = cx + w * (.55 - sideN * .5); sideN++; }
+      s += beltItemX(it, x, y);
       if (it === 'schaedel') s += line(`M${f(x)},${f(y - 2)} v5`, '#5a3a22', 1.4) + skullIcon(x, y + 9, 5.5);
       if (it === 'trank') s += line(`M${f(x)},${f(y - 2)} v3`, '#5a3a22', 1.4) + pth(`M${f(x - 1.8)},${f(y + 1)} h3.6 v4 q5,2 5,8 a6,6 0 0 1 -14.2,0 q0,-6 5,-8z`, '#cfe8f0', { sw: 1.3, sd: 1, hd: .8 }) + fillOnly(`M${f(x - 6.6)},${f(y + 12)} a6,6 0 0 0 13.2,0 z`, gem, .85) + `<rect x="${f(x - 2)}" y="${f(y - 1)}" width="4" height="2.6" fill="#8a5a32" stroke="${OL}" stroke-width=".7"/>`;
       if (it === 'kraeuter') { s += line(`M${f(x)},${f(y - 2)} v4`, '#5a3a22', 1.4); for (let j = -2; j <= 2; j++) s += line(`M${f(x)},${f(y + 2)} l${f(j * 2.5)},16`, '#3d7a4a', 2.4) + `<ellipse cx="${f(x + j * 2.5)}" cy="${f(y + 18)}" rx="2" ry="3.4" fill="${['#7aa84a', '#a8c86a', '#5a8a3a'][(j + 2) % 3]}" stroke="${OL}" stroke-width=".6"/>`; s += `<rect x="${f(x - 3.5)}" y="${f(y + 4)}" width="7" height="3" fill="#c79a3a" stroke="${OL}" stroke-width=".7"/>`; }
@@ -2570,27 +3257,29 @@ function claspShape(g, c, x, y) {
 
 /* ---------- Waffen & Gegenstände ---------- */
 const WEAPON_GROUPS = [
-  ['Einfach (frei färbbar)', { keine: 'Keine', axt: 'Axt', aexte: 'Zwei Äxte', schwert: 'Schwert', zweihaender: 'Zweihänder', kolben: 'Streitkolben', kriegshammer: 'Kriegshammer', speer: 'Speer', dolche: 'Zwei Dolche', bogen: 'Bogen & Köcher', stab: 'Stab (Spitze wählbar)', knochenstab: 'Knochenstab (Spitze wählbar)', rabenschnabel: 'Rabenschnabel' }],
+  ['Einfach (frei färbbar)', { keine: 'Keine', axt: 'Axt', aexte: 'Zwei Äxte', schwert: 'Schwert', saebel: 'Säbel', zweihaender: 'Zweihänder', kolben: 'Streitkolben', kriegshammer: 'Kriegshammer', speer: 'Speer', hellebarde: 'Hellebarde', dolche: 'Zwei Dolche', bogen: 'Bogen & Köcher', stab: 'Stab (Spitze wählbar)', knochenstab: 'Knochenstab (Spitze wählbar)', rabenschnabel: 'Rabenschnabel' }],
+  ['Werkzeug & Alltag (frei färbbar)', { mistgabel: 'Mistgabel', schmiedehammer: 'Schmiedehammer', schreibfeder: 'Schreibfeder', schraubenschluessel: 'Schraubenschlüssel' }],
   ['Gezeichnet (im Stil der Figuren)', { d_axt_einfach: 'Einfache Axt', d_axt_bart: 'Bartaxt', d_axt_asgurd: 'Asgurds Axt', d_windschneide: 'Windschneide', d_zorn: 'Zorn der Ahnen', d_asgurd_paar: 'Windschneide + Zorn der Ahnen', d_hammer_sven: 'Svens Hammer', d_bogen_shaya: 'Shayas Kurzbogen', d_wurfmesser: 'Wurfmesser' }],
   ['Magie (leuchtet in der Magie-Farbe)', { siegel_runen: 'Runensiegel', siegel_arkan: 'Arkanes Siegel (Hexagramm)', siegel_mond: 'Mondsiegel', siegel_natur: 'Natursiegel', siegel_heilig: 'Heiliges Siegel', pentagramm: 'Pentagramm', pentagramm_inv: 'Umgekehrtes Pentagramm' }],
   ['Realistisch (Original-Bilder)', { img_axt_einfach: 'Einfache Axt', img_axt_bart: 'Bartaxt', img_axt_asgurd: 'Asgurds Axt', img_windschneide: 'Windschneide', img_zorn: 'Zorn der Ahnen', img_asgurd_paar: 'Windschneide + Zorn der Ahnen', img_hammer_sven: 'Svens Hammer', img_bogen_shaya: 'Shayas Kurzbogen', img_wurfmesser: 'Wurfmesser' }],
 ];
 const WEAPONS = Object.assign({}, ...WEAPON_GROUPS.map(g => g[1]));
-const HILT_UP = new Set(['schwert', 'zweihaender', 'dolch', 'd_wurfmesser', 'img_wurfmesser']);
+const HILT_UP = new Set(['saebel', 'schwert', 'zweihaender', 'dolch', 'd_wurfmesser', 'img_wurfmesser']);
 const OFFHAND_GROUPS = [
   ['Allgemein', { keine: 'Nichts', fackel: 'Fackel', laterne: 'Laterne' }],
   ['Schilde', { rundschild: 'Rundschild', wappenschild: 'Wappenschild', turmschild: 'Turmschild', buckler: 'Faustschild' }],
-  ['Klingen', { dolch: 'Dolch', d_wurfmesser: 'Wurfmesser (gezeichnet)', img_wurfmesser: 'Wurfmesser (Bild)' }],
+  ['Klingen', { dolch: 'Dolch', ritualdolch: 'Ritualdolch (gewellt)', d_wurfmesser: 'Wurfmesser (gezeichnet)', img_wurfmesser: 'Wurfmesser (Bild)' }],
   ['Zauberzeug', { zauberstab: 'Zauberstab', talisman: 'Talisman', schrumpfkopf: 'Schrumpfkopf' }],
-  ['Bücher (Einband = Farbe 1, Symbol = Farbe 2)', { zauberbuch: 'Zauberbuch (Edelstein)', buch_rune: 'Runenbuch', buch_totenkopf: 'Totenbuch (Schädel)', buch_auge: 'Buch mit Auge', buch_mond: 'Mondbuch', buch_sonne: 'Heiliges Buch (Sonne)', buch_kreuz: 'Gebetbuch (Kreuz)', buch_blatt: 'Naturbuch (Blatt)', buch_flamme: 'Feuerbuch (Flamme)', buch_pentagramm: 'Buch mit Pentagramm', buch_tentakel: 'Verbotenes Buch (Tentakel)' }],
+  ['Bücher (Einband = Farbe 1, Symbol = Farbe 2)', { buch: 'Buch (schlicht)', zauberbuch: 'Zauberbuch (Edelstein)', buch_rune: 'Runenbuch', buch_totenkopf: 'Totenbuch (Schädel)', buch_auge: 'Buch mit Auge', buch_mond: 'Mondbuch', buch_sonne: 'Heiliges Buch (Sonne)', buch_kreuz: 'Gebetbuch (Kreuz)', buch_blatt: 'Naturbuch (Blatt)', buch_flamme: 'Feuerbuch (Flamme)', buch_pentagramm: 'Buch mit Pentagramm', buch_tentakel: 'Verbotenes Buch (Tentakel)' }],
   ['Magie (leuchtet in der Magie-Farbe)', { siegel_runen: 'Runensiegel', siegel_arkan: 'Arkanes Siegel (Hexagramm)', siegel_mond: 'Mondsiegel', siegel_natur: 'Natursiegel', siegel_heilig: 'Heiliges Siegel', pentagramm: 'Pentagramm', pentagramm_inv: 'Umgekehrtes Pentagramm' }],
 ];
+OFFHAND_GROUPS.push(OFF_GROUP_X);
 const OFFHAND = Object.assign({}, ...OFFHAND_GROUPS.map(g => g[1]));
 const BOOKS = new Set(Object.keys(OFFHAND_GROUPS[4][1]));
 const MAGIC = new Set(Object.keys(OFFHAND_GROUPS[5][1]));
 const PAIRED = { aexte: { r: 'axt', l: 'axt' }, dolche: { r: 'dolch', l: 'dolch' }, d_asgurd_paar: { r: 'd_zorn', l: 'd_windschneide' }, img_asgurd_paar: { r: 'img_zorn', l: 'img_windschneide' } };
 const SHIELDS = new Set(['rundschild', 'wappenschild', 'turmschild', 'buckler']);
-const OFF_ALWAYS = new Set(['zauberstab', 'talisman', 'schrumpfkopf', 'fackel', 'laterne', ...BOOKS, ...MAGIC]);
+const OFF_ALWAYS = new Set(['zauberstab', 'talisman', 'schrumpfkopf', 'fackel', 'laterne', ...BOOKS, ...MAGIC, ...Object.keys(OFF_X)]);
 const COVERS_HAND = new Set([...SHIELDS, ...BOOKS]);
 const isBow = w => w === 'bogen' || w === 'img_bogen_shaya' || w === 'd_bogen_shaya';
 function axeHead(P, bladeCol, glow) {
@@ -2609,12 +3298,13 @@ function armsOnly(m, fn) { const o = ARM_ONLY, sk = ARM_SKIP; ARM_ONLY = m; ARM_
 function armsSkip(ms, fn) { const sk = ARM_SKIP; ARM_SKIP = ms; try { return fn(); } finally { ARM_SKIP = sk; } }
 const STAFF = new Set(['stab', 'knochenstab']);
 let WGRIP = null, WTIP = null, WMET = null;
-const STAFF_TIPS = { kugel: 'Kugel', kristall: 'Kristall', aeste: 'Äste mit Edelstein', schaedel: 'Totenschädel', mond: 'Mondsichel', krumm: 'Hirtenkrumme', flamme: 'Flamme', keine: 'Ohne Spitze' };
+const STAFF_TIPS = { kugel: 'Kugel', kristall: 'Kristall', aeste: 'Äste mit Edelstein', schaedel: 'Totenschädel', mond: 'Mondsichel', krumm: 'Hirtenkrumme', flamme: 'Flamme', kalebasse: 'Pilgerstab (Kalebasse)', keine: 'Ohne Spitze' };
 function staffTip(tip, x2, y2, ux, uy, nx, ny, sc, c1, c2, glow, shaft) {
   sc *= 1.45;
   const P = (a, b) => [x2 + (ux * a + nx * b) * sc, y2 + (uy * a + ny * b) * sc]; let s = '';
   const halo = (a, r) => { const [hx, hy] = P(a, 0); return `<circle cx="${f(hx)}" cy="${f(hy)}" r="${f(r * sc)}" fill="${c2}" opacity="${glow ? .4 : .18}"/>`; };
   if (tip === 'keine') return '';
+  if (tip === 'kalebasse') return staffKalebasse(x2, y2, ux, uy, nx, ny, sc / 1.45, shaft);
   if (tip === 'kugel') { const [x, y] = P(4, 0); return sell(x, y, 7 * sc, 7 * sc, c2, { sw: 2 }) + halo(4, 13) + `<circle cx="${f(x - 2 * sc)}" cy="${f(y - 2 * sc)}" r="${f(1.8 * sc)}" fill="#fff" opacity=".8"/>`; }
   if (tip === 'kristall') { s += halo(10, 14); s += pth(poly([P(-2, -4), P(8, -6), P(22, 0), P(8, 6), P(-2, 4)]), c2, { sw: 1.8, sd: 1.4, hd: 1 }); s += line(`M${f(P(-2, 0)[0])},${f(P(-2, 0)[1])} L${f(P(22, 0)[0])},${f(P(22, 0)[1])}`, shade(c2, .5), 1); for (const m of [1, -1]) s += line(`M${f(P(-4, m * 4)[0])},${f(P(-4, m * 4)[1])} L${f(P(4, m * 9)[0])},${f(P(4, m * 9)[1])}`, OL, 3.4) + line(`M${f(P(-4, m * 4)[0])},${f(P(-4, m * 4)[1])} L${f(P(4, m * 9)[0])},${f(P(4, m * 9)[1])}`, c1, 2); return s; }
   if (tip === 'aeste') { s += halo(8, 13); const [x, y] = P(9, 0); s += sell(x, y, 5.5 * sc, 5.5 * sc, c2, { sw: 1.8 }); for (const m of [1, -1, 0]) { const d = m === 0 ? `M${f(P(-2, 0)[0])},${f(P(-2, 0)[1])} Q${f(P(8, 2)[0])},${f(P(8, 2)[1])} ${f(P(18, -1)[0])},${f(P(18, -1)[1])}` : `M${f(P(-4, 0)[0])},${f(P(-4, 0)[1])} Q${f(P(4, m * 13)[0])},${f(P(4, m * 13)[1])} ${f(P(16, m * 7)[0])},${f(P(16, m * 7)[1])} Q${f(P(20, m * 4)[0])},${f(P(20, m * 4)[1])} ${f(P(18, m * 1)[0])},${f(P(18, m * 1)[1])}`; s += line(d, OL, 4.6 * sc) + line(d, shaft, 2.8 * sc); } s += `<circle cx="${f(x - 1.5 * sc)}" cy="${f(y - 1.5 * sc)}" r="${f(1.4 * sc)}" fill="#fff" opacity=".8"/>`; return s; }
@@ -2661,9 +3351,10 @@ function weaponAlong(type, x1, y1, x2, y2, c1, c2, side, glow, sc = 1) {
     s += pth(poly([P(4, -2), P(14, 0), P(4, 2)]), c1, { sw: 1.5 });
     if (DETAIL || glow) s += line(`M${f(P(0, 6)[0])},${f(P(0, 6)[1])} Q${f(P(-1, 13)[0])},${f(P(-1, 13)[1])} ${f(P(-10, 21)[0])},${f(P(-10, 21)[1])}`, glow ? shade(c1, .7) : shade(c1, .35), 1.1);
   }
+  else if (WEAPON_X[type]) s += WEAPON_X[type]({ x1, y1, x2, y2, ux, uy, nx, ny, P, hw, c1, c2, sc, len, glow });
   return s;
 }
-function weaponLen(t) { return { axt: 78, dolch: 30, schwert: 82, zweihaender: 118, kolben: 70, kriegshammer: 80, speer: 150, stab: 140, knochenstab: 140, rabenschnabel: 92 }[t] || 70; }
+function weaponLen(t) { return { schraubenschluessel: 50, saebel: 80, hellebarde: 160, mistgabel: 150, schmiedehammer: 62, schreibfeder: 36, axt: 78, dolch: 30, schwert: 82, zweihaender: 118, kolben: 70, kriegshammer: 80, speer: 150, stab: 140, knochenstab: 140, rabenschnabel: 92 }[t] || 70; }
 /* Bild-Waffen: Kopf zeigt im Bild nach oben */
 function spriteAt(key, x, y, ang, side, sc, anchorY) {
   const S = SPR[key]; if (!S) return '';
@@ -2758,7 +3449,8 @@ function smallItem(t, g, c, x, y, gd, m, sc) {
     s += line(`M${f(x)},${f(y)} L${f(x)},${f(yy - h)}`, c.metalCol, 1.4);
     s += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#ffe066" stop-opacity=".7"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs><circle cx="${f(x)}" cy="${f(yy)}" r="${f(22 * sc)}" fill="url(#${id})"/>`;
     s += `<rect x="${f(x - w)}" y="${f(yy - h)}" width="${f(w * 2)}" height="${f(h * 2)}" rx="2" fill="#ffe8a0" stroke="${OL}" stroke-width="1.8"/>` + line(`M${f(x - w)},${f(yy - h)} H${f(x + w)} M${f(x - w)},${f(yy + h)} H${f(x + w)} M${f(x)},${f(yy - h)} V${f(yy + h)}`, c1, 2.4) + `<path d="M${f(x - w * 1.2)},${f(yy - h)} L${f(x)},${f(yy - h - 5 * sc)} L${f(x + w * 1.2)},${f(yy - h)}Z" fill="${c1}" stroke="${OL}" stroke-width="1.4"/>`;
-  } else if (BOOKS.has(t)) s += drawBook(t, g, c, x, y, m, sc);
+  } else if (OFF_X[t]) s += OFF_X[t](g, c, x, y, gd, m, sc);
+  else if (BOOKS.has(t)) s += drawBook(t, g, c, x, y, m, sc);
   else if (MAGIC.has(t)) s += drawSeal(t, g, c, x, y, gd, m, sc);
   return s;
 }
@@ -2903,7 +3595,7 @@ function placeItem(g, c, key, x, y, ang, side, sc, anchor, glow) {
   WGRIP = side < 0 && c.offhand === key ? null : (c.wGripCol || null); WTIP = c.staffTip || null; WMET = c.metalCol;
   return weaponAlong(key, bot[0], bot[1], top[0], top[1], vecColor(c, key, side), STAFF.has(key) ? c.wCol2 : c.metalCol, side, glow, sc);
 }
-function gripAnchor(key, sc) { if (DRAWN[key]) return DRAWN[key].gy; if (SPR[key]) return SPR[key].gy; if (key === 'bogen') return .5; if (STAFF.has(key) || key === 'speer') return .6; const len = weaponLen(key) * sc; return 1 - (key === 'dolch' ? 4 : 12 * sc) / len; }
+function gripAnchor(key, sc) { if (DRAWN[key]) return DRAWN[key].gy; if (SPR[key]) return SPR[key].gy; if (key === 'bogen') return .5; if (STAFF.has(key) || POLE.has(key)) return .6; if (GRIP_X[key]) return GRIP_X[key]; const len = weaponLen(key) * sc; return 1 - (key === 'dolch' ? 4 : 12 * sc) / len; }
 function drawItemAt(g, c, item, x, y, grip, m, k, sc) {
   const gd = [m * Math.sin(grip * RAD), Math.cos(grip * RAD)];
   if (SHIELDS.has(item)) return shieldShape(item, x + m * 4, y - 4, c.oCol1 || c.wCol1, c.oCol2 || c.wCol2, c.metalCol, (item === 'turmschild' ? .9 : 1.2) * sc, { crest: c.crest, shape: c.crestShape });
@@ -2933,7 +3625,7 @@ function drawHeld(g, c, layer) {
     if (a.hold === 'weapon') item = items[k];
     else if (k === 'l' && OFF_ALWAYS.has(c.offhand)) { item = c.offhand; if (!g.P.l || g.P.l.grip == null) grip = 160; }
     else if (k === 'r' && MAGIC.has(items.r)) { item = items.r; if (!g.P.r || g.P.r.grip == null) grip = 160; }
-    else if (inHand && items[k] && !(k === 'l' && items.l === c.offhand && !OFF_ALWAYS.has(c.offhand))) { item = items[k]; if ((g.P[k] || {}).grip == null) grip = isBow(item) ? 172 : (STAFF.has(item) || item === 'speer') ? 178 : 14; }
+    else if (inHand && items[k] && !(k === 'l' && items.l === c.offhand && !OFF_ALWAYS.has(c.offhand))) { item = items[k]; if ((g.P[k] || {}).grip == null) grip = isBow(item) ? 172 : (STAFF.has(item) || POLE.has(item)) ? 178 : 14; }
     if (!item) continue;
     if (COVERS_HAND.has(item) !== (layer === 'over')) continue;
     s += drawItemAt(g, c, item, hx, hy, grip, m, k, itemScale(c, k, item));
@@ -2996,8 +3688,8 @@ function drawBackWeapon(g, c, side = false) {
       if (!(heldBy('l') && items.l === pr.l)) s += carryItem(g, c, pr.l, -1, ws); }
     } else if (!heldBy('r')) {
       const sd = c.wPos === 'ruecken_l' ? -1 : 1;
-      if (side && onBack) sidePush(sideItem(w, sd, STAFF.has(w) || w === 'speer'));
-      else if ((STAFF.has(w) || w === 'speer') && onBack) s += placeItem(g, c, w, cx + sd * (sh + 4 + (c.wShiftX || 0)), g.top - 6 + (c.wShift || 0), dirAng(sd * .45 + sd * (c.wRot || 0) / 90, -1), sd, ws, .02, false);
+      if (side && onBack) sidePush(sideItem(w, sd, STAFF.has(w) || POLE.has(w)));
+      else if ((STAFF.has(w) || POLE.has(w)) && onBack) s += placeItem(g, c, w, cx + sd * (sh + 4 + (c.wShiftX || 0)), g.top - 6 + (c.wShift || 0), dirAng(sd * .45 + sd * (c.wRot || 0) / 90, -1), sd, ws, .02, false);
       else s += carryItem(g, c, w, sd, ws);
     }
   }
@@ -3175,7 +3867,7 @@ function buildFigure(c, o = {}) {
   if (c.form && c.form !== 'mensch' && (CREATURES[c.form] || DRAGONS[c.form])) return buildAnimal(c, o);
   const emo = o.emo || 'normal', E = EMO[emo] || EMO.normal, P = o.pose || resolvePose(c, emo);
   const SIDEV = o.view === 'links' || o.view === 'rechts';
-  if (E.naked) c = { ...c, top: g0fem(c) ? 'bandeau' : 'keins', topCol: c.underCol || '#f1ece0', armor: 'keine', cloak: false, pants: 'keine', pantsCol: c.underCol || '#f1ece0', shoes: 'barfuss', hat: 'kein', bracers: false, greaves: false, belt: 'keiner', calfWraps: false, shoulderFur: false, tabard: false, apron: false, weapon: 'keine', offhand: 'keine', beltItems: [], strap: false, necklace: 'keine' };
+  if (E.naked) c = { ...c, top: g0fem(c) ? 'bandeau' : 'keins', topCol: c.underCol || '#f1ece0', armor: 'keine', cloak: false, pants: 'keine', pantsCol: c.underCol || '#f1ece0', shoes: 'barfuss', hat: 'kein', bracers: false, greaves: false, belt: 'keiner', calfWraps: false, shoulderFur: false, tabard: false, apron: false, weapon: 'keine', offhand: 'keine', beltItems: [], strap: false, necklace: 'keine', clothPat: 'keine', patPants: false, collar: 'keiner', armWraps: false };
   if (SIDEV) c = { ...c, _side: true, _swap: o.view === 'rechts', neckline: 'hoch' };
   if (o.view === 'hinten') c = { ...c, _back: true };
   const g = geo(c, P);
@@ -3210,6 +3902,7 @@ function buildFigure(c, o = {}) {
     fig += drawTop(g, c, 'torso');
     fig += drawArmor(g, c, 'torso');
     fig += drawTabard(g, c);
+    fig += drawSchuerze(g, c);
     fig += drawBelt(g, c);
     fig += drawApron(g, c);
     fig += drawStrap(g, c);
@@ -3231,7 +3924,9 @@ function buildFigure(c, o = {}) {
     if (c.eyeGlow && !o.eyesClosed && !['happy', 'sleep', 'cry', 'closed'].includes(E.eye)) for (const m of [1, -1]) { const id = 'eg' + (UID++), x = g.hx + m * g.eyeDx, y = g.eyeY; head += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${c.eyeL || '#ff3a2a'}" stop-opacity=".75"/><stop offset="1" stop-color="${c.eyeL || '#ff3a2a'}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(12 * g.k)}" ry="${f(9 * g.k)}" fill="url(#${id})"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(5 * g.k)}" ry="${f(3.6 * g.k)}" fill="${c.eyeL || '#ff3a2a'}" opacity=".85"/><ellipse cx="${f(x)}" cy="${f(y - .5)}" rx="${f(2.2 * g.k)}" ry="${f(1.6 * g.k)}" fill="#fff" opacity=".9"/>`; }
     head += drawBrows(g, c, E);
     head += drawFaceDeco(g, c, 'patch');
+    head += drawGlasses(g, c);
     head += drawMuzzle(g, c, E, !!o.mouthOpen);
+    head += drawMask(g, c);
     head += drawMoustache(g, c);
     head += drawHorns(g, c);
     head += drawHairFront(g, c);
@@ -3254,7 +3949,7 @@ function buildFigure(c, o = {}) {
     for (const m of [1, -1]) {
       const a = g.A[m], lg = g.LG[m], k = a.key || (m > 0 ? 'r' : 'l'); H.push([`${k}.e`, a.e], [`${k}.w`, a.w], [`l${k}.k`, lg.k], [`l${k}.a`, lg.a]);
       const holds = a.limb !== 'fehlt' && a.limb !== 'haken' && (a.hold === 'horn' || (a.hold === 'weapon' && items[k]) || (k === 'l' && OFF_ALWAYS.has(c.offhand)) || (k === 'r' && MAGIC.has(items.r)) || (c.wPos === 'hand' && !a.hold && items[k]));
-      if (holds) { let gr = a.grip; if (!a.hold && (P[k] || {}).grip == null) gr = ((k === 'l' && OFF_ALWAYS.has(c.offhand)) || (k === 'r' && MAGIC.has(items.r))) ? 160 : (isBow(items[k]) ? 172 : (STAFF.has(items[k]) || items[k] === 'speer') ? 178 : 14); const [hx, hy] = handPos(a); H.push([`${k}.g`, [hx + m * Math.sin(gr * RAD) * 30, hy + Math.cos(gr * RAD) * 30]]); }
+      if (holds) { let gr = a.grip; if (!a.hold && (P[k] || {}).grip == null) gr = ((k === 'l' && OFF_ALWAYS.has(c.offhand)) || (k === 'r' && MAGIC.has(items.r))) ? 160 : (isBow(items[k]) ? 172 : (STAFF.has(items[k]) || POLE.has(items[k])) ? 178 : 14); const [hx, hy] = handPos(a); H.push([`${k}.g`, [hx + m * Math.sin(gr * RAD) * 30, hy + Math.cos(gr * RAD) * 30]]); }
     }
     H.push(['head', [g.hx + Math.sin((P.tilt || 0) * RAD) * g.hh * .9, g.chin - Math.cos((P.tilt || 0) * RAD) * g.hh * 1.05 + (P.hdy || 0)]]);
     const mirV = (o.view === 'hinten' || o.view === 'links');
@@ -3677,7 +4372,7 @@ function assembleSide(g, c, E, P, o) {
   fig += dark(back);
   g.LG[1] = L0[1]; g.LG[-1] = { ...L0[1], m: -1 };
   fig += drawLegs(g, c.skin) + drawNeck(g, c) + drawTorsoSkin(g, c) + drawPants(g, c) + drawPegs(g, c) + drawShoes(g, c) + drawGreaves(g, c) + drawCalfWraps(g, c);
-  fig += drawArmor(g, c, 'skirt') + drawTop(g, c, 'skirt') + drawTop(g, c, 'torso') + drawArmor(g, c, 'torso') + drawTabard(g, c) + drawBelt(g, c) + drawJewelry(g, c, 'belt') + drawCloak(g, c, 'front');
+  fig += drawArmor(g, c, 'skirt') + drawTop(g, c, 'skirt') + drawTop(g, c, 'torso') + drawArmor(g, c, 'torso') + drawTabard(g, c) + drawSchuerze(g, c) + drawBelt(g, c) + drawJewelry(g, c, 'belt') + drawCloak(g, c, 'front');
   // Kopf im Profil
   const m0 = g.minY; g.minY = g.top;
   const { hx, rx, k } = g, F = (dx, extra = {}) => ({ ...g, hx: hx + dx, ...extra });
@@ -3702,7 +4397,9 @@ function assembleSide(g, c, E, P, o) {
   const gf = F(rx * .5, { eyeDx: .01 });
   head += profileBeard(g, c);
   head += drawEye(gf, c, c._swap ? -1 : 1, E, !!o.eyesClosed) + drawBrows(gf, c, E);
+  head += drawGlasses(gf, c);
   if (!muzzleOf(c) || g.skel) { const mx = hx + rx * .7, mid = 'mc' + (UID++); head += `<defs><clipPath id="${mid}"><path d="${headPath(g, c)}"/></clipPath></defs><g clip-path="url(#${mid})"><g transform="translate(${f(mx)},0) scale(.5,1) translate(${f(-mx)},0)">${drawMouth(F(rx * .7), c, E, !!o.mouthOpen)}</g></g>` + drawTusks(F(rx * .6, { k: k * .7 }), c); }
+  head += drawMask(g, c);
   if (c.horns !== 'stier') head += drawHorns(F(-rx * .2), c);
   // Haare: Hinterkopf bedeckt, Haaransatz an der Stirn, Gesicht vorne frei
   head += hatClip(g, c, HSd ? HSd.front : profileCap(g, c));
@@ -3835,6 +4532,7 @@ function assembleBack(g, c, E, P, o) {
   const nl = c.neckline; c.neckline = 'hoch'; fig += drawTop(g, c, 'torso'); c.neckline = nl;
   fig += drawArmor(g, c, 'torso');
   fig += drawBelt(g, c);
+  fig += drawSchuerze(g, c);
   const sideArms = [1, -1].filter(m => g.A[m].depth === 'seite'), backArms = [1, -1].filter(m => g.A[m].depth === 'hinten');
   for (const m of sideArms) fig += armsOnly(m, () => drawArms(g, c.skin) + drawMarks(g, c, 'body') + drawTop(g, c, 'sleeves') + drawArmor(g, c, 'shoulders') + drawBracers(g, c) + drawJewelry(g, c, 'wrist') + drawHands(g, c));
   const m0 = g.minY; g.minY = g.top;
@@ -3846,6 +4544,7 @@ function assembleBack(g, c, E, P, o) {
   if (g.skel) head += line(`M${f(g.hx - g.rx * .5)},${f(g.hy)} q${f(g.rx * .5)},6 ${f(g.rx)},0`, shade('#ece6d2', -.3), 1.2);
   else if (RACE_MARKS[c.marks]) head += RACE_MARKS[c.marks](g, c, 'backface');
   head += (HBd ? hatClip(g, c, HBd.head) : backHair(g, c)) + drawHorns(g, c);
+  head += drawMaskBack(g, c);
   if (c.hat === 'kapuze' || c.hat === 'gugel') head += drawHat(g, c, 'back'); else head += drawHat(g, c, 'front');
   head += drawJewelry(g, c, 'hair');
   g.headMin = g.minY; g.minY = Math.min(m0, g.headMin);
@@ -4631,7 +5330,7 @@ function unionViewBox(c, emos, crop, view) {
 const STORE = 'pngtuber-werkstatt-v1';
 const DEF = {
   name: 'Neuer Held', race: 'mensch', sex: 'm', build: 'normal', stance: 'normal', skin: '#efc4a0',
-  tusks: 'keine', horns: 'keine', hornCol: '#3a2a2a', muzzle: 'keine', muzzleCol: null, tail: false, marks: 'keine', scars: [], blindL: false, blindR: false, patch: 'keine', patchCol: '#4a3a22', freckles: false, warpaint: 'keine', warpaintCol: '#2f5d9e', mole: false,
+  tusks: 'keine', horns: 'keine', hornCol: '#3a2a2a', muzzle: 'keine', muzzleCol: null, glasses: 'keine', glassesCol: '#3a2a1e', schuerze: 'keine', schuerzeCol: '#e8e4da', mask: 'keine', maskCol: '#1f1f24', clothPat: 'keine', patCol: '#e2b53c', patPants: false, cloakPat: 'keins', collar: 'keiner', collarCol: '#c0392b', collarCol2: '#e2b53c', handGlow: false, armWraps: false, tail: false, marks: 'keine', scars: [], blindL: false, blindR: false, patch: 'keine', patchCol: '#4a3a22', freckles: false, warpaint: 'keine', warpaintCol: '#2f5d9e', mole: false,
   face: 'oval', eyes: 'mandel', eyeL: '#3b82c4', eyeR: '#3d9a52', eyeDiff: false, nose: 'klein', ears: 'auto',
   hair: 'kurz', hairCol: '#6b4426', beard: 'kein', beardCol: '#6b4426', hat: 'kein', hatCol: '#3b2a5a', hatCol2: '#c79a3a',
   top: 'hemd', topCol: '#d8cfb8', pants: 'hose', pantsCol: '#5b4632', shoes: 'stiefel', shoesCol: '#4a3222',
@@ -4653,7 +5352,7 @@ const PRESETS = {
   angmar: { n: "Angmar (Gruppe)", c: { ...DEF, ...{"name":"Angmar","race":"mensch","sex":"m","build":"normal","stance":"normal","skin":"#efc4a0","tusks":"keine","horns":"keine","hornCol":"#3a2a2a","tail":false,"marks":"keine","scars":[],"blindL":false,"blindR":false,"patch":"keine","patchCol":"#4a3a22","freckles":false,"warpaint":"keine","warpaintCol":"#2f5d9e","mole":false,"face":"oval","eyes":"mandel","eyeL":"#3b82c4","eyeR":"#3d9a52","eyeDiff":false,"nose":"spitz","ears":"auto","hair":"kurz","hairCol":"#a8532a","beard":"lang","beardCol":"#3f2a1a","hat":"kapuze","hatCol":"#2a3448","hatCol2":"#c79a3a","top":"robe","topCol":"#2a3448","pants":"hose","pantsCol":"#1f1f24","shoes":"stiefel","shoesCol":"#1f1f24","belt":"guertel","beltCol":"#8a5230","armor":"keine","armorCol":"#6e4527","metalCol":"#a7adb3","apron":false,"strap":false,"bracers":false,"greaves":false,"tabard":false,"tabardCol":"#eeeeea","tabardCol2":"#1f1f24","cloak":true,"cloakCol":"#2a3448","weapon":"keine","wScale":1.3,"wPos":"ruecken","wRot":0,"wShift":0,"wShiftX":0,"oScale":1,"thick":{"ua":1,"fa":1,"th":1,"sh":1},"wCol1":"#3d7bd6","wCol2":"#c8402f","offhand":"zauberbuch","oCol1":"#7a4a22","oCol2":"#c99d3a","magicCol":"#a35bff","earrings":"keine","necklace":"keine","circlet":"keine","piercings":[],"bracelets":"keine","beltItems":[],"hairDeco":[],"hairDecoCol":"#c96a2b","clasp":"rund","jewelCol":"#c99d3a","gemCol":"#3fb6c8","limbs":{"r":"normal","l":"normal","br":"normal","bl":"normal"},"form":"mensch","formTint":false,"formCol":"#7a5232","formMark":false,"formScale":1,"companions":[],"emotions":["freude","lachen","wut","rage","traurig","schock","skeptisch","schuechtern","betrunken","verliebt","angst","muede","kampf","sieg","zwinkern","stolz","nachdenklich","verwirrt","ekel","gelangweilt","boese","zaubern","schmerz","weinen","uebel","schwitzen","frieren","fieber","vergiftet","benommen","erschoepft","verletzt1","verletzt2","verletzt3","schlafen","sitzen","sitzenprost","schneidersitz","knien","fersensitz"],"duration":0,"autoPose":true,"poses":{},"customEmos":[]}, drink: "krug" } },
 };
 /* Klassen-Vorlagen: ändern nur Kleidung & Ausrüstung – Volk, Körper, Gesicht und Haare bleiben */
-const CLASS_BASE = { top: 'hemd', pants: 'hose', shoes: 'stiefel', belt: 'guertel', armor: 'keine', apron: false, strap: false, bracers: false, cloak: false, hat: 'kein', weapon: 'keine', offhand: 'keine', companions: [], greaves: false, tabard: false, necklace: 'keine', circlet: 'keine', earrings: 'keine', bracelets: 'keine', beltItems: [], hairDeco: [], piercings: [] };
+const CLASS_BASE = { top: 'hemd', pants: 'hose', shoes: 'stiefel', belt: 'guertel', armor: 'keine', apron: false, schuerze: 'keine', glasses: 'keine', mask: 'keine', clothPat: 'keine', patPants: false, cloakPat: 'keins', collar: 'keiner', handGlow: false, armWraps: false, wPos: 'ruecken', neckline: 'standard', strap: false, bracers: false, cloak: false, hat: 'kein', weapon: 'keine', offhand: 'keine', companions: [], greaves: false, tabard: false, necklace: 'keine', circlet: 'keine', earrings: 'keine', bracelets: 'keine', beltItems: [], hairDeco: [], piercings: [] };
 const CLASSES = {
   krieger: { n: 'Krieger', c: { top: 'tunika', topCol: '#8e2f2f', pantsCol: '#5b4632', armor: 'kette', metalCol: '#a7adb3', belt: 'breit', weapon: 'schwert', offhand: 'rundschild', oCol1: '#8e2f2f', oCol2: '#6b4426', wCol1: '#d9dde0', wCol2: '#8e2f2f', hat: 'helm', bracers: true } },
   barbar: { n: 'Barbar', c: { top: 'keins', topCol: '#6b4a2e', pants: 'weit', pantsCol: '#6b4a2e', shoes: 'gewickelt', shoesCol: '#5a3d26', armor: 'fell', armorCol: '#7a6450', belt: 'breit', strap: true, bracers: true, weapon: 'zweihaender', wCol1: '#a7adb3', wCol2: '#3b2616' } },
@@ -4669,6 +5368,28 @@ const CLASSES = {
   druide: { n: 'Druide', c: { top: 'robe', topCol: '#3d7a4a', weapon: 'stab', wCol1: '#6b4426', wCol2: '#7aa84a', hat: 'kapuze', hatCol: '#6b4a2e', necklace: 'zaehne', hairDeco: ['federn', 'perlen'], bracelets: 'leder', shoes: 'barfuss', armor: 'fell', armorCol: '#8a6a4a', offhand: 'talisman', oCol1: '#6b4426', oCol2: '#7aa84a', magicCol: '#7aa84a', companions: [{ type: 'rabe', pos: 'schulter_r', scale: 1 }] } },
   barde: { n: 'Barde', c: { top: 'tunika', topCol: '#c79a3a', armor: 'weste', armorCol: '#8e2f2f', weapon: 'schwert', wCol1: '#d9dde0', wCol2: '#c79a3a', hat: 'barett', hatCol: '#8e2f2f', hatCol2: '#e8e4da', cloak: true, cloakCol: '#2f5d9e' } },
   soeldner: { n: 'Söldner', c: { top: 'hemd', topCol: '#8e2f2f', armor: 'gambeson', armorCol: '#c9b48a', pantsCol: '#3b2616', weapon: 'kriegshammer', wCol1: '#a7adb3', greaves: true, offhand: 'buckler', hat: 'helm' } },
+  haendler: { n: 'Händler*in', c: { top: 'tunika', topCol: '#2f6a5a', armor: 'weste', armorCol: '#7a4f2a', belt: 'breit', beltCol: '#5a3a22', beltItems: ['muenzbeutel', 'schluessel'], offhand: 'waage', oCol1: '#c99d3a', hat: 'barett', hatCol: '#2f6a5a', hatCol2: '#c79a3a', bracelets: 'metall', jewelCol: '#c99d3a', necklace: 'stein', gemCol: '#3d9a52', shoes: 'schuhe', shoesCol: '#4a3222', pantsCol: '#4a3a2a', drink: 'wein' } },
+  wirt: { n: 'Wirt*in', c: { top: 'kurzarm', topCol: '#c9b48a', pantsCol: '#5b4632', schuerze: 'latz', schuerzeCol: '#efe6cf', offhand: 'krug', belt: 'guertel', beltItems: ['schluessel'], shoes: 'schuhe', shoesCol: '#4a3222', drink: 'krug' } },
+  stadtwache: { n: 'Stadtwache / Hauptmann', c: { top: 'hemd', topCol: '#5a1a1a', armor: 'kette', metalCol: '#a7adb3', tabard: true, tabardCol: '#8e2f2f', tabardCol2: '#e2b53c', hat: 'helm', weapon: 'hellebarde', wCol1: '#c9ced2', wPos: 'hand', greaves: true, belt: 'breit', beltItems: ['schluessel'], shoes: 'hoch', shoesCol: '#3a2e26', pantsCol: '#3b2616' } },
+  gelehrter: { n: 'Gelehrte*r / Schreiber*in', c: { top: 'robe', topCol: '#4a4a6a', hat: 'barett', hatCol: '#2a2238', hatCol2: '#e8e4da', glasses: 'halb', weapon: 'schreibfeder', wCol1: '#f4f0e6', wPos: 'hand', offhand: 'buch', oCol1: '#7a2a2a', oCol2: '#c99d3a', beltItems: ['tinte', 'schluessel'], shoes: 'schuhe', shoesCol: '#2a2238', drink: 'tee' } },
+  handwerker: { n: 'Handwerker*in / Schmied*in', c: { top: 'kurzarm', topCol: '#8a6a4a', pantsCol: '#4a3a2a', apron: true, armorCol: '#6b4426', metalCol: '#a7adb3', bracers: true, weapon: 'schmiedehammer', wCol1: '#55565a', wPos: 'hand', offhand: 'zange', oCol1: '#4a4a50', belt: 'breit', shoes: 'stiefel', shoesCol: '#3a2e26', drink: 'krug' } },
+  heiler: { n: 'Heiler*in / Kräuterfrau', c: { top: 'robe', topCol: '#6b7a4a', schuerze: 'huefte', schuerzeCol: '#efe6cf', hat: 'kopftuch', hatCol: '#8a9a5a', offhand: 'moerser', oCol1: '#9a968c', beltItems: ['kraeuter', 'flaeschchen', 'trank'], necklace: 'feder', shoes: 'schuhe', shoesCol: '#5a3d26', drink: 'tee' } },
+  bauer: { n: 'Bauer / Bäuerin', c: { top: 'hemd', topCol: '#d8c8a0', pantsCol: '#6b5a3a', hat: 'strohhut', hatCol: '#e0c070', hatCol2: '#8e2f2f', weapon: 'mistgabel', wCol1: '#8a8f94', wPos: 'hand', belt: 'guertel', beltItems: ['muenzbeutel'], shoes: 'schuhe', shoesCol: '#5a3d26', drink: 'krug' } },
+  kultist: { n: 'Kultführer*in / Kultist*in', c: { top: 'robe', topCol: '#5a1418', hat: 'kapuze', hatCol: '#2a0e12', hoodFace: 'gesicht', cloak: true, cloakCol: '#1a1216', clasp: 'totenkopf', necklace: 'amulett', jewelCol: '#c99d3a', gemCol: '#c0392b', weapon: 'pentagramm_inv', wPos: 'hand', magicCol: '#ff3a2a', offhand: 'ritualdolch', oCol1: '#2a1c24', oCol2: '#c9ced2', shoes: 'schuhe', shoesCol: '#1f1f24', pantsCol: '#1f1f24' } },
+  nekromant: { n: 'Nekromant*in / Schwarzmagier*in', c: { top: 'robe', topCol: '#1a1a20', hat: 'kapuze', hatCol: '#121216', hoodFace: 'gesicht', cloak: true, cloakCol: '#2a2238', clasp: 'totenkopf', necklace: 'knochenkragen', weapon: 'knochenstab', staffTip: 'schaedel', wCol2: '#7aff6a', wPos: 'hand', magicCol: '#7aff6a', offhand: 'buch_totenkopf', oCol1: '#1f1f24', oCol2: '#e8e0c8', bracelets: 'runen', shoes: 'schuhe', shoesCol: '#1f1f24', pantsCol: '#1f1f24' } },
+  haeuptling: { n: 'Orkhäuptling / Stammeskrieger*in', c: { top: 'keins', pants: 'weit', pantsCol: '#4a3a2a', shoes: 'gewickelt', shoesCol: '#3a2e26', armor: 'fell', armorCol: '#6b5a48', shoulderFur: true, furCol: '#4a3a2a', necklace: 'zaehne', earrings: 'knochen', hairDeco: ['knochen', 'federn'], hairDecoCol: '#8e2f2f', warpaint: 'streifen', warpaintCol: '#8e2f2f', weapon: 'axt', wScale: 1.75, wCol1: '#8a8f94', wCol2: '#3b2616', wPos: 'hand', bracers: true, belt: 'breit', beltItems: ['schaedel', 'horn'], drink: 'horn' } },
+  gildenmeister: { n: 'Gildenmeister*in / Bürgermeister*in', c: { top: 'robe', topCol: '#6a1a2a', cloak: true, cloakCol: '#2a3a6a', shoulderFur: true, furCol: '#e8e4da', clasp: 'rund', necklace: 'amtskette', jewelCol: '#e2b53c', gemCol: '#c0392b', hat: 'barett', hatCol: '#2a3a6a', hatCol2: '#e2b53c', bracelets: 'metall', earrings: 'stecker', offhand: 'schriftrolle', oCol2: '#8e2f2f', beltItems: ['muenzbeutel', 'schluessel'], shoes: 'schuhe', shoesCol: '#2a2228', drink: 'wein' } },
+  meuchler: { n: 'Meuchler*in / Spion*in', c: { top: 'hemd', topCol: '#1f1f24', pantsCol: '#1a1a1e', armor: 'leder', armorCol: '#2a2228', hat: 'kapuze', hatCol: '#1a1a1e', hoodFace: 'gesicht', mask: 'tuch', maskCol: '#1a1a1e', weapon: 'dolche', wCol1: '#c9ced2', wCol2: '#c9ced2', wPos: 'hand', bracers: true, beltCol: '#2a2228', beltItems: ['trank'], shoes: 'hoch', shoesCol: '#1a1a1e' } },
+  alchimist: { n: 'Alchimist*in', c: { top: 'robe', topCol: '#4a5a3a', apron: true, armorCol: '#6b4426', metalCol: '#a7adb3', glasses: 'schutzstirn', glassesCol: '#b8862e', offhand: 'kolben', oCol2: '#7aff6a', beltItems: ['flaeschchen', 'trank', 'kraeuter'], shoes: 'schuhe', shoesCol: '#3a2e26', drink: 'tee' } },
+  seefahrer: { n: 'Seefahrer*in / Pirat*in / Schmuggler*in', c: { top: 'hemd', topCol: '#efe6cf', neckline: 'tief', pants: 'weit', pantsCol: '#2f3a5a', hat: 'kopftuch', hatCol: '#a82a2a', belt: 'schaerpe', beltCol: '#a82a2a', beltItems: ['muenzbeutel'], weapon: 'saebel', wCol1: '#c9ced2', wCol2: '#c99d3a', wPos: 'hand', earrings: 'ringe', jewelCol: '#e2b53c', shoes: 'hoch', shoesCol: '#2a1c14', drink: 'krug' } },
+  moench: { n: 'Mönch / Nonne', c: { top: 'robe', topCol: '#6b4a2e', neckline: 'hoch', pantsCol: '#5a4030', belt: 'kordel', beltCol: '#d8c8a0', necklace: 'gebetskette', armWraps: true, wrapCol: '#e8e4da', weapon: 'stab', staffTip: 'keine', wGripCol: '#7a5232', wPos: 'hand', shoes: 'gewickelt', shoesCol: '#8a6a4a' } },
+  zauberer: { n: 'Zauberer / Zauberin', c: { top: 'robe', topCol: '#5a2a8a', clothPat: 'sterne', patCol: '#e2b53c', cloak: true, cloakCol: '#c0392b', clasp: 'stern', metalCol: '#e2b53c', belt: 'schaerpe', beltCol: '#e2b53c', handGlow: true, magicCol: '#ff7ad9', necklace: 'kristall', jewelCol: '#e2b53c', gemCol: '#ff7ad9', earrings: 'haenger', shoes: 'schuhe', shoesCol: '#2a1c24', pantsCol: '#2a1c24' } },
+  lehrling: { n: 'Zauberlehrling', c: { top: 'robe', topCol: '#2f5d9e', neckline: 'rund', hat: 'zauberhut', hatCol: '#2f5d9e', hatCol2: '#e2b53c', offhand: 'zauberbuch', oCol1: '#6b2a2a', oCol2: '#e2b53c', beltCol: '#5a3a22', beltItems: ['flaeschchen'], shoes: 'schuhe', shoesCol: '#3a2e26', pantsCol: '#3a3a4a' } },
+  erfinder: { n: 'Erfinder*in / Tüftler*in', c: { top: 'hemd', topCol: '#e8e4da', pantsCol: '#5a4a3a', armor: 'weste', armorCol: '#6b4426', metalCol: '#a7adb3', belt: 'werkzeug', beltCol: '#5a3a22', glasses: 'schutzstirn', glassesCol: '#b8862e', weapon: 'schraubenschluessel', wCol1: '#a7adb3', wPos: 'hand', offhand: 'zahnrad', oCol1: '#b8862e', shoes: 'stiefel', shoesCol: '#3a2e26' } },
+  bettler: { n: 'Bettler*in', c: { top: 'tunika', topCol: '#8a7a5a', clothPat: 'flicken', patCol: '#6b7a5a', patPants: true, pants: 'hose', pantsCol: '#6b5a48', belt: 'kordel', beltCol: '#a89470', offhand: 'bettelschale', oCol1: '#8a5a32', weapon: 'stab', staffTip: 'keine', wGripCol: '#6b4a2e', wPos: 'hand', shoes: 'gewickelt', shoesCol: '#7a6a52' } },
+  pilger: { n: 'Pilger*in / Wanderer', c: { top: 'robe', topCol: '#7a6a52', cloak: true, cloakCol: '#5a4a3a', clasp: 'rund', hat: 'pilgerhut', hatCol: '#4a3a2a', hatCol2: '#2a1c14', weapon: 'stab', staffTip: 'kalebasse', wGripCol: '#7a5232', wPos: 'hand', beltCol: '#4a3222', beltItems: ['muenzbeutel'], shoes: 'gewickelt', shoesCol: '#6b5a48', pantsCol: '#4a3a2a' } },
+  gaukler: { n: 'Gaukler*in / Hofnarr', c: { top: 'tunika', topCol: '#c0392b', clothPat: 'zweifarbig', patCol: '#e2b53c', patPants: true, pants: 'hose', pantsCol: '#e2b53c', hat: 'narrenkappe', hatCol: '#c0392b', hatCol2: '#e2b53c', collar: 'narr', collarCol: '#c0392b', collarCol2: '#e2b53c', belt: 'keiner', offhand: 'baelle', shoes: 'schuhe', shoesCol: '#2a1c24' } },
+  feenfuerst: { n: 'Feenfürst*in', c: { top: 'robe', topCol: '#3d7a4a', neckline: 'rund', clothPat: 'blaetter', patCol: '#9be36a', cloak: true, cloakCol: '#bfe6ff', cloakPat: 'schimmer', clasp: 'stern', metalCol: '#e2b53c', collar: 'blaetter', collarCol: '#5a9a4a', collarCol2: '#9be36a', hat: 'krone', crown: 'wald', crownCol1: CROWNS.wald.c[0], crownCol2: CROWNS.wald.c[1], crownCol3: CROWNS.wald.c[2], belt: 'keiner', magicCol: '#9be36a', weapon: 'stab', staffTip: 'aeste', wCol2: '#9be36a', wGripCol: '#7a5632', wPos: 'hand', shoes: 'schuhe', shoesCol: '#3d5a3a', pantsCol: '#2f4a32' } },
   koenig: { n: 'Adel / König', c: { top: 'robe', topCol: '#7a4f9a', weapon: 'schwert', wCol1: '#d9dde0', wCol2: '#c79a3a', hat: 'krone', cloak: true, cloakCol: '#8e2f2f', necklace: 'stein', earrings: 'stecker', bracelets: 'metall', clasp: 'stern', metalCol: '#c99d3a' } },
 };
 /* NSC-Vorlagen: Volk + Ausrüstung, beim Wählen aus der Standardfigur gebaut */
@@ -4751,6 +5472,10 @@ const SECTIONS = [
     { k: 'blindL', l: 'Blindes Auge links im Bild', t: 'check' },
     { k: 'patch', l: 'Augenklappe', t: 'btn', o: O(['keine', 'Keine'], ['rechts', 'Rechts im Bild'], ['links', 'Links im Bild']) },
     { k: 'patchCol', l: 'Farbe Augenklappe', t: 'color', sw: ['#4a3a22', '#2a1c14', '#1f1f24', '#8e2f2f', '#55565a'], if: c => c.patch !== 'keine' },
+    { k: 'glasses', l: 'Brille', t: 'btn', o: Object.entries(GLASSES) },
+    { k: 'mask', l: 'Maske', t: 'btn', o: Object.entries(MASKS) },
+    { k: 'maskCol', l: 'Farbe Maske / Tuch', t: 'color', sw: ['#1f1f24', '#2a2238', '#5a1418', '#8e2f2f', '#3d5a3a', '#e8e4da', '#6b4a2e'], if: c => c.mask && c.mask !== 'keine' },
+    { k: 'glassesCol', l: 'Farbe Brillengestell', t: 'color', sw: ['#3a2a1e', '#1f1f24', '#c99d3a', '#a7adb3', '#8e2f2f'], if: c => c.glasses && c.glasses !== 'keine' },
     { k: 'warpaint', l: 'Kriegsbemalung', t: 'btn', o: O(['keine', 'Keine'], ['streifen', 'Streifen'], ['maske', 'Augenmaske']) },
     { k: 'warpaintCol', l: 'Farbe Bemalung', t: 'color', sw: ['#2f5d9e', '#8e2f2f', '#1f1f24', '#eeeeea', '#3d7a4a', '#c79a3a'], if: c => c.warpaint !== 'keine' },
     { k: 'freckles', l: 'Sommersprossen', t: 'check' },
@@ -4774,39 +5499,49 @@ const SECTIONS = [
     { k: 'hairCol', l: 'Haarfarbe', t: 'color', sw: HAIR, link: 'beardCol' },
     { k: 'beard', l: 'Bart', t: 'btn', o: O(['kein', 'Kein'], ['stoppeln', 'Stoppeln'], ['schnurrbart', 'Schnurrbart'], ['zwirbel', 'Zwirbelbart'], ['koteletten', 'Koteletten'], ['kinnbart', 'Kinnbart'], ['ziegenbart', 'Ziegenbart (lang & spitz)'], ['henriquatre', 'Schnurr- & Ziegenbart'], ['kurz', 'Kurzer Vollbart'], ['voll', 'Vollbart'], ['wild', 'Wilder Vollbart'], ['gabel', 'Gabelbart'], ['tropfen', 'Tropfenbart (unten spitz)'], ['spaten', 'Spatenbart (unten breit)'], ['kinnband', 'Kinnbart entlang des Kiefers'], ['lang', 'Lang'], ['geflochten', 'Geflochten'], ['doppelzopf', 'Zwei Bartzöpfe'], ['zwerg', 'Zwergenbart']) },
     { k: 'beardCol', l: 'Bartfarbe', t: 'color', sw: HAIR, if: c => c.beard !== 'kein' },
-    { k: 'hat', l: 'Kopfbedeckung', t: 'btn', o: O(['kein', 'Keine'], ['kapuze', 'Kapuze'], ['gugel', 'Gugel (Kapuze mit Kragen)'], ['spitzhut', 'Spitzhut'], ['helm', 'Helm'], ['hoernerhelm', 'Hörnerhelm'], ['barett', 'Barett'], ['krone', 'Krone'], ['kopftuch', 'Kopftuch'], ['stirnband', 'Stirnband']) },
+    { k: 'hat', l: 'Kopfbedeckung', t: 'btn', o: O(['kein', 'Keine'], ['kapuze', 'Kapuze'], ['gugel', 'Gugel (Kapuze mit Kragen)'], ['spitzhut', 'Spitzhut'], ['helm', 'Helm'], ['hoernerhelm', 'Hörnerhelm'], ['barett', 'Barett'], ['krone', 'Krone'], ['kopftuch', 'Kopftuch'], ['stirnband', 'Stirnband'], ['strohhut', 'Strohhut'], ['dreispitz', 'Dreispitz'], ['narrenkappe', 'Narrenkappe (2 Farben, Schellen)'], ['pilgerhut', 'Pilgerhut (mit Muschel)'], ['zauberhut', 'Großer Zauberhut (Sterne)']) },
     { k: 'crown', l: 'Kronen-Art', t: 'btn', o: Object.entries(CROWNS).map(([k, v]) => [k, v.n]), if: c => c.hat === 'krone', onSet: v => { const d = CROWNS[v].c; C.crownCol1 = d[0]; C.crownCol2 = d[1]; C.crownCol3 = d[2]; } },
     ...[0, 1, 2].map(i => ({ k: 'crownCol' + (i + 1), l: c => 'Krone: ' + (CROWNS[c.crown] || CROWNS.klassisch).l[i], t: 'color', sw: CROWN_SW, if: c => c.hat === 'krone' })),
-    { k: 'hatCol', l: 'Farbe Kopfbedeckung', t: 'color', sw: CLOTH, if: c => ['kapuze', 'gugel', 'spitzhut', 'barett', 'stirnband', 'kopftuch'].includes(c.hat) },
+    { k: 'hatCol', l: 'Farbe Kopfbedeckung', t: 'color', sw: CLOTH, if: c => ['kapuze', 'gugel', 'spitzhut', 'barett', 'stirnband', 'kopftuch', 'strohhut', 'dreispitz', 'narrenkappe', 'pilgerhut', 'zauberhut'].includes(c.hat) },
     { k: 'hoodFace', l: 'Gesicht unter der Kapuze', t: 'btn', o: O(['gesicht', 'Sichtbar'], ['schatten', 'Nur Schatten'], ['augen', 'Nur leuchtende Augen']), if: c => ['kapuze', 'gugel'].includes(c.hat) },
     { k: 'hoodEyeCol', l: 'Farbe der leuchtenden Augen', t: 'color', sw: ['#ffcf3a', '#ff3a2a', '#7fd0ff', '#5aff7a', '#b060ff', '#ffffff'], if: c => ['kapuze', 'gugel'].includes(c.hat) && c.hoodFace === 'augen' },
-    { k: 'hatCol2', l: 'Hutband / Feder', t: 'color', sw: CLOTH, if: c => ['spitzhut', 'barett'].includes(c.hat) },
+    { k: 'hatCol2', l: 'Hutband / Feder / zweite Farbe (Narrenkappe) / Sterne (Zauberhut)', t: 'color', sw: CLOTH.concat(['#e2b53c']), if: c => ['spitzhut', 'barett', 'strohhut', 'dreispitz', 'narrenkappe', 'pilgerhut', 'zauberhut'].includes(c.hat) },
   ] },
   { t: '👕 Kleidung', items: [
     { k: 'top', l: 'Oberteil', t: 'btn', o: O(['keins', 'Keins'], ['hemd', 'Hemd'], ['tunika', 'Tunika'], ['kurzarm', 'Kurzarm'], ['aermellos', 'Ärmellos'], ['kleid', 'Kleid'], ['robe', 'Robe']) },
     { k: 'neckline', l: 'Ausschnitt', t: 'btn', o: O(['standard', 'Normal (V)'], ['hoch', 'Hochgeschlossen'], ['rund', 'Rund'], ['karree', 'Eckig'], ['tief', 'Tief'], ['herz', 'Herzförmig'], ['schulterfrei', 'Schulterfrei']), if: c => c.top !== 'keins' },
     { k: 'topCol', l: 'Farbe Oberteil', t: 'color', sw: CLOTH },
+    { k: 'clothPat', l: 'Muster auf dem Oberteil', t: 'btn', o: Object.entries(CLOTH_PATS) },
+    { k: 'patCol', l: 'Musterfarbe (Flicken, Rauten, zweite Hälfte, Sterne, Blätter)', t: 'color', sw: ['#e2b53c', '#c0392b', '#2f7fd0', '#9be36a', '#3d7a4a', '#e8e4da', '#6b7a5a', '#8a6a4a', '#1f1f24'], if: c => (c.clothPat && c.clothPat !== 'keine') || (c.cloak && c.cloakPat && !['keins', 'schimmer'].includes(c.cloakPat)) },
+    { k: 'patPants', l: 'Muster auch auf Hose / Rock', t: 'check', if: c => c.clothPat && c.clothPat !== 'keine' },
     { k: 'pants', l: 'Hose / Rock', t: 'btn', o: O(['hose', 'Hose'], ['weit', 'Weite Hose'], ['kurz', 'Kurze Hose'], ['rock', 'Rock'], ['keine', 'Lendenschurz']) },
     { k: 'pantsCol', l: 'Farbe Hose', t: 'color', sw: CLOTH },
     { k: 'shoes', l: 'Schuhe', t: 'btn', o: O(['barfuss', 'Barfuß'], ['schuhe', 'Schuhe'], ['stiefel', 'Stiefel'], ['gewickelt', 'Gewickelt'], ['hoch', 'Hohe Stiefel']) },
     { k: 'shoesCol', l: 'Farbe Schuhe', t: 'color', sw: CLOTH, if: c => c.shoes !== 'barfuss' },
-    { k: 'belt', l: 'Gürtel (mit Tasche & Messer)', t: 'btn', o: O(['keiner', 'Keiner'], ['guertel', 'Gürtel'], ['breit', 'Breit']) },
+    { k: 'belt', l: 'Gürtel (mit Tasche & Messer)', t: 'btn', o: O(['keiner', 'Keiner'], ['guertel', 'Gürtel'], ['breit', 'Breit'], ['schaerpe', 'Schärpe (Stoff, geknotet)'], ['kordel', 'Kordel / Strick (Kutte)'], ['werkzeug', 'Werkzeuggürtel']) },
     { k: 'beltCol', l: 'Farbe Gürtel & Riemen', t: 'color', sw: CLOTH },
     { k: 'cloak', l: 'Umhang', t: 'check' },
     { k: 'shoulderFur', l: 'Schulterfell', t: 'check' },
     { k: 'furCol', l: 'Farbe Schulterfell', t: 'color', sw: ['#8a7a66', '#e8e4da', '#3a2e26', '#6b4a2e', '#a89a88', '#2a2a32', '#c9a26a'], if: c => c.shoulderFur },
     { k: 'cloakCol', l: 'Farbe Umhang', t: 'color', sw: CLOTH, if: c => c.cloak },
+    { k: 'cloakPat', l: 'Umhang: Muster', t: 'btn', o: Object.entries(CLOAK_PATS), if: c => c.cloak },
+    { k: 'collar', l: 'Kragen', t: 'btn', o: Object.entries(COLLARS) },
+    { k: 'collarCol', l: 'Kragen: Farbe 1', t: 'color', sw: ['#c0392b', '#e2b53c', '#2f7fd0', '#3d7a4a', '#9be36a', '#f4f1e8', '#7a3aa8', '#1f1f24'], if: c => c.collar && c.collar !== 'keiner' },
+    { k: 'collarCol2', l: 'Kragen: Farbe 2', t: 'color', sw: ['#e2b53c', '#c0392b', '#2f7fd0', '#9be36a', '#3d7a4a', '#f4f1e8', '#7a3aa8', '#1f1f24'], if: c => ['narr', 'blaetter'].includes(c.collar) },
   ] },
   { t: '🛡️ Rüstung', items: [
     { k: 'armor', l: 'Rüstung', t: 'btn', o: O(['keine', 'Keine'], ['weste', 'Lederweste'], ['weste_platten', 'Weste + Schulterplatten'], ['fell', 'Fellweste'], ['leder', 'Lederrüstung'], ['gambeson', 'Gambeson'], ['brigantine', 'Brigantine'], ['kette', 'Kettenhemd'], ['schuppen', 'Schuppenpanzer'], ['platte', 'Brustplatte'], ['vollplatte', 'Plattenrüstung']) },
     { k: 'armorCol', l: 'Farbe Leder / Stoff / Fell', t: 'color', sw: CLOTH.concat(['#8a6a4a', '#7a6450', '#c9b48a']) },
     { k: 'metalCol', l: 'Metallfarbe', t: 'color', sw: METAL },
     { k: 'apron', l: 'Lederschurz (mit Nietenrand)', t: 'check' },
+    { k: 'schuerze', l: 'Stoffschürze', t: 'btn', o: Object.entries(SCHUERZE) },
+    { k: 'schuerzeCol', l: 'Farbe Schürze', t: 'color', sw: ['#e8e4da', '#efe6cf', '#c9b48a', '#8a6a4a', '#5a7a4a', '#2f5d9e', '#8e2f2f', '#1f1f24'], if: c => c.schuerze && c.schuerze !== 'keine' },
     { k: 'strap', l: 'Brustriemen', t: 'check' },
     { k: 'bracers', l: 'Armschienen', t: 'check' },
     { k: 'greaves', l: 'Beinschienen', t: 'check' },
     { k: 'calfWraps', l: 'Wadenwickel', t: 'check' },
-    { k: 'wrapCol', l: 'Farbe Wadenwickel', t: 'color', sw: ['#c9b892', '#8a7a5a', '#5a4a3a', '#3a3a3a', '#7a2a2a', '#3d5a3a', '#e8e4da'], if: c => c.calfWraps },
+    { k: 'armWraps', l: 'Wickelbinden an Händen & Unterarmen', t: 'check' },
+    { k: 'wrapCol', l: 'Farbe Wickel / Binden', t: 'color', sw: ['#c9b892', '#8a7a5a', '#5a4a3a', '#3a3a3a', '#7a2a2a', '#3d5a3a', '#e8e4da'], if: c => c.calfWraps || c.armWraps },
     { k: 'tabard', l: 'Wappenrock über der Rüstung', t: 'check' },
     { k: 'tabardCol', l: 'Farbe Wappenrock', t: 'color', sw: CLOTH, if: c => c.tabard },
     { k: 'tabardCol2', l: 'Farbe Wappen', t: 'color', sw: CLOTH.concat(METAL), if: c => c.tabard },
@@ -4836,6 +5571,7 @@ const SECTIONS = [
     { k: 'oCol1', l: 'Nebenhand Farbe 1 (Schild / Stab / Bucheinband)', t: 'color', sw: CLOTH.concat(METAL), if: c => !['keine', 'img_wurfmesser'].includes(c.offhand) && !MAGIC.has(c.offhand) },
     { k: 'oCol2', l: 'Nebenhand Farbe 2 (Rand / Wappen / Kristall / Buchsymbol)', t: 'color', sw: CLOTH.concat(METAL).concat(['#7fd0ff', '#7aa84a', '#e0302a', '#a35bff']), if: c => !['keine', 'img_wurfmesser'].includes(c.offhand) && !MAGIC.has(c.offhand) },
     { k: 'magicCol', l: 'Farbe der Magie (Siegel, Pentagramm, Emotion „Zaubern“)', t: 'color', sw: ['#7fd0ff', '#5ad06a', '#a35bff', '#ff4a3a', '#ffe066', '#ff7ad9'] },
+    { k: 'handGlow', l: 'Leuchtende Hände mit Funken (Magie-Farbe)', t: 'check' },
     { k: 'magicGrad', l: 'Zauber mit Farbverlauf (2 Farben)', t: 'check' },
     { k: 'magicCol2', l: 'Zweite Zauberfarbe (Verlauf)', t: 'color', sw: ['#ff5ad0', '#ffe066', '#7fd0ff', '#5ad06a', '#b060ff', '#ff4a3a', '#ffffff', '#1d1030'], if: c => c.magicGrad },
     { k: 'portal', l: 'Portal', t: 'btn', o: O(['keins', 'Keins'], ['links', 'Links'], ['rechts', 'Rechts'], ['hinten', 'Hinter der Figur']) },
@@ -5478,13 +6214,36 @@ const HELD_BUILD = [
   [/normal|durchschnitt|mittel/, 'normal'],
 ];
 const HELD_CLASS = [
-  [/paladin|ritter|ordenskrieger|templer/, 'paladin'], [/barbar|berserker/, 'barbar'], [/soeldner|leibwaechter|gardist|soldat|wachmann|garde|waffenknecht/, 'soeldner'],
+  [/feenfuerst|feenkoenig|feenprinz|feenherr|feenkaiser|feenadel|elfenkoenig|elfenfuerst|erlkoenig|maerchenkoenig/, 'feenfuerst'],
+  [/erfinder|tueftler|ingenieur|mechanik|uhrmacher|konstrukteur|magieschmied|artificer|feinmechanik/, 'erfinder'],
+  [/zauberlehrling|magierlehrling|magielehrling|magieschueler|akademieschueler|hexenlehrling/, 'lehrling'],
+  [/moench|nonne|\babt\b|aebtissin|prior|klosterbruder|klosterschwester|ordensbruder|ordensschwester|einsiedler|eremit|novize|\bmonk\b/, 'moench'],
+  [/bettler|landstreicher|vagabund|obdachlos|strassenkind|tagedieb|almosen/, 'bettler'],
+  [/pilger|wallfahrer|wanderer|wandersmann|wanderprediger|pilgrim/, 'pilger'],
+  [/gaukler|\bnarr|hofnarr|naerrin|akrobat|jongleur|spassmacher|schausteller|feuerspucker|seiltaenzer|possenreisser|clown|artist|taschenspieler|messerwerfer|komoediant|schauspieler/, 'gaukler'],
+  [/zauberer|zauberin|sorcerer/, 'zauberer'],
+  [/haendler|kaufmann|kauffrau|kaufleute|kraemer|hehler|handelsherr|handelsfrau|marktfrau|marktschreier|geldwechsler|pfandleiher/, 'haendler'],
+  [/(?<!land)wirt|schankmaid|schankmagd|herbergsvater|herbergsmutter|koch|koechin|kellner|bierbrauer|brauer/, 'wirt'],
+  [/stadtwache|wache|(?<!leib)waechter|hauptmann|hauptfrau|hauptleute|buettel|gardehauptmann|stadtgarde|torwaechter|wachmann|wachfrau|wachtmeister/, 'stadtwache'],
+  [/kult(?!ur)|sektierer|ritualmeister|daemonenanbeter|anbeter/, 'kultist'],
+  [/nekromant|schwarzmagier|totenbeschwoerer|leichenbeschwoerer|totenmagier/, 'nekromant'],
+  [/haeuptling|kriegsherr|stammes|clanfuehrer|klanfuehrer|sippenfuehrer|anfuehrer|warlord/, 'haeuptling'],
+  [/gildenmeister|buergermeister|ratsherr|ratsfrau|vogt|voegtin|schulze|schultheiss|stadtrat|kaemmerer|zunftmeister|magistrat|landvogt/, 'gildenmeister'],
+  [/meuchler|assassin|spion|agent|attentaeter|auftragsmoerder|kopfgeldjaeger|giftmoerder/, 'meuchler'],
+  [/alchimist|alchemist|giftmischer|tinkturen/, 'alchimist'],
+  [/seefahrer|matrose|kapitaen|pirat|hafenmeister|schmuggler|seemann|seeleute|steuermann|bootsmann|freibeuter|korsar|kaperfahrer|seeraeuber|navigator/, 'seefahrer'],
+  [/paladin|ritter|ordenskrieger|templer/, 'paladin'], [/barbar|berserker/, 'barbar'], [/soeldner|leibwaechter|gardist|soldat|garde|waffenknecht/, 'soeldner'],
   [/krieger|kaempfer|fechter|schwertmeister|gladiator|kampfmeister|fighter|hetmann/, 'krieger'], [/kleriker|cleric/, 'kleriker'], [/geweiht|priester|tempel/, 'priester'],
-  [/hexenmeister|warlock|paktierer|beschwoerer|daemonolog|nekromant|schwarzmagier/, 'hexenmeister'], [/hexe|witch/, 'hexe'],
-  [/magier|zauberer|sorcerer|wizard|gildenmagier|magieschmied|artificer|scharlatan|alchimist/, 'magier'], [/druide|druid|schamane/, 'druide'],
-  [/waldlaeufer|jaeger|faehrtensucher|ranger|wildhueter|kundschafter|scout|grenzjaeger/, 'waldlaeufer'],
-  [/streuner|schurke|dieb|rogue|gauner|einbrecher|meuchler|assassin|spion|schmuggler/, 'schurke'],
-  [/barde|skalde|gaukler|spielmann|bard|musikant|schausteller/, 'barde'], [/adel|koenig|prinz|graf|baron|fuerst|hoefling|edelmann|edelfrau/, 'koenig'],
+  [/hexenmeister|warlock|paktierer|beschwoerer|daemonolog/, 'hexenmeister'], [/hexe|witch/, 'hexe'],
+  [/magier|wizard|gildenmagier|scharlatan/, 'magier'], [/druide|druid|schamane/, 'druide'],
+  [/schmied|handwerk|zimmermann|zimmerfrau|zimmerleute|steinmetz|gerber|toepfer|tischler|schreiner|maurer|baumeister|bergmann|bergleute|bergarbeiter|schuster|schneider|weber|seiler|wagner|boettcher/, 'handwerker'],
+  [/heiler|kraeuter|medicus|medica|bader|hebamme|arzt|aerztin|apotheker|feldscher/, 'heiler'],
+  [/gelehrt|schreiber|archivar|bibliothekar|magister|chronist|kartograph|schriftkundig|hofgelehrt|gelehrte|professor|weise[rn]?\b/, 'gelehrter'],
+  [/bauer|baeuerin|hirte|hirtin|schaefer|holzfaeller|koehler|magd|knecht|fischer|winzer|mueller|imker|landarbeiter|tageloehner|landwirt/, 'bauer'],
+  [/waldlaeufer|jaeger|faehrtensucher|ranger|wildhueter|kundschafter|scout|grenzjaeger|(?<!kult)(?<!an)fuehrer|faehrtenleser|trapper/, 'waldlaeufer'],
+  [/streuner|schurke|dieb|rogue|gauner|einbrecher|taschendieb|bandit|wegelagerer|raeuber/, 'schurke'],
+  [/barde|skalde|spielmann|bard|musikant/, 'barde'], [/adel|koenig|prinz|graf|baron|fuerst|hoefling|edelmann|edelfrau|herzog|kaiser|markgraf|junker/, 'koenig'],
+  [/lehrling/, 'lehrling'],
 ];
 const HELD_SCAR = [[/auge/, 'auge'], [/wange/, 'wange'], [/stirn/, 'stirn'], [/kinn/, 'kinn'], [/nase/, 'nase'], [/lippe|mund/, 'lippe']];
 
@@ -5737,6 +6496,35 @@ async function sendToAusweis() {
 }
 document.addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f || !/\.json$/i.test(f.name)) return; e.preventDefault(); readJsonFile(f); });
+/* Übergabe aus anderen Tools empfangen (z. B. PnP Weltenchronik):
+   localStorage["8bh-puppe-uebergabe"] = {zeit, von, held} – beim Start (jünger als 10 Min. oder Hash #held-uebergabe),
+   beim Zurückkehren in den Tab und per „storage“-Ereignis prüfen → Dialog „Heldendatei übernehmen“, danach Eintrag löschen */
+const PUPPE_KEY = '8bh-puppe-uebergabe';
+const VON_NAME = { 'pnp-weltenchronik': 'der PnP Weltenchronik', 'schicksalsfeder-dsa': 'der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'der D&D-Schicksalsfeder', heldenbuch: 'dem Heldenbuch', 'tavernen-generator': 'dem Tavernen-Generator', 'quest-generator': 'dem Quest-Generator', 'beute-haendler-generator': 'dem Beute- & Händler-Generator', 'pnp-kartograph': 'dem PnP Kartographen' };
+function checkPuppeUebergabe(force) {
+  let raw = null; try { raw = localStorage.getItem(PUPPE_KEY); } catch (e) { return false; }
+  if (!raw) return false;
+  let d = null; try { d = JSON.parse(raw); } catch (e) { d = null; }
+  if (!d || !d.held || typeof d.held !== 'object') { try { localStorage.removeItem(PUPPE_KEY); } catch (e) {} return false; }
+  const fresh = typeof d.zeit === 'number' && Date.now() - d.zeit < 10 * 60 * 1000;
+  if (!fresh && !force) return false;
+  try { localStorage.removeItem(PUPPE_KEY); } catch (e) {}
+  const h = d.held; if (h.format && h.format !== '8bh-held') return false;
+  openHeldDialog(h);
+  const box = document.querySelector('#heldDlg .box h3');
+  if (box) box.insertAdjacentHTML('afterend', `<p class="hint">📨 Empfangen von ${hesc(VON_NAME[d.von] || (d.von ? '„' + d.von + '“' : 'einem anderen Tool'))}.</p>`);
+  return true;
+}
+function initPuppeUebergabe() {
+  const hash = location.hash === '#held-uebergabe';
+  if (hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  checkPuppeUebergabe(hash);
+  window.addEventListener('storage', e => { if (e.key === PUPPE_KEY && e.newValue) checkPuppeUebergabe(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkPuppeUebergabe(false); });
+  window.addEventListener('focus', () => checkPuppeUebergabe(false));
+  window.addEventListener('hashchange', () => { if (location.hash === '#held-uebergabe') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} checkPuppeUebergabe(true); } });
+}
+setTimeout(initPuppeUebergabe, 300);
 
 /* ---------- Start ---------- */
 function initToolbar() {
