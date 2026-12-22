@@ -11,7 +11,7 @@
       },
       {
         "heading": "Was kann ich hier alles machen?",
-        "text": "Wirf einen Blick auf den Weltenbaum: Er zeigt alle Werkzeuge als Baum und welches seine Dateien an welches weitergibt – etwa vom Würfelwurf der Schicksalsfeder über den Heldenausweis bis zum Spielabend. Ein Klick auf ein Tool zeigt, was es kann und wohin es führt."
+        "text": "Wirf einen Blick auf den Weltenbaum: Er zeigt alle Werkzeuge als Baum und welches seine Dateien an welches weitergibt – etwa vom Würfelwurf der Schicksalsfeder über den Heldenausweis bis zum Spielabend. Ein Klick auf ein Tool zeigt, was es kann und wohin es führt. Und wenn du nicht weißt, wo du anfangen sollst: Der Kreationsraum führt dich Schritt für Schritt durch die Werkzeuge – vom ersten Namen bis zum fertigen Spielabend – und hakt ab, was du schon geschafft hast."
       },
       {
         "heading": "Du kannst dich nicht entscheiden?",
@@ -43,6 +43,15 @@
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
           "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools",
           "logo": "assets/logo-weltenbaum.png"
+        },
+        {
+          "id": "kreationsraum",
+          "title": "Der Kreationsraum",
+          "icon": "🚪",
+          "logo": "assets/logo-kreationsraum.png",
+          "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird.",
+          "file": "pages/kreationsraum.html",
+          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken"
         },
         {
           "id": "dnd",
@@ -197,7 +206,7 @@
               "logo": "assets/logo-pnp-weltenchronik.png",
               "file": "pages/pnp-weltenchronik.html",
               "desc": "Aus einer Karte des PnP Kartographen wird eine Welt mit Geschichte: Weltgeschichte, Hauptstory (One-Shot oder 3 bis 10 Akte), Nebenstorys und Figuren – auch als Solo-Abenteuerbuch für 1–2 Spieler. Figuren gehen als Heldendatei an Puppenmacher und Heldenausweis.",
-              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz"
+              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz, Filler, Ausbeute des Abends, Belohnung, Erfahrung"
             },
             {
               "id": "pnp-raetselmaschine",
@@ -355,6 +364,11 @@
             "file": "pages/weltenbaum.html"
           },
           {
+            "title": "Der Kreationsraum",
+            "desc": "Geführte Anleitung durch alle Werkzeuge mit Abhaken, EP und Abzeichen.",
+            "file": "pages/kreationsraum.html"
+          },
+          {
             "title": "PnP Weltenchronik",
             "desc": "Weltgeschichte, Haupt- und Nebenstorys und Figuren aus einer Karte des PnP Kartographen – auch als Solo-Abenteuerbuch. Läuft offline.",
             "file": "pages/pnp-weltenchronik.html"
@@ -369,6 +383,20 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-23",
+      "kind": "neu",
+      "title": "Neu: Der Kreationsraum",
+      "text": "Wo fange ich an? Der Kreationsraum führt dich Schritt für Schritt durch alle Werkzeuge – mit Wegen für Held, Kampagne, Online-Runde, spontanen Spielabend und Solo-Abenteuer, Abhaken, EP, Rängen und Abzeichen. Fertige Dateien einfach hineinziehen.",
+      "link": "kreationsraum"
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "update",
+      "title": "Update: PnP Weltenchronik (v0.3)",
+      "text": "One-Shots als Filler-Abend für bestehende Helden: mit „Ausbeute des Abends“ (Erfahrung, Geld, kleiner Fund, etwas das bleibt) und ohne Drachen als Bösewicht.",
+      "link": "pnp-weltenchronik"
+    },
     {
       "date": "2026-12-22",
       "kind": "update",

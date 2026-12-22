@@ -186,7 +186,7 @@
     </div>
     <div class="feld"><span>Umfang der Hauptstory</span>
       <div class="wahl" id="wchUmfang">
-        <button data-v="1" aria-pressed="false" style="grid-column:1/-1">🎯 One-Shot<br><small>3 Szenen · ein Abend · ein Ort</small></button>
+        <button data-v="1" aria-pressed="false" style="grid-column:1/-1">🎯 One-Shot<br><small>3 Szenen · ein Abend · ein Ort · auch für bestehende Figuren</small></button>
         <button data-v="3" aria-pressed="false">Kurz<br><small>3 Akte · 1–2 Abende</small></button>
         <button data-v="5" aria-pressed="true">Mittel<br><small>5 Akte · 3–5 Abende</small></button>
         <button data-v="7" aria-pressed="false">Lang<br><small>7 Akte · Kampagne</small></button>
@@ -738,7 +738,7 @@ function figurName(f){return(f.name.vorname+" "+(f.name.nachname||"")).trim()}
 function figurKurz(f){return figurName(f)+" ("+[f.beruf||f.klasse,f.volk!=="Mensch"?f.volk:""].filter(Boolean).join(", ")+")"}
 
 /* ---------- Werte für Heldendatei ---------- */
-function stufeZahl(st,akt,n){if(st.sys==="dnd"){const s=+st.stufe||1;return Math.min(20,Math.round(s+(UMFANG_STUFEN[st.umfang]||3)*(akt/(Math.max(1,n-1)))))}return +st.stufe||1}
+function stufeZahl(st,akt,n){if(st.sys==="dnd"){const s=+st.stufe||1;return Math.min(20,Math.round(s+(UMFANG_STUFEN[st.umfang]??3)*(akt/(Math.max(1,n-1)))))}return +st.stufe||1}
 function figurWerte(st,f,rng,staerke){/* staerke 0 = Alltag, 1 = Kämpfer, 2 = Boss */
   const R=rng;if(st.sys==="dsa"){const b=8+staerke*2+(+st.stufe||1);const e={};["MU","KL","IN","CH","FF","GE","KO","KK"].forEach(k=>e[k]=Math.min(18,R.int(b-1,b+3)));
     if(st.regeln==="dsa41")return{eigenschaften:e,werte:{LeP:20+staerke*10+e.KO,AuP:20+staerke*8+e.KO,AsP:"–",KaP:"–",MR:Math.round((e.MU+e.KL+e.KO)/5)-2,INI:Math.round((2*e.MU+e.IN+e.GE)/5),AT:6+staerke*3,PA:5+staerke*3,FK:6+staerke*2,WS:Math.ceil((20+e.KO)/4),GS:8}};
@@ -830,7 +830,7 @@ function belohnung(c,rng,akt,n,klein){const st=c.st;const m=MUENZE[st.sys];
 
 /* ---------- Bedrohung ---------- */
 function genBedrohung(c,rng){const st=c.st;let ton=st.ton;if(ton==="gemischt")ton=rng.weighted(["heroisch","duester","mystisch","intrige","leicht"],x=>x==="leicht"?.3:1);
-  const vorlage=rng.pick(BEDROHUNG[ton]);const sys=st.sys;
+  const vorlage=rng.pick(c.oneshot?BEDROHUNG[ton].filter(v=>!v.drache):BEDROHUNG[ton]);const sys=st.sys;
   let anta=null;if(!vorlage.drache){anta=neueFigur(c,rng,"Bösewicht",{kultur:vorlage.volk&&vorlage.volk[sys]?vorlage.volk[sys]:null,beruf:vorlage.beruf?(vorlage.beruf[sys]||vorlage.beruf):rng.pick(BERUFE[sys].schurke),klasse:sys==="dnd"?rng.pick(BERUFE.dnd.schurke):""});
     anta.geheimnis=fuell(rng,"[Hat einst selbst alles verloren|Fürchtet sich vor dem Tod|Liebt jemanden auf der Seite der Helden|Wird selbst erpresst|Glaubt, das Richtige zu tun]",{})}
   const drName=sys==="dsa"?rng.pick(["Fuldigor","Azzarbos","Vesthion","Glutschwinge","Nachtzahn"]):rng.pick(["Vorathrax","Ilsirith","Kalthuun","Aschenschwinge","Morvessa"]);
@@ -966,8 +966,8 @@ function chronikErzeugen(st,welt,alt){
     ctx:(r,extra)=>Object.assign({},extra),ctxWert:(t,r)=>fuell(r,t,{waffenort:c._waffenortF||"einer Ruine",fluss:c._fluss||"fließendes Wasser",stadt1:c._stadt1F||c._stadt1||"die Stadt",finale:c._finaleF||"das Versteck",__g:c.antaG})};
   const keepB=alt&&alt.bedrohung&&alt.bedrohung.lock&&alt.einstellungen.sys===st.sys;
   if(keepB){c.bedrohung=alt.bedrohung;for(const id of[alt.bedrohung.anta,alt.bedrohung.hand]){const f=alt.figuren.find(x=>x.id===id);if(f)c.figuren.push(f)}}
-  else c.bedrohung=genBedrohung(c,rng);
   c.oneshot=+st.umfang===1;c.ideal=c.oneshot?.05:st.reichweite==="kontinent"?.3:.18;
+  if(!keepB)c.bedrohung=genBedrohung(c,rng);
   const plan=planeAkte(c,rng);
   /* gesperrte Akte übernehmen (gleiche Position) */
   if(alt&&alt.akte&&alt.einstellungen.sys===st.sys&&alt.akte.length===plan.length)alt.akte.forEach((a,i)=>{if(a.lock&&ortVon(c,a.ort)){plan[i]={art:a.art,ort:a.ort,sub:a.schauplatz?a.schauplatz.name:null}}});
@@ -989,6 +989,7 @@ function chronikErzeugen(st,welt,alt){
   const chr={format:"8bh-chronik",version:1,erstellt:new Date().toISOString(),seed,einstellungen:Object.assign({},st),welt,bedrohung:c.bedrohung,akte,neben,figuren:c.figuren,
     orte:genOrte(c,rng),geschichte:null};
   chr.geschichte=genGeschichte(c,RNG(seed+":welt"));
+  if(c.oneshot)chr.ausbeute=(alt&&alt.ausbeute&&alt.ausbeute.lock&&alt.einstellungen.sys===st.sys&&+alt.einstellungen.umfang===1)?alt.ausbeute:genAusbeute(chr,RNG(seed+":ausbeute"));
   if(st.modus==="solo")chr.solo=soloBuch(chr);
   return chr}
 /* Einzelnen Teil neu würfeln */
@@ -1008,6 +1009,45 @@ function nebenNeu(chr,k,zaehler){const c=chronikKontext(chr);const plan=chr.akte
 function figurNeu(chr,id,zaehler){const i=chr.figuren.findIndex(f=>f.id===id);if(i<0)return;const alt=chr.figuren[i];const c=chronikKontext(chr);c.figuren=[];
   const f=neueFigur(c,RNG(chr.seed+":fig:"+id+":"+zaehler),alt.rolle,{bezug:alt.bezug,klasse:alt.klasse?true:"",beruf:null});f.id=alt.id;f.rolle=alt.rolle;f.heimat=alt.heimat;f.geheimnis=alt.geheimnis;f.lock=false;
   if(alt.rolle==="Bösewicht"&&chr.bedrohung.anta===id)chr.bedrohung.name=figurName(f);chr.figuren[i]=f}
+
+/* ---------- One-Shot: Ausbeute des Abends (bewusst klein, für bestehende Figuren) ---------- */
+const DND_EP_BIS={1:300,2:600,3:1800,4:3800,5:7500,6:9000,7:11000,8:14000,9:16000,10:21000,11:15000,12:20000,13:20000,14:25000,15:30000,16:30000,17:40000,18:40000,19:50000};
+const AUSBEUTE_FUND={
+ dsa:{klein:["ein einfacher Heiltrank","ein Beutel Wirselkraut (3 Anwendungen)","ein Fläschchen Schlaftrunk","eine gut gearbeitete Laterne mit Blende","ein Satz feiner Dietriche","ein warmer, gefütterter Reisemantel","ein Säckchen Proviant und Zunder für eine Woche","eine Karte der Umgebung mit eingezeichnetem Schleichweg"],
+      mittel:["ein Dolch aus gutem Stahl (Waffe guter Qualität, sonst ohne Zauber)","zwei einfache Heiltränke","eine Phiole Gegengift gegen ein bekanntes Gift","ein geweihtes Amulett des örtlichen Tempels (nur Zierde – aber Geweihte erkennen es an)","ein Buch mit Notizen zu einem Talent (für den nächsten Steigerungsversuch zur Hand)","ein Paar weiche Stiefel, die kaum ein Geräusch machen"],
+      selten:["ein Heiltrank von guter Qualität","eine Schriftrolle mit einem einfachen Zauber (einmal nutzbar)","ein kleiner Edelstein, den ein Händler gern ankauft"]},
+ dnd:{klein:["ein Heiltrank (2W4+2 TP)","zwei Fläschchen Alchemistenfeuer","ein Kletterset und 15 m Seidenseil","eine Schriftrolle „Magierrüstung“ (Zauberrolle, 1. Grad)","ein Gegengift (Vorteil gegen Gift für 1 Stunde)","ein Satz Diebeswerkzeug von guter Qualität"],
+      mittel:["ein Trank der großen Heilung (4W4+4 TP)","10 Pfeile oder Bolzen +1 (verbraucht nach dem Treffer)","eine Schriftrolle mit einem Zauber 2. Grades","ein Trank des Kletterns","ein Trank des Feuerwiderstands"],
+      selten:["ein Trank der überlegenen Heilung (8W4+8 TP)","eine Schriftrolle mit einem Zauber 3. Grades","ein Trank der Unsichtbarkeit"]}};
+const AUSBEUTE_BLEIBT=[
+ {a:"Kontakt",t:"{nsc} schuldet der Gruppe etwas und hilft einmal mit Auskunft, einem Bett oder einer Fürsprache."},
+ {a:"Ruf",t:"In {stadt} spricht man gut von der Gruppe: Wer dort nach Arbeit, Unterkunft oder Gehör fragt, hat es leichter."},
+ {a:"Gefallen",t:"Ein Händler aus {stadt} gibt der Gruppe beim nächsten Einkauf einen ordentlichen Nachlass."},
+ {a:"Wissen",t:"Die Gruppe kennt jetzt die Schleichwege und Verstecke rund um {ort} – das kann später Zeit sparen."},
+ {a:"Gerücht",t:"Beim Feiern hört die Gruppe ein Gerücht: {geruecht}"}];
+const AUSBEUTE_HAKEN=[
+ "Bei {boss} findet sich ein Brief mit dem Zeichen von {fraktion}. Wer hat da die Fäden gezogen?",
+ "Ein Fremder hat den ganzen Abend zugesehen. Als die Gruppe ihn ansprechen will, ist er fort – zurück bleibt eine Münze aus einem fernen Land.",
+ "{nsc} erwähnt beim Abschied, dass in {ort2} Ähnliches vorgefallen sein soll.",
+ "Unter der Beute liegt ein Schlüssel, zu dem kein Schloss passt. Noch nicht."];
+function genAusbeute(chr,rng){const st=chr.einstellungen,sys=st.sys;const fin=chr.akte[chr.akte.length-1];
+  const nscF=chr.akte.map(a=>chr.figuren.find(f=>f.id===a.nsc)).filter(Boolean)[0];const nsc=nscF?figurName(nscF):"Ein dankbarer Bürger";
+  const ortE=id=>(chr.welt.eintraege.find(e=>e.id===id)||null);const o0=ortE(chr.akte[0].ort);const stadt=o0?o0.name:"der Stadt";const ofin=ortE(fin.ort);
+  const andere=chr.welt.eintraege.filter(e=>e.an&&e.id!==(o0&&o0.id)&&["metropole","stadt","dorf","hafen"].includes(e.typ));const ort2=andere.length?rng.pick(andere).name:"einem Nachbarort";
+  let ep,epHinweis;
+  if(sys==="dnd"){const L=Math.max(1,Math.min(20,+st.stufe||1));const bis=DND_EP_BIS[L];
+    if(!bis){ep="Keine EP – auf Stufe 20 zählt der Ruhm.";epHinweis=""}else{const proz=rng.int(25,33);const x=Math.round(bis*proz/100/10)*10;ep=`${x} EP je Figur (etwa ${proz} % bis zur nächsten Stufe)`;epHinweis="Wer mit Meilensteinen spielt: kein Aufstieg – nach drei bis vier solcher Abende ist eine Stufe fällig."}}
+  else if(st.regeln==="dsa41"){const x=rng.int(6,10)*10;ep=`${x} AP je Figur, dazu eine Spezielle Erfahrung in dem Talent, das am Abend am wichtigsten war`;epHinweis="Ein voller Abend ohne Kampagnenfortschritt: weniger als ein ganzes Abenteuer, mehr als ein Spaziergang."}
+  else{const x=rng.int(5,10);ep=`${x} AP je Figur`;epHinweis="Etwa ein Drittel dessen, was ein ganzes Abenteuer bringt."}
+  const L=sys==="dnd"?(+st.stufe||1):(+st.stufe||1)*3;const T=AUSBEUTE_FUND[sys];
+  const fund=L>=9&&rng.chance(L>=13?.45:.25)?rng.pick(T.selten):L>=3&&rng.chance(L>=5?.55:.3)?rng.pick(T.mittel):rng.pick(T.klein);
+  const g=chr.orte&&o0&&chr.orte[o0.id]?chr.orte[o0.id].geruecht:"Irgendwo im Land soll ein alter Schatz liegen.";
+  const b=rng.pick(AUSBEUTE_BLEIBT);const bleibt=b.a+": "+fuell(rng,b.t,{nsc,stadt,ort:ofin?ofin.name:stadt,geruecht:g});
+  const fr=chr.geschichte&&chr.geschichte.fraktionen&&chr.geschichte.fraktionen.length?rng.pick(chr.geschichte.fraktionen).name:"einer unbekannten Macht";
+  const haken=fuell(rng,rng.pick(AUSBEUTE_HAKEN),{boss:chr.bedrohung.drache?"dem Anführer":chr.bedrohung.name,fraktion:fr,nsc,ort2});
+  return{ep,epHinweis,geld:fin.belohnung,fund,bleibt,haken,
+    regel:"Diese Ausbeute ist bewusst klein: ein Abend zum Durchatmen, der sich lohnt, ohne die Figuren aus dem Gleichgewicht zu bringen. Mit eigenen Figuren die Gegnerwerte an die Gruppe anpassen. Schlüsselgegenstände der Geschichte bleiben Story-Gegenstände (verbraucht, zurückgegeben oder ohne Spielwerte)."}}
+function ausbeuteNeu(chr,zaehler){chr.ausbeute=genAusbeute(chr,RNG(chr.seed+":ausbeute:"+zaehler))}
 
 /* ================= Solo-Abenteuerbuch ================= */
 const STICHWORTE=["RABENFEDER","SILBERMOND","EISENSCHWUR","GLUTSTEIN","NEBELPFAD","DORNENKRONE","STERNENSTAUB","WOLFSZAHN","EULENAUGE","FEUERLILIE","SALZTRÄNE","GRAUMANTEL","KUPFERLICHT","WINTERSCHLAF","MONDBLUME","ASCHENREGEN"];
@@ -1045,7 +1085,7 @@ function soloBuch(chr){const st=chr.einstellungen,sys=st.sys,R=RNG(chr.seed+":so
     if(i===n-1){const b=a.boss||{text:""};const wissen=chr.neben.filter(nb=>nb.rw.art==="Wissen").map(nb=>`Hast du das Stichwort ${nb.stichwort}? Dann hat ${chr.bedrohung.name} ${wert} Lebenspunkte weniger.`);
       sek("C"+i,{titel:"Der Endkampf",text:(a.finale||"")+(a.gegner?`\n\nZuerst stellen sich dir ${a.gegner.anzahl>2?2:1}× ${a.gegner.name} in den Weg.`:""),kampf:[a.gegner?{name:a.gegner.name+(a.gegner.anzahl>2?" (2×)":""),werte:a.gegner.text}:null,{name:chr.bedrohung.name,werte:b.text}].filter(Boolean),boni:rwZeilen.concat(wissen),ja:"E",nein:"F"+i});
       sek("F"+i,{text:"Du wirst zurückgeschlagen und kannst dich gerade noch retten. Erhole dich (Lebenspunkte auf die Hälfte deines Maximums) und versuche es noch einmal – diesmal kennst du die Angriffe der Gegenseite: Du darfst im nächsten Versuch einmal einen Wurf wiederholen.",wahlen:[{t:"Noch einmal",z:"C"+i}]});
-      sek("E",{titel:"Epilog",text:"Es ist vollbracht. "+(chr.bedrohung.drache?"Der Drache":chr.bedrohung.name)+" ist besiegt. "+fuell(R,"[Die Glocken läuten in ganz {stadt}.|Man wird noch lange Lieder über dich singen.|Doch in der Stille danach findest du einen Hinweis, dass dies nicht das Ende war …]",{stadt:ort(chr.akte[0].ort)?ort(chr.akte[0].ort).name:"der Stadt"})+"\n\nBelohnung: "+a.belohnung+".\n\nZähle deine Stichwörter: Für jedes hast du jemandem auf deinem Weg geholfen – das Land wird es dir nicht vergessen.",ende:true})}
+      sek("E",{titel:"Epilog",text:"Es ist vollbracht. "+(chr.bedrohung.drache?"Der Drache":chr.bedrohung.name)+" ist besiegt. "+fuell(R,"[Die Glocken läuten in ganz {stadt}.|Man wird noch lange Lieder über dich singen.|Doch in der Stille danach findest du einen Hinweis, dass dies nicht das Ende war …]",{stadt:ort(chr.akte[0].ort)?ort(chr.akte[0].ort).name:"der Stadt"})+(chr.ausbeute?"\n\n🎁 Ausbeute des Abends:\n• Erfahrung: "+chr.ausbeute.ep+"\n• Geld: "+chr.ausbeute.geld+"\n• Fund: "+chr.ausbeute.fund+"\n• Was bleibt: "+chr.ausbeute.bleibt+"\n• Aufhänger (optional): "+chr.ausbeute.haken:"\n\nBelohnung: "+a.belohnung+".")+"\n\nZähle deine Stichwörter: Für jedes hast du jemandem auf deinem Weg geholfen – das Land wird es dir nicht vergessen.",ende:true})}
     else if(a.gegner){sek("C"+i,{text:s2.text,kampf:[{name:a.gegner.name+" ("+Math.max(1,a.gegner.anzahl-2)+"×)",werte:a.gegner.text}],boni:rwZeilen,ja:"D"+i,nein:"F"+i});
       sek("F"+i,{text:"Du musst fliehen und dich verstecken. Du verlierst die Hälfte deines Geldes, kommst aber mit dem Leben davon (Lebenspunkte auf die Hälfte). Als die Luft rein ist, schleichst du zurück.",wahlen:[{t:"Zurück in den Kampf – die Gegner sind inzwischen erschöpft (jeder hat nur noch die Hälfte seiner Lebenspunkte).",z:"C"+i}]})}
     else{sek("C"+i,{text:s2.text,probe:{name:s2.probe,ja:"D"+i,nein:"Cf"+i},boni:rwZeilen});sek("Cf"+i,{text:(sys==="dsa"?"Du verlierst 1W6+2 LeP":"Du erleidest 1W8 Schaden")+", schaffst es aber.",wahlen:[{t:"Weiter",z:"D"+i}]})}
@@ -1072,7 +1112,7 @@ function soloRegeln(st){const zwei="Zu zweit: Entscheidet gemeinsam. Bei einer P
 
 /* ================= Oberfläche ================= */
 const ROOT=document.getElementById("wch");const $=s=>ROOT.querySelector(s);const $$=s=>[...ROOT.querySelectorAll(s)];
-const SPEICHER="8bh-weltenchronik";const VERSION="0.2.1";
+const SPEICHER="8bh-weltenchronik";const VERSION="0.3";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ST={sys:"dsa",regeln:"dsa5",modus:"gruppe",umfang:5,reichweite:"gegend",ton:"gemischt",neben:6,stufe:3,seed:""};
 const AW=()=>CHR&&+CHR.einstellungen.umfang===1?"Szene":"Akt";
@@ -1098,7 +1138,7 @@ function einstellungenZeigen(){ROOT.classList.toggle("dnd",ST.sys==="dnd");$$(".
   $$("#wchModus button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===ST.modus));$$("#wchUmfang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===String(ST.umfang)));
   $$("#wchTon button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===ST.ton));
   const os=+ST.umfang===1;$$("#wchReich button").forEach(b=>{b.setAttribute("aria-pressed",!os&&b.dataset.v===(ST.reichweite||"gegend"));b.disabled=os});
-  $("#wchReichHilfe").textContent=os?"Ein One-Shot spielt an einem Ort und in seiner direkten Umgebung – ideal mit einem Stadtplan voller Gebäude.":(ST.reichweite==="kontinent"?"Die Akte liegen weit auseinander. Jede Reise bekommt Erlebnisse unterwegs – passend zu Wald, Gebirge, Flüssen und Meer auf deiner Karte.":"Die Akte liegen in einer Region, Reisen sind kurz.");$("#wchNeben").value=ST.neben;$("#wchNebenZahl").textContent=ST.neben;$("#wchSeed").value=ST.seed;
+  $("#wchReichHilfe").textContent=os?"Ein One-Shot spielt an einem Ort und in seiner direkten Umgebung – ideal mit einem Stadtplan voller Gebäude. Passt auch als Filler-Abend für bestehende Figuren: Die „Ausbeute des Abends“ ist bewusst klein (etwas Erfahrung, Geld, ein kleiner Fund), damit niemand übermächtig wird.":(ST.reichweite==="kontinent"?"Die Akte liegen weit auseinander. Jede Reise bekommt Erlebnisse unterwegs – passend zu Wald, Gebirge, Flüssen und Meer auf deiner Karte.":"Die Akte liegen in einer Region, Reisen sind kurz.");$("#wchNeben").value=ST.neben;$("#wchNebenZahl").textContent=ST.neben;$("#wchSeed").value=ST.seed;
   $("#wchModusHilfe").textContent=ST.modus==="solo"?"Erzeugt zusätzlich ein Solo-Abenteuerbuch mit nummerierten Abschnitten, Proben, Kämpfen und Stichwörtern – spielbar allein oder zu zweit, ohne Spielleitung.":"Klassische Kampagne: Spielleitung liest die 🎭-Teile, die Spieler erleben die Geschichte.";
   $("#wchHell").textContent=ROOT.classList.contains("hell")?"☀":"🌙";kartinfo()}
 function kartinfo(){const k=$("#wchKartinfo");if(!WELT){k.innerHTML="Noch keine Karte geladen.";return}
@@ -1195,7 +1235,15 @@ function tabStory(){const B=CHR.bedrohung,st=CHR.einstellungen,n=CHR.akte.length
    <p>${ed("bedrohung.beschr",B.beschr)}.</p><p><b>Ziel:</b> ${ed("bedrohung.ziel",B.ziel)}</p><p><b>Schergen:</b> ${ed("bedrohung.schergen",B.schergen)}</p><p><b>Schwäche:</b> ${ed("bedrohung.schwaeche",B.schwaeche)}</p>
    <p>${anta?"<b>Bösewicht:</b> "+figLink(anta.id):"<b>Bösewicht:</b> "+esc(B.name)} ${hand?" · <b>Rechte Hand:</b> "+figLink(hand.id):""}</p></div>
   <h3>Storybaum</h3><p class="hinweis">Links die Hauptstory – sie ergibt allein schon Sinn. Rechts die Nebenstorys, die ab diesem Akt möglich sind, und wo sie später helfen.</p><div class="baum">${baum}</div>
-  ${CHR.akte.map((a,i)=>aktKarte(a,i)).join("")}`}
+  ${CHR.akte.map((a,i)=>aktKarte(a,i)).join("")}${CHR.ausbeute?ausbeuteKarte(CHR.ausbeute):""}`}
+function ausbeuteKarte(x){const p="ausbeute.";
+  return`<div class="karte" id="ausbeute" style="border-left:7px solid #b8862b"><div class="kk"><h3>🎁 Ausbeute des Abends</h3><div class="knoepfe">${knopf("lockAus","Sperren",x.lock?"🔒":"🔓",x.lock)}${knopf("neuAus","Neu würfeln","🎲")}</div></div>
+   <p class="hinweis">${esc(x.regel)}</p>
+   <ul><li><b>⭐ Erfahrung:</b> ${ed(p+"ep",x.ep)}${x.epHinweis?`<br><span class="hinweis">${ed(p+"epHinweis",x.epHinweis)}</span>`:""}</li>
+   <li><b>💰 Geld:</b> ${ed(p+"geld",x.geld)}</li>
+   <li><b>🎒 Fund:</b> ${ed(p+"fund",x.fund)}</li>
+   <li><b>🤝 Was bleibt:</b> ${ed(p+"bleibt",x.bleibt)}</li>
+   <li><b>🪝 Aufhänger (optional):</b> ${ed(p+"haken",x.haken)} <span class="hinweis">– für eure laufende Geschichte, kann auch weggelassen werden.</span></li></ul></div>`}
 function aktKarte(a,i){const n=CHR.akte.length,o=ort(a.ort),p="akte."+i;const nsc=fig(a.nsc);
   const hilfe=CHR.neben.map((x,k)=>({x,k})).filter(q=>q.x.zu===i);const ab=CHR.neben.map((x,k)=>({x,k})).filter(q=>q.x.ab===i);
   return`<div class="karte akt" id="akt${i}"><div class="kk"><h3><span class="tag rot">${AW()} ${i+1}</span> ${ed(p+".titel",a.titel)}</h3>
@@ -1279,6 +1327,7 @@ function alsMarkdown(mitSL){const C=CHR,st=C.einstellungen;const L=[];const o=id
     const n=fig(a.nsc);if(n)L.push(`**Wichtige Figur:** ${figurKurz(n)} – ${n.rolle}`,"");a.szenen.forEach(s=>L.push(`- **${s.art}:** ${s.text} (Probe: ${s.probe})`));L.push("");
     if(a.gegner)L.push(`**Gegner:** ${a.gegner.anzahl}× ${a.gegner.name} – ${a.gegner.text}`,"");if(a.boss)L.push(`**Endgegner:** ${a.boss.name} – ${a.boss.text}`,"");if(mitSL&&a.finale)L.push("🎭 "+a.finale,"");if(a.item)L.push("**Schlüsselgegenstand:** "+a.item,"");
     if(a.hinweise.length){L.push("**Hinweise:**");a.hinweise.forEach(h=>L.push("- "+h));L.push("")}L.push("**Belohnung:** "+a.belohnung,"");if(mitSL&&a.uhr)L.push("🎭 Die Gegenseite: "+a.uhr,"")});
+  if(C.ausbeute){const x=C.ausbeute;L.push("## 🎁 Ausbeute des Abends","",x.regel,"","- **Erfahrung:** "+x.ep+(x.epHinweis?" ("+x.epHinweis+")":""),"- **Geld:** "+x.geld,"- **Fund:** "+x.fund,"- **Was bleibt:** "+x.bleibt,"- **Aufhänger (optional):** "+x.haken,"")}
   if(C.neben.length){L.push("## Nebenstorys","");C.neben.forEach((n,k)=>{L.push(`### ${String.fromCharCode(65+k%26)}: ${n.titel} (${n.art}, ab ${aw} ${n.ab+1}, hilft in ${aw} ${n.zu+1})`,"");if(n.anreise)L.push("🧭 "+n.anreise,"");L.push(n.aufhaenger,"");n.schritte.forEach((s,i)=>L.push(`${i+1}. ${s}`));L.push("");
     if(mitSL)L.push("🎭 Wendung: "+n.wendung,"");L.push("**Belohnung:** "+n.belohnung,"","**Rückenwind:** "+n.rw.text,"")})}
   L.push("## Figuren","");C.figuren.forEach(f=>{const A=f.aussehen;L.push(`- **${figurName(f)}** – ${f.rolle}${f.bezug?" ("+f.bezug+")":""}: ${[f.volk,f.geschlecht,f.alter+" Jahre",f.beruf,f.klasse].filter(Boolean).join(", ")}. ${A.groesse}, ${A.statur}, Haare ${A.haare}, Augen ${A.augen}${A.kennzeichen?", "+A.kennzeichen:""}. ${f.zug}; ${f.eigenart}.${mitSL&&f.geheimnis?" 🎭 "+f.geheimnis:""}`)});
@@ -1327,6 +1376,8 @@ ROOT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-t
   if(cmd==="lockA"){CHR.akte[+arg].lock=!CHR.akte[+arg].lock;render();speichern();return}
   if(cmd==="lockN"){CHR.neben[+arg].lock=!CHR.neben[+arg].lock;render();speichern();return}
   if(cmd==="lockF"){const f=fig(arg);f.lock=!f.lock;render();speichern();return}
+  if(cmd==="lockAus"){CHR.ausbeute.lock=!CHR.ausbeute.lock;render();speichern();return}
+  if(cmd==="neuAus"){const l=CHR.ausbeute.lock;ausbeuteNeu(CHR,++ZAEHL);CHR.ausbeute.lock=l;if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();toast("Ausbeute neu gewürfelt.");return}
   if(cmd==="neuA"){aktNeu(CHR,+arg,++ZAEHL);if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();toast("Akt "+(+arg+1)+" neu gewürfelt.");return}
   if(cmd==="neuN"){nebenNeu(CHR,+arg,++ZAEHL);if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();return}
   if(cmd==="neuF"){figurNeu(CHR,arg,++ZAEHL);render();speichern();return}
