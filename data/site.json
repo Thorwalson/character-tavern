@@ -207,14 +207,6 @@
               "desc": "Rätsel und Geheimschriften für DSA und D&D: 23 Rätselarten von Cäsar und Runen über Logikgitter, Labyrinth und Schatzkarte bis zur Rätselkammer – mit Spieler-Handout, Spielleiter-Lösung und PDF; verknüpfbar mit Weltenchronik, Kartograph, Auftragsbrett und Beute-Generator.",
               "file": "pages/pnp-raetselmaschine.html",
               "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft"
-            },
-            {
-              "id": "heldenwandler",
-              "title": "Heldenwandler",
-              "icon": "🔄",
-              "file": "pages/heldenwandler.html",
-              "desc": "Wandelt einen DSA-Helden (DSA 4.1 oder DSA 5/Optolith) in einen fairen, regelkonformen D&D-Charakter um (2014 oder 2024) – jede Änderung wird erklärt. Dazu eine Bibliothek mit über 33.000 Einträgen, eine Crafting-Tabelle und Export für Roll20.",
-              "keywords": "heldenwandler umwandeln konvertieren konverter dsa zu d&d dnd umrechnen heldendatei optolith helden-software xml roll20 bibliothek crafting herstellen homebrew fan-inhalte regeln 2024 2014"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -371,24 +363,12 @@
             "title": "PnP Rätselmaschine",
             "desc": "Rätsel und Geheimschriften mit Spieler-Handout und Spielleiter-Lösung.",
             "file": "pages/pnp-raetselmaschine.html"
-          },
-          {
-            "title": "Heldenwandler",
-            "desc": "DSA-Held in einen D&D-Charakter umwandeln, mit Erklärung jeder Änderung.",
-            "file": "pages/heldenwandler.html"
           }
         ]
       }
     ]
   },
   "news": [
-    {
-      "date": "2026-12-22",
-      "kind": "neu",
-      "title": "Neu: Heldenwandler",
-      "text": "Wandle deinen DSA-Helden (DSA 4.1 oder Optolith) in einen fairen D&D-Charakter um – jede Änderung wird erklärt. Dazu eine Bibliothek mit über 33.000 Einträgen und ein Export für Roll20.",
-      "link": "heldenwandler"
-    },
     {
       "date": "2026-12-22",
       "kind": "update",
