@@ -116,7 +116,7 @@
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen.",
               "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held"
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage"
             },
             {
               "id": "puppenmacher",
@@ -125,7 +125,7 @@
               "logo": "assets/logo-puppenmacher.png",
               "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis. Mit Bild-KI-Prompt für ChatGPT, Midjourney & Co. in 14 Zeichenstilen.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil"
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster"
             },
             {
               "id": "tavernen-generator",
@@ -204,9 +204,17 @@
               "title": "PnP Rätselmaschine",
               "icon": "🧩",
               "logo": "assets/logo-pnp-raetselmaschine.png",
-              "desc": "Rätsel und Geheimschriften für DSA und D&D: Cäsar, Atbasch, Zahlencode, Runenschrift, „Was bin ich?“ und Anagramme in fünf Schwierigkeitsstufen – als Spieler-Handout und Spielleiter-Blatt mit Lösung, Lösungsweg und Tipps.",
+              "desc": "Rätsel und Geheimschriften für DSA und D&D: 23 Rätselarten von Cäsar und Runen über Logikgitter, Labyrinth und Schatzkarte bis zur Rätselkammer – mit Spieler-Handout, Spielleiter-Lösung und PDF; verknüpfbar mit Weltenchronik, Kartograph, Auftragsbrett und Beute-Generator.",
               "file": "pages/pnp-raetselmaschine.html",
-              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout"
+              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft"
+            },
+            {
+              "id": "heldenwandler",
+              "title": "Heldenwandler",
+              "icon": "🔄",
+              "file": "pages/heldenwandler.html",
+              "desc": "Wandelt einen DSA-Helden (DSA 4.1 oder DSA 5/Optolith) in einen fairen, regelkonformen D&D-Charakter um (2014 oder 2024) – jede Änderung wird erklärt. Dazu eine Bibliothek mit über 33.000 Einträgen, eine Crafting-Tabelle und Export für Roll20.",
+              "keywords": "heldenwandler umwandeln konvertieren konverter dsa zu d&d dnd umrechnen heldendatei optolith helden-software xml roll20 bibliothek crafting herstellen homebrew fan-inhalte regeln 2024 2014"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -363,12 +371,59 @@
             "title": "PnP Rätselmaschine",
             "desc": "Rätsel und Geheimschriften mit Spieler-Handout und Spielleiter-Lösung.",
             "file": "pages/pnp-raetselmaschine.html"
+          },
+          {
+            "title": "Heldenwandler",
+            "desc": "DSA-Held in einen D&D-Charakter umwandeln, mit Erklärung jeder Änderung.",
+            "file": "pages/heldenwandler.html"
           }
         ]
       }
     ]
   },
   "news": [
+    {
+      "date": "2026-12-22",
+      "kind": "neu",
+      "title": "Neu: Heldenwandler",
+      "text": "Wandle deinen DSA-Helden (DSA 4.1 oder Optolith) in einen fairen D&D-Charakter um – jede Änderung wird erklärt. Dazu eine Bibliothek mit über 33.000 Einträgen und ein Export für Roll20.",
+      "link": "heldenwandler"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Heldenausweis (v25)",
+      "text": "Der Ausweis nennt jetzt, aus welchem Tool ein Held kommt, und druckt PVC-Karten für den Kartenhalter am Canon TS70x (Probedruck, Feinjustierung, Vorder- und Rückseite).",
+      "link": "heldenausweis-werkstatt"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Puppenmacher (v0.34)",
+      "text": "Neue Haltungen am Lagerfeuer (Knie angezogen, Zurückgelehnt, Hände wärmen, Lesen, Essen, Liegen), jede Frisur mit eigener Seiten- und Rückenform, drei weitere Zeichenstile für den Bild-KI-Prompt.",
+      "link": "puppenmacher"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: PnP Rätselmaschine (v0.6)",
+      "text": "Jetzt 23 Rätselarten mit Logikgitter, Labyrinth, Symbolschloss und Schatzkarte, Solo-Modus und Rätselkammer, PDF-Druck – und Verknüpfung mit Weltenchronik, Kartograph, Auftragsbrett und Beute-Generator.",
+      "link": "pnp-raetselmaschine"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Heldenbuch (v0.3)",
+      "text": "Das Heldenbuch trägt jetzt sein Logo im Kopf und die 8-Bit-Horizon-Fußzeile.",
+      "link": "heldenbuch"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: PnP Weltenchronik (v0.2.1)",
+      "text": "Der Knopf „🧍 Für den Puppenmacher“ öffnet den Puppenmacher jetzt direkt.",
+      "link": "pnp-weltenchronik"
+    },
     {
       "date": "2026-12-22",
       "kind": "update",

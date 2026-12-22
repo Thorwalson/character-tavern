@@ -132,6 +132,9 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
 .ha-chk input{width:20px;height:20px;accent-color:var(--accent)}
 .ha-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ha-note{color:var(--muted);font-size:.88rem;margin:0}
+.ha-traypv{display:flex;gap:10px;flex-wrap:wrap}.ha-traypv figure{margin:0;flex:1 1 150px;max-width:230px}.ha-traypv canvas{width:100%;height:auto;display:block}.ha-traypv figcaption{margin-top:4px}
+.ha-traymeas,.ha-trayoff{display:grid;gap:6px;align-items:center}.ha-traymeas{grid-template-columns:4.6em repeat(4,minmax(0,1fr))}.ha-trayoff{grid-template-columns:4.6em 1em minmax(0,1fr) 1em minmax(0,1fr)}
+.ha-traymeas span,.ha-trayoff span{font-size:.86rem;color:var(--muted)}.ha-traymeas input,.ha-trayoff input{width:100%;min-width:0}.ha-howto summary{cursor:pointer;font-weight:600}.ha-howto ol{padding-left:1.3em;display:grid;gap:4px;margin:6px 0 0}
 .ha-sub2{font-weight:600;color:var(--ink);margin:6px 0 -2px;font-size:.98rem;border-top:1px dashed var(--line);padding-top:10px}
 
 .ha-field{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
@@ -276,7 +279,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <span class="ha-grow"></span>
         <button class="ha-btn" data-act="new" title="Leeren Ausweis beginnen (beide Seiten)">Neu</button>
         <button class="ha-btn" data-act="load" title="Gespeicherten Ausweis (.json) laden">Laden</button>
-        <button class="ha-btn" data-act="loadheld" title="Heldendatei (.held.json) aus der Schicksalsfeder laden – Angaben, Eigenschaften, Werte und Bild">Heldendatei laden</button>
+        <button class="ha-btn" data-act="loadheld" title="Heldendatei (.held.json) laden – z. B. aus Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- oder Quest-Generator oder Weltenchronik: Angaben, Eigenschaften, Werte und Bild">Heldendatei laden</button>
         <button class="ha-btn" data-act="save" title="Ausweis als .json speichern (mit Bildern)">Speichern</button>
         <div class="ha-exmenu">
           <button class="ha-btn" data-act="exmenu" aria-haspopup="menu" aria-expanded="false" title="Beispielausweis laden (Vorder- und Rückseite)">Beispiel laden <span aria-hidden="true">▾</span></button>
@@ -300,6 +303,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
           <option value="png">PNG (beste Qualität)</option>
           <option value="jpg">JPG (kleinere Datei)</option>
           <option value="pdf">PDF (für die Druckerei)</option>
+          <option value="tray">PDF für Kartenhalter (Canon TS70x)</option>
         </select>
         <select data-ref="dpi" aria-label="Auflösung" style="width:auto">
           <option value="600" selected>600 dpi</option>
@@ -486,7 +490,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <summary>Angaben</summary>
         <div class="ha-body">
           <label class="ha-chk"><input type="checkbox" data-k="fields.show"> Angaben zeigen</label>
-          <p class="ha-note">Helden aus der Schicksalsfeder übernimmst du mit „Heldendatei laden“ (.held.json) oder direkt dort mit „An Heldenausweis senden“ – die Gestaltung deiner Karte bleibt dabei erhalten.</p>
+          <p class="ha-note">Helden und NSC aus den anderen Tools (Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- & Händler- und Quest-Generator, Weltenchronik) übernimmst du mit „Heldendatei laden“ (.held.json) oder direkt dort mit „An Heldenausweis senden“ – die Gestaltung deiner Karte bleibt dabei erhalten.</p>
           <div data-ref="fieldlist" class="ha-panel"></div>
           <div class="ha-inline">
             <button class="ha-btn ha-sm" data-act="addfield">+ Feld hinzufügen</button>
@@ -601,6 +605,40 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
           <label class="ha-chk"><input type="checkbox" data-k="card.guides"> Hilfslinien zeigen (nicht im Export)</label>
           <p class="ha-note" data-ref="cardinfo"></p>
           <p class="ha-note">Rot gestrichelt: Schnittkante. Blau gepunktet: 3 mm Sicherheitsabstand – Wichtiges sollte innerhalb liegen. Abgedunkelt: wird beim Zuschnitt entfernt. Wie viel Anschnitt deine Druckerei braucht, steht in ihren Druckdaten-Vorgaben; Hintergrund und Muster laufen automatisch in den Anschnitt.</p>
+        </div>
+      </details>
+
+      <details class="ha-sec" data-sec="tray">
+        <summary>PVC-Karten selbst drucken</summary>
+        <div class="ha-body">
+          <p class="ha-note">Für Inkjet-PVC-Karten im Kartenhalter des Druckers. Die Druckvorlage (PDF, 120 × 120 mm) legt die Karte genau auf die Plätze im Halter – Vorder- und Rückseite als zwei PDF-Seiten.</p>
+          <div class="ha-row"><span>Drucker</span><select data-tray="prof"><option value="canon-mp">Canon TS70x / TS705a (2 Karten)</option></select></div>
+          <p class="ha-note ha-warnnote" data-ref="trayfmt" hidden></p>
+          <div><button class="ha-btn ha-sm" data-act="trayid1" data-ref="trayid1" hidden>Auf Plastikkarte 85,6 × 54 mm umstellen</button></div>
+          <div class="ha-traypv"><figure><canvas data-traypv="0" width="220" height="220" aria-hidden="true"></canvas><figcaption class="ha-note"></figcaption></figure><figure><canvas data-traypv="1" width="220" height="220" aria-hidden="true"></canvas><figcaption class="ha-note"></figcaption></figure></div>
+          <div class="ha-row"><span>Karten</span><select data-tray="slots"><option value="2">2 gleiche Karten (beide Plätze)</option><option value="1">1 Karte (nur Platz 1)</option></select></div>
+          <div class="ha-row"><span>Seiten</span><select data-tray="pages"><option value="vr">Vorder- und Rückseite (2 PDF-Seiten)</option><option value="v">nur Vorderseite</option><option value="r">nur Rückseite</option></select></div>
+          <div class="ha-row"><span>Überdruck</span><select data-tray="over"><option value="0">kein Überdruck</option><option value="0.5">0,5 mm über den Kartenrand</option><option value="1">1 mm über den Kartenrand</option><option value="1.5">1,5 mm über den Kartenrand</option></select></div>
+          <div class="ha-row" data-ref="trayrot"><span>Hochformat</span><select data-tray="rot"><option value="90">um 90° nach rechts in den Halter</option><option value="-90">um 90° nach links in den Halter</option></select></div>
+          <div class="ha-row" data-ref="traymix" hidden><span>Rückseite</span><select data-tray="mix"><option value="90">anders ausgerichtet – um 90° nach rechts</option><option value="-90">anders ausgerichtet – um 90° nach links</option></select></div>
+          <div class="ha-row"><span>Umdrehen</span><select data-tray="flip"><option value="buch">wie eine Buchseite (links ↔ rechts)</option><option value="kipp">nach vorn kippen (oben ↔ unten)</option></select></div>
+          <div class="ha-inline"><button class="ha-btn ha-pri" data-act="traypdf">Druckvorlage speichern (PDF)</button><button class="ha-btn" data-act="traytest">Probedruck (PDF)</button></div>
+          <p class="ha-note">Auflösung wie oben bei „Als Bild speichern“ (600 dpi empfohlen). Überdruck verhindert weiße Ränder; danach den Halter abwischen. Diese Einstellungen gehören zu deinem Drucker und werden im Browser gemerkt – nicht im Ausweis.</p>
+          <div class="ha-sub2">Feinjustierung</div>
+          <p class="ha-note">Erst den Probedruck machen: zwei auf Kartengröße zugeschnittene Stücke Normalpapier auf die Karten im Halter legen (oder eine Fehldruck-Karte nehmen). Dann je Platz den Abstand von der Kartenkante bis zur gedruckten Linie messen – Soll sind 3 mm – und eintragen.</p>
+          <div class="ha-traymeas"><span></span><span>links</span><span>rechts</span><span>oben</span><span>unten</span><span>Platz 1</span><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="0l" aria-label="Platz 1 links in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="0r" aria-label="Platz 1 rechts in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="0o" aria-label="Platz 1 oben in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="0u" aria-label="Platz 1 unten in mm" placeholder="mm"><span>Platz 2</span><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="1l" aria-label="Platz 2 links in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="1r" aria-label="Platz 2 rechts in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="1o" aria-label="Platz 2 oben in mm" placeholder="mm"><input type="number" step="0.1" min="0" max="12" inputmode="decimal" data-traym="1u" aria-label="Platz 2 unten in mm" placeholder="mm"></div>
+          <div class="ha-inline"><button class="ha-btn ha-sm" data-act="traymeas">Messwerte übernehmen</button><button class="ha-btn ha-sm" data-act="trayreset">Verschiebung zurücksetzen</button></div>
+          <div class="ha-trayoff"><span>Platz 1</span><span>X</span><input type="number" step="0.1" min="-8" max="8" inputmode="decimal" data-tray="off0x" aria-label="Platz 1 Verschiebung X in mm"><span>Y</span><input type="number" step="0.1" min="-8" max="8" inputmode="decimal" data-tray="off0y" aria-label="Platz 1 Verschiebung Y in mm"><span>Platz 2</span><span>X</span><input type="number" step="0.1" min="-8" max="8" inputmode="decimal" data-tray="off1x" aria-label="Platz 2 Verschiebung X in mm"><span>Y</span><input type="number" step="0.1" min="-8" max="8" inputmode="decimal" data-tray="off1y" aria-label="Platz 2 Verschiebung Y in mm"></div>
+          <p class="ha-note">Verschiebung in mm: X positiv = nach rechts, Y positiv = nach unten – so wie „rechts“ und „unten“ auf dem Probedruck stehen.</p>
+          <details class="ha-howto"><summary>So druckst du mit dem Canon TS705a</summary>
+            <ol class="ha-note">
+              <li>Zwei Inkjet-PVC-Karten in den Kartenhalter legen, bedruckbare Seite nach oben – immer zwei, auch wenn du nur eine bedruckst.</li>
+              <li>Die PDF mit Adobe Acrobat Reader öffnen (nicht mit der Windows-Standard-App oder der Vorschau am Mac) → Drucken → Größe „Tatsächliche Größe“ (100 %), nicht „Anpassen“.</li>
+              <li>Drucker „Canon TS700 series“ → Eigenschaften: Medientyp „Bedruckbarer Datenträger (empfohlen)“ (englischer Treiber: „Printable Disc“), Papierquelle bzw. Seitenformat „Multifunktionsfach“ oder „120 × 120 mm“ – je nachdem, was der Treiber anbietet; Druckqualität „Hoch“. Am Mac: Papierformat „120 × 120 mm“, unter „Medien &amp; Qualität“ Zufuhr „CD/DVD-Fach“ und Medientyp „Disc“.</li>
+              <li>Den Halter noch nicht einsetzen – erst „Drucken“ klicken. Wenn das Display danach fragt: Papierausgabefach ganz einschieben, Halter gerade einschieben, bis die Pfeile übereinstimmen, OK drücken.</li>
+              <li>Vorderseiten ein paar Minuten trocknen lassen, Karten nur am Rand anfassen. Für die Rückseite die Karten an ihrem Platz umdrehen – so wie bei „Umdrehen“ gewählt – und Seite 2 drucken. Sicherer: erst „nur Vorderseite“, später „nur Rückseite“ drucken.</li>
+              <li>Nach dem Druck mit Überdruck den Halter mit Küchenpapier abwischen, damit keine Tinte auf die nächsten Karten kommt.</li>
+            </ol></details>
         </div>
       </details>
 
@@ -2749,7 +2787,7 @@ function drawTplPreviews(){var sec=$('[data-sec="tpl"]');if(!sec||!sec.open)retu
   TPL.forEach(function(t,i){setTimeout(function(){if(side!==SIDE)return;var c=$('[data-tpl="'+t.id+'"] canvas');if(!c)return;var st=clone(S);if(t.id!==cur)tplApplyTo(st,t.id,back);
     var f=back?OTHER:st,bk=back?st:OTHER,z=sizeFor(st.card),Wd=z.tw+2*z.bl,Hd=z.th+2*z.bl,d=thumbDims(Wd,Hd,150);c.width=d[0];c.height=d[1];c.className=Wd>=Hd?'ha-thq':'ha-thh';
     var x=c.getContext('2d');x.save();x.scale(d[0]/Wd,d[1]/Hd);var keep=EXC;EXC=TPLC[t.id]||(TPLC[t.id]={});try{withDoc(f,bk,side,function(){render(x,true)})}catch(e){}EXC=keep;x.restore()},40+i*60)})}
-var SEC_BASE=['tpl','fields','card','sig','portrait','title','seal','bg','stats','notes','mrz','hits','boxes','party','klasse','combat','fonts'];
+var SEC_BASE=['tpl','fields','card','tray','sig','portrait','title','seal','bg','stats','notes','mrz','hits','boxes','party','klasse','combat','fonts'];
 function orderSections(){var t=tplOf(S),pref=t==='treffer'?['tpl','hits','boxes','bg','card']:t==='kampf'?['tpl','combat','bg','card']:t==='klasse'?['tpl','klasse','combat','bg','card']:t==='meister'?['tpl','party','bg','card']:SIDE==='back'?(SYS==='dnd'?['tpl','fields','stats','klasse','notes','mrz']:['tpl','fields','stats','notes','mrz']):['tpl','fields'];
   var panel=$('section.ha-panel');if(!panel)return;pref.concat(SEC_BASE.filter(function(k){return pref.indexOf(k)<0})).forEach(function(k){var s=$('[data-sec="'+k+'"]',panel);if(s)panel.appendChild(s)})}
 
@@ -2814,7 +2852,7 @@ function restore(h,side){var d=JSON.parse(h.s),f=prepState(d.f,false),b=prepStat
   clearC('sk');renderSealTexts(true);syncUI();orderSections();draw();schedulePreviews();scheduleTplPreviews();autosave()}
 function undo(){if(hpos>0){var sd=hist[hpos].side;hpos--;restore(hist[hpos],sd);updUndo()}}
 function redo(){if(hpos<hist.length-1){hpos++;restore(hist[hpos],hist[hpos].side);updUndo()}}
-function changed(now){linkFrom(S,OTHER);draw();schedulePreviews();clearTimeout(commitT);if(now)commit();else commitT=setTimeout(commit,450);autosave()}
+function changed(now){linkFrom(S,OTHER);draw();schedulePreviews();if(TRAY)scheduleTrayPreview();clearTimeout(commitT);if(now)commit();else commitT=setTimeout(commit,450);autosave()}
 var idb=null;
 function idbOpen(){return new Promise(function(res){try{var r=indexedDB.open('heldenausweis',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){idb=r.result;res(idb)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
 function idbSet(k,v){try{if(!idb)return;idb.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
@@ -2869,7 +2907,7 @@ function buildPDF(jpg,pw,ph,wmm,hmm,bmm){
   add('trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF\n');
   return new Blob(parts,{type:'application/pdf'})}
 var SIDE_SUF={front:'Vorderseite',back:'Rueckseite'};
-function doExport(){var fmt=ref('fmt').value,dv=ref('dpi').value,sc=dpiScale(dv),dpi=Math.round(PXMM*25.4*sc),both=ref('expside').value==='both',
+function doExport(){if(ref('fmt').value==='tray'){trayExport(ref('dpi').value);return}var fmt=ref('fmt').value,dv=ref('dpi').value,sc=dpiScale(dv),dpi=Math.round(PXMM*25.4*sc),both=ref('expside').value==='both',
     sides=both?['front','back']:[SIDE],base=fileBase(),out=[],mixed=frontS().card.orient!==backS().card.orient,rotB=mixed?(+S.card.printRot||0):0;
   /* nacheinander rendern – so liegt nie mehr als ein großes Bild im Speicher */
   sides.reduce(function(p,sd){var rot=sd==='back'?rotB:0;return p.then(function(){return makeBlob(fmt==='pdf'?'jpg':fmt,sc,0.95,sd,rot)}).then(function(b){return b.arrayBuffer()}).then(function(ab){
@@ -3000,6 +3038,9 @@ ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-a
     case'addstat':S.stats.items.push({k:'',v:''});S.stats.show=true;renderStats();changed(true);var sk=ref('statlist').lastElementChild,ski=sk&&sk.querySelector('input');if(ski)ski.focus();break;
     case'load':pickFile('json');break;case'save':doSave();break;
     case'export':doExport();break;case'copy':doCopy();break;
+    case'traypdf':trayExport(ref('dpi').value);break;case'traytest':trayTest();break;case'traymeas':trayMeasure();break;
+    case'trayreset':TRAY.off=[[0,0],[0,0]];traySave();trayUI();scheduleTrayPreview();toast('Verschiebung zurückgesetzt.');break;
+    case'trayid1':var fs1=$('[data-k="card.fmt"]');fs1.value='id1';fs1.dispatchEvent(new Event('input',{bubbles:true}));trayUI();scheduleTrayPreview();toast('Format: Plastikkarte 85,6 × 54 mm (beide Seiten). Rückgängig mit Strg+Z.');break;
     case'loadheld':pickFile('held');break;
     case'pickimg':pickFile('portrait.img');break;case'delimg':S.portrait.img=null;S.portrait.imgOrig=null;setWand(false);changed(true);break;
     case'wand':setWand(!wandOn);break;
@@ -3328,7 +3369,13 @@ function renderResList(){var box=ref('reslist');if(!box)return;var L=S.combat.re
     '<label>Wert<input type="text" class="ha-rv" data-ri="'+i+'" data-rp="v" value="'+esc(it.v)+'" placeholder="–"></label>'+
     '<label>Rast<span class="ha-combo" style="flex:none"><input type="text" class="ha-rr" data-ri="'+i+'" data-rp="r" value="'+esc(it.r)+'" list="ha-dl-rast" placeholder="–"><button type="button" class="ha-dd" data-dd="ha-dl-rast" aria-haspopup="listbox" aria-label="Rast-Liste für '+nm+' öffnen" title="Liste öffnen">▾</button></span></label></div></div>'}).join(''):'<p class="ha-note">Noch keine Zeile – wähle oben eine Klasse oder füge eine Zeile hinzu.</p>'}
 
-/* ===== v23: Heldendatei (.held.json, Format „8bh-held“) laden und Übergabe aus der Schicksalsfeder ===== */
+/* ===== v23/v24: Heldendatei (.held.json, Format „8bh-held“) laden und Übergabe aus den anderen Tools ===== */
+/* v24: Absender der Übergabe (von) lesbar benennen; unbekannte Absender werden trotzdem angenommen */
+var VON_TXT={'schicksalsfeder-dsa':'der DSA-Schicksalsfeder','schicksalsfeder-dnd':'der D&D-Schicksalsfeder',schicksalsfeder:'der Schicksalsfeder',puppenmacher:'dem Puppenmacher','tavernen-generator':'dem Tavernen-Generator','beute-haendler-generator':'dem Beute- & Händler-Generator',heldenbuch:'dem Heldenbuch','quest-generator':'dem Quest-Generator','pnp-weltenchronik':'der PnP Weltenchronik','pnp-kartograph':'dem PnP Kartographen','token-werkstatt':'der Token-Werkstatt','handout-werkstatt':'der Handout-Werkstatt','pnp-raetselmaschine':'der PnP Rätselmaschine','pnp-buehne':'der PnP Bühne','kalender-wetter':'Kalender & Wetter'};
+function vonTxt(v){var k=hTxt(v).toLowerCase(),t=VON_TXT[k];if(t)return t;if(!k)return'';
+  if(/schicksalsfeder/.test(k))return/dnd|d&d/.test(k)?VON_TXT['schicksalsfeder-dnd']:/dsa/.test(k)?VON_TXT['schicksalsfeder-dsa']:VON_TXT.schicksalsfeder;
+  var F=[[/puppen/,'puppenmacher'],[/tavern/,'tavernen-generator'],[/beute|h(ae|ä)ndler/,'beute-haendler-generator'],[/heldenbuch/,'heldenbuch'],[/quest|auftrag/,'quest-generator'],[/chronik|lore/,'pnp-weltenchronik'],[/kartograph/,'pnp-kartograph'],[/token/,'token-werkstatt'],[/handout/,'handout-werkstatt'],[/r(ae|ä)tsel/,'pnp-raetselmaschine'],[/b(ue|ü)hne/,'pnp-buehne']];
+  for(var i=0;i<F.length;i++)if(F[i][0].test(k))return VON_TXT[F[i][1]];return'„'+hTxt(v)+'“'}
 var HELD_KEY='8bh-held-uebergabe',CLS_ABIL={barbar:'STR',barde:'CHA',druide:'WEI',hexer:'CHA',kaempfer:'STR',kleriker:'WEI',magier:'INT',moench:'WEI',paladin:'CHA',schurke:'GES',waldlaeufer:'WEI',zauberer:'CHA',artificer:'INT'};
 function clsByName(s){var w=String(s||'').trim().toLowerCase().replace(/[\d.,()]/g,' ').trim().split(/\s+/)[0]||'',hit=null;if(!w)return null;
   CLS.forEach(function(c){if(!hit&&[c.n.toLowerCase(),c.id].concat(c.f).indexOf(w)>=0)hit=c});return hit}
@@ -3340,7 +3387,7 @@ function hSet(st,k,parts){var it=(st.fields.items||[]).filter(function(x){return
 function hStatKey(k){return String(k||'').trim().toUpperCase()}
 /* Werte auf die vorhandenen Felder der Eigenschaften legen; alles merken, damit spätere Vorlagen sie auch füllen */
 function hStats(st,map){st.stats.held=map;st.stats.items.forEach(function(it){var k=hStatKey(it.k);if(k in map)it.v=map[k];else if(k)it.v=''})}
-function importHeld(h,von){
+function importHeld(h,von,ueb){
   if(!h||h.format!=='8bh-held'){toast('Das ist keine Heldendatei (.held.json).');return Promise.resolve(false)}
   var sy=String(h.system||'').toLowerCase(),dnd=sy.indexOf('dnd')===0,want=dnd?'dnd':'dsa';
   return Promise.resolve(want!==SYS?setSys(want,true):null).then(function(){
@@ -3357,7 +3404,7 @@ function importHeld(h,von){
       if(pre&&[STAT_PRE.std,STAT_PRE.dsa4,STAT_PRE.dsa5].some(function(a){return a.join(',')===ks})&&STAT_PRE[pre].join(',')!==ks)withSide('back',function(){applyStatPre(pre)});
     }else{
       var k0=kls[0],k1=kls[1],cs=function(k){return k?(hTxt(k.klasse)+(k.stufe?' '+k.stufe:'')):''};
-      hSet(F,'dvolk',[h.volk]);hSet(F,'dklasse',[cs(k0),k0?k0.unterklasse:'']);hSet(F,'dzweit',[kls.length>1?kls.slice(1).map(cs).join(', '):'']);hSet(F,'dhint',[h.hintergrund]);hSet(F,'dgesinn',[h.gesinnung]);
+      hSet(F,'dvolk',[h.volk]);hSet(F,'dklasse',k0?[cs(k0),k0.unterklasse]:[hTxt(h.beruf)||hTxt(h.profession),'']);hSet(F,'dzweit',[kls.length>1?kls.slice(1).map(cs).join(', '):'']);hSet(F,'dhint',[h.hintergrund]);hSet(F,'dgesinn',[h.gesinnung]);
       hSet(B,'dheimat',[h.heimat]);hSet(B,'dsprachen',['']);hSet(B,'dgott',[h.glaube]);
       hSet(B,'dkoerper',[cm?(cm/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' m':hTxt(au.groesse),au.augen,au.haare]);hSet(B,'kennz',[au.kennzeichen]);
       /* Klassen- und Kampfkarte: Klasse, Stufe, Regeln, Modifikator und feste Kampfwerte */
@@ -3372,20 +3419,132 @@ function importHeld(h,von){
     if(/^data:image\//.test(String(h.portrait||''))){var P=F.portrait;P.img=addAsset(h.portrait);P.imgOrig=null;P.zoom=1;P.ox=0;P.oy=0;if(tplOf(F)==='ausweis')P.show=true}
     resetCache();select(null);syncUI();renderFields();orderSections();scheduleTplPreviews();changed(true);
     var rv={dsa41:'DSA 4.1',dsa5:'DSA 5',dnd2014:'D&D 5e (2014)',dnd2024:'D&D 2024'}[sy]||(dnd?'D&D':'DSA');
-    toast('Held „'+(full||'Unbenannt')+'“ '+(von?'aus der Schicksalsfeder ':'')+'übernommen ('+rv+') – Angaben, Eigenschaften, Werte'+(h.portrait?' und Bild':'')+'. Rückgängig mit Strg+Z.');
+    var wer=String(h.rolle||'').toLowerCase()==='nsc'?'NSC':/^w/i.test(hTxt(h.geschlecht))?'Heldin':'Held',vt=vonTxt(von),
+      quelle=vt?'aus '+vt+' ':ueb?'aus einem anderen Tool ':'';
+    toast(wer+' „'+(full||'Unbenannt')+'“ '+quelle+'übernommen ('+rv+') – Angaben, Eigenschaften, Werte'+(/^data:image\//.test(String(h.portrait||''))?' und Bild':'')+'. Rückgängig mit Strg+Z.');
     return true})}
 function readHeldText(txt){var d;try{d=JSON.parse(txt)}catch(x){toast('Diese Datei lässt sich nicht lesen.');return}
   if(d&&d.format==='8bh-held')importHeld(d);else if(d&&d.app==='dsa-heldenausweis')loadAusweis(d);else toast('Diese Datei ist weder eine Heldendatei (.held.json) noch ein gespeicherter Ausweis.')}
-/* Übergabe: die Schicksalsfeder legt den Helden in den Browser-Speicher und öffnet diese Seite (mit #held-uebergabe) */
+/* Übergabe: ein anderes Tool (Schicksalsfeder, Puppenmacher, Heldenbuch …) legt den Helden in den Browser-Speicher und öffnet diese Seite (mit #held-uebergabe) */
 var heldBusy=false,heldReady=false;
 function checkHandoff(){if(heldBusy||!heldReady)return;var raw=null;try{raw=localStorage.getItem(HELD_KEY)}catch(x){return}if(!raw)return;var o;try{o=JSON.parse(raw)}catch(x){try{localStorage.removeItem(HELD_KEY)}catch(y){}return}
   var hashed=/^#held-uebergabe/.test(location.hash||''),fresh=o&&+o.zeit&&Date.now()-o.zeit<10*60*1000;if(!o||!o.held||!(fresh||hashed))return;
   try{localStorage.removeItem(HELD_KEY)}catch(x){}heldBusy=true;
-  importHeld(o.held,o.von||'schicksalsfeder').then(function(){heldBusy=false;if(hashed)try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}},function(){heldBusy=false})}
+  importHeld(o.held,o.von,true).then(function(){heldBusy=false;if(hashed)try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}},function(){heldBusy=false})}
 window.addEventListener('storage',function(e){if(e.key===HELD_KEY&&e.newValue)checkHandoff()});
 window.addEventListener('hashchange',checkHandoff);
 window.addEventListener('focus',function(){setTimeout(checkHandoff,50)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkHandoff()});
+
+/* ===== v25: Druckvorlage für PVC-Karten im Kartenhalter (Canon PIXMA TS70x / TS705a, Multifunktionsfach) ===== */
+/* Lage der zwei Kartenplätze nach der Vorlage „Canon MP PVC Card Tray – 2 cards“ (Brainstorm ID): Seite 120 × 120 mm,
+   Karten quer übereinander, Kartenkante links 17,11 mm, oben 3,31 mm, 6,08 mm Steg zwischen den Karten. Nachbau-Halter
+   weichen oft etwas ab – darum Probedruck und Feinjustierung je Platz. */
+var TRAY_PROF={'canon-mp':{n:'Canon PIXMA TS70x / TS705a – Multifunktionsfach, 2 Karten',w:120,h:120,sw:85.725,sh:53.975,slots:[[17.109,3.312],[17.109,63.363]]}};
+var TRAY_KEY='8bh-heldenausweis-kartenhalter',TRAY_DEF={prof:'canon-mp',slots:2,pages:'vr',over:1,rot:90,mix:90,flip:'buch',off:[[0,0],[0,0]]},TRAY=null;
+function trayLoad(){var t=null;try{t=JSON.parse(localStorage.getItem(TRAY_KEY)||'null')}catch(e){}TRAY=clone(TRAY_DEF);
+  if(t&&typeof t==='object')Object.keys(TRAY_DEF).forEach(function(k){if(k in t)TRAY[k]=t[k]});
+  if(!TRAY_PROF[TRAY.prof])TRAY.prof='canon-mp';if(!Array.isArray(TRAY.off)||TRAY.off.length<2)TRAY.off=clone(TRAY_DEF.off);
+  TRAY.off=TRAY.off.slice(0,2).map(function(o){return[trayNum(o&&o[0]),trayNum(o&&o[1])]})}
+function trayNum(v){v=+v;return isFinite(v)?Math.max(-8,Math.min(8,Math.round(v*10)/10)):0}
+function traySave(){try{localStorage.setItem(TRAY_KEY,JSON.stringify(TRAY))}catch(e){}}
+function mmTxt(v,sign){var s=(Math.round(v*10)/10).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});return(sign&&v>0?'+':'')+s}
+function normDeg(d){d=((Math.round(d/90)*90)%360+360)%360;return d}
+/* Drehung je Seite im Halter (Grad im Uhrzeigersinn). Hochformat-Seiten kommen quer in den Halter.
+   Beim Umdrehen wie eine Buchseite kehrt sich die Drehung für die Rückseite um; beim Kippen kommt 180° dazu. */
+function trayRots(){var fo=frontS().card.orient==='hoch',bo=backS().card.orient==='hoch',rf=fo?(+TRAY.rot||90):0,mixed=fo!==bo,
+    rb=(mixed?(+TRAY.mix||90):0)-rf+(TRAY.flip==='kipp'?180:0);return{front:normDeg(rf),back:normDeg(rb),mixed:mixed}}
+function rotCanvas(c,deg){deg=normDeg(deg);if(!deg)return c;var q=deg%180!==0,r=mk(q?c.height:c.width,q?c.width:c.height),y=r.getContext('2d');
+  y.translate(r.width/2,r.height/2);y.rotate(deg*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);return r}
+/* Eine Seite der Karte mit Überdruck (Anschnitt) rendern – unabhängig vom Anschnitt der Karte selbst */
+function trayImg(side,over,deg,sc){var f=clone(frontS()),b=clone(backS());f.card.bleed=b.card.bleed=over;
+  var st=side==='back'?b:f,z=sizeFor(st.card),W0=z.tw+2*z.bl,H0=z.th+2*z.bl,c=mk(W0*sc,H0*sc),x=c.getContext('2d'),keep=EXC;
+  x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(c.width/W0,c.height/H0);
+  EXC={};try{withDoc(f,b,side,function(){render(x,true)})}finally{EXC=keep}
+  var wmm=W0/PXMM,hmm=H0/PXMM,q=normDeg(deg)%180!==0;return{c:rotCanvas(c,deg),w:q?hmm:wmm,h:q?wmm:hmm}}
+/* Mittelpunkte der Kartenplätze (mm, oben links = 0/0) samt Feinjustierung */
+function trayCenters(P){return P.slots.map(function(s,i){var o=TRAY.off[i]||[0,0];return[s[0]+P.sw/2+o[0],s[1]+P.sh/2+o[1]]})}
+function traySides(){return TRAY.pages==='v'?['front']:TRAY.pages==='r'?['back']:['front','back']}
+function trayFmtNote(){var f=S.card.fmt;return f==='id1'?'':'Hinweis: Die Karte hat das Format „'+FORMATS[f].n+'“. PVC-Rohlinge haben 85,6 × 54 mm – stell unter „Kartenformat & Druck“ auf „Plastikkarte“ um (Knopf unten), sonst wird der Rand knapp.'}
+
+/* ----- PDF: Seiten mit Bildern und Vektorzeichnung (Probedruck) ----- */
+function pdfTxt(s){var m={'ä':'\\344','ö':'\\366','ü':'\\374','Ä':'\\304','Ö':'\\326','Ü':'\\334','ß':'\\337','–':'\\226','„':'\\204','“':'\\223','°':'\\260','×':'\\327','±':'\\261','·':'\\267','→':'->','↔':'<->'};
+  return'('+String(s).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\x7e]/g,function(c){return m[c]||'?'})+')'}
+function buildTrayPDF(pages){
+  var pt=function(mm){return(mm*72/25.4).toFixed(3)},enc=new TextEncoder(),parts=[],len=0,offs=[],nums=[],n=4;
+  pages.forEach(function(pg){pg.no=n;n+=2+pg.imgs.length;nums.push(pg.no)});
+  function add(x){var u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length}
+  function obj(k,body){offs[k]=len;add(k+' 0 obj\n');body();add('\nendobj\n')}
+  add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1,function(){add('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>')});
+  obj(2,function(){add('<</Type/Pages/Kids['+nums.map(function(k){return k+' 0 R'}).join(' ')+']/Count '+pages.length+'>>')});
+  obj(3,function(){add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>')});
+  pages.forEach(function(pg){var Wp=pt(pg.w),Hp=pt(pg.h),xo=pg.imgs.map(function(_,j){return'/Im'+j+' '+(pg.no+2+j)+' 0 R'}).join(''),
+      cs=pg.imgs.map(function(im,j){return'q '+pt(im.w)+' 0 0 '+pt(im.h)+' '+pt(im.x)+' '+pt(pg.h-im.y-im.h)+' cm /Im'+j+' Do Q'}).join('\n');
+    if(pg.ops)cs+='\nq 2.834646 0 0 -2.834646 0 '+Hp+' cm\n'+pg.ops+'\nQ';
+    obj(pg.no,function(){add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+Wp+' '+Hp+']/Resources<</Font<</F1 3 0 R>>'+(xo?'/XObject<<'+xo+'>>':'')+'>>/Contents '+(pg.no+1)+' 0 R>>')});
+    obj(pg.no+1,function(){add('<</Length '+enc.encode(cs).length+'>>\nstream\n'+cs+'\nendstream')});
+    pg.imgs.forEach(function(im,j){obj(pg.no+2+j,function(){add('<</Type/XObject/Subtype/Image/Width '+im.pw+'/Height '+im.ph+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+im.jpg.length+'>>\nstream\n');add(im.jpg);add('\nendstream')})})});
+  var xr=len,xs='xref\n0 '+n+'\n0000000000 65535 f \n';for(var i=1;i<n;i++)xs+=('000000000'+offs[i]).slice(-10)+' 00000 n \n';add(xs);
+  add('trailer\n<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
+function canvasJpg(c){return new Promise(function(res){c.toBlob(function(b){b.arrayBuffer().then(function(ab){res(new Uint8Array(ab))})},'image/jpeg',0.95)})}
+
+/* Druckvorlage: je Seite (Vorder-/Rückseite) ein PDF-Blatt 120 × 120 mm mit 1 oder 2 Karten */
+function trayExport(dv){var P=TRAY_PROF[TRAY.prof],sc=dpiScale(dv||'600'),R=trayRots(),C=trayCenters(P),n=+TRAY.slots===1?1:2,pages=[],sides=traySides();
+  toast('Druckvorlage für den Kartenhalter wird erstellt …');
+  return sides.reduce(function(p,sd){return p.then(function(){var im=trayImg(sd,+TRAY.over||0,R[sd],sc);return canvasJpg(im.c).then(function(jpg){
+      var imgs=[];for(var i=0;i<n;i++)imgs.push({jpg:jpg,pw:im.c.width,ph:im.c.height,w:im.w,h:im.h,x:C[i][0]-im.w/2,y:C[i][1]-im.h/2});pages.push({w:P.w,h:P.h,imgs:imgs})})})},Promise.resolve())
+  .then(function(){return saveBlob(buildTrayPDF(pages),fileBase()+'_Kartenhalter'+(sides.length===1?'_'+SIDE_SUF[sides[0]]:'')+'.pdf')})}
+
+/* Probedruck: Rahmen 3 mm innerhalb der erwarteten Kartenkante – Abstände zur echten Kante messen */
+function trayTestOps(){var P=TRAY_PROF[TRAY.prof],F=FORMATS.id1,cw=F.w,ch=F.h,C=trayCenters(P),o=[],r=function(v){return(+v).toFixed(3)};
+  function txt(s,x,y,sz){o.push('BT /F1 '+r(sz)+' Tf 1 0 0 -1 '+r(x)+' '+r(y)+' Tm '+pdfTxt(s)+' Tj ET')}
+  function rect(x,y,w,h){o.push(r(x)+' '+r(y)+' '+r(w)+' '+r(h)+' re S')}
+  function line(a,b,c,d){o.push(r(a)+' '+r(b)+' m '+r(c)+' '+r(d)+' l S')}
+  C.forEach(function(c,i){var x0=c[0]-cw/2,y0=c[1]-ch/2,in3=3,off=TRAY.off[i];
+    o.push('0.6 G 0.15 w [0.8 0.8] 0 d');rect(x0,y0,cw,ch);
+    o.push('0 G 0.25 w [] 0 d');rect(x0+in3,y0+in3,cw-2*in3,ch-2*in3);
+    o.push('0.15 w');line(c[0]-5,c[1],c[0]+5,c[1]);line(c[0],c[1]-5,c[0],c[1]+5);
+    o.push('0 g');txt('oben',c[0]-3,y0+in3+2.9,2.3);txt('unten',c[0]-3.4,y0+ch-in3-1,2.3);txt('links',x0+in3+1,c[1]+0.8,2.3);txt('rechts',x0+cw-in3-8.2,c[1]+0.8,2.3);
+    txt('Platz '+(i+1),x0+in3+2,y0+in3+5.4,3.2);txt('Probedruck Kartenhalter · Heldenausweis-Werkstatt',x0+in3+2,y0+in3+8.6,1.7);
+    txt('Abstand Kartenkante bis Linie messen – Soll: 3 mm',x0+in3+2,y0+ch-in3-8.6,1.9);
+    txt('Verschiebung jetzt: X '+mmTxt(off[0],1)+' mm, Y '+mmTxt(off[1],1)+' mm',x0+in3+2,y0+ch-in3-5.6,1.9);});
+  return o.join('\n')}
+function trayTest(){var P=TRAY_PROF[TRAY.prof];saveBlob(buildTrayPDF([{w:P.w,h:P.h,imgs:[],ops:trayTestOps()}]),'Probedruck_Kartenhalter_Canon_TS70x.pdf')}
+
+/* Messwerte (links/rechts/oben/unten, Soll 3 mm) in Verschiebungen umrechnen */
+function trayMeasure(){var msg=[],warn=[];[0,1].forEach(function(i){var v=['l','r','o','u'].map(function(k){var e=$('[data-traym="'+i+k+'"]');return e&&e.value!==''?+String(e.value).replace(',','.'):NaN});
+    if(v.some(function(x){return!isFinite(x)}))return;var ex=(v[0]-v[1])/2,ey=(v[2]-v[3])/2,o=TRAY.off[i];o[0]=trayNum(o[0]-ex);o[1]=trayNum(o[1]-ey);
+    msg.push('Platz '+(i+1)+': X '+mmTxt(o[0],1)+' mm, Y '+mmTxt(o[1],1)+' mm');
+    if(Math.abs(v[0]+v[1]-6)>1||Math.abs(v[2]+v[3]-6)>1)warn.push('Platz '+(i+1));
+    ['l','r','o','u'].forEach(function(k){var e=$('[data-traym="'+i+k+'"]');if(e)e.value=''})});
+  if(!msg.length){toast('Trag für einen Platz alle vier Abstände ein (links, rechts, oben, unten).');return}
+  traySave();trayUI();scheduleTrayPreview();
+  toast(msg.join(' · ')+' übernommen.'+(warn.length?' Achtung '+warn.join(', ')+': Die Summe gegenüberliegender Abstände weicht stark von 6 mm ab – im Druckdialog „Tatsächliche Größe“ (100 %) wählen.':' Zur Kontrolle noch einmal den Probedruck machen.'))}
+
+/* ----- Oberfläche ----- */
+function trayUI(){var box=$('[data-sec="tray"]');if(!box||!TRAY)return;
+  $$('[data-tray]',box).forEach(function(e){var k=e.getAttribute('data-tray'),m=/^off(\d)([xy])$/.exec(k);
+    if(m){if(document.activeElement!==e)e.value=mmTxt(TRAY.off[+m[1]][m[2]==='x'?0:1]).replace(',','.')}else e.value=String(TRAY[k])});
+  var R=trayRots(),mixRow=ref('traymix');if(mixRow)mixRow.hidden=!R.mixed;
+  var rotRow=ref('trayrot');if(rotRow)rotRow.hidden=frontS().card.orient!=='hoch';
+  var fn=ref('trayfmt');if(fn){var t=trayFmtNote();fn.textContent=t;fn.hidden=!t;ref('trayid1').hidden=!t}}
+var trayT=null;
+function scheduleTrayPreview(){clearTimeout(trayT);trayT=setTimeout(drawTrayPreview,350)}
+function drawTrayPreview(){var sec=$('[data-sec="tray"]');if(!sec||!sec.open||!TRAY)return;trayUI();var P=TRAY_PROF[TRAY.prof],R=trayRots(),C=trayCenters(P),n=+TRAY.slots===1?1:2,sides=traySides();
+  $$('[data-traypv]',sec).forEach(function(cv,j){var sd=sides[j],wrap=cv.parentNode;wrap.hidden=!sd;if(!sd)return;
+    var D=cv.width,k=D/P.w,x=cv.getContext('2d'),im=null;try{im=trayImg(sd,+TRAY.over||0,R[sd],0.07)}catch(e){}
+    x.clearRect(0,0,D,D);x.fillStyle='#d9d4cb';x.strokeStyle='#8a8378';x.lineWidth=1;x.beginPath();rr(x,0.5,0.5,D-1,D-1,8);x.fill();x.stroke();
+    P.slots.forEach(function(s,i){x.fillStyle='#f4f1ea';x.fillRect(s[0]*k,s[1]*k,P.sw*k,P.sh*k);x.setLineDash([3,3]);x.strokeStyle='#8a8378';x.strokeRect(s[0]*k,s[1]*k,P.sw*k,P.sh*k);x.setLineDash([]);
+      if(i<n&&im)x.drawImage(im.c,(C[i][0]-im.w/2)*k,(C[i][1]-im.h/2)*k,im.w*k,im.h*k);
+      x.fillStyle='rgba(0,0,0,.55)';x.font='bold '+Math.round(D*0.05)+'px sans-serif';if(i>=n)x.fillText('leere Karte',(s[0]+3)*k,(s[1]+P.sh/2)*k)});
+    var cap=wrap.querySelector('figcaption');if(cap)cap.textContent='Seite '+(j+1)+' im PDF: '+(sd==='front'?'Vorderseite':'Rückseite')+(R[sd]?' (um '+(R[sd]===90?'90° nach rechts':R[sd]===270?'90° nach links':'180°')+' gedreht)':'')})}
+function trayInit(){trayLoad();var sec=$('[data-sec="tray"]');if(!sec)return;
+  sec.addEventListener('toggle',function(){if(sec.open){trayUI();scheduleTrayPreview()}});
+  sec.addEventListener('change',function(e){var t=e.target,k=t.getAttribute('data-tray');if(!k)return;var m=/^off(\d)([xy])$/.exec(k);
+    if(m)TRAY.off[+m[1]][m[2]==='x'?0:1]=trayNum(String(t.value).replace(',','.'));else TRAY[k]=/^(slots|over|rot|mix)$/.test(k)?+t.value:t.value;
+    traySave();trayUI();scheduleTrayPreview()});
+  trayUI()}
 
 /* ===== Start ===== */
 (function init(){
@@ -3406,7 +3565,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
     var jobs=(r[0]||[]).map(function(f){return addFace(f.name,f.buf.slice(0)).then(function(){CUSTOM.push(f)}).catch(function(){})});
     SYSF=(r[1]||[]).slice();var sw=(r[2]==='dsa'||r[2]==='dnd')&&r[2]!==SYS;if(sw){SYS=r[2];try{localStorage.setItem('ha-sys',SYS)}catch(x){}sysChanged()}
     return Promise.all(jobs).then(function(){return idbGet(stateKey())}).then(function(st){renderFontList();
-      if(st&&st.state){Object.keys(st.assets||{}).forEach(function(id){addAsset(st.assets[id],id)});loadDoc(st.state,st.back,st.side);afterDoc()}else if(sw){freshDoc();afterDoc()}draw()})}).catch(function(){}).then(function(){heldReady=true;checkHandoff()});
+      if(st&&st.state){Object.keys(st.assets||{}).forEach(function(id){addAsset(st.assets[id],id)});loadDoc(st.state,st.back,st.side);afterDoc()}else if(sw){freshDoc();afterDoc()}draw()})}).catch(function(){}).then(function(){try{trayInit()}catch(e){}heldReady=true;checkHandoff()});
   try{new MutationObserver(function(){var t=document.documentElement.getAttribute('data-theme');if(t){ROOT.classList.toggle('ha-dark',t==='dark');$('[data-act="theme"]').checked=t==='dark'}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(x){}
   try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(function(d){DL=d||null}).catch(function(){})}catch(x){}
 })();

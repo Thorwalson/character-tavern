@@ -1072,7 +1072,7 @@ function soloRegeln(st){const zwei="Zu zweit: Entscheidet gemeinsam. Bei einer P
 
 /* ================= Oberfläche ================= */
 const ROOT=document.getElementById("wch");const $=s=>ROOT.querySelector(s);const $$=s=>[...ROOT.querySelectorAll(s)];
-const SPEICHER="8bh-weltenchronik";const VERSION="0.2";
+const SPEICHER="8bh-weltenchronik";const VERSION="0.2.1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ST={sys:"dsa",regeln:"dsa5",modus:"gruppe",umfang:5,reichweite:"gegend",ton:"gemischt",neben:6,stufe:3,seed:""};
 const AW=()=>CHR&&+CHR.einstellungen.umfang===1?"Szene":"Akt";
@@ -1241,7 +1241,7 @@ function tabFiguren(){const F=CHR.figuren;
   ${F.map(f=>figurKarte(f)).join("")}`}
 function figurKarte(f){const i=CHR.figuren.indexOf(f),p="figuren."+i;const A=f.aussehen;
   return`<div class="karte fig" id="fig${f.id}"><div class="kk"><h3>${esc(figurName(f))} <small style="font-weight:400;font-size:15px">· ${esc(f.rolle)}</small></h3>
-   <div class="knoepfe">${knopf("lockF:"+f.id,"Sperren",f.lock?"🔒":"🔓",f.lock)}${knopf("neuF:"+f.id,"Figur neu würfeln","🎲")}${knopf("heldF:"+f.id,"Als Heldendatei speichern","🛡")}${knopf("puppeF:"+f.id,"Für den Puppenmacher","🧍")}${knopf("ausweisF:"+f.id,"An Heldenausweis senden","🪪")}</div></div>
+   <div class="knoepfe">${knopf("lockF:"+f.id,"Sperren",f.lock?"🔒":"🔓",f.lock)}${knopf("neuF:"+f.id,"Figur neu würfeln","🎲")}${knopf("heldF:"+f.id,"Als Heldendatei speichern","🛡")}${knopf("puppeF:"+f.id,"Im Puppenmacher bauen (öffnet ihn auf der Website, sonst Heldendatei speichern)","🧍")}${knopf("ausweisF:"+f.id,"An Heldenausweis senden","🪪")}</div></div>
    ${f.bezug?`<div><span class="tag">${esc(f.bezug)}</span></div>`:""}
    <p><b>Name:</b> ${ed(p+".name.vorname",f.name.vorname)} ${ed(p+".name.nachname",f.name.nachname)} · ${ed(p+".geschlecht",f.geschlecht)} · ${ed(p+".volk",f.volk)}${f.kultur?" ("+ed(p+".kultur",f.kultur)+")":""} · ${ed(p+".alter",f.alter)} Jahre</p>
    <p><b>${CHR.einstellungen.sys==="dsa"?"Profession/Beruf":"Beruf"}:</b> ${ed(p+".beruf",f.beruf||"–")}${CHR.einstellungen.sys==="dnd"?` · <b>Klasse:</b> ${ed(p+".klasse",f.klasse||"–")}`:""}</p>
@@ -1305,8 +1305,10 @@ async function existiert(url){if(!/^https?:/.test(location.protocol))return fals
 async function senden(f,wohin){const held=heldDatei(CHR,f);
   if(wohin==="ausweis"){localStorage.setItem("8bh-held-uebergabe",JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}));
     if(await existiert("dsa-heldenausweis.html")){window.open("dsa-heldenausweis.html#held-uebergabe","_blank");toast("Heldenausweis wird geöffnet …")}else toast("Übergeben! Öffne jetzt die Heldenausweis-Werkstatt im selben Browser – sie übernimmt die Figur.");return}
-  localStorage.setItem("8bh-puppe-uebergabe",JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}));const d=figurDatei(f);herunterladen(d.name,d.data);
-  toast("Heldendatei gespeichert – im Puppenmacher unter „🛡 Heldendatei“ laden.")}
+  try{localStorage.setItem("8bh-puppe-uebergabe",JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}))}catch(e){}
+  if(await existiert("puppenmacher.html")){window.open("puppenmacher.html#held-uebergabe","_blank");toast("Puppenmacher wird geöffnet – er übernimmt die Figur.");return}
+  const d=figurDatei(f);herunterladen(d.name,d.data);
+  toast("Heldendatei gespeichert – im Puppenmacher unter „🛡 Heldendatei“ laden (oder den Puppenmacher innerhalb von 10 Minuten im selben Browser öffnen).")}
 
 /* ---------- Ereignisse ---------- */
 ROOT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-tab]");if(!b||!ROOT.contains(b))return;

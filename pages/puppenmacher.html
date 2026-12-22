@@ -329,6 +329,18 @@ const EMO = {
     pose: { sit: 1, r: { u: 6, f: 2 }, l: { u: 22, f: -30 }, hdy: 1, lr: { t: 5, s: 0, lt: 1, ls: .42, side: { t: 6, s: -88, lt: 1, ls: .95 } }, ll: { t: 24, s: -4, lt: .42, ls: 1, side: { t: 86, s: 3 } } } },
   fersensitz: { n: 'Fersensitz', state: 'sit', brow: [0, -1], eye: 'open', mc: { w: 7, e: [-.5, -.5], m: 1.4 }, mo: { w: 7, t: -.5, b: 6 },
     pose: { sit: 1, r: { u: 10, f: -62 }, l: { u: 10, f: -62 }, lr: { t: 10, s: 4, lt: .34, ls: .14, side: { t: 74, s: -96, lt: 1, ls: .9 } }, ll: { t: 10, s: 4, lt: .34, ls: .14, side: { t: 74, s: -96, lt: 1, ls: .9 } } } },
+  knieangezogen: { n: 'Knie angezogen', state: 'sit', brow: [0, -1], eye: 'open', mc: { w: 7, e: [-.5, -.5], m: 1.2 }, mo: { w: 7, t: -.5, b: 6 },
+    pose: { sit: 1, legsOver: 1, r: { u: 4, f: -48, side: { u: 40, f: 70 } }, l: { u: 4, f: -48, side: { u: 40, f: 70 } }, hdy: 1, lr: { t: 191, s: 7, lt: .95, ls: .95, side: { t: 140, s: 40 } }, ll: { t: 191, s: 7, lt: .95, ls: .95, side: { t: 140, s: 40 } } } },
+  zurueckgelehnt: { n: 'Zurückgelehnt', state: 'sit', brow: [-1, -1], eye: 'smile', mc: { w: 8, e: [-1.5, -1.5], m: 2.4 }, mo: { w: 8, t: -.5, b: 7 },
+    pose: { sit: 1, r: { u: 26, f: 12, depth: 'hinten' }, l: { u: 26, f: 12, depth: 'hinten' }, hdy: 2, tilt: -4, lr: { t: 56, s: 62, lt: .62, ls: .62, side: { t: 90, s: 90 } }, ll: { t: 48, s: 70, lt: .62, ls: .6, side: { t: 128, s: 58 } } } },
+  haendewaermen: { n: 'Hände wärmen', state: 'sit', brow: [-1, -1], eye: 'smile', mc: { w: 8, e: [-1.5, -1.5], m: 2.6 }, mo: { w: 8, t: -.5, b: 7 },
+    pose: { sit: 1, seat: 1, r: { u: 18, f: -70, lu: .85, lf: .5, side: { u: 52, f: 78 } }, l: { u: 18, f: -70, lu: .85, lf: .5, side: { u: 52, f: 78 } }, lr: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } }, ll: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } } } },
+  lesen: { n: 'Lesen', state: 'sit', brow: [1, 0], eye: 'tired', mc: { w: 6, e: [0, 0], m: .6 }, mo: { w: 6, t: -.5, b: 5 },
+    pose: { sit: 1, seat: 1, r: { u: 16, f: -84, hold: 'book', side: { u: 30, f: 118 } }, l: { u: 16, f: -84, hold: 'book', side: { u: 30, f: 118 } }, hdy: 2, lr: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } }, ll: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } } } },
+  essen: { n: 'Essen', state: 'sit', brow: [-2, -1], eye: 'happy', mc: { w: 8, e: [-1, -1], m: 2 }, mo: { w: 9, t: -1, b: 9, teeth: 1, tongue: 1 },
+    pose: { sit: 1, seat: 1, r: { u: -10, f: -160, lu: .6, hold: 'food', grip: 220, side: { u: 30, f: 165, lu: .9 } }, l: { u: 12, f: -16 }, lr: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } }, ll: { t: 16, s: 3, lt: .3, side: { t: 84, s: 3 } } } },
+  liegen: { n: 'Liegen (schlafend)', state: 'sit', brow: [0, 1], eye: 'sleep', mc: { w: 4, o: 1 }, mo: { w: 5, b: 7, o: 1 }, fx: ['zzz'],
+    pose: { lie: 1, r: { u: 3, f: -16, side: { u: 6, f: 150, lf: .6 } }, l: { u: 150, f: 215, side: { u: 6, f: 150, lf: .6 } }, lr: { t: 3, s: -3 }, ll: { t: -3, s: 3 } } },
   d_stehen: { n: 'Stehen', dragon: true, brow: [0, 0], eye: 'open', mc: { w: 7, e: [0, 0], m: 0 }, mo: { w: 7, t: 0, b: 6 } },
   d_fliegen: { n: 'Fliegen', dragon: true, brow: [-1, 1], eye: 'open', mc: { w: 7, e: [0, 0], m: .5 }, mo: { w: 7, t: 0, b: 6 } },
   d_pranke: { n: 'Prankenhieb', dragon: true, brow: [-4, 2], eye: 'angry', mc: { w: 8, grit: 1 }, mo: { w: 8, t: -1, b: 8, teeth: 2 } },
@@ -355,9 +367,10 @@ const METAL = ['#a7adb3', '#d9dde0', '#c99d3a', '#b87333', '#5e6268'];
 /* ---------- Pose ---------- */
 function resolvePose(c, emo) {
   const E = EMO[emo] || EMO.normal;
-  const base = c.autoPose === false && !(E.pose && E.pose.sit) ? {} : (E.pose || {});
+  const base = c.autoPose === false && !(E.pose && (E.pose.sit || E.pose.lie)) ? {} : (E.pose || {});
   const man = (c.poses && c.poses[emo]) || {};
-  const P = { sit: base.sit, seat: base.seat, r: { ...(base.r || {}), ...(man.r || {}) }, l: { ...(base.l || {}), ...(man.l || {}) }, lr: { ...(base.lr || {}), ...(man.lr || {}) }, ll: { ...(base.ll || {}), ...(man.ll || {}) } };
+  const arm = (b, mm) => { const o = { ...(b || {}), ...(mm || {}) }; if (mm && (mm.u != null || mm.f != null) && !mm.side) delete o.side; return o; }; // eigene Werte für die Seitenansicht gelten nur ohne Handbearbeitung
+  const P = { sit: base.sit, seat: base.seat, legsOver: base.legsOver, lie: base.lie, r: arm(base.r, man.r), l: arm(base.l, man.l), lr: { ...(base.lr || {}), ...(man.lr || {}) }, ll: { ...(base.ll || {}), ...(man.ll || {}) } };
   for (const k of ['sd', 'hdy', 'tilt', 'glow']) P[k] = man[k] ?? base[k] ?? 0;
   return P;
 }
@@ -410,10 +423,13 @@ function geo(c, P) {
     const k = (m > 0) !== !!c._swap ? 'r' : 'l', p = P[k] || {};
     let u = p.u ?? rU, fa = p.f ?? rF;
     const depth = p.depth || ((p.u ?? 10) < -2 || (p.f ?? 10) < -15 ? 'vorne' : 'seite');
-    if (SIDE) { const sg = depth === 'hinten' ? -1 : 1; u = sg * (u < 0 ? -u * .5 : u); fa = sg * (fa < 0 ? -fa * .55 : fa); }
+    const ps = SIDE && p.side ? p.side : null; // eigene Arm-Werte für die Seitenansicht (z. B. Knie umfassen)
+    if (ps) { u = ps.u ?? u; fa = ps.f ?? fa; }
+    else if (SIDE) { const sg = depth === 'hinten' ? -1 : 1; u = sg * (u < 0 ? -u * .5 : u); fa = sg * (fa < 0 ? -fa * .55 : fa); }
     const s = [cx + m * (SIDE ? sx * .25 : sx + (c._back && depth === 'seite' ? arm * .4 : 0)), sy + (P.sd || 0)], am = SIDE ? 1 : m;
-    const d1 = dir(am, u), e = [s[0] + d1[0] * Lu, s[1] + d1[1] * Lu];
-    const d2 = dir(am, fa), w = [e[0] + d2[0] * Lf, e[1] + d2[1] * Lf];
+    const qa = ps || (SIDE ? {} : p), lu = Lu * (qa.lu ?? 1), lf = Lf * (qa.lf ?? 1); // lu/lf < 1: Ober-/Unterarm zeigt zum Betrachter (verkürzt)
+    const d1 = dir(am, u), e = [s[0] + d1[0] * lu, s[1] + d1[1] * lu];
+    const d2 = dir(am, fa), w = [e[0] + d2[0] * lf, e[1] + d2[1] * lf];
     A[m] = { m, depth, s, e, w, u, f: fa, w1: arm * (TH.ua || 1), w2: arm * .86 * (TH.fa || 1), hr: arm * .62 * Math.max(TH.fa || 1, .7) + 2.6, hold: p.hold || null, grip: p.grip ?? 175, limb: (c.limbs || {})[k] || 'normal', key: k };
     const pl = P['l' + k] || {}, sp = SIDE && pl.side ? pl.side : null, q = sp || pl; // sp: eigene Werte für die Seitenansicht (Sitzen)
     const t = sp ? m * sp.t : (SIDE ? rT * .35 : rT) + (pl.t || 0), sA = sp ? m * sp.s : (SIDE ? rS * .3 : rS) + (pl.s || 0);
@@ -2629,6 +2645,76 @@ function bigWizardHat(g, c, col) {
   return s;
 }
 
+/*POSES-START*/
+/* ---------- v0.34: neue Haltungen (Knie angezogen, zurückgelehnt, Hände wärmen, Lesen, Essen, Liegen) ---------- */
+// Kapsel (Strecke mit Radius) als Clip-Form
+function capsuleClip(A, B, r) {
+  const d = [B[0] - A[0], B[1] - A[1]], l = Math.hypot(d[0], d[1]) || 1, n = [-d[1] / l * r, d[0] / l * r];
+  return `<path d="${poly([[A[0] + n[0], A[1] + n[1]], [B[0] + n[0], B[1] + n[1]], [B[0] - n[0], B[1] - n[1]], [A[0] - n[0], A[1] - n[1]]])}"/><circle cx="${f(A[0])}" cy="${f(A[1])}" r="${f(r)}"/><circle cx="${f(B[0])}" cy="${f(B[1])}" r="${f(r)}"/>`;
+}
+// Angezogene Knie: Beine liegen VOR dem Körper → Beine (mit Hose/Schuhen) noch einmal darüber zeichnen, ohne Hüfte/Bund
+function legsOverRedraw(g, c) {
+  const long = ['robe', 'kleid'].includes(c.top), cc = long || c.pants === 'rock' ? { ...c, pants: 'weit', pantsCol: long ? c.topCol : c.pantsCol, patPants: long ? false : c.patPants } : c;
+  let clip = '';
+  for (const m of [1, -1]) {
+    const lg = g.LG[m]; if (lg.limb === 'fehlt') continue;
+    clip += capsuleClip(P2(lg.h, .4, lg.k), lg.k, lg.w1 / 2 + 7) + capsuleClip(lg.k, lg.a, lg.w2 / 2 + 7) + `<circle cx="${f(lg.a[0])}" cy="${f(lg.a[1] + 4)}" r="${f(lg.w2 + 14)}"/>`;
+  }
+  const id = 'lo' + (UID++);
+  return `<defs><clipPath id="${id}">${clip}</clipPath></defs><g clip-path="url(#${id})">${drawLegs(g, cc.skin) + drawPants(g, cc) + drawPegs(g, cc) + drawShoes(g, cc) + drawGreaves(g, cc) + drawCalfWraps(g, cc)}</g>`;
+}
+// Offenes Buch (Lesen) und Hühnerkeule (Essen)
+function bookColor(c) { return BOOKS.has(c.offhand) && c.oCol1 ? c.oCol1 : '#7a3a26'; }
+function drawOpenBook(g, c, m0 = 1) {
+  const both = g.A[1].hold === 'book' && g.A[-1].hold === 'book', A = handPos(g.A[both ? 1 : m0]), B = both ? handPos(g.A[-1]) : A, col = bookColor(c), pg = '#f3ead2', k = g.k || 1;
+  if (g.side) { // Profil: Buch schräg vor dem Gesicht, Seiten zum Gesicht hin offen
+    const S = [A[0] + 3 * k, A[1] - 6 * k], h = 38 * k, ang = -28 * RAD, up = [Math.sin(ang), -Math.cos(ang)], bk = [-Math.cos(ang), -Math.sin(ang)];
+    const P = (a, b) => [S[0] + up[0] * a + bk[0] * b, S[1] + up[1] * a + bk[1] * b];
+    let s = pth(poly([P(-h * .45, 0), P(h * .55, 0), P(h * .55, -14 * k), P(-h * .45, -11 * k)]), pg, { sw: 1.6 });
+    s += line(`M${f(P(-h * .3, -3 * k)[0])},${f(P(-h * .3, -3 * k)[1])} L${f(P(h * .45, -3 * k)[0])},${f(P(h * .45, -3 * k)[1])} M${f(P(-h * .3, -6 * k)[0])},${f(P(-h * .3, -6 * k)[1])} L${f(P(h * .45, -7 * k)[0])},${f(P(h * .45, -7 * k)[1])}`, '#c9bb98', 1);
+    s += pth(poly([P(-h * .5, 1.5 * k), P(h * .6, 1.5 * k), P(h * .6, -2 * k), P(-h * .5, -2 * k)]), col, { sw: 1.6 });
+    return s;
+  }
+  const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2 - 4 * k, w = Math.min(Math.max(Math.abs(A[0] - B[0]) / 2 + 4 * k, 22 * k), 34 * k), h = 30 * k;
+  // von vorne sieht man die Einbände (Buchrücken in der Mitte) und oben die Seitenkanten
+  let s = pth(smooth([[cx - w + 2, cy - h / 2 + 1], [cx, cy - h / 2 - 3 * k], [cx + w - 2, cy - h / 2 + 1], [cx + w - 3, cy - h / 2 + 6], [cx, cy - h / 2 + 3], [cx - w + 3, cy - h / 2 + 6]]), pg, { sw: 1.4 });
+  for (const m of [1, -1]) s += pth(poly([[cx, cy - h / 2 + 1], [cx + m * w, cy - h / 2 + 3], [cx + m * (w - 1), cy + h / 2], [cx, cy + h / 2 + 2]]), m > 0 ? col : shade(col, -.12), { sw: 1.8 });
+  s += line(`M${f(cx)},${f(cy - h / 2 + 1)} V${f(cy + h / 2 + 2)}`, shade(col, -.4), 2);
+  if (BOOKS.has(c.offhand) && c.offhand !== 'buch') s += circ(cx + w * .5, cy + 2, 4 * k, c.oCol2 || '#e2b53c', { sw: 1.2 }) + circ(cx - w * .5, cy + 2, 4 * k, c.oCol2 || '#e2b53c', { sw: 1.2 });
+  g.minY = Math.min(g.minY, cy - h);
+  return s;
+}
+function drawDrumstick(g, x, y, gd, k) {
+  const n = [-gd[1], gd[0]], P = t => [x + gd[0] * t * k, y + gd[1] * t * k], M = P(19), b0 = P(-9), b1 = P(6);
+  let s = line(`M${f(b0[0])},${f(b0[1])} L${f(b1[0])},${f(b1[1])}`, OL, 7 * k) + line(`M${f(b0[0])},${f(b0[1])} L${f(b1[0])},${f(b1[1])}`, '#f4efe2', 4.4 * k);
+  s += circ(b0[0] + n[0] * 2.6 * k, b0[1] + n[1] * 2.6 * k, 3 * k, '#f4efe2', { sw: 1.3 }) + circ(b0[0] - n[0] * 2.6 * k, b0[1] - n[1] * 2.6 * k, 3 * k, '#f4efe2', { sw: 1.3 });
+  s += sell(M[0], M[1], 9 * k, 12 * k, '#a8562a', { rot: Math.atan2(gd[1], gd[0]) / RAD + 90, sw: 1.8 }) + circ(M[0] - n[0] * 3 * k - gd[0] * 2 * k, M[1] - n[1] * 3 * k - gd[1] * 2 * k, 2.6 * k, '#d98a4e', { sw: 0 });
+  // abgebissene Stelle
+  s += circ(P(29)[0] + n[0] * 3 * k, P(29)[1] + n[1] * 3 * k, 4 * k, '#e9d3b0', { sw: 1.2 });
+  g.minY = Math.min(g.minY, M[1] - 16 * k);
+  return s;
+}
+function drawPoseItem(g, c, a, m, layer) {
+  if (layer === 'over') return '';
+  if (a.hold === 'book') return m === 1 || g.A[1].hold !== 'book' ? drawOpenBook(g, c, m) : '';
+  if (a.hold === 'food') { const [x, y] = handPos(a), gd = [m * Math.sin(a.grip * RAD), Math.cos(a.grip * RAD)]; return drawDrumstick(g, x, y, gd, g.k || 1); }
+  return '';
+}
+// Liegen: ganze Figur auf den Boden gedreht (Kopf links; Seitenansicht: Gesicht nach oben)
+function lieTransform(g, c, view) {
+  const ground = 392, T0 = Math.min(g.minY, g.top) + g.dy, len = ground - T0, pc = (T0 + ground) / 2;
+  const lat = Math.max(g.sh || 30, (g.hi || 24) + 6) + 10, ang = view === 'links' || view === 'hinten' ? 90 : -90, sc = Math.min(1, 380 / len);
+  const ty = ground - (pc + lat * .78);
+  const tr = `translate(200,${f(ground)}) scale(${f(sc)}) translate(-200,${f(-ground)}) translate(0,${f(ty)}) rotate(${ang} 200 ${f(pc)})`;
+  const map = ([x, y]) => { const r = ang < 0 ? [200 + (y - pc), pc - (x - 200)] : [200 - (y - pc), pc + (x - 200)]; return [200 + (r[0] - 200) * sc, ground + (r[1] + ty - ground) * sc]; };
+  g.minY = ground + (pc - lat * 1.2 + ty - ground) * sc - 34 - g.dy;
+  return { tr, map, sc };
+}
+function lieZzz(g, L) {
+  const H = L.map([g.hx, g.top + g.hh * .3 + g.dy]), k = (g.k || 1) * L.sc, z = (x, y, s) => `<g transform="translate(${f(x)},${f(y)}) scale(${f(s)})">${line('M-4,-4 H4 L-4,4 H4', '#4a5bb8', 2)}</g>`;
+  return z(H[0], H[1] - 26 * k, k * 1.1) + z(H[0] + 9 * k, H[1] - 40 * k, k * .85) + z(H[0] + 16 * k, H[1] - 52 * k, k * .65);
+}
+/*POSES-END*/
 function drawHat(g, c, phase) { return (c.glasses === 'schutzstirn' && phase !== 'back' && !g.skel ? drawGoggles(g, c, true) : '') + drawHat0(g, c, phase); }
 function drawHat0(g, c, phase) {
   const h = c.hat; if (!h || h === 'kein') return '';
@@ -2798,6 +2884,7 @@ function drawMoustache(g, c) {
 // Seitenansicht im Sitzen: Rock/Tunika/Wappenrock liegt auf dem Oberschenkel und hängt am Knie herab
 function sitSkirtSide(g, col, hemY, topY) {
   const { cx, hipY } = g, ty = topY ?? hipY - 8, lg = g.LG[1], drop = Math.max(6, hemY - hipY), w = lg.w1 / 2 + 2.5;
+  if (g.P.legsOver) { const bk = cx - g.tw(hipY) - 2; return pth(smooth([[bk + 1, ty], [cx + g.tw(ty) + 1, ty], [cx + g.tw(hipY) + 3, hipY], [cx + g.tw(hipY) + 2, g.crotch + 4], [bk + 2, g.crotch + 6], [bk - 1, hipY]]), col); } // Knie angezogen: Stoff liegt über den Beinen (die Beine werden in Stofffarbe darübergezeichnet)
   const ux = lg.k[0] - lg.h[0], uy = lg.k[1] - lg.h[1], ul = Math.hypot(ux, uy) || 1, nx = uy / ul, ny = -ux / ul; // Normale nach oben
   const along = Math.min(ul + 4, drop * 1.15), ex = lg.h[0] + ux / ul * along, ey = lg.h[1] + uy / ul * along;
   const hang = Math.max(4, drop - along * .55), back = cx - g.tw(hipY) - 2;
@@ -3611,6 +3698,8 @@ function drawHeld(g, c, layer) {
     const a = g.A[m], k = a.key || (m > 0 ? 'r' : 'l');
     if (a.limb === 'fehlt' || a.limb === 'haken') continue;
     const [hx, hy] = handPos(a), gd = [m * Math.sin(a.grip * RAD), Math.cos(a.grip * RAD)];
+    if (a.hold === 'book' || a.hold === 'food') { s += drawPoseItem(g, c, a, m, layer); continue; }
+    if (g.P.lie) continue; // im Schlaf nichts in der Hand
     if (a.hold === 'horn' && c.drink && c.drink !== 'horn') { if (layer === 'over') continue; s += drawDrink(g, c, hx, hy, m, a.hr); continue; }
     if (a.hold === 'horn') {
       if (layer === 'over') continue;
@@ -3866,7 +3955,9 @@ function buildFigure(c, o = {}) {
   const style = o.style || (o.detail === false ? 'simple' : 'detail');
   DETAIL = style !== 'simple'; SHADE = style === 'detail'; BUEHNE = style === 'buehne'; STROKE = o.strokeMul || 1; EMOTE = !!o.emote; OL = BUEHNE ? '#1d2a30' : '#2a1c14';
   if (c.form && c.form !== 'mensch' && (CREATURES[c.form] || DRAGONS[c.form])) return buildAnimal(c, o);
-  const emo = o.emo || 'normal', E = EMO[emo] || EMO.normal, P = o.pose || resolvePose(c, emo);
+  const emo = o.emo || 'normal', P0 = o.pose || resolvePose(c, emo), P = P0.lie && o.emote ? { ...P0, r: { u: 3, f: 1 }, l: { u: 3, f: 1 } } : P0; // Emote/Porträt vom Liegen: aufrecht, Arme unten
+  let E = EMO[emo] || EMO.normal;
+  const LIE = !!P.lie && !o.emote; if (LIE && (E.fx || []).includes('zzz')) E = { ...E, fx: E.fx.filter(x => x !== 'zzz'), lieZ: 1 };
   const SIDEV = o.view === 'links' || o.view === 'rechts';
   if (E.naked) c = { ...c, top: g0fem(c) ? 'bandeau' : 'keins', topCol: c.underCol || '#f1ece0', armor: 'keine', cloak: false, pants: 'keine', pantsCol: c.underCol || '#f1ece0', shoes: 'barfuss', hat: 'kein', bracers: false, greaves: false, belt: 'keiner', calfWraps: false, shoulderFur: false, tabard: false, apron: false, weapon: 'keine', offhand: 'keine', beltItems: [], strap: false, necklace: 'keine', clothPat: 'keine', patPants: false, collar: 'keiner', armWraps: false };
   if (SIDEV) c = { ...c, _side: true, _swap: o.view === 'rechts', neckline: 'hoch' };
@@ -3911,6 +4002,7 @@ function buildFigure(c, o = {}) {
     fig += drawJewelry(g, c, 'neck');
     fig += drawWounds(g, c, E, 'torso');
     fig += drawCloak(g, c, 'front');
+    if (P.legsOver) fig += legsOverRedraw(g, c);
     const m0 = g.minY; g.minY = g.top; g._eyesClosed = !!o.eyesClosed; g._mouthOpen = !!o.mouthOpen;
     let head = '';
     head += drawEars(g, c);
@@ -3958,7 +4050,9 @@ function buildFigure(c, o = {}) {
   }
   const comp = drawCompanions(g, c, E, o);
   const emoK = o.emo || 'normal', sumBack = drawPortal(g, c, emoK) + drawSummonCircle(g, c, emoK) + drawSummonCreatures(g, c, emoK, 'back'), sumFront = drawSummonCreatures(g, c, emoK, 'front');
-  s = back + sumBack + comp.back + `<g transform="translate(0,${f(g.dy)})">${VIEW === 'hinten' ? fig + drawSeat(g, c) : drawSeat(g, c) + fig}</g>` + sumFront + comp.front + `<g transform="translate(0,${f(g.dy)})">${handles}</g>` + comp.handles;
+  let figG = `<g transform="translate(0,${f(g.dy)})">${VIEW === 'hinten' ? fig + drawSeat(g, c) : drawSeat(g, c) + fig}</g>`;
+  if (LIE) { const Lt = lieTransform(g, c, VIEW); figG = `<g transform="${Lt.tr}">${back}${figG}</g>` + (E.lieZ ? lieZzz(g, Lt) : ''); back = ''; handles = ''; }
+  s = back + sumBack + comp.back + figG + sumFront + comp.front + `<g transform="translate(0,${f(g.dy)})">${handles}</g>` + comp.handles;
   return { svg: s, g, P };
 }
 function drawHeldBehind(g, c) { return ''; }
@@ -4148,7 +4242,7 @@ const HAIR_SIDE = {
   },
   zoepfe(g, c) { // Zöpfe hinter dem Ohr gebunden, fallen über die Schulter nach vorne
     const { hx, rx, k, chin, shY } = g, Y = v => HX.Y(g, v), col = c.hairCol, band = c.metalCol || '#8a5a2a';
-    let s = profileCap(g, c);
+    let s = sleekSide(g, c);
     const T = [hx - rx * .42, Y(.74)];
     s += line(`M${f(hx + rx * .3)},${f(Y(.34))} Q${f(hx - rx * .2)},${f(Y(.4))} ${f(T[0])},${f(T[1] - 4)} M${f(hx - rx * .6)},${f(Y(.3))} Q${f(hx - rx * .75)},${f(Y(.55))} ${f(T[0] - 2)},${f(T[1] - 4)}`, shade(col, -.3), 1.1);
     const M = [hx - rx * .3, shY - 4], E = [hx + rx * .35, shY + 32];
@@ -4158,7 +4252,7 @@ const HAIR_SIDE = {
   },
   dutt(g, c) {
     const { rx, k } = g, col = c.hairCol;
-    let s = profileCap(g, c);
+    let s = sleekSide(g, c);
     const thA = -104, A = HX.p(g, thA, 0), ax = HX.rot(HX.n(g, thA), -10), rb = rx * .42;
     s += line([-32, -60, -200, -225].map(th => { const p = HX.p(g, th, -2); return `M${f(p[0])},${f(p[1])} Q${f(L(p[0], A[0], .55))},${f(L(p[1], A[1], .55))} ${f(A[0])},${f(A[1] + 2)}`; }).join(' '), shade(col, -.3), 1.1);
     const B = [A[0] + ax[0] * rb * .82, A[1] + ax[1] * rb * .82];
@@ -4352,6 +4446,200 @@ function comboBack(g, c) {
 }
 Object.assign(HAIR_SIDE, { irovokuhila: comboSide, mohawkvokuhila: comboSide });
 Object.assign(HAIR_BACK, { irovokuhila: comboBack, mohawkvokuhila: comboBack });
+/*HAIR3-START*/
+/* ---------- v0.33: eigene Seiten- und Rückenformen für die übrigen Frisuren ---------- */
+// Zopf entlang einer Kurve (wie die Zopfkrone vorne): versetzte Glieder quer zur Richtung
+function braidCurve(A, C, B, n, w, col) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, u = 1 - t;
+    const x = u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], y = u * u * A[1] + 2 * u * t * C[1] + t * t * B[1], tp = 1 - .32 * Math.pow(Math.abs(2 * t - 1), 3); // Enden schmaler (eingesteckt)
+    const tx = 2 * u * (C[0] - A[0]) + 2 * t * (B[0] - C[0]), ty = 2 * u * (C[1] - A[1]) + 2 * t * (B[1] - C[1]);
+    s += sell(x, y, w * .72 * tp, w * .52 * tp, shade(col, .06), { rot: Math.atan2(ty, tx) / RAD + (i % 2 ? 25 : -25), sw: 1.4, sd: 1, hd: .8 });
+  }
+  return s;
+}
+// glatt zurückgenommene Haare im Profil (Zopfkrone, Dutt, Zöpfe): liegen am Kopf an, kurzer Nacken
+function sleekSide(g, c) {
+  const { hx, rx, k } = g, Y = v => HX.Y(g, v), col = c.hairCol, P = [];
+  P.push(HX.p(g, -28, 1));
+  for (let th = -40; th >= -216; th -= 16) P.push(HX.p(g, th, 1.8 * k));
+  P.push([hx - rx * .66, Y(.89)], [hx - rx * .4, Y(.85)], [hx - rx * .12, Y(.71)], [hx + rx * .15, Y(.62)], [hx + rx * .2, Y(.66)], [hx + rx * .26, Y(.5)], [hx + rx * .36, Y(.38)], [hx + rx * .62, Y(.31)]);
+  return pth(smooth(P), col, { sw: 1.9 }) + shine(g, col);
+}
+function baldShine(g, c, x, y, rot) {
+  if (g.skel || RACE_MARKS[c.marks]) return '';
+  return ell(x, y, g.rx * .3, g.hh * .065, '#fff', { sw: 0, op: .35, rot });
+}
+Object.assign(HAIR_SIDE, {
+  kurz(g, c) { // kurz und dicht am Kopf, kleine Büschel oben, kurzer Nacken, kurze Fransen an der Stirn
+    const { hx, rx, k } = g, Y = v => HX.Y(g, v), col = c.hairCol, P = [];
+    P.push(HX.p(g, -27, 1));
+    const n = 10;
+    for (let i = 0; i <= n; i++) P.push(HX.p(g, L(-38, -206, i / n), (i % 2 ? 2 : 3.4) * k));
+    P.push(HX.p(g, -218, 1.2 * k), [hx - rx * .7, Y(.9)], [hx - rx * .57, Y(.84)], [hx - rx * .45, Y(.89)], [hx - rx * .3, Y(.81)]);
+    P.push([hx - rx * .06, Y(.68)], [hx + rx * .16, Y(.6)], [hx + rx * .22, Y(.65)], [hx + rx * .28, Y(.5)], [hx + rx * .36, Y(.4)]);
+    P.push([hx + rx * .52, Y(.37)], [hx + rx * .62, Y(.3)], [hx + rx * .76, Y(.36)], [hx + rx * .86, Y(.28)]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    s += strands(g, col, [`M${f(hx + rx * .7)},${f(Y(.3))} Q${f(hx + rx * .1)},${f(Y(.08))} ${f(hx - rx * .55)},${f(Y(.3))}`, `M${f(hx + rx * .3)},${f(Y(.38))} Q${f(hx - rx * .2)},${f(Y(.35))} ${f(hx - rx * .6)},${f(Y(.62))}`, `M${f(hx - rx * .7)},${f(Y(.45))} Q${f(hx - rx * .85)},${f(Y(.65))} ${f(hx - rx * .62)},${f(Y(.84))}`]) + shine(g, col);
+    g.minY = Math.min(g.minY, g.top - 4 * k);
+    return { front: s };
+  },
+  zurueck(g, c) { // glatt nach hinten gekämmt: hoher Haaransatz, liegt am Kopf an, im Nacken leicht nach außen
+    const { hx, rx, k } = g, Y = v => HX.Y(g, v), col = c.hairCol, P = [];
+    P.push(HX.p(g, -44, 0));
+    for (let th = -54; th >= -204; th -= 15) P.push(HX.p(g, th, (1.6 + Math.max(0, (-th - 90) / 114) * 2.6) * k));
+    P.push(HX.p(g, -216, 4.5 * k), [hx - rx * .8, Y(.94)], [hx - rx * .62, Y(.9)], [hx - rx * .42, Y(.83)]);
+    P.push([hx - rx * .12, Y(.7)], [hx + rx * .14, Y(.6)], [hx + rx * .2, Y(.66)], [hx + rx * .26, Y(.5)], [hx + rx * .34, Y(.36)], [hx + rx * .5, Y(.24)]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    s += strands(g, col, [`M${f(hx + rx * .66)},${f(Y(.17))} Q${f(hx)},${f(Y(.0))} ${f(hx - rx * .8)},${f(Y(.4))} Q${f(hx - rx * 1.02)},${f(Y(.7))} ${f(hx - rx * .82)},${f(Y(.9))}`, `M${f(hx + rx * .45)},${f(Y(.28))} Q${f(hx - rx * .1)},${f(Y(.18))} ${f(hx - rx * .6)},${f(Y(.5))} Q${f(hx - rx * .72)},${f(Y(.7))} ${f(hx - rx * .6)},${f(Y(.86))}`, `M${f(hx + rx * .3)},${f(Y(.45))} Q${f(hx - rx * .05)},${f(Y(.42))} ${f(hx - rx * .32)},${f(Y(.75))}`]) + shine(g, col);
+    return { front: s };
+  },
+  bob(g, c) { // gerader Pony, rundum kinnlang, gerade geschnitten – verdeckt das Ohr
+    const { hx, rx, k, chin } = g, Y = v => HX.Y(g, v), col = c.hairCol, P = [];
+    P.push([hx + rx * 1.06, Y(.27)]);
+    for (let th = -36; th >= -186; th -= 15) P.push(HX.p(g, th, (3 + Math.max(0, (-th - 60) / 126) * 3.5) * k));
+    P.push([hx - rx - 7 * k, Y(.72)], [hx - rx - 6 * k, chin - 4], [hx - rx - 3 * k, chin + 1], [hx - rx * .45, chin + 2], [hx + rx * .05, chin + 1], [hx + rx * .3, chin - 1]);
+    P.push([hx + rx * .34, Y(.74)], [hx + rx * .38, Y(.52)], [hx + rx * .5, Y(.4)], [hx + rx * .8, Y(.39)], [hx + rx * 1.04, Y(.38)]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const q of [.2, .45, .7]) { const a = HX.p(g, -50 - q * 120, -2), x2 = L(hx + rx * .2, hx - rx - 3, q); d.push(`M${f(a[0])},${f(a[1])} Q${f(L(a[0], x2, .6) - 2)},${f(Y(.55))} ${f(x2)},${f(chin - 2)}`); }
+    d.push(`M${f(hx + rx * .62)},${f(Y(.2))} L${f(hx + rx * .66)},${f(Y(.37))} M${f(hx + rx * .86)},${f(Y(.24))} L${f(hx + rx * .9)},${f(Y(.37))}`);
+    s += strands(g, col, d) + shine(g, col);
+    return { front: s, cover: true };
+  },
+  halbglatze(g, c) { // oben kahl, Haarkranz über dem Ohr um den Hinterkopf
+    const { hx, rx, k } = g, Y = v => HX.Y(g, v), col = c.hairCol, P = [];
+    P.push([hx + rx * .2, Y(.47)], [hx - rx * .12, Y(.4)], [hx - rx * .5, Y(.34)]);
+    for (let th = -158; th >= -222; th -= 12) P.push(HX.p(g, th, 2 * k));
+    P.push([hx - rx * .62, Y(.9)], [hx - rx * .4, Y(.86)], [hx - rx * .18, Y(.8)], [hx - rx * .02, Y(.72)], [hx + rx * .1, Y(.64)], [hx + rx * .15, Y(.67)], [hx + rx * .19, Y(.56)]);
+    let s = baldShine(g, c, hx + rx * .15, g.top + g.hh * .13, -10) + pth(smooth(P), col, { sw: 1.8 });
+    s += strands(g, col, [`M${f(hx + rx * .05)},${f(Y(.46))} Q${f(hx - rx * .5)},${f(Y(.42))} ${f(hx - rx * .85)},${f(Y(.58))}`, `M${f(hx - rx * .1)},${f(Y(.58))} Q${f(hx - rx * .55)},${f(Y(.55))} ${f(hx - rx * .75)},${f(Y(.8))}`]);
+    return { front: s };
+  },
+  zopf(g, c) { // glatt zurück zum Zopfband am Hinterkopf, Pferdeschwanz fällt hinter dem Hals herab
+    const { hx, rx, k, chin, shY } = g, Y = v => HX.Y(g, v), col = c.hairCol, band = c.metalCol || '#8a5a2a';
+    const T = HX.p(g, -166, 3 * k), P = [];
+    // Pferdeschwanz: schwingt erst nach hinten aus, fällt dann herab
+    const tail = smooth([[T[0] + 1, T[1] - 4 * k], [T[0] - 11 * k, T[1] + 2], [T[0] - 15 * k, chin + 6], [T[0] - 13 * k, shY + 16], [T[0] - 7 * k, shY + 34], [T[0] - 5 * k, shY + 18], [T[0] - 4 * k, chin + 8], [T[0] - 1, T[1] + 8 * k]]);
+    let s = pth(tail, col, { sw: 1.8 }) + strands(g, col, [`M${f(T[0] - 6 * k)},${f(T[1] + 6)} Q${f(T[0] - 13 * k)},${f(chin + 10)} ${f(T[0] - 9 * k)},${f(shY + 24)}`]);
+    P.push(HX.p(g, -27, 1));
+    for (let th = -40; th >= -156; th -= 13) P.push(HX.p(g, th, 1.6 * k));
+    P.push(HX.p(g, -164, 3.2 * k), HX.p(g, -174, 2.4 * k));
+    for (let th = -186; th >= -222; th -= 12) P.push(HX.p(g, th, 1.2 * k));
+    P.push([hx - rx * .6, Y(.9)], [hx - rx * .36, Y(.84)], [hx - rx * .1, Y(.7)], [hx + rx * .15, Y(.62)], [hx + rx * .2, Y(.66)], [hx + rx * .26, Y(.5)], [hx + rx * .36, Y(.38)], [hx + rx * .6, Y(.31)]);
+    s += pth(smooth(P), col, { sw: 1.9 });
+    // Strähnen laufen zum Zopfband
+    const to = (a) => `M${f(a[0])},${f(a[1])} Q${f(L(a[0], T[0], .5))},${f(L(a[1], T[1], .5) - 3)} ${f(T[0] + 3)},${f(T[1])}`;
+    s += line([HX.p(g, -36, -2), HX.p(g, -62, -2), [hx + rx * .3, Y(.45)], [hx - rx * .2, Y(.62)]].map(to).join(' ') + ` M${f(hx - rx * .55)},${f(Y(.86))} Q${f(hx - rx * .85)},${f(Y(.7))} ${f(T[0] + 3)},${f(T[1] + 3)}`, shade(col, -.3), 1.1) + shine(g, col);
+    s += hairTie(T[0], T[1], 8 * k, -1, .25, band);
+    return { front: s };
+  },
+  zopfkrone(g, c) { // glatt zurückgekämmt, der Zopf liegt als Kranz über den Kopf
+    const { hx, rx, k } = g, Y = v => HX.Y(g, v), col = c.hairCol;
+    let s = sleekSide(g, c);
+    const A = HX.p(g, -70, -.5), B = HX.p(g, -166, -1.5), C = [hx - rx * .25, Y(.355)];
+    s += strands(g, col, [`M${f(hx + rx * .75)},${f(Y(.3))} Q${f(hx + rx * .4)},${f(Y(.18))} ${f(hx + rx * .3)},${f(Y(.1))}`, `M${f(hx + rx * .35)},${f(Y(.44))} Q${f(hx + rx * .1)},${f(Y(.3))} ${f(hx - rx * .1)},${f(Y(.3))}`, `M${f(hx - rx * .1)},${f(Y(.66))} Q${f(hx - rx * .5)},${f(Y(.55))} ${f(hx - rx * .7)},${f(Y(.42))}`, `M${f(hx - rx * .5)},${f(Y(.86))} Q${f(hx - rx * .9)},${f(Y(.7))} ${f(hx - rx * .92)},${f(Y(.48))}`]);
+    s += braidCurve(A, C, B, 10, 7 * k, col);
+    return { front: s };
+  },
+  seitenrasur(g, c) { // Seiten rasiert, hoher Haarstreifen oben, am Hinterkopf zum Zopf geflochten
+    const { hx, rx, k, shY } = g, Y = v => HX.Y(g, v), col = c.hairCol, metal = c.metalCol || '#a7adb3';
+    let s = sideStubble(g, c, .3);
+    const B0 = HX.p(g, -182, -1);
+    s += braid(B0[0] - 1, B0[1] + 3, B0[0] - 6 * k, shY + 40, 8.5 * k, col, metal, 7);
+    s += pth(smooth(sideStrip(g, col, -28, -186, 7 * k, 6 * k)), col, { sw: 1.8 });
+    s += line([-40, -66, -92, -118].map(th => { const a = HX.p(g, th, -2), b = HX.p(g, th - 46, -3); return `M${f(a[0])},${f(a[1])} Q${f(L(a[0], b[0], .5))},${f(L(a[1], b[1], .5) - 3)} ${f(b[0])},${f(b[1])}`; }).join(' '), shade(col, -.3), 1.1) + shine(g, col);
+    s += sell(B0[0] - 1, B0[1] + 3, 5 * k, 6 * k, col, { sw: 1.5 });
+    g.minY = Math.min(g.minY, g.top - 7 * k);
+    return { front: s };
+  },
+});
+Object.assign(HAIR_BACK, {
+  kurz(g, c) {
+    const { hx, rx, hh, k } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol;
+    const P = sym(hx, [[0, top - 3.5 * k], [rx * .3, top - 2 * k], [rx * .62, top - 1.5 * k], [rx + 2.6, top + hh * .26], [rx + 2.4, Y(.52)], [rx + .6, Y(.64)], [rx * .82, Y(.76)], [rx * .68, Y(.87)], [rx * .54, Y(.81)], [rx * .4, Y(.89)], [rx * .22, Y(.83)], [0, Y(.9)]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    s += strands(g, col, [`M${f(hx - rx * .2)},${f(top + 2)} Q${f(hx - rx * .45)},${f(Y(.3))} ${f(hx - rx * .4)},${f(Y(.7))}`, `M${f(hx + rx * .25)},${f(top + 2)} Q${f(hx + rx * .5)},${f(Y(.3))} ${f(hx + rx * .45)},${f(Y(.7))}`, `M${f(hx + rx * .02)},${f(Y(.2))} V${f(Y(.78))}`, `M${f(hx - rx * .75)},${f(Y(.3))} Q${f(hx - rx * .95)},${f(Y(.45))} ${f(hx - rx * .8)},${f(Y(.66))}`, `M${f(hx + rx * .75)},${f(Y(.3))} Q${f(hx + rx * .95)},${f(Y(.45))} ${f(hx + rx * .8)},${f(Y(.66))}`]) + shine(g, col);
+    g.minY = Math.min(g.minY, top - 4 * k);
+    return { head: s };
+  },
+  zurueck(g, c) {
+    const { hx, rx, hh, k } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol;
+    const P = sym(hx, [[0, top - 2.5 * k], [rx * .62, top - 1], [rx + 2.2, top + hh * .26], [rx + 2.4, Y(.56)], [rx + 2, Y(.72)], [rx * .9, Y(.88)], [rx * .55, Y(.93)], [rx * .2, Y(.92)], [0, Y(.96)]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const m of [1, -1]) for (const q of [.15, .45, .75]) d.push(`M${f(hx + m * rx * q * .7)},${f(top + 2 + q * 3)} Q${f(hx + m * rx * (q * .9 + .15))},${f(Y(.5))} ${f(hx + m * rx * (q * .55 + .05))},${f(Y(.9 - q * .04))}`);
+    s += strands(g, col, d) + shine(g, col);
+    return { head: s };
+  },
+  bob(g, c) {
+    const { hx, rx, hh, k, chin } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol;
+    const P = sym(hx, [[0, top - 3.5 * k], [rx * .7, top], [rx + 5 * k, top + hh * .3], [rx + 7 * k, Y(.64)], [rx + 7 * k, chin - 4], [rx + 4 * k, chin + 1], [rx * .5, chin + 2], [0, chin + 2]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const m of [1, -1]) for (const q of [.12, .42, .72]) d.push(`M${f(hx + m * rx * q * .8)},${f(top + 3 + q * 4)} Q${f(hx + m * rx * (q * 1.05 + .08))},${f(Y(.5))} ${f(hx + m * rx * (q * 1.05 + .1))},${f(chin - 2)}`);
+    s += strands(g, col, d) + shine(g, col);
+    return { head: s };
+  },
+  halbglatze(g, c) {
+    const { hx, rx, k } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol;
+    const P = [[hx - rx - 1.5, Y(.42)], [hx - rx * .5, Y(.37)], [hx, Y(.355)], [hx + rx * .5, Y(.37)], [hx + rx + 1.5, Y(.42)], [hx + rx + 2.2, Y(.56)], [hx + rx + 1, Y(.7)], [hx + rx * .72, Y(.84)], [hx + rx * .35, Y(.89)], [hx, Y(.9)], [hx - rx * .35, Y(.89)], [hx - rx * .72, Y(.84)], [hx - rx - 1, Y(.7)], [hx - rx - 2.2, Y(.56)]];
+    let s = baldShine(g, c, hx + rx * .25, top + g.hh * .12, 20) + pth(smooth(P), col, { sw: 1.8 });
+    s += strands(g, col, [`M${f(hx - rx * .6)},${f(Y(.44))} Q${f(hx - rx * .65)},${f(Y(.62))} ${f(hx - rx * .5)},${f(Y(.82))}`, `M${f(hx + rx * .6)},${f(Y(.44))} Q${f(hx + rx * .65)},${f(Y(.62))} ${f(hx + rx * .5)},${f(Y(.82))}`, `M${f(hx)},${f(Y(.42))} V${f(Y(.84))}`]);
+    return { head: s };
+  },
+  zopf(g, c) {
+    const { hx, rx, hh, k, chin, shY } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol, band = c.metalCol || '#8a5a2a', T = [hx, Y(.42)];
+    const P = sym(hx, [[0, top - 2.5 * k], [rx * .62, top - 1], [rx + 1.8, top + hh * .26], [rx + 1.8, Y(.56)], [rx + .6, Y(.7)], [rx * .78, Y(.84)], [rx * .45, Y(.9)], [0, Y(.92)]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const m of [1, -1]) {
+      d.push(`M${f(hx + m * rx * .5)},${f(top + 3)} Q${f(hx + m * rx * .45)},${f(Y(.28))} ${f(hx + m * 4)},${f(T[1] - 2)}`);
+      d.push(`M${f(hx + m * rx * .92)},${f(Y(.4))} Q${f(hx + m * rx * .5)},${f(Y(.36))} ${f(hx + m * 5)},${f(T[1])}`);
+      d.push(`M${f(hx + m * rx * .7)},${f(Y(.84))} Q${f(hx + m * rx * .45)},${f(Y(.56))} ${f(hx + m * 4)},${f(T[1] + 3)}`);
+    }
+    s += strands(g, col, d) + shine(g, col);
+    const tail = smooth([[hx - 6 * k, T[1]], [hx + 6 * k, T[1]], [hx + 9 * k, chin + 8], [hx + 7 * k, shY + 24], [hx, shY + 36], [hx - 7 * k, shY + 24], [hx - 9 * k, chin + 8]]);
+    const hang = pth(tail, col, { sw: 1.8 }) + strands(g, col, [`M${f(hx)},${f(T[1] + 6)} Q${f(hx + 3)},${f(shY)} ${f(hx)},${f(shY + 30)}`, `M${f(hx - 4 * k)},${f(T[1] + 8)} Q${f(hx - 6 * k)},${f(chin + 12)} ${f(hx - 4 * k)},${f(shY + 18)}`]) + hairTie(T[0], T[1] + 1, 12 * k, 0, 1, band);
+    return { head: s, hang };
+  },
+  zopfkrone(g, c) {
+    const { hx, rx, hh, k } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol;
+    const P = sym(hx, [[0, top - 2.5 * k], [rx * .62, top - 1], [rx + 2, top + hh * .26], [rx + 2, Y(.56)], [rx + .8, Y(.7)], [rx * .75, Y(.85)], [rx * .4, Y(.9)], [0, Y(.91)]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const m of [1, -1]) {
+      d.push(`M${f(hx + m * rx * .35)},${f(top + 3)} Q${f(hx + m * rx * .4)},${f(Y(.15))} ${f(hx + m * rx * .45)},${f(Y(.27))}`);
+      d.push(`M${f(hx + m * rx * .25)},${f(Y(.87))} Q${f(hx + m * rx * .35)},${f(Y(.6))} ${f(hx + m * rx * .3)},${f(Y(.42))}`);
+      d.push(`M${f(hx + m * rx * .65)},${f(Y(.82))} Q${f(hx + m * rx * .8)},${f(Y(.6))} ${f(hx + m * rx * .78)},${f(Y(.38))}`);
+    }
+    s += strands(g, col, d) + shine(g, col);
+    s += braidCurve([hx - rx + 2, Y(.28)], [hx, Y(.45)], [hx + rx - 2, Y(.28)], 11, 7 * k, col);
+    return { head: s };
+  },
+  dutt(g, c) { // glatt hochgenommen zum Dutt oben am Hinterkopf
+    const { hx, rx, hh, k } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol, rb = rx * .44, B = [hx, top - rb * .35];
+    const P = sym(hx, [[0, top - 2.5 * k], [rx * .62, top - 1], [rx + 2, top + hh * .26], [rx + 2, Y(.56)], [rx + .8, Y(.7)], [rx * .75, Y(.85)], [rx * .4, Y(.9)], [0, Y(.91)]]);
+    let s = pth(smooth(P), col, { sw: 1.9 });
+    const d = [];
+    for (const m of [1, -1]) for (const [x0, y0, cx] of [[.25, .88, .3], [.65, .82, .75], [.95, .5, .8]]) d.push(`M${f(hx + m * rx * x0)},${f(Y(y0))} Q${f(hx + m * rx * cx)},${f(Y(.3))} ${f(hx + m * rx * .2)},${f(top + 3)}`);
+    s += strands(g, col, d) + shine(g, col);
+    s += sell(B[0], B[1], rb, rb * .92, col) + line(`M${f(B[0] - rb * .55)},${f(B[1] - rb * .05)} Q${f(B[0])},${f(B[1] - rb * .75)} ${f(B[0] + rb * .5)},${f(B[1])} M${f(B[0] - rb * .35)},${f(B[1] + rb * .4)} Q${f(B[0] + rb * .1)},${f(B[1] - rb * .15)} ${f(B[0] + rb * .6)},${f(B[1] + rb * .3)}`, shade(col, -.3), 1.1);
+    g.minY = Math.min(g.minY, B[1] - rb - 2);
+    return { head: s };
+  },
+  seitenrasur(g, c) {
+    const { hx, rx, hh, k, shY } = g, top = g.top, Y = v => HX.Y(g, v), col = c.hairCol, metal = c.metalCol || '#a7adb3';
+    let s = stubble(g, c, fillOnly(headPath(g, c), col, .3));
+    s += pth(smooth([[hx - rx * .48, top + 1], [hx - rx * .3, top - 6 * k], [hx, top - 7.5 * k], [hx + rx * .3, top - 6 * k], [hx + rx * .48, top + 1], [hx + rx * .44, Y(.3)], [hx + rx * .22, Y(.55)], [hx, Y(.7)], [hx - rx * .22, Y(.55)], [hx - rx * .44, Y(.3)]]), col, { sw: 1.8 });
+    s += line(`M${f(hx - rx * .26)},${f(top - 2)} Q${f(hx - rx * .18)},${f(Y(.35))} ${f(hx - 2)},${f(Y(.62))} M${f(hx + rx * .26)},${f(top - 2)} Q${f(hx + rx * .18)},${f(Y(.35))} ${f(hx + 2)},${f(Y(.62))} M${f(hx)},${f(top - 4)} V${f(Y(.6))}`, shade(col, -.3), 1.1) + shine(g, col);
+    const hang = braid(hx, Y(.68), hx, shY + 42, 9 * k, col, metal, 7) + sell(hx, Y(.68), 5.5 * k, 5 * k, col, { sw: 1.5 });
+    g.minY = Math.min(g.minY, top - 8 * k);
+    return { head: s, hang };
+  },
+});
+/*HAIR3-END*/
 for (const k of Object.keys(HAIR_X)) { HAIR_SIDE[k] = (g, c) => HAIR_X[k].side(g, c); HAIR_BACK[k] = (g, c) => HAIR_X[k].rear(g, c); }
 /* Seitenansicht (Blick nach rechts; links = gespiegelt). Hinterer Arm/Bein werden dunkler hinter dem Körper gezeichnet. */
 function assembleSide(g, c, E, P, o) {
@@ -4374,6 +4662,7 @@ function assembleSide(g, c, E, P, o) {
   g.LG[1] = L0[1]; g.LG[-1] = { ...L0[1], m: -1 };
   fig += drawLegs(g, c.skin) + drawNeck(g, c) + drawTorsoSkin(g, c) + drawPants(g, c) + drawPegs(g, c) + drawShoes(g, c) + drawGreaves(g, c) + drawCalfWraps(g, c);
   fig += drawArmor(g, c, 'skirt') + drawTop(g, c, 'skirt') + drawTop(g, c, 'torso') + drawArmor(g, c, 'torso') + drawTabard(g, c) + drawSchuerze(g, c) + drawBelt(g, c) + drawJewelry(g, c, 'belt') + drawCloak(g, c, 'front');
+  if (P.legsOver) fig += legsOverRedraw(g, c);
   // Kopf im Profil
   const m0 = g.minY; g.minY = g.top;
   const { hx, rx, k } = g, F = (dx, extra = {}) => ({ ...g, hx: hx + dx, ...extra });
@@ -5691,7 +5980,7 @@ function buildPanel() {
   eb.append(el('p', { class: 'hint' }, '„Normal“ ist immer dabei. Jede Emotion verändert Gesicht und – wenn eingeschaltet – die Körperhaltung. Kleidung & Aussehen bleiben wie beim Basismodell.'));
   const ZUST = ['uebel', 'schwitzen', 'frieren', 'fieber', 'vergiftet', 'benommen', 'erschoepft'], VERL = ['verletzt1', 'verletzt2', 'verletzt3'];
   const DR = Object.keys(EMO).filter(k => EMO[k].dragon), SITZ = Object.keys(EMO).filter(k => EMO[k].state === 'sit');
-  const egroups = [['Emotionen', Object.keys(EMO).filter(k => k !== 'normal' && !EMO[k].custom && !EMO[k].dragon && !ZUST.includes(k) && !VERL.includes(k) && !SITZ.includes(k))], ['Zustände', ZUST], ['Sitzen (z. B. am Lagerfeuer)', SITZ], ['Verletzungen (leicht → schwer)', VERL], ['Drachen-Posen (statt Emotionen; „Normal“ = Stehen)', DR]];
+  const egroups = [['Emotionen', Object.keys(EMO).filter(k => k !== 'normal' && !EMO[k].custom && !EMO[k].dragon && !ZUST.includes(k) && !VERL.includes(k) && !SITZ.includes(k))], ['Zustände', ZUST], ['Sitzen & Liegen (z. B. am Lagerfeuer)', SITZ], ['Verletzungen (leicht → schwer)', VERL], ['Drachen-Posen (statt Emotionen; „Normal“ = Stehen)', DR]];
   for (const [gt, keys] of egroups) {
   const isDr = keys === DR;
   eb.append(el('div', { class: 'sublbl ' + (isDr ? 'grp-dragon' : 'grp-human') }, gt));
@@ -5921,9 +6210,9 @@ const allEmos = () => ['normal'].concat((C.emotions || []).filter(e => emoOk(C, 
 /* ---------- Vorschau ---------- */
 let pixJob = 0, vbCache = null;
 function stableVB(crop) {
-  const key = JSON.stringify([C, crop, V.view]);
-  if (vbCache && vbCache.key === key) return vbCache.vb;
-  const vb = unionViewBox(C, allEmos(), crop, V.view); vbCache = { key, vb }; return vb;
+  const key = JSON.stringify([C, V.view]);
+  if (!vbCache || vbCache.key !== key) vbCache = { key, m: {} };
+  return vbCache.m[crop] || (vbCache.m[crop] = unionViewBox(C, allEmos(), crop, V.view));
 }
 function render() {
   const vb = V.crop === 'emote' ? emoteViewBox(C, V.emo, allEmos()) : stableVB(V.crop);
@@ -5940,10 +6229,10 @@ function render() {
 }
 function renderGallery() {
   const G = $('#gallery'); G.innerHTML = '';
-  const vb = stableVB('huefte');
+  const vbH = stableVB('huefte'), vbF = allEmos().some(e => EMO[e].state === 'sit') ? stableVB('fit') : vbH;
   for (const e of allEmos()) {
     const d = el('button', { class: 'thumb' + (V.emo === e ? ' on' : ''), title: EMO[e].n });
-    d.innerHTML = buildSVG(C, { emo: e, vb, detail: false, view: V.view }) + `<span>${EMO[e].n}${C.poses && C.poses[e] ? ' ✋' : ''}</span>`;
+    d.innerHTML = buildSVG(C, { emo: e, vb: EMO[e].state === 'sit' ? vbF : vbH, detail: false, view: V.view }) + `<span>${EMO[e].n}${C.poses && C.poses[e] ? ' ✋' : ''}</span>`;
     d.onclick = () => { V.emo = e; render(); renderGallery(); };
     G.append(d);
   }
@@ -5953,7 +6242,7 @@ function renderPoseBar() {
   const B = $('#posebar'); B.hidden = !V.edit; if (!V.edit) return;
   const P = resolvePose(C, V.emo);
   const dsel = (side) => { const v = (((C.poses || {})[V.emo] || {})[side] || {}).depth || (P[side] || {}).depth || ''; return `<select data-depth="${side}" title="Liegt die Hand vor oder hinter dem Körper? Wichtig für Seiten- und Rückenansicht"><option value=""${!v ? ' selected' : ''}>Tiefe: automatisch</option><option value="vorne"${v === 'vorne' ? ' selected' : ''}>vor dem Körper</option><option value="seite"${v === 'seite' ? ' selected' : ''}>seitlich</option><option value="hinten"${v === 'hinten' ? ' selected' : ''}>hinter dem Körper</option></select>`; };
-  const sel = (side) => { const v = P[side].hold || ''; return `<select data-hold="${side}"><option value=""${!v ? ' selected' : ''}>Faust</option><option value="weapon"${v === 'weapon' ? ' selected' : ''}>Waffe / Schild</option><option value="horn"${v === 'horn' ? ' selected' : ''}>Trinkhorn</option></select>`; };
+  const sel = (side) => { const v = P[side].hold || ''; return `<select data-hold="${side}"><option value=""${!v ? ' selected' : ''}>Faust</option><option value="weapon"${v === 'weapon' ? ' selected' : ''}>Waffe / Schild</option><option value="horn"${v === 'horn' ? ' selected' : ''}>Trinkhorn</option><option value="book"${v === 'book' ? ' selected' : ''}>Offenes Buch (beide Hände)</option><option value="food"${v === 'food' ? ' selected' : ''}>Hühnerkeule</option></select>`; };
   if (isDragon(C)) {
     B.innerHTML = `<span class="t">Drachen-Pose <b>${EMO[V.emo].n}</b> – blau = Hals/Kopf verschieben, grün = Kopf drehen, orange = Vorderpranke und Schwanzspitze, rosa = Flügelspitze:</span><button class="tb" id="pReset">↺ Pose zurücksetzen</button><button class="tb" id="pDone">✓ Fertig</button>`;
     $('#pReset').onclick = () => { if (C.poses) delete C.poses[V.emo]; save(); vbCache = null; render(); renderGallery(); };
@@ -6419,6 +6708,7 @@ async function heldOut(c, size) {
   h.portrait = await portraitDataURL(c, size);
   const fig = JSON.parse(JSON.stringify(c)); delete fig.held;
   h.puppenmacher = { app: 'puppenmacher', version: 2, figur: fig };
+  try { if (typeof kHeldPrompt === 'function') h.bildPrompt = kHeldPrompt(c); } catch (e) { } // Text für Bild-KIs (z. B. fürs Heldenbuch)
   return h;
 }
 const heldFileName = c => safe(heldName(c.held) || c.name) + '.held.json';
@@ -6539,14 +6829,17 @@ const KV = (() => { const d = { style: 'fantasy', target: 'allgemein', lang: 'en
 const KI_STYLES = {
   realistisch: { n: 'Realistisch (wie ein Foto)', en: ['Photorealistic fantasy character photograph', 'cinematic lighting, highly detailed skin, hair and fabric textures, shallow depth of field, 85mm lens, 8k'], de: 'fotorealistisch wie ein Foto, filmische Beleuchtung, sehr detaillierte Haut-, Haar- und Stofftexturen, geringe Tiefenschärfe', neg: 'cartoon, anime, illustration, painting, drawing, 3d render, doll, plastic skin' },
   fantasy: { n: 'Fantasy-Gemälde (digital)', en: ['Epic fantasy digital painting', 'detailed character concept art, dramatic lighting, painterly brushwork, rich colors, artstation quality'], de: 'episches Fantasy-Digitalgemälde, detaillierte Charakter-Konzeptkunst, dramatisches Licht, malerischer Pinselstrich', neg: 'photo, photograph, blurry' },
+  dunkel: { n: 'Dark Fantasy (düster)', en: ['Dark fantasy illustration', 'grim gothic atmosphere, desaturated colors, deep shadows, dramatic rim lighting, drifting mist, highly detailed, painterly'], de: 'düstere Dark-Fantasy-Illustration: gotische Stimmung, entsättigte Farben, tiefe Schatten, dramatisches Gegenlicht, Nebelschwaden', neg: 'cartoon, cute, chibi, anime, bright cheerful colors' },
   oel: { n: 'Ölgemälde (klassisch)', en: ['Classical oil painting', 'visible brush strokes, rich warm colors, chiaroscuro lighting, old master portrait style, canvas texture'], de: 'klassisches Ölgemälde mit sichtbaren Pinselstrichen, warme satte Farben, Hell-Dunkel-Licht wie bei alten Meistern', neg: 'photo, 3d render, anime, cartoon' },
   comic: { n: 'Comic (westlich)', en: ['Western comic book illustration', 'bold black ink outlines, cel shading, halftone dots, vibrant flat colors, dynamic comic art'], de: 'westlicher Comic-Stil mit kräftigen schwarzen Tuschelinien, Cel-Shading, Rasterpunkten und leuchtenden Flächenfarben', neg: 'photo, photorealistic, 3d render, blurry' },
   cartoon: { n: 'Cartoon', en: ['Cartoon character illustration', 'clean thick outlines, simple rounded shapes, playful exaggerated proportions, flat bright colors, friendly look'], de: 'Cartoon-Stil mit klaren dicken Umrisslinien, einfachen runden Formen, verspielten übertriebenen Proportionen und hellen Flächenfarben', neg: 'photo, photorealistic, realistic, gritty, 3d render' },
+  kinderbuch: { n: 'Kinderbuch-Illustration', en: ["Charming children's book illustration", 'soft gouache and colored pencil textures, warm friendly colors, gentle rounded shapes, whimsical storybook style'], de: 'liebevolle Kinderbuch-Illustration mit weichen Gouache- und Buntstift-Texturen, warmen freundlichen Farben und runden Formen, märchenhaft', neg: 'photo, photorealistic, scary, gore, dark, 3d render' },
   anime: { n: 'Anime / Manga', en: ['Anime style illustration', 'clean lineart, cel shaded, expressive eyes, vibrant colors, detailed key visual'], de: 'Anime-/Manga-Stil mit klaren Linien, Cel-Shading, ausdrucksstarken Augen und leuchtenden Farben', neg: 'photo, photorealistic, 3d render, western comic' },
   chibi: { n: 'Chibi (niedlich)', en: ['Cute chibi character illustration', 'super deformed proportions, big head and small body, kawaii, soft shading, clean outlines'], de: 'niedlicher Chibi-Stil: großer Kopf, kleiner Körper, weiche Schatten, klare Umrisse', neg: 'photo, photorealistic, realistic proportions, scary' },
   aquarell: { n: 'Aquarell', en: ['Watercolor painting', 'soft washes, delicate ink lines, paper texture, loose expressive brushwork, gentle colors'], de: 'Aquarell mit weichen Farbverläufen, feinen Tuschelinien, Papierstruktur und lockerem Pinselstrich', neg: 'photo, 3d render, harsh digital look' },
   skizze: { n: 'Bleistiftskizze', en: ['Detailed pencil sketch', 'graphite on paper, fine linework, cross-hatching, monochrome, sketchbook style'], de: 'detaillierte Bleistiftzeichnung auf Papier, feine Linien, Schraffuren, schwarz-weiß', neg: 'color, photo, 3d render' },
   holzschnitt: { n: 'Tusche / Holzschnitt (wie in alten Büchern)', en: ['Medieval woodcut illustration', 'black ink engraving lines, high contrast, black and white, old book print style'], de: 'mittelalterlicher Holzschnitt bzw. Kupferstich in schwarzer Tusche, starker Kontrast, wie in alten Büchern', neg: 'color, photo, 3d render, smooth gradients' },
+  glasfenster: { n: 'Glasfenster (Bleiglas)', en: ['Stained glass window artwork', 'bold black lead lines, jewel-toned translucent glass, glowing backlight, gothic cathedral window style'], de: 'Kirchenfenster aus Bleiglas: kräftige schwarze Bleiruten, leuchtende edelsteinfarbene Glasflächen, von hinten durchleuchtet, gotischer Stil', neg: 'photo, photorealistic, 3d render, blurry, soft gradients' },
   pixel: { n: 'Pixel-Art', en: ['Pixel art character sprite', '16-bit retro game style, limited color palette, crisp pixels, no anti-aliasing'], de: 'Pixel-Art im Stil alter 16-Bit-Spiele, wenige Farben, scharfe Pixel', neg: 'blurry, smooth, photo, 3d render, anti-aliasing' },
   render3d: { n: '3D-Animationsfilm', en: ['3D animated movie character', 'stylized proportions, soft global illumination, subsurface scattering, highly detailed render, appealing design'], de: '3D-Animationsfilm-Stil mit stilisierten Proportionen, weichem Licht und sehr detailliertem Rendering', neg: 'photo, 2d, sketch, flat colors' },
   miniatur: { n: 'Bemalte Tabletop-Miniatur', en: ['Hand-painted tabletop miniature figure', '28mm scale on a round base, macro studio photo, detailed brush-painted highlights, blurred background'], de: 'handbemalte Tabletop-Miniatur (28 mm) auf einem runden Sockel, Makro-Studiofoto', neg: 'real person, drawing, anime, flat illustration' },
@@ -6629,7 +6922,7 @@ const KEN = {
   creature: { baer: 'bear', wolf: 'wolf', fuchs: 'fox', panther: 'panther', tiger: 'sabertooth cat', katze: 'cat', hirsch: 'stag', wildschwein: 'wild boar', ratte: 'rat', eulenbaer: 'owlbear', adler: 'eagle', eule: 'owl', rabe: 'raven', schlange: 'snake', kroete: 'toad', imp: 'small imp demon', hoellenhund: 'hellhound', schatten: 'shadow demon', auge: 'floating eye creature', spinne: 'giant spider', riesenschlange: 'giant snake', kobra: 'cobra', skorpion: 'giant scorpion', mimik: 'mimic treasure chest monster', gallertwuerfel: 'gelatinous cube', schleim: 'slime creature', irrlicht: "will-o'-the-wisp", pilzling: 'mushroom creature', drache: 'dragon', wyvern: 'wyvern', lindwurm: 'wingless wyrm', feendrache: 'fairy dragon', knochendrache: 'bone dragon', eisdrache: 'ice dragon', dr_drache: 'small dragon', dr_wyvern: 'small wyvern', dr_lindwurm: 'small wingless wyrm', dr_feendrache: 'fairy dragon', dr_knochendrache: 'small bone dragon', dr_eisdrache: 'small ice dragon' },
 };
 const KEMO = {
-  normal: ['calm neutral expression', 'ruhiger, neutraler Gesichtsausdruck'], freude: ['happy smile', 'fröhliches Lächeln'], lachen: ['laughing heartily', 'lacht herzhaft'], wut: ['angry frown, gritted teeth', 'wütend, zusammengebissene Zähne'], rage: ['furious battle rage, shouting', 'rasende Kampfeswut, schreit'], traurig: ['sad expression', 'traurig'], schock: ['shocked, wide eyes and open mouth', 'geschockt, weit aufgerissene Augen, offener Mund'], skeptisch: ['skeptical look, one eyebrow raised', 'skeptisch, eine Augenbraue hochgezogen'], schuechtern: ['shy blushing smile', 'schüchtern, errötet'], betrunken: ['tipsy grin with rosy cheeks', 'angetrunken, rote Wangen, schiefes Grinsen'], verliebt: ['lovestruck dreamy look', 'verliebt, verträumter Blick'], angst: ['frightened expression', 'ängstlich'], muede: ['tired, sleepy eyes', 'müde, schläfrige Augen'], kampf: ['fierce, battle-ready stance with weapon raised', 'kampfbereit, Waffe erhoben'], sieg: ['triumphant victory pose, arm raised', 'triumphierende Siegerpose, Arm erhoben'], zwinkern: ['playful wink', 'zwinkert verschmitzt'], stolz: ['proud, confident look', 'stolz und selbstbewusst'], nachdenklich: ['thoughtful, hand on chin', 'nachdenklich, Hand am Kinn'], verwirrt: ['confused, puzzled look', 'verwirrt'], ekel: ['disgusted grimace', 'angeekelt'], gelangweilt: ['bored expression', 'gelangweilt'], boese: ['wicked, evil grin', 'fieses, böses Grinsen'], zaubern: ['casting a spell, glowing magic between the hands', 'wirkt einen Zauber, leuchtende Magie zwischen den Händen'], schmerz: ['wincing in pain', 'verzieht das Gesicht vor Schmerz'], weinen: ['crying, tears on the cheeks', 'weint, Tränen auf den Wangen'], uebel: ['nauseous, slightly green in the face', 'übel, leicht grün im Gesicht'], schwitzen: ['sweating nervously', 'schwitzt nervös'], frieren: ['shivering from the cold, frost on the clothes', 'friert, Raureif auf der Kleidung'], fieber: ['feverish, flushed face', 'fiebrig, gerötetes Gesicht'], vergiftet: ['poisoned, sickly pale with a green tint', 'vergiftet, kränklich blass mit grünlichem Schimmer'], benommen: ['dazed, seeing stars', 'benommen, sieht Sterne'], erschoepft: ['exhausted and out of breath', 'erschöpft, außer Atem'], sitzen: ['sitting on a log', 'sitzt auf einem Baumstamm'], sitzenprost: ['sitting and raising a drink in a toast', 'sitzt und hebt ein Getränk zum Anstoßen'], schneidersitz: ['sitting cross-legged', 'sitzt im Schneidersitz'], knien: ['kneeling on one knee', 'kniet auf einem Knie'], fersensitz: ['kneeling, sitting on the heels', 'kniet, sitzt auf den Fersen'], verletzt1: ['lightly wounded with scratches', 'leicht verletzt, ein paar Kratzer'], verletzt2: ['wounded, with bandages and cuts', 'verletzt, mit Verbänden und Schnitten'], verletzt3: ['badly wounded and exhausted, barely standing', 'schwer verletzt, hält sich kaum auf den Beinen'], schlafen: ['sleeping peacefully', 'schläft friedlich'],
+  normal: ['calm neutral expression', 'ruhiger, neutraler Gesichtsausdruck'], freude: ['happy smile', 'fröhliches Lächeln'], lachen: ['laughing heartily', 'lacht herzhaft'], wut: ['angry frown, gritted teeth', 'wütend, zusammengebissene Zähne'], rage: ['furious battle rage, shouting', 'rasende Kampfeswut, schreit'], traurig: ['sad expression', 'traurig'], schock: ['shocked, wide eyes and open mouth', 'geschockt, weit aufgerissene Augen, offener Mund'], skeptisch: ['skeptical look, one eyebrow raised', 'skeptisch, eine Augenbraue hochgezogen'], schuechtern: ['shy blushing smile', 'schüchtern, errötet'], betrunken: ['tipsy grin with rosy cheeks', 'angetrunken, rote Wangen, schiefes Grinsen'], verliebt: ['lovestruck dreamy look', 'verliebt, verträumter Blick'], angst: ['frightened expression', 'ängstlich'], muede: ['tired, sleepy eyes', 'müde, schläfrige Augen'], kampf: ['fierce, battle-ready stance with weapon raised', 'kampfbereit, Waffe erhoben'], sieg: ['triumphant victory pose, arm raised', 'triumphierende Siegerpose, Arm erhoben'], zwinkern: ['playful wink', 'zwinkert verschmitzt'], stolz: ['proud, confident look', 'stolz und selbstbewusst'], nachdenklich: ['thoughtful, hand on chin', 'nachdenklich, Hand am Kinn'], verwirrt: ['confused, puzzled look', 'verwirrt'], ekel: ['disgusted grimace', 'angeekelt'], gelangweilt: ['bored expression', 'gelangweilt'], boese: ['wicked, evil grin', 'fieses, böses Grinsen'], zaubern: ['casting a spell, glowing magic between the hands', 'wirkt einen Zauber, leuchtende Magie zwischen den Händen'], schmerz: ['wincing in pain', 'verzieht das Gesicht vor Schmerz'], weinen: ['crying, tears on the cheeks', 'weint, Tränen auf den Wangen'], uebel: ['nauseous, slightly green in the face', 'übel, leicht grün im Gesicht'], schwitzen: ['sweating nervously', 'schwitzt nervös'], frieren: ['shivering from the cold, frost on the clothes', 'friert, Raureif auf der Kleidung'], fieber: ['feverish, flushed face', 'fiebrig, gerötetes Gesicht'], vergiftet: ['poisoned, sickly pale with a green tint', 'vergiftet, kränklich blass mit grünlichem Schimmer'], benommen: ['dazed, seeing stars', 'benommen, sieht Sterne'], erschoepft: ['exhausted and out of breath', 'erschöpft, außer Atem'], sitzen: ['sitting on a log', 'sitzt auf einem Baumstamm'], sitzenprost: ['sitting and raising a drink in a toast', 'sitzt und hebt ein Getränk zum Anstoßen'], schneidersitz: ['sitting cross-legged', 'sitzt im Schneidersitz'], knien: ['kneeling on one knee', 'kniet auf einem Knie'], fersensitz: ['kneeling, sitting on the heels', 'kniet, sitzt auf den Fersen'], verletzt1: ['lightly wounded with scratches', 'leicht verletzt, ein paar Kratzer'], verletzt2: ['wounded, with bandages and cuts', 'verletzt, mit Verbänden und Schnitten'], verletzt3: ['badly wounded and exhausted, barely standing', 'schwer verletzt, hält sich kaum auf den Beinen'], schlafen: ['sleeping peacefully', 'schläft friedlich'], knieangezogen: ['sitting on the ground hugging the knees', 'sitzt auf dem Boden und umarmt die angezogenen Knie'], zurueckgelehnt: ['sitting on the ground, relaxed, leaning back on the hands', 'sitzt entspannt auf dem Boden, nach hinten auf die Hände gestützt'], haendewaermen: ['sitting and warming the hands at a campfire', 'sitzt und wärmt sich die Hände am Lagerfeuer'], lesen: ['sitting and reading an open book', 'sitzt und liest in einem aufgeschlagenen Buch'], essen: ['sitting and eating a roasted chicken leg', 'sitzt und isst eine gebratene Hühnerkeule'], liegen: ['lying on the ground, asleep', 'liegt schlafend auf dem Boden'],
 };
 
 /* ---- deutsche Namen aus den Auswahllisten ---- */
@@ -6838,6 +7131,11 @@ function kBuild(c, o = KV) {
   if (o.target === 'midjourney') return { prompt: `${clean} --ar ${fr[3]} --no text, watermark, signature, blurry, extra fingers`, neg: '' };
   return { prompt: `masterpiece, best quality, highly detailed, solo, ${clean}`, neg };
 }
+// Für die Heldendatei (.held.json): Prompt mit den Einstellungen aus dem Bereich – allgemein (EN/DE), Midjourney, Stable Diffusion
+function kHeldPrompt(c) {
+  const o = { ...KV }, st = KI_STYLES[o.style] || KI_STYLES.fantasy, B = (target, lang) => kBuild(c, { ...o, target, lang }), sd = B('sd', 'en');
+  return { von: 'puppenmacher', stil: KI_STYLES[o.style] ? o.style : 'fantasy', stilName: st.n, ausschnitt: (KI_FRAMES[o.frame] || KI_FRAMES.ganz)[0], en: B('allgemein', 'en').prompt, de: B('allgemein', 'de').prompt, midjourney: B('midjourney', 'en').prompt, stableDiffusion: sd.prompt, negativ: sd.neg };
+}
 function kAllStylesText(c) {
   const o = { ...KV }, lines = [`KI-Prompts für „${c.name || 'Figur'}“ – erstellt mit dem Puppenmacher (8bithorizon.de)`, `Für: ${KI_TARGETS[o.target]} · Sprache: ${o.lang === 'de' ? 'Deutsch' : 'Englisch'} · Ausschnitt: ${KI_FRAMES[o.frame][0]} · Ansicht: ${KI_VIEWS[o.view][0]}`, ''];
   for (const [k, s] of Object.entries(KI_STYLES)) { const r = kBuild(c, { ...o, style: k }); lines.push(`=== ${s.n} ===`, r.prompt); if (r.neg) lines.push('', 'Negativ-Prompt: ' + r.neg); lines.push(''); }
@@ -6887,7 +7185,7 @@ function buildPromptSection(P) {
     <label class="chk"><input type="checkbox" id="kComp"${KV.comp ? ' checked' : ''}> Begleiter beschreiben</label>
     <div class="lbl">Eigene Wünsche (werden angehängt)</div>
     <input id="kExtra" type="text" placeholder="z. B. Regen, Mondlicht, hält eine Karte in der Hand" value="${hesc(KV.extra)}">
-    <p class="hint" style="margin-top:6px">„Allgemein“ = ganze Sätze für ChatGPT, Gemini, Copilot, Leonardo, Flux u. Ä. · Midjourney = Stichworte mit Seitenverhältnis · Stable Diffusion = Stichworte plus Negativ-Prompt.</p>
+    <p class="hint" style="margin-top:6px">„Allgemein“ = ganze Sätze für ChatGPT, Gemini, Copilot, Leonardo, Flux u. Ä. · Midjourney = Stichworte mit Seitenverhältnis · Stable Diffusion = Stichworte plus Negativ-Prompt. Ist die Figur mit einer Heldendatei verknüpft, wird der Prompt in diesem Stil auch dort mitgespeichert (Feld „bildPrompt“, z. B. für das Heldenbuch).</p>
     <div class="lbl">Prompt</div><textarea id="kOut" rows="8" spellcheck="false"></textarea>
     <div id="kNegW"><div class="lbl">Negativ-Prompt (bei Stable Diffusion ins Feld „Negative Prompt“)</div><textarea id="kNeg" rows="3" spellcheck="false"></textarea></div>
     <div id="kHint" class="hint"></div>
