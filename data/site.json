@@ -371,6 +371,13 @@
   "news": [
     {
       "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: PnP Kartograph (v0.14)",
+      "text": "Neue Fassung des Kartographen; das Rätselmaschinen-Medaillon im Menü ist jetzt schärfer.",
+      "link": "pnp-kartograph"
+    },
+    {
+      "date": "2026-12-22",
       "kind": "neu",
       "title": "Neu: PnP Rätselmaschine",
       "text": "Rätsel und Geheimschriften für deine Runde: Cäsar, Runen, Zahlencode, „Was bin ich?“ und Anagramme – mit Handout für die Spieler und Lösung samt Tipps für die Spielleitung.",

@@ -184,7 +184,7 @@ body.embed main{height:100vh}
 const BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const KG_DATA = (() => { const e = document.getElementById('kgData'); if (!e) return null; try { return JSON.parse(e.textContent); } catch (x) { return null; } })();
 const VIEWER = !!KG_DATA;
-const VERSION = '0.12';
+const VERSION = '0.14';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1513,6 +1513,7 @@ function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('de-DE'); }
 const PIXW = 2; // Weltgröße eines Pixels im Pixel-Stil
 function renderMap(ctx, W, H, v, extra) {
   const st = STYLES[doc.style];
+  if (RDEPTH === 0) { GATE_REF.W = W; GATE_REF.H = H; }
   if (doc.style === 'pixel') {
     const f = Math.max(v.s * PIXW, 2.5 * (v.dpr || 1)), w = Math.ceil(W / f) + 1, h = Math.ceil(H / f) + 1;
     const pw = f / v.s, ox = Math.floor(v.x / pw) * pw, oy = Math.floor(v.y / pw) * pw;
@@ -1585,7 +1586,7 @@ function renderScene(ctx, W, H, v, st, extra, mode) {
   ctx.restore();
 }
 /* v0.9: Küstenlinien-Stile */
-const COAST_STYLES = [['standard', 'Standard'], ['ringe', 'Wellenringe'], ['schraffur', 'Schraffur'], ['schatten', 'Weicher Schatten'], ['doppelt', 'Doppellinie'], ['kraeftig', 'Kräftige Linie'], ['fein', 'Feine Linie'], ['gepunktet', 'Punktierte Ringe'], ['keine', 'Ohne Linie']];
+const COAST_STYLES = [['standard', 'Standard'], ['ringe', 'Wellenringe'], ['schraffur', 'Schraffur'], ['schatten', 'Weicher Schatten'], ['doppelt', 'Doppellinie'], ['kraeftig', 'Kräftige Linie'], ['fein', 'Feine Linie'], ['gepunktet', 'Punktierte Ringe'], ['wolkeninsel', 'Wolkeninsel (Wasserfälle)'], ['keine', 'Ohne Linie']];
 function alphaCol(c, a) { const h = c.replace('#', ''); if (h.length !== 6) return c; return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; }
 function coastBand(m, r) { // Ring außerhalb der Küste als Maske
   const b = pool('band', m.width, m.height), x = b.getContext('2d');
@@ -1598,6 +1599,7 @@ function drawCoast(ctx, m, s0, st, cs, k) {
   if (k == null) k = clamp(Math.max(doc.width, doc.height) / 1400, 1, 6);
   let s = s0 * (cs === 'standard' ? 1 : k); const sl = s0; // Linienbreite bleibt, Abstände wachsen mit der Kartengröße
   const put = c => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore(); };
+  if (cs === 'wolkeninsel') { drawCloudIsland(ctx, m, st, sl); return; }
   if (cs === 'standard') {
     if (st.rings) for (let i = st.rings.length - 1; i >= 0; i--) { const [r, w] = st.rings[i]; if (r * s < .6) continue; dilate(ctx, m, r * s, st.ringColor); dilate(ctx, m, (r - w) * s, st.water); }
     if (st.shallow) for (const [col, r] of st.shallow) if (r * s > .5) dilate(ctx, m, r * s, col);
@@ -1637,6 +1639,110 @@ function drawCoast(ctx, m, s0, st, cs, k) {
   } else if (cs === 'kraeftig') dilate(ctx, m, st.coastW * 2.4 * sl, line);
   else if (cs === 'fein') dilate(ctx, m, Math.max(.4, st.coastW * .45 * sl), line);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tinted(m, st.land), 0, 0); ctx.restore();
+}
+/* v0.13: Wolkeninsel – schwebendes Land mit Felsunterseite, Wolken und Wasserfällen am Rand */
+const FALL_LINES = new Set(['fluss', 'bach', 'lava', 'gift', 'magie', 'eisfluss']);
+function mixCol(a, b, t) {
+  const p = c => { const h = c.replace('#', ''); return h.length === 6 ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) : null; };
+  const A = p(a), B = p(b); if (!A || !B) return a;
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const ISLE_CACHE = { rev: -1, doc: null, falls: [], lakes: [] };
+function isleInfo() {
+  if (ISLE_CACHE.rev === rev && ISLE_CACHE.doc === doc) return ISLE_CACHE;
+  const falls = [], lakes = [];
+  for (const o of doc.objects) {
+    if (!onFloor(o) || !layerVisible(o.layer)) continue;
+    if (o.kind === 'line' && FALL_LINES.has(o.ltype)) {
+      const p = smoothed(o); if (p.length < 2) continue;
+      for (const rev2 of [false, true]) {
+        const q = rev2 ? p.slice().reverse() : p; const e = q[q.length - 1];
+        if (landAt(e[0], e[1])) continue;
+        let i = q.length - 1; while (i > 0 && !landAt(q[i][0], q[i][1])) i--;
+        if (i === 0 && !landAt(q[0][0], q[0][1])) continue;
+        // Rand genau suchen
+        const A = q[i], B = q[i + 1] || A; let lo = 0, hi = 1;
+        for (let k = 0; k < 10; k++) { const t = (lo + hi) / 2; if (landAt(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t)) lo = t; else hi = t; }
+        falls.push({ x: A[0] + (B[0] - A[0]) * lo, y: A[1] + (B[1] - A[1]) * lo, w: o.w || LINES[o.ltype].w, t: o.ltype, id: o.id });
+      }
+    } else if (o.kind === 'area' && o.terrain === 'wasser' && o.shape !== 'stroke' && o.pts.length > 2) {
+      const b = bbox(o), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; let n = 0, k = 0;
+      for (const [x, y] of o.pts.filter((_, i) => i % Math.max(1, Math.floor(o.pts.length / 16)) === 0)) { k++; const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1, d = 6 + L * .04; if (landAt(x + dx / L * d, y + dy / L * d)) n++; }
+      if (k && n / k >= .75) lakes.push(o);
+    }
+  }
+  Object.assign(ISLE_CACHE, { rev, doc, falls, lakes }); return ISLE_CACHE;
+}
+function drawCloudIsland(ctx, m, st, sl) {
+  const W = m.width, H = m.height, tf = ctx.getTransform(), s = tf.a || 1, preview = RDEPTH === 9;
+  const sky = st === STYLES.sw ? '#ffffff' : mixCol(st.water, '#ffffff', .5);
+  const Dw = preview ? 7 : clamp(Math.min(doc.width, doc.height) * .045, 10, 380), D = Dw * s;
+  const seed = (doc.gen && doc.gen.seed) || 7;
+  // Himmel
+  ctx.save(); ctx.fillStyle = sky; ctx.fillRect(0, 0, doc.width, doc.height);
+  if (st !== STYLES.sw) { const g = ctx.createLinearGradient(0, 0, 0, doc.height); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, alphaCol(st.water, .3)); ctx.fillStyle = g; ctx.fillRect(0, 0, doc.width, doc.height); }
+  // ferne Wolken (an der Karte verankert)
+  if (!preview) {
+    const r = mulberry(seed * 31 + 5), n = clamp(Math.round(doc.width * doc.height / 260000), 4, 60), u = Math.min(doc.width, doc.height) * .022;
+    for (let i = 0; i < n; i++) {
+      const cx = r() * doc.width, cy = r() * doc.height, sz = u * (.6 + r() * 1.4), k = 4 + (r() * 4 | 0);
+      ctx.beginPath(); for (let j = 0; j < k; j++) { const x = cx + (j - k / 2) * sz * .9, y = cy - Math.sin(j / (k - 1) * Math.PI) * sz * .55 + r() * sz * .2, rr = sz * (.6 + Math.sin(j / (k - 1) * Math.PI) * .5); ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, 7); }
+      if (st === STYLES.sw || st === STYLES.pergament || st === STYLES.comic) { ctx.strokeStyle = alphaCol(st.coast, .45); ctx.lineWidth = (st === STYLES.comic ? 3 : 2) / s; ctx.stroke(); ctx.fillStyle = mixCol(sky, '#ffffff', .65); }
+      else ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  // Wolkenkranz unter der Insel
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const cl = tinted(m, 'rgba(255,255,255,.95)', 'tintCl');
+  ctx.filter = `blur(${Math.max(1, D * .4)}px)`; ctx.globalAlpha = .7;
+  ctx.drawImage(cl, -D * .3, D * 2.05); ctx.drawImage(cl, D * .3, D * 2.2); ctx.filter = 'none'; ctx.globalAlpha = 1;
+  ctx.restore();
+  // Felsunterseite: Erdschichten + Tropfsteine
+  const rock = st === STYLES.pergament ? [mixCol(st.land, st.coast, .32), mixCol(st.land, st.coast, .5), mixCol(st.land, st.coast, .68)]
+    : [mixCol(st.land, '#7a5634', .55), mixCol(st.land, '#4f3820', .66), mixCol(st.land, '#2c1f12', .78)];
+  if (st === STYLES.sw) rock.splice(0, 3, '#e6e6e6', '#bdbdbd', '#8a8a8a');
+  const T0 = tinted(m, rock[0], 'tintR0'), T1 = tinted(m, rock[1], 'tintR1'), T2 = tinted(m, rock[2], 'tintR2'), TL = tinted(m, st.coast, 'tintRL');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (D >= 5) { // Tropfsteine an der Unterseite, Spalten an der Karte verankert
+    const cw = Dw * .55, x0 = Math.floor(-tf.e / s / cw) - 1, x1 = Math.ceil((W - tf.e) / s / cw) + 1;
+    if (x1 - x0 < 1500) for (let i = x0; i <= x1; i++) {
+      const L = Math.pow(hash(i, 3, seed), 1.6) * D * .9; if (L < 2) continue;
+      const sx = i * cw * s + tf.e, w = cw * s;
+      for (let t = 1; t <= 8; t++) { const ww = w * Math.pow(1 - t / 9, 1.3), xx = sx + (w - ww) / 2; if (xx + ww < 0 || xx > W || ww < .5) continue; ctx.drawImage(t > 5 ? T1 : T2, xx, 0, ww, H, xx, D * .95 + L * t / 8, ww, H); }
+    }
+  }
+  const n = clamp(Math.ceil(D / 1.5), 3, 48);
+  for (let i = n; i >= 1; i--) { const f = i / n, dy = D * f; ctx.drawImage(f > .66 ? T2 : f > .33 ? T1 : T0, (f * 7 % 2 - 1) * Math.min(2, D * .02), dy); }
+  if (D > 8) { ctx.globalAlpha = .45; ctx.drawImage(TL, 0, D * .34); ctx.drawImage(TL, 0, D * .67); ctx.globalAlpha = 1; ctx.drawImage(T1, 0, D * .34 - 1); ctx.drawImage(T2, 0, D * .67 - 1); ctx.drawImage(T0, 0, D * .3); ctx.drawImage(T1, 0, D * .63); }
+  ctx.restore();
+  // Wasserfälle über die Felswand nach unten
+  if (!preview) {
+    const info = isleInfo(), wcol = { lava: '#ff7a1a', gift: '#7bd13a', magie: '#c07bff', eisfluss: '#d8f2ff' };
+    ctx.save();
+    for (const f of info.falls) {
+      const c = wcol[f.t] || (st === STYLES.sw ? '#9ab4c8' : st.S.water), w = Math.max(f.w * 1.8, 5), len = Dw * 1.9;
+      const g = ctx.createLinearGradient(0, f.y, 0, f.y + len); g.addColorStop(0, c); g.addColorStop(.6, alphaCol(mixCol(c, '#ffffff', .2), .95)); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.beginPath(); ctx.moveTo(f.x - w / 2, f.y - 1); ctx.lineTo(f.x + w / 2, f.y - 1); ctx.lineTo(f.x + w * .62, f.y + len); ctx.lineTo(f.x - w * .62, f.y + len); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(.6 / s, w * .08); ctx.beginPath();
+      for (let j = 1; j < 4; j++) { const x = f.x - w / 2 + w * j / 4 + (hash(j, f.id.length, seed) - .5) * w * .15; ctx.moveTo(x, f.y + len * .05 * j); ctx.lineTo(x + (j - 2) * w * .05, f.y + len * (.55 + .12 * j)); }
+      ctx.stroke();
+      // Gischt
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath();
+      for (let j = 0; j < 7; j++) { const x = f.x + (hash(j, 9, f.x | 0) - .5) * w * 2.4, y = f.y + len * (.72 + hash(j, 4, f.y | 0) * .3), r = w * (.35 + hash(j, 7, seed) * .45); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // Inselrand
+  dilate(ctx, m, st.coastW * sl, st.coast);
+  // Seen auf der Insel bleiben Wasser
+  if (!preview) {
+    ctx.save();
+    for (const o of isleInfo().lakes) { drawShape(ctx, o, st.water); ctx.strokeStyle = st.coast; ctx.lineWidth = st.coastW * sl / s; ctx.stroke(); }
+    ctx.restore();
+  }
 }
 /* v0.9: Ist an dieser Stelle Land? (für „nur auf Land malen“) */
 function landAt(x, y) {
@@ -1725,7 +1831,16 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
   if (lines) {
     const l = pool('lines', W, H), lc = l.getContext('2d');
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, W, H); T(lc);
+    const isle = doc.coastStyle === 'wolkeninsel' && LANDMASK && doc.base !== 'fels';
+    if (isle && objs.some(o => o.kind === 'line' && FALL_LINES.has(o.ltype))) { // Flüsse enden am Inselrand
+      const rv = pool('riv', W, H), rc = rv.getContext('2d');
+      rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'source-over'; rc.clearRect(0, 0, W, H); T(rc);
+      objs.forEach(o => { if (o.kind === 'line' && FALL_LINES.has(o.ltype)) drawLine(rc, o, st, s); });
+      rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'destination-in'; rc.drawImage(LANDMASK, 0, 0); rc.globalCompositeOperation = 'source-over';
+      lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(rv, 0, 0); lc.restore();
+    }
     objs.forEach(o => {
+      if (o.kind === 'line' && isle && FALL_LINES.has(o.ltype)) return;
       if (o.kind === 'line') drawLine(lc, o, st, s);
       else if (o.kind === 'area' && o.terrain === 'cut') { lc.globalCompositeOperation = 'destination-out'; drawShape(lc, o, '#000'); lc.globalCompositeOperation = 'source-over'; }
     });
@@ -1737,11 +1852,24 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
   if (mode !== 'top') for (const o of objs) if (o.kind === 'gate') { drawGate(ctx, o, st, v, W, H); T(ctx); }
 }
 /* Zoom-Tor: Unterkarte wird beim Hineinzoomen eingeblendet */
+const GATE_REF = { W: 0, H: 0 };
+const INNEN_MODES = [['nah', 'erst ganz nah heranzoomen'], ['klick', 'nur per Doppelklick'], ['frueh', 'schon früh (wie bisher)']];
+function innenMode(m) { return (m && m.innen) || 'nah'; }
+function isHouseGate(g, child) {
+  if (child.gen && child.gen.kind === 'gebaeude') return true;
+  if (g.areaId) { const a = doc.objects.find(o => o.id === g.areaId); if (a && (a.terrain === 'gebaeude' || a.btype)) return true; }
+  return !!(child.floors && child.base === 'fels' && !(child.gen && child.gen.kind === 'dungeon'));
+}
 function drawGate(ctx, g, st, v, W, H) {
   const s = v.s, X = (g.x - v.x) * s, Y = (g.y - v.y) * s, gw = g.w * s, gh = g.h * s;
   const child = proj && proj.maps[g.target];
-  if (child && RDEPTH < 3 && gw > 90 && X < W && Y < H && X + gw > 0 && Y + gh > 0) {
-    const a = clamp((gw - 90) / 260, 0, 1);
+  let a = clamp((gw - 90) / 260, 0, 1);
+  if (child && isHouseGate(g, child)) { // v0.13: Gebäude erst ganz nah (oder nur per Doppelklick) von innen zeigen
+    const mode = innenMode(doc), R = GATE_REF.W ? GATE_REF : { W, H };
+    const f = Math.max(gw / R.W, gh / R.H);
+    a = mode === 'klick' ? 0 : mode === 'frueh' ? a : clamp((f - .52) / .22, 0, 1);
+  }
+  if (child && a > 0 && RDEPTH < 3 && gw > 90 && X < W && Y < H && X + gw > 0 && Y + gh > 0) {
     const x0 = Math.max(0, Math.floor(X)), y0 = Math.max(0, Math.floor(Y)), x1 = Math.min(W, Math.ceil(X + gw)), y1 = Math.min(H, Math.ceil(Y + gh));
     if (x1 - x0 > 2 && y1 - y0 > 2) {
       const cs = gw / child.width, off = pool('child', x1 - x0, y1 - y0), oc = off.getContext('2d');
@@ -3674,6 +3802,7 @@ function buildMapOpts() {
     `<div class="btnrow">${SIZES.map((s, i) => `<button class="mini" data-sz="${i}" style="float:none">${s[0]}</button>`).join('')}</div>` +
     row('Untergrund', `<select id="mBase"><option value="wasser" ${d.base === 'wasser' ? 'selected' : ''}>Wasser (Land malen)</option><option value="land" ${d.base === 'land' ? 'selected' : ''}>Land (Wasser malen)</option><option value="fels" ${d.base === 'fels' ? 'selected' : ''}>Fels (Dungeon/Gebäude)</option></select>`) +
     (d.base !== 'fels' ? row('Küstenlinie', `<select id="mCoast">${COAST_STYLES.map(([k, n]) => `<option value="${k}" ${(d.coastStyle || 'standard') === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`) : '') +
+    (d.objects.some(o => o.kind === 'gate' && proj.maps[o.target] && isHouseGate(o, proj.maps[o.target])) || (d.gen && d.gen.kind === 'stadt') ? row('Gebäude innen', `<select id="mInnen" title="Wann beim Hineinzoomen das Innere der Gebäude erscheint">${INNEN_MODES.map(([k, n]) => `<option value="${k}" ${innenMode(d) === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`) : '') +
     row('Maßstab', `100 Pkt = <input id="mPer" type="number" min="0.01" step="any" value="${d.scale.per100}" style="width:60px"><select id="mUnit">${['Meilen', 'km', 'Schritt', 'Fuß', 'Meter', 'Tagesreisen'].map(u => `<option ${d.scale.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>`) +
     `<h3 style="margin-top:12px">Raster (Battlemap)</h3>` +
     `<div class="btnrow"><button data-gt="none" class="${d.grid.type === 'none' ? 'on' : ''}">Kein</button><button data-gt="square" class="${d.grid.type === 'square' ? 'on' : ''}">▦ Quadrat</button><button data-gt="hex" class="${d.grid.type === 'hex' ? 'on' : ''}">⬡ Hex</button></div>` +
@@ -3688,6 +3817,7 @@ function buildMapOpts() {
   const live = (fn, rebuild) => { let started = false; return v => { if (!started) { pushUndo(); started = true; } fn(v); rev++; scheduleSave(); requestDraw(); if (rebuild) buildMapOpts(); }; };
   if (d.gen) { $('#mReroll').onclick = () => runGen(Object.assign({}, d.gen, { seed: rnd32() % 1000000 })); $('#mGenEdit').onclick = () => genDialog(d.gen.kind || 'welt'); }
   { const c = $('#mCoast'); if (c) c.onchange = e => commit(() => { if (e.target.value === 'standard') delete doc.coastStyle; else doc.coastStyle = e.target.value; }); }
+  { const c = $('#mInnen'); if (c) c.onchange = e => commit(() => { if (e.target.value === 'nah') delete doc.innen; else doc.innen = e.target.value; }); }
   $('#mCat').onchange = e => commit(() => { if (e.target.value) doc.category = e.target.value; else delete doc.category; });
   $('#mTitleIn').oninput = e => live(v => doc.title = v)(e.target.value);
   $('#mRoll').onclick = () => { commit(() => doc.title = randName(Math.random() < .5 ? 'reich' : 'ort')); buildMapOpts(); };
@@ -4050,7 +4180,7 @@ $('#bHelp').onclick = () => modal('PnP Kartograph – Hilfe', `<table class="hel
 <p>🎲 <b>Zufallskarte</b>: Kontinent, Inselwelt, Insel, Küste oder Binnenland mit Gebirgen, Wäldern, Flüssen, Städten, Reichen, Straßen und Namen. Mit dem Seed bekommt man dieselbe Karte wieder.</p>
 <p>🏘 <b>Stadt & Dorf</b>, 🕳 <b>Dungeon & Höhle</b> und 🏠 <b>Gebäude</b> findest du als Reiter im Zufallskarten-Fenster. Gebäude und mehrstöckige Dungeons bekommen <b>Stockwerke</b> – umschalten oben links auf der Karte oder mit <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>. Unter „Karte → Stockwerke“ kann man auch eigene Karten mehrstöckig machen.</p>
 <p>🔍 <b>Ultimative Karte</b>: Mit dem Werkzeug <b>Zoom-Tor</b> (<kbd>G</kbd>) oder „Innenkarte erzeugen“ an einem Stadt-, Gasthaus-, Tempel-, Turm-, Höhlen- oder Ruinen-Symbol (oder einem Haus im Stadtplan) entsteht eine Unterkarte. Hineinzoomen blendet sie ein und wechselt automatisch hinein, Herauszoomen zurück. Doppelklick ins Tor fliegt hinein. Oben rechts: Brotkrumen, rechts: Kartenbaum. Alles wird zusammen in einer .karte.json gespeichert.</p>
-<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
+<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
 
 /* ---------- Start ---------- */
 async function start() {
@@ -4435,11 +4565,492 @@ $('#bPng').onclick = async () => {
   finally { RENDER.fogFull = false; }
 };
 
+/* v0.14: Landschafts-Elemente der PnP Bühne (renderer/effects2.js, Stand v0.22) –
+   Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Berg, See, Felsen, Busch, Hütte, Zelt, Ruine.
+   Der Zeichencode ist unverändert übernommen; nur Zwischenspeicher und Ausgabe sind für die Ansicht vor Ort angepasst. */
+const BUEHNE = (() => {
+  const P = { dark: 0, seasonName: 'sommer', _st: new Map() };
+  const TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return [255, 255, 255]; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
+  const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+  const hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+  const INK = '#1d2a30';
+  function seeded(str) {
+    let h = 2166136261;
+    for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  }
+
+  const TREE_EXT = { laub: [0.66, 1.25], nadel: [0.42, 1.28], kahl: [0.85, 1.25], palme: [0.66, 1.18], welt: [1.7, 2.5] };
+  // ================= Landschafts-Elemente (als gecachte Bilder, bei Pixel-Hintergründen verpixelt) =================
+  const SEASONAL = {
+    fruehling: { laub: ['#6fbf4a', '#8fd05a', '#5aa93c'], blossom: '#f7c6d9', gras: '#7cc457' },
+    sommer: { laub: ['#3f8f3a', '#4ea444', '#2f7a31'], blossom: null, gras: '#5aa246' },
+    herbst: { laub: ['#d9822b', '#c0392b', '#e0a32e', '#a0522d'], blossom: null, gras: '#9aa84a' },
+    winter: { laub: null, blossom: null, gras: '#dfe8ee', snow: true }
+  };
+  P.season = function () { return SEASONAL[this.seasonName] ? this.seasonName : 'sommer'; };
+  // Sprite holen/erzeugen: Ursprung = Bodenmitte
+  P.sprite = function (e, s, w, up, down, paint) {
+    const pixel = document.body.classList.contains('s-pixel');
+    const far = !!e.himmel;
+    const sb = Math.max(8, Math.round(s / 6) * 6);
+    const key = [e.type, e.variant || '', e.color, e.color2 || '', e.colorSet ? 1 : 0, this.season(), Math.round(this.dark * 20), sb, pixel ? 'p' : 'c', far ? 'f' : '', e.id.slice(-4)].join('|');
+    this.spriteCache = this.spriteCache || new Map();
+    let sp = this.spriteCache.get(key);
+    if (!sp) {
+      let k = pixel ? Math.max(0.08, 54 / sb) : 1;   // Pixel: etwa so grob wie die Pixel-Hintergründe
+      const pad = 0.04;
+      const area = (w * 2 + pad * 2) * (up + down + pad * 2) * sb * sb;
+      if (area * k * k > 5e6) k = Math.sqrt(5e6 / area);   // sehr große Elemente etwas gröber zwischenspeichern
+      const cw = Math.ceil((w * 2 + pad * 2) * sb * k) + 4, ch = Math.ceil((up + down + pad * 2) * sb * k) + 4;
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const x = cv.getContext('2d');
+      const ay = (up + pad) * sb * k + 2;
+      x.translate(cw / 2, ay); x.scale(k, k);
+      x.lineJoin = 'round'; x.lineCap = 'round';
+      paint(x, sb, seeded(e.id + (e.variant || '')));
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      if (far || this.dark > 0.01) {   // Ferne-Dunst und Tageszeit direkt auf die Pixel (keine hellen Ränder)
+        const img = x.getImageData(0, 0, cw, ch), d = img.data;
+        const m = mix(WHITE, [38, 52, 112], Math.min(1, this.dark * 1.35)).map(v => v / 255);
+        const hz = this.dark > 0.3 ? [58, 70, 104] : [196, 212, 230], ha = far ? (this.dark > 0.3 ? 0.35 : 0.42) : 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (!d[i + 3]) continue;
+          for (let j = 0; j < 3; j++) d[i + j] = (d[i + j] * (1 - ha) + hz[j] * ha) * m[j];
+        }
+        x.putImageData(img, 0, 0);
+      }
+      sp = { cv, w: cw / k, h: ch / k, ax: cw / 2 / k, ay: ay / k, sb, pixel };
+      this.spriteCache.set(key, sp);
+      if (this.spriteCache.size > 60) this.spriteCache.delete(this.spriteCache.keys().next().value);
+    }
+    return sp;
+  };
+  P.putSprite = function (c, sp, x, y, s, e) {
+    const f = s / sp.sb;
+    c.save();
+    c.imageSmoothingEnabled = !sp.pixel;
+    c.translate(x, y);
+    if (e.flip) c.scale(-1, 1);
+    c.globalAlpha = e.opacity != null ? e.opacity : 1;
+    c.drawImage(sp.cv, -sp.ax * f, -sp.ay * f, sp.w * f, sp.h * f);
+    c.restore();
+  };
+  const outline = (x, s) => { x.strokeStyle = INK; x.lineWidth = Math.max(1.5, s * 0.012); x.stroke(); };
+  const blobPath = (x, cx, cy, rx, ry, rand, n = 9, j = 0.18) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; const r = 1 + (rand() - 0.5) * j * 2; pts.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); }
+    x.beginPath();
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      if (!i) x.moveTo((pts[n - 1][0] + p[0]) / 2, (pts[n - 1][1] + p[1]) / 2);
+      x.quadraticCurveTo(p[0], p[1], m[0], m[1]);
+    }
+    x.closePath();
+  };
+  const shadowEllipse = (x, w, s) => { x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(0, 0, w, s * 0.04, 0, 0, TAU); x.fill(); };
+
+  P.paintTree = function (x, s, rand, variant, col) {
+    const se = SEASONAL[this.season()];
+    const trunk = variant === 'kahl' || !se.laub ? '#5e4430' : '#6b4a2f';
+    if (variant === 'welt') { this.paintWorldTree(x, s, rand, col); return; }
+    shadowEllipse(x, s * 0.3, s);
+    if (variant === 'nadel') {
+      x.fillStyle = trunk; x.fillRect(-s * 0.035, -s * 0.18, s * 0.07, s * 0.18); x.strokeStyle = INK; x.lineWidth = s * 0.01; x.strokeRect(-s * 0.035, -s * 0.18, s * 0.07, s * 0.18);
+      const green = col ? hex(mix(hexRgb(col), [30, 70, 40], 0.4)) : '#2f6b45';
+      for (let i = 0; i < 4; i++) {
+        const yb = -s * (0.12 + i * 0.22), w = s * (0.36 - i * 0.07), h = s * 0.42;
+        x.beginPath(); x.moveTo(-w, yb); x.lineTo(0, yb - h); x.lineTo(w, yb); x.quadraticCurveTo(0, yb + s * 0.05, -w, yb); x.closePath();
+        x.fillStyle = i % 2 ? green : hex(mix(hexRgb(green), WHITE, 0.08)); x.fill(); outline(x, s);
+        if (se.snow) { x.beginPath(); x.moveTo(-w * 0.45, yb - h * 0.55); x.lineTo(0, yb - h); x.lineTo(w * 0.45, yb - h * 0.55); x.quadraticCurveTo(0, yb - h * 0.45, -w * 0.45, yb - h * 0.55); x.fillStyle = '#f4f8fb'; x.fill(); }
+      }
+      return;
+    }
+    if (variant === 'palme') {
+      x.strokeStyle = INK; x.lineWidth = s * 0.075; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(s * 0.15, -s * 0.5, s * 0.05, -s * 0.95); x.stroke();
+      x.strokeStyle = '#8a6a44'; x.lineWidth = s * 0.055; x.stroke();
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI / 2 + (i - 3) * 0.45, L = s * (0.38 + rand() * 0.12);
+        x.beginPath(); x.moveTo(s * 0.05, -s * 0.95);
+        x.quadraticCurveTo(s * 0.05 + Math.cos(a) * L * 0.6, -s * 0.95 + Math.sin(a) * L * 0.6 - s * 0.08, s * 0.05 + Math.cos(a) * L, -s * 0.95 + Math.sin(a) * L + s * 0.12);
+        x.strokeStyle = INK; x.lineWidth = s * 0.06; x.stroke(); x.strokeStyle = se.snow ? '#5a8a5a' : '#3f9a4a'; x.lineWidth = s * 0.042; x.stroke();
+      }
+      return;
+    }
+    // Laubbaum (auch kahl)
+    x.beginPath(); x.moveTo(-s * 0.06, 0); x.quadraticCurveTo(-s * 0.04, -s * 0.3, -s * 0.03, -s * 0.5); x.lineTo(s * 0.03, -s * 0.5); x.quadraticCurveTo(s * 0.04, -s * 0.3, s * 0.07, 0); x.closePath();
+    x.fillStyle = trunk; x.fill(); outline(x, s);
+    const bare = variant === 'kahl' || !se.laub;
+    if (bare) {
+      x.strokeStyle = trunk; x.lineCap = 'round';
+      const branch = (bx, by, a, L, w, d) => {
+        if (d > 4 || L < s * 0.03) return;
+        const ex = bx + Math.cos(a) * L, ey = by + Math.sin(a) * L;
+        x.strokeStyle = INK; x.lineWidth = w + s * 0.012; x.beginPath(); x.moveTo(bx, by); x.lineTo(ex, ey); x.stroke();
+        x.strokeStyle = trunk; x.lineWidth = w; x.beginPath(); x.moveTo(bx, by); x.lineTo(ex, ey); x.stroke();
+        if (se.snow && d < 2 && Math.abs(Math.cos(a)) > 0.35) {   // nur auf fast waagerechten dicken Ästen ein schmaler Schneestreifen
+          x.strokeStyle = 'rgba(244,248,251,.9)'; x.lineWidth = w * 0.3; x.beginPath(); x.moveTo(bx, by - w * 0.42); x.lineTo(ex, ey - w * 0.42); x.stroke();
+        }
+        branch(ex, ey, a - 0.45 - rand() * 0.3, L * 0.7, w * 0.65, d + 1);
+        branch(ex, ey, a + 0.4 + rand() * 0.3, L * 0.68, w * 0.65, d + 1);
+      };
+      branch(0, -s * 0.48, -Math.PI / 2 - 0.5, s * 0.25, s * 0.045, 0);
+      branch(0, -s * 0.48, -Math.PI / 2 + 0.5, s * 0.25, s * 0.045, 0);
+      branch(0, -s * 0.48, -Math.PI / 2, s * 0.3, s * 0.05, 0);
+      return;
+    }
+    const greens = col ? [col, hex(mix(hexRgb(col), WHITE, 0.15)), hex(mix(hexRgb(col), BLACK, 0.15))] : se.laub;
+    const blobs = [[0, -0.78, 0.36, 0.3], [-0.24, -0.62, 0.26, 0.22], [0.25, -0.64, 0.26, 0.22], [-0.1, -0.98, 0.24, 0.2], [0.16, -0.92, 0.22, 0.2]];
+    blobs.forEach(([bx, by, rx, ry], i) => { blobPath(x, bx * s, by * s, rx * s, ry * s, rand); x.fillStyle = greens[i % greens.length]; x.fill(); outline(x, s); });
+    x.fillStyle = 'rgba(255,255,255,.14)'; blobPath(x, -0.06 * s, -0.86 * s, 0.18 * s, 0.12 * s, rand); x.fill();
+    if (se.blossom) for (let i = 0; i < 26; i++) { x.fillStyle = se.blossom; x.beginPath(); x.arc((rand() - 0.5) * s * 0.75, -s * (0.55 + rand() * 0.5), s * 0.018, 0, TAU); x.fill(); }
+  };
+  P.paintWorldTree = function (x, s, rand, col) {
+    // Weltenbaum: riesiger Stamm, weit ausladende Krone, leuchtende Blätter
+    const se = SEASONAL[this.season()];
+    shadowEllipse(x, s * 1.0, s);
+    x.beginPath(); x.moveTo(-s * 0.5, 0);
+    x.bezierCurveTo(-s * 0.25, -s * 0.15, -s * 0.22, -s * 0.9, -s * 0.18, -s * 1.5);
+    x.lineTo(s * 0.18, -s * 1.5); x.bezierCurveTo(s * 0.22, -s * 0.9, s * 0.25, -s * 0.15, s * 0.55, 0); x.closePath();
+    x.fillStyle = '#5c4330'; x.fill(); outline(x, s);
+    x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = s * 0.012;
+    for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(-s * 0.15 + i * s * 0.06, -s * 0.1); x.quadraticCurveTo(-s * 0.12 + i * s * 0.05, -s * 0.8, -s * 0.1 + i * s * 0.04, -s * 1.4); x.stroke(); }
+    const glowCol = col || '#7fe0c0';
+    const greens = se.laub ? se.laub : ['#a9c9d6', '#c9dfe8', '#8fb0c0'];
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI + (i / 15) * Math.PI, R = s * (0.85 + rand() * 0.3);
+      const bx = Math.cos(a) * R, by = -s * 1.55 + Math.sin(a) * R * 0.55;
+      blobPath(x, bx, by, s * (0.28 + rand() * 0.12), s * (0.2 + rand() * 0.08), rand); x.fillStyle = greens[i % greens.length]; x.fill(); outline(x, s);
+    }
+    blobPath(x, 0, -s * 1.9, s * 0.7, s * 0.4, rand, 12); x.fillStyle = greens[0]; x.fill(); outline(x, s);
+    x.fillStyle = glowCol;
+    for (let i = 0; i < 40; i++) { x.globalAlpha = 0.85; x.beginPath(); x.arc((rand() - 0.5) * s * 2.1, -s * (1.3 + rand() * 0.9), s * 0.014, 0, TAU); x.fill(); }
+    x.globalAlpha = 1;
+  };
+  P.draw_baum = function (c, e, { x, y, s }, t) {
+    const world = e.variant === 'welt';
+    const ext = TREE_EXT[e.variant || 'laub'] || TREE_EXT.laub;
+    const sp = this.sprite(e, s, ext[0], ext[1], 0.06, (x2, sb, rand) => this.paintTree(x2, sb, rand, e.variant || 'laub', e.colorSet ? e.color : null));
+    this.putSprite(c, sp, x, y, s, e);
+    if (world) {   // Glühwürmchen/Leuchten um die Krone
+      c.globalCompositeOperation = 'lighter';
+      const col = hexRgb(e.colorSet ? e.color : '#7fe0c0');
+      for (let i = 0; i < 18; i++) { const a = t * 0.3 + i * 2.1; const px = x + Math.sin(a * 0.7 + i) * s * 1.0, py = y - s * (1.6 + 0.4 * Math.sin(a + i)); this.glow(c, px, py, s * 0.04, col, 0.6 + 0.3 * Math.sin(t * 2 + i)); }
+      c.globalCompositeOperation = 'source-over';
+    }
+  };
+  P.draw_berg = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()];
+    const sp = this.sprite(e, s, 1.15, 1.15, 0.05, (x2, S, rand) => {
+      const rock = hexRgb(e.color || '#8a8478'), dark = hex(mix(rock, BLACK, 0.25)), light = hex(mix(rock, WHITE, 0.15));
+      const peaks = e.variant === 'gebirge' ? [[-0.55, 0.75, 0.55], [0.45, 0.85, 0.6], [0, 1.1, 0.7]] : [[0, 1.08, 1.0]];
+      for (const [px, ph, pw] of peaks) {
+        const L = (px - pw) * S, R = (px + pw) * S, T = -ph * S, X = px * S;
+        x2.beginPath(); x2.moveTo(L, 0);
+        x2.lineTo(X - pw * S * 0.35, T * 0.55); x2.lineTo(X - pw * S * 0.12, T * 0.9); x2.lineTo(X, T); x2.lineTo(X + pw * S * 0.18, T * 0.82); x2.lineTo(X + pw * S * 0.45, T * 0.45); x2.lineTo(R, 0); x2.closePath();
+        x2.fillStyle = hex(rock); x2.fill();
+        x2.save(); x2.clip();
+        x2.beginPath(); x2.moveTo(X, T); x2.lineTo(X + pw * S * 0.18, T * 0.82); x2.lineTo(X + pw * S * 0.45, T * 0.45); x2.lineTo(R, 0); x2.lineTo(X + pw * S * 0.1, 0); x2.closePath(); x2.fillStyle = dark; x2.fill();
+        const snowLine = se.snow ? 0.45 : se === SEASONAL.sommer ? 0.75 : 0.62;
+        x2.beginPath(); x2.moveTo(X - pw * S * 0.6, T * snowLine);
+        for (let i = 0; i <= 6; i++) x2.lineTo(X - pw * S * 0.6 + i * pw * S * 0.2, T * (snowLine - (i % 2) * 0.07));
+        x2.lineTo(X, T - S); x2.closePath(); x2.fillStyle = '#f2f6f9'; x2.fill();
+        x2.restore();
+        x2.beginPath(); x2.moveTo(L, 0); x2.lineTo(X - pw * S * 0.35, T * 0.55); x2.lineTo(X - pw * S * 0.12, T * 0.9); x2.lineTo(X, T); x2.lineTo(X + pw * S * 0.18, T * 0.82); x2.lineTo(X + pw * S * 0.45, T * 0.45); x2.lineTo(R, 0);
+        outline(x2, S);
+        x2.strokeStyle = light; x2.lineWidth = S * 0.01; x2.beginPath(); x2.moveTo(X - pw * S * 0.12, T * 0.9); x2.lineTo(X - pw * S * 0.2, T * 0.6); x2.stroke();
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+  };
+  P.draw_see = function (c, e, { x, y, s }, t) {
+    const se = SEASONAL[this.season()];
+    const frozen = se.snow && e.variant !== 'offen';
+    const rx = s * 0.72, ry = s * 0.12, cy = y - ry * 0.3;
+    const sp = this.sprite(e, s, 0.8, 0.2, 0.3, (x2, S, rand) => {
+      const Rx = S * 0.72, Ry = S * 0.12, cY = -Ry * 0.3;
+      blobPath(x2, 0, cY, Rx * 1.06, Ry * 1.5, rand, 12, 0.08); x2.fillStyle = se.snow ? '#e6edf2' : se.gras; x2.fill();
+      blobPath(x2, 0, cY, Rx, Ry * 1.25, rand, 12, 0.06);
+      const water = hexRgb(e.color || '#3f87b8');
+      const g = x2.createLinearGradient(0, cY - Ry * 1.3, 0, cY + Ry * 1.3);
+      g.addColorStop(0, hex(frozen ? [200, 225, 240] : mix(water, WHITE, 0.25))); g.addColorStop(1, hex(frozen ? [170, 205, 228] : mix(water, BLACK, 0.2)));
+      x2.fillStyle = g; x2.fill(); outline(x2, S);
+      if (frozen) { x2.strokeStyle = 'rgba(255,255,255,.7)'; x2.lineWidth = S * 0.006; for (let i = 0; i < 6; i++) { x2.beginPath(); const a = rand() * Rx * 1.4 - Rx * 0.7; x2.moveTo(a, cY - Ry * 0.4); x2.lineTo(a + S * 0.08, cY + Ry * 0.2); x2.stroke(); } }
+      if (!se.snow && e.variant !== 'offen') for (let i = 0; i < 9; i++) {   // Schilf
+        const sx = (rand() < 0.5 ? -1 : 1) * Rx * (0.75 + rand() * 0.25), sy = cY + (rand() - 0.3) * Ry;
+        x2.strokeStyle = '#4e6e2e'; x2.lineWidth = S * 0.008; x2.beginPath(); x2.moveTo(sx, sy); x2.lineTo(sx + S * 0.01, sy - S * 0.12); x2.stroke();
+        x2.fillStyle = '#6b4a2f'; x2.fillRect(sx + S * 0.004, sy - S * 0.12, S * 0.012, S * 0.04);
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+    if (!frozen) {   // Glitzern auf dem Wasser
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = `rgba(255,255,255,${0.35 * (1 - this.dark * 0.6)})`; c.lineWidth = Math.max(1, s * 0.006);
+      const st = this.st(e);
+      st.sh = st.sh || Array.from({ length: 10 }, () => [rnd(-0.75, 0.75), rnd(-0.7, 0.7), rnd(0, 6)]);
+      for (const [u, v, ph] of st.sh) {
+        const a = 0.5 + 0.5 * Math.sin(t * 1.5 + ph);
+        if (a < 0.4) continue;
+        const px = x + u * rx * 0.8, py = cy + v * ry * 0.8, L = s * 0.05 * a;
+        c.beginPath(); c.moveTo(px - L, py); c.lineTo(px + L, py); c.stroke();
+      }
+      c.globalCompositeOperation = 'source-over';
+    }
+  };
+  P.draw_fels = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()];
+    const sp = this.sprite(e, s, 0.35, 0.35, 0.05, (x2, S, rand) => {
+      shadowEllipse(x2, S * 0.3, S);
+      const rock = hexRgb(e.color || '#8a8478');
+      [[-0.12, 0.12, 0.14], [0.12, 0.1, 0.12], [0, 0.2, 0.18]].forEach(([bx, h, r], i) => {
+        blobPath(x2, bx * S, -h * S, r * S * 1.1, r * S * 0.85, rand, 8, 0.15);
+        x2.fillStyle = hex(mix(rock, i === 2 ? WHITE : BLACK, 0.1)); x2.fill(); outline(x2, S);
+        if (se.snow) { blobPath(x2, bx * S, -h * S - r * S * 0.55, r * S * 0.8, r * S * 0.3, rand, 8, 0.1); x2.fillStyle = '#f2f6f9'; x2.fill(); }
+      });
+    });
+    this.putSprite(c, sp, x, y, s, e);
+  };
+  P.draw_busch = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()];
+    const sp = this.sprite(e, s, 0.35, 0.35, 0.05, (x2, S, rand) => {
+      shadowEllipse(x2, S * 0.28, S);
+      const greens = e.colorSet ? [e.color, hex(mix(hexRgb(e.color), WHITE, 0.15))] : (se.laub || ['#8a7a5a', '#9a8a6a']);
+      const BL = [[-0.14, 0.1, 0.13], [0.14, 0.1, 0.13], [0, 0.17, 0.16]];
+      BL.forEach(([bx, h, r], i) => { blobPath(x2, bx * S, -h * S, r * S, r * S * 0.85, rand); x2.fillStyle = greens[i % greens.length]; x2.fill(); outline(x2, S); });
+      if (se.snow) { blobPath(x2, 0, -S * 0.27, S * 0.16, S * 0.06, rand); x2.fillStyle = '#f2f6f9'; x2.fill(); }
+      if (e.variant === 'beeren' && !se.snow) {   // Beeren sitzen innerhalb der Laubballen
+        const bc = hexRgb(e.color2 || '#c0283a');
+        for (let i = 0; i < 16; i++) {
+          const [bx, h, r] = BL[i % 3], a = rand() * TAU, d = Math.sqrt(rand()) * 0.72;
+          const px = (bx + Math.cos(a) * r * d) * S, py = (-h + Math.sin(a) * r * 0.85 * d) * S;
+          x2.fillStyle = hex(bc); x2.strokeStyle = INK; x2.lineWidth = Math.max(0.8, S * 0.004);
+          x2.beginPath(); x2.arc(px, py, S * 0.016, 0, TAU); x2.fill(); x2.stroke();
+          x2.fillStyle = 'rgba(255,255,255,.55)'; x2.beginPath(); x2.arc(px - S * 0.005, py - S * 0.005, S * 0.005, 0, TAU); x2.fill();
+        }
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+  };
+  // ---------------- Hütte: Holzhütte, Steinkate, Fachwerkhaus, Turmhaus ----------------
+  const snowRoof = (x2, pts) => { x2.beginPath(); pts.forEach(([a, b], i) => (i ? x2.lineTo(a, b) : x2.moveTo(a, b))); x2.closePath(); x2.fillStyle = '#f2f6f9'; x2.fill(); x2.strokeStyle = INK; x2.lineWidth = 1; x2.stroke(); };
+  const windowAt = (x2, S, wx, wy, ww, wh, lit) => {
+    x2.beginPath(); x2.rect(wx, wy, ww, wh); x2.fillStyle = lit ? '#ffd27a' : '#bcdcef'; x2.fill(); outline(x2, S);
+    x2.strokeStyle = INK; x2.lineWidth = S * 0.006; x2.beginPath(); x2.moveTo(wx + ww / 2, wy); x2.lineTo(wx + ww / 2, wy + wh); x2.moveTo(wx, wy + wh / 2); x2.lineTo(wx + ww, wy + wh / 2); x2.stroke();
+  };
+  const HUT_LIGHTS = { holz: [[0.21, -0.22]], stein: [[-0.2, -0.24], [0.2, -0.24]], fachwerk: [[-0.17, -0.2], [0.17, -0.2], [0, -0.5]], turm: [[0, -0.55]] };
+  P.draw_huette = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()], v = e.variant || 'holz', lit = this.dark > 0.2;
+    const sp = this.sprite(e, s, 0.55, 0.95, 0.05, (x2, S, rand) => {
+      shadowEllipse(x2, S * 0.5, S);
+      const roofCol = e.color || '#c8a060';
+      if (v === 'stein') {   // Steinkate mit Schieferdach und Kamin
+        x2.beginPath(); x2.rect(-S * 0.4, -S * 0.38, S * 0.8, S * 0.38); x2.fillStyle = '#a8a196'; x2.fill(); outline(x2, S);
+        x2.strokeStyle = 'rgba(0,0,0,.25)'; x2.lineWidth = S * 0.005;
+        for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) { const bx = -S * 0.4 + q * S * 0.14 + (r % 2) * S * 0.07, by = -S * 0.38 + r * S * 0.076; x2.strokeRect(bx, by, S * 0.13, S * 0.07); }
+        x2.beginPath(); x2.moveTo(-S * 0.07, 0); x2.lineTo(-S * 0.07, -S * 0.18); x2.quadraticCurveTo(0, -S * 0.27, S * 0.07, -S * 0.18); x2.lineTo(S * 0.07, 0); x2.closePath(); x2.fillStyle = '#4e3a2a'; x2.fill(); outline(x2, S);
+        windowAt(x2, S, -S * 0.29, -S * 0.29, S * 0.11, S * 0.1, lit); windowAt(x2, S, S * 0.15, -S * 0.29, S * 0.11, S * 0.1, lit);
+        x2.fillStyle = '#7a756c'; x2.fillRect(-S * 0.3, -S * 0.78, S * 0.09, S * 0.24); x2.strokeStyle = INK; x2.lineWidth = S * 0.01; x2.strokeRect(-S * 0.3, -S * 0.78, S * 0.09, S * 0.24);
+        x2.beginPath(); x2.moveTo(-S * 0.48, -S * 0.36); x2.lineTo(0, -S * 0.72); x2.lineTo(S * 0.48, -S * 0.36); x2.closePath(); x2.fillStyle = e.colorSet ? roofCol : '#55606e'; x2.fill(); outline(x2, S);
+        x2.strokeStyle = 'rgba(0,0,0,.25)'; x2.lineWidth = S * 0.005; for (let i = 1; i < 5; i++) { x2.beginPath(); x2.moveTo(-S * 0.48 + i * S * 0.07, -S * 0.36 - i * S * 0.0525); x2.lineTo(S * 0.48 - i * S * 0.07, -S * 0.36 - i * S * 0.0525); x2.stroke(); }
+        if (se.snow) snowRoof(x2, [[-S * 0.44, -S * 0.39], [0, -S * 0.72], [S * 0.44, -S * 0.39], [S * 0.3, -S * 0.44], [0, -S * 0.64], [-S * 0.3, -S * 0.44]]);
+      } else if (v === 'fachwerk') {   // zweistöckiges Fachwerkhaus
+        x2.beginPath(); x2.rect(-S * 0.34, -S * 0.62, S * 0.68, S * 0.62); x2.fillStyle = '#efe2c4'; x2.fill(); outline(x2, S);
+        x2.strokeStyle = '#5c3d24'; x2.lineWidth = S * 0.022;
+        x2.strokeRect(-S * 0.34, -S * 0.62, S * 0.68, S * 0.62);
+        x2.beginPath(); x2.moveTo(-S * 0.34, -S * 0.31); x2.lineTo(S * 0.34, -S * 0.31);
+        for (const bx of [-0.11, 0.11]) { x2.moveTo(bx * S, 0); x2.lineTo(bx * S, -S * 0.62); }
+        x2.moveTo(-S * 0.34, -S * 0.31); x2.lineTo(-S * 0.11, -S * 0.62); x2.moveTo(S * 0.34, -S * 0.31); x2.lineTo(S * 0.11, -S * 0.62);
+        x2.moveTo(-S * 0.34, 0); x2.lineTo(-S * 0.11, -S * 0.31); x2.moveTo(S * 0.34, 0); x2.lineTo(S * 0.11, -S * 0.31); x2.stroke();
+        x2.beginPath(); x2.rect(-S * 0.06, -S * 0.22, S * 0.12, S * 0.22); x2.fillStyle = '#6b4a32'; x2.fill(); outline(x2, S);
+        windowAt(x2, S, -S * 0.25, -S * 0.25, S * 0.1, S * 0.1, lit); windowAt(x2, S, S * 0.15, -S * 0.25, S * 0.1, S * 0.1, lit);
+        windowAt(x2, S, -S * 0.25, -S * 0.54, S * 0.1, S * 0.1, lit); windowAt(x2, S, S * 0.15, -S * 0.54, S * 0.1, S * 0.1, lit); windowAt(x2, S, -S * 0.05, -S * 0.54, S * 0.1, S * 0.1, lit);
+        x2.beginPath(); x2.moveTo(-S * 0.44, -S * 0.6); x2.lineTo(0, -S * 0.94); x2.lineTo(S * 0.44, -S * 0.6); x2.closePath(); x2.fillStyle = e.colorSet ? roofCol : '#8a3a2a'; x2.fill(); outline(x2, S);
+        if (se.snow) snowRoof(x2, [[-S * 0.4, -S * 0.63], [0, -S * 0.94], [S * 0.4, -S * 0.63], [S * 0.28, -S * 0.68], [0, -S * 0.86], [-S * 0.28, -S * 0.68]]);
+      } else if (v === 'turm') {   // kleines rundes Turmhaus (Magier, Wache)
+        x2.beginPath(); x2.rect(-S * 0.2, -S * 0.7, S * 0.4, S * 0.7); x2.fillStyle = '#b3aca2'; x2.fill(); outline(x2, S);
+        x2.strokeStyle = 'rgba(0,0,0,.22)'; x2.lineWidth = S * 0.005; for (let r = 1; r < 9; r++) { x2.beginPath(); x2.moveTo(-S * 0.2, -r * S * 0.078); x2.lineTo(S * 0.2, -r * S * 0.078); x2.stroke(); }
+        x2.beginPath(); x2.moveTo(-S * 0.06, 0); x2.lineTo(-S * 0.06, -S * 0.16); x2.quadraticCurveTo(0, -S * 0.23, S * 0.06, -S * 0.16); x2.lineTo(S * 0.06, 0); x2.closePath(); x2.fillStyle = '#5c3d24'; x2.fill(); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.04, -S * 0.5); x2.lineTo(-S * 0.04, -S * 0.6); x2.quadraticCurveTo(0, -S * 0.64, S * 0.04, -S * 0.6); x2.lineTo(S * 0.04, -S * 0.5); x2.closePath(); x2.fillStyle = lit ? '#ffd27a' : '#2a2228'; x2.fill(); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.26, -S * 0.68); x2.lineTo(0, -S * 0.95); x2.lineTo(S * 0.26, -S * 0.68); x2.closePath(); x2.fillStyle = e.colorSet ? roofCol : '#4a3a6a'; x2.fill(); outline(x2, S);
+        if (se.snow) snowRoof(x2, [[-S * 0.22, -S * 0.71], [0, -S * 0.95], [S * 0.22, -S * 0.71], [0, -S * 0.86]]);
+        x2.fillStyle = '#e8c96a'; x2.beginPath(); x2.arc(0, -S * 0.96, S * 0.02, 0, TAU); x2.fill();
+      } else {   // Holzhütte (Standard)
+        x2.beginPath(); x2.rect(-S * 0.36, -S * 0.36, S * 0.72, S * 0.36); x2.fillStyle = '#a07850'; x2.fill(); outline(x2, S);
+        x2.strokeStyle = 'rgba(0,0,0,.25)'; x2.lineWidth = S * 0.006; for (let i = 1; i < 5; i++) { x2.beginPath(); x2.moveTo(-S * 0.36, -S * 0.072 * i); x2.lineTo(S * 0.36, -S * 0.072 * i); x2.stroke(); }
+        x2.beginPath(); x2.rect(-S * 0.07, -S * 0.22, S * 0.14, S * 0.22); x2.fillStyle = '#5c3d24'; x2.fill(); outline(x2, S);
+        windowAt(x2, S, S * 0.15, -S * 0.27, S * 0.12, S * 0.1, lit);
+        x2.fillStyle = '#7a6a5a'; x2.fillRect(S * 0.18, -S * 0.7, S * 0.07, S * 0.18); x2.strokeStyle = INK; x2.lineWidth = S * 0.01; x2.strokeRect(S * 0.18, -S * 0.7, S * 0.07, S * 0.18);
+        x2.beginPath(); x2.moveTo(-S * 0.46, -S * 0.34); x2.lineTo(0, -S * 0.78); x2.lineTo(S * 0.46, -S * 0.34); x2.closePath();
+        x2.fillStyle = roofCol; x2.fill(); outline(x2, S);
+        if (se.snow) snowRoof(x2, [[-S * 0.42, -S * 0.38], [0, -S * 0.78], [S * 0.42, -S * 0.38], [S * 0.3, -S * 0.44], [0, -S * 0.68], [-S * 0.3, -S * 0.44]]);
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+    if (lit && !e.himmel) {
+      c.globalCompositeOperation = 'lighter';
+      for (const [lx, ly] of HUT_LIGHTS[v] || HUT_LIGHTS.holz) this.glow(c, x + s * lx * (e.flip ? -1 : 1), y + s * ly, s * 0.16, [255, 190, 90], 0.45 * this.dark);
+      c.globalCompositeOperation = 'source-over';
+    }
+  };
+
+  // ---------------- Zelt: Spitzzelt, Jurte (rund), Pavillon (Turnier) ----------------
+  P.draw_zelt = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()], v = e.variant || 'spitz';
+    const sp = this.sprite(e, s, 0.55, 0.65, 0.05, (x2, S) => {
+      shadowEllipse(x2, S * 0.45, S);
+      const col = hexRgb(e.color || '#c9b48a');
+      if (v === 'rund') {   // Jurte
+        x2.beginPath(); x2.moveTo(-S * 0.42, 0); x2.lineTo(-S * 0.42, -S * 0.22); x2.quadraticCurveTo(0, -S * 0.62, S * 0.42, -S * 0.22); x2.lineTo(S * 0.42, 0); x2.closePath();
+        x2.fillStyle = hex(col); x2.fill(); outline(x2, S);
+        x2.strokeStyle = hex(mix(col, BLACK, 0.3)); x2.lineWidth = S * 0.02;
+        x2.beginPath(); x2.moveTo(-S * 0.42, -S * 0.22); x2.quadraticCurveTo(0, -S * 0.3, S * 0.42, -S * 0.22); x2.stroke();
+        x2.lineWidth = S * 0.01; for (const k of [-0.3, -0.15, 0.15, 0.3]) { x2.beginPath(); x2.moveTo(k * S, -S * 0.26); x2.quadraticCurveTo(k * S * 0.6, -S * 0.4, 0, -S * 0.43); x2.stroke(); }
+        x2.beginPath(); x2.rect(-S * 0.08, -S * 0.2, S * 0.16, S * 0.2); x2.fillStyle = '#7a2f2f'; x2.fill(); outline(x2, S);
+        if (se.snow) { x2.beginPath(); x2.moveTo(-S * 0.3, -S * 0.32); x2.quadraticCurveTo(0, -S * 0.6, S * 0.3, -S * 0.32); x2.quadraticCurveTo(0, -S * 0.42, -S * 0.3, -S * 0.32); x2.fillStyle = '#f2f6f9'; x2.fill(); }
+        x2.fillStyle = '#5a4a3a'; x2.fillRect(-S * 0.025, -S * 0.5, S * 0.05, S * 0.06);
+      } else if (v === 'pavillon') {   // Turnier-/Heerlager-Pavillon mit Streifen und Wimpel
+        const c2 = e.color2 ? hexRgb(e.color2) : [240, 230, 210];
+        x2.beginPath(); x2.rect(-S * 0.38, -S * 0.32, S * 0.76, S * 0.32); x2.fillStyle = hex(c2); x2.fill(); outline(x2, S);
+        x2.save(); x2.beginPath(); x2.rect(-S * 0.38, -S * 0.32, S * 0.76, S * 0.32); x2.clip();
+        x2.fillStyle = hex(col); for (let i = -3; i <= 3; i += 2) x2.fillRect(i * S * 0.11 - S * 0.055, -S * 0.32, S * 0.11, S * 0.32); x2.restore();
+        x2.beginPath(); x2.rect(-S * 0.38, -S * 0.32, S * 0.76, S * 0.32); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.11, 0); x2.lineTo(-S * 0.02, -S * 0.25); x2.lineTo(S * 0.02, -S * 0.25); x2.lineTo(S * 0.11, 0); x2.closePath(); x2.fillStyle = '#2a2018'; x2.fill(); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.44, -S * 0.3); x2.lineTo(0, -S * 0.56); x2.lineTo(S * 0.44, -S * 0.3); x2.closePath(); x2.fillStyle = hex(col); x2.fill(); outline(x2, S);
+        x2.beginPath(); for (let i = 0; i < 8; i++) { const ax = -S * 0.44 + i * S * 0.11; x2.moveTo(ax, -S * 0.3); x2.quadraticCurveTo(ax + S * 0.055, -S * 0.24, ax + S * 0.11, -S * 0.3); }
+        x2.fillStyle = hex(c2); x2.fill(); x2.strokeStyle = INK; x2.lineWidth = S * 0.008; x2.stroke();
+        if (se.snow) snowRoof(x2, [[-S * 0.3, -S * 0.38], [0, -S * 0.56], [S * 0.3, -S * 0.38], [0, -S * 0.46]]);
+        x2.strokeStyle = INK; x2.lineWidth = S * 0.012; x2.beginPath(); x2.moveTo(0, -S * 0.56); x2.lineTo(0, -S * 0.68); x2.stroke();
+        x2.fillStyle = hex(col); x2.beginPath(); x2.moveTo(0, -S * 0.68); x2.lineTo(S * 0.14, -S * 0.645); x2.lineTo(0, -S * 0.61); x2.fill(); outline(x2, S);
+      } else {   // Spitzzelt (Standard)
+        x2.beginPath(); x2.moveTo(-S * 0.4, 0); x2.lineTo(0, -S * 0.5); x2.lineTo(S * 0.4, 0); x2.closePath(); x2.fillStyle = hex(col); x2.fill(); outline(x2, S);
+        x2.beginPath(); x2.moveTo(0, -S * 0.5); x2.lineTo(S * 0.4, 0); x2.lineTo(S * 0.1, 0); x2.closePath(); x2.fillStyle = hex(mix(col, BLACK, 0.2)); x2.fill();
+        x2.beginPath(); x2.moveTo(-S * 0.1, 0); x2.lineTo(0, -S * 0.28); x2.lineTo(S * 0.08, 0); x2.closePath(); x2.fillStyle = '#2a2018'; x2.fill(); outline(x2, S);
+        if (se.snow) { x2.beginPath(); x2.moveTo(-S * 0.14, -S * 0.33); x2.lineTo(0, -S * 0.5); x2.lineTo(S * 0.14, -S * 0.33); x2.closePath(); x2.fillStyle = '#f2f6f9'; x2.fill(); }
+        x2.strokeStyle = INK; x2.lineWidth = S * 0.012; x2.beginPath(); x2.moveTo(0, -S * 0.5); x2.lineTo(0, -S * 0.6); x2.stroke();
+        x2.fillStyle = '#c0392b'; x2.beginPath(); x2.moveTo(0, -S * 0.6); x2.lineTo(S * 0.1, -S * 0.57); x2.lineTo(0, -S * 0.54); x2.fill();
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+  };
+
+  // ---------------- Ruine: Säulen, Turmruine, Mauerbogen, Tempelruine ----------------
+  P.draw_ruine = function (c, e, { x, y, s }) {
+    const se = SEASONAL[this.season()], v = e.variant || 'saeulen';
+    const sp = this.sprite(e, s, 0.65, 1.0, 0.05, (x2, S, rand) => {
+      shadowEllipse(x2, S * 0.6, S);
+      const stone = hexRgb(e.color || '#b8b0a0');
+      const ivy = (pts) => { if (se.snow) return; x2.strokeStyle = se === SEASONAL.herbst ? '#a8522d' : '#4e7a3a'; x2.lineWidth = S * 0.012; for (const [ax, ay, bx, by] of pts) { x2.beginPath(); x2.moveTo(ax * S, ay * S); x2.quadraticCurveTo((ax - 0.04) * S, (ay + by) / 2 * S, bx * S, by * S); x2.stroke(); } };
+      const block = (bx, by, w, h, rot = 0) => { x2.save(); x2.translate(bx * S, by * S); x2.rotate(rot); x2.fillStyle = hex(mix(stone, BLACK, 0.08)); x2.fillRect(-w * S / 2, -h * S / 2, w * S, h * S); x2.strokeStyle = INK; x2.lineWidth = S * 0.01; x2.strokeRect(-w * S / 2, -h * S / 2, w * S, h * S); x2.restore(); };
+      const pillar = (px, h, broken) => {
+        x2.beginPath(); x2.moveTo(px - S * 0.06, 0); x2.lineTo(px - S * 0.06, -h);
+        if (broken) { x2.lineTo(px - S * 0.02, -h - S * 0.04); x2.lineTo(px + S * 0.02, -h + S * 0.01); x2.lineTo(px + S * 0.06, -h - S * 0.03); } else x2.lineTo(px + S * 0.06, -h);
+        x2.lineTo(px + S * 0.06, 0); x2.closePath(); x2.fillStyle = hex(stone); x2.fill(); outline(x2, S);
+        x2.strokeStyle = 'rgba(0,0,0,.2)'; x2.lineWidth = S * 0.006; for (let i = 1; i < 4; i++) { x2.beginPath(); x2.moveTo(px - S * 0.02 * i + S * 0.03, -S * 0.02); x2.lineTo(px - S * 0.02 * i + S * 0.03, -h + S * 0.04); x2.stroke(); }
+        x2.fillStyle = hex(mix(stone, WHITE, 0.15)); x2.fillRect(px - S * 0.085, -S * 0.04, S * 0.17, S * 0.04); x2.strokeStyle = INK; x2.lineWidth = S * 0.01; x2.strokeRect(px - S * 0.085, -S * 0.04, S * 0.17, S * 0.04);
+        if (!broken) { x2.fillRect(px - S * 0.085, -h - S * 0.04, S * 0.17, S * 0.04); x2.strokeRect(px - S * 0.085, -h - S * 0.04, S * 0.17, S * 0.04); }
+        if (se.snow && !broken) { x2.fillStyle = '#f2f6f9'; x2.fillRect(px - S * 0.085, -h - S * 0.06, S * 0.17, S * 0.025); }
+      };
+      const bricks = (x0, y0, x1, y1) => { x2.strokeStyle = 'rgba(0,0,0,.22)'; x2.lineWidth = S * 0.005; for (let r = 0; (y0 + r * 0.06) < y1; r++) for (let q = -1; q < 12; q++) { const bx = x0 + q * 0.12 + (r % 2) * 0.06; if (bx > x1 || bx + 0.12 < x0) continue; x2.strokeRect(Math.max(bx, x0) * S, (y0 + r * 0.06) * S, (Math.min(bx + 0.12, x1) - Math.max(bx, x0)) * S, 0.06 * S); } };
+      if (v === 'turm') {   // zerfallener Rundturm mit abgebrochener Krone
+        const top = [[-0.28, -0.62], [-0.2, -0.8], [-0.12, -0.74], [-0.04, -0.95], [0.06, -0.88], [0.14, -0.7], [0.22, -0.74], [0.28, -0.52]];
+        x2.beginPath(); x2.moveTo(-S * 0.3, 0); top.forEach(([a, b]) => x2.lineTo(a * S, b * S)); x2.lineTo(S * 0.3, 0); x2.closePath();
+        x2.fillStyle = hex(stone); x2.fill();
+        x2.save(); x2.clip(); bricks(-0.3, -0.96, 0.3, 0);
+        x2.fillStyle = 'rgba(0,0,0,.12)'; x2.fillRect(S * 0.08, -S, S * 0.25, S); x2.restore();
+        x2.beginPath(); x2.moveTo(-S * 0.3, 0); top.forEach(([a, b]) => x2.lineTo(a * S, b * S)); x2.lineTo(S * 0.3, 0); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.06, 0); x2.lineTo(-S * 0.06, -S * 0.18); x2.quadraticCurveTo(0, -S * 0.26, S * 0.06, -S * 0.18); x2.lineTo(S * 0.06, 0); x2.closePath(); x2.fillStyle = '#2a2228'; x2.fill(); outline(x2, S);
+        x2.beginPath(); x2.rect(-S * 0.04, -S * 0.55, S * 0.06, S * 0.12); x2.fillStyle = '#2a2228'; x2.fill(); outline(x2, S);
+        block(0.4, -0.04, 0.14, 0.08, 0.3); block(-0.42, -0.03, 0.12, 0.06, -0.2); block(0.32, -0.1, 0.1, 0.06, -0.1);
+        ivy([[-0.25, -0.6, -0.22, -0.1], [0.2, -0.7, 0.24, -0.2]]);
+        if (se.snow) snowRoof(x2, [[-0.2 * S, -0.8 * S], [-0.12 * S, -0.74 * S], [-0.04 * S, -0.95 * S], [0.06 * S, -0.88 * S], [0.06 * S, -0.85 * S], [-0.04 * S, -0.91 * S], [-0.12 * S, -0.71 * S]]);
+      } else if (v === 'mauer') {   // Mauerrest mit Torbogen
+        const outlineP = [[-0.6, 0], [-0.6, -0.42], [-0.5, -0.5], [-0.42, -0.44], [-0.3, -0.7], [0.0, -0.72], [0.18, -0.62], [0.3, -0.66], [0.42, -0.4], [0.52, -0.46], [0.6, -0.3], [0.6, 0]];
+        x2.beginPath(); outlineP.forEach(([a, b], i) => (i ? x2.lineTo(a * S, b * S) : x2.moveTo(a * S, b * S))); x2.closePath();
+        x2.fillStyle = hex(stone); x2.fill();
+        x2.save(); x2.clip(); bricks(-0.6, -0.75, 0.6, 0); x2.restore();
+        x2.beginPath(); outlineP.forEach(([a, b], i) => (i ? x2.lineTo(a * S, b * S) : x2.moveTo(a * S, b * S))); x2.closePath(); outline(x2, S);
+        x2.beginPath(); x2.moveTo(-S * 0.16, 0); x2.lineTo(-S * 0.16, -S * 0.34); x2.quadraticCurveTo(0, -S * 0.56, S * 0.16, -S * 0.34); x2.lineTo(S * 0.16, 0); x2.closePath();
+        x2.save(); x2.globalCompositeOperation = 'destination-out'; x2.fill(); x2.restore(); outline(x2, S);
+        block(0.38, -0.04, 0.14, 0.08, 0.25); block(-0.45, -0.035, 0.12, 0.07, -0.15);
+        ivy([[-0.5, -0.45, -0.48, -0.05], [0.3, -0.6, 0.34, -0.15], [0.05, -0.7, 0.08, -0.5]]);
+        if (se.snow) snowRoof(x2, [[-0.3 * S, -0.7 * S], [0, -0.72 * S], [0.18 * S, -0.62 * S], [0, -0.68 * S]]);
+      } else if (v === 'tempel') {   // Tempelruine: Stufen, Säulen mit Architrav-Rest
+        x2.fillStyle = hex(mix(stone, WHITE, 0.1));
+        for (let i = 0; i < 3; i++) { x2.beginPath(); x2.rect(-S * (0.62 - i * 0.04), -S * 0.05 * (i + 1), S * (1.24 - i * 0.08), S * 0.05); x2.fill(); outline(x2, S); }
+        for (const [px, h, br] of [[-0.45, 0.72, false], [-0.15, 0.72, false], [0.15, 0.5, true], [0.45, 0.3, true]]) { x2.save(); x2.translate(0, -S * 0.15); pillar(px * S, h * S, br); x2.restore(); }
+        x2.beginPath(); x2.moveTo(-S * 0.55, -S * 0.91); x2.lineTo(S * 0.0, -S * 0.91); x2.lineTo(-S * 0.04, -S * 0.99); x2.lineTo(-S * 0.55, -S * 0.99); x2.closePath();
+        x2.fillStyle = hex(mix(stone, WHITE, 0.12)); x2.fill(); outline(x2, S);
+        if (se.snow) { x2.fillStyle = '#f2f6f9'; x2.fillRect(-S * 0.55, -S * 1.01, S * 0.52, S * 0.025); }
+        block(0.36, -0.2, 0.2, 0.07, 0.12);
+        ivy([[-0.45, -0.85, -0.43, -0.2]]);
+      } else {   // Säulen (Standard)
+        pillar(-S * 0.45, S * 0.8, false); pillar(-S * 0.15, S * 0.45, true); pillar(S * 0.42, S * 0.62, true);
+        block(0.12, -0.04, 0.24, 0.07, 0.08);
+        ivy([[-0.45, -0.75, -0.43, -0.1], [-0.42, -0.75, -0.4, -0.12], [-0.39, -0.75, -0.37, -0.14]]);
+      }
+    });
+    this.putSprite(c, sp, x, y, s, e);
+  };
+
+
+  // --- Anpassung an den Kartographen ---
+  P.glow = function (c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${a})`); g.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+  P.st = function (e) { let v = this._st.get(e.id); if (!v) { v = {}; this._st.set(e.id, v); } return v; };
+  const CACHE = new Map();
+  P.sprite = function (e, s, w, up, down, paint) {
+    const far = !!e.himmel, sb = Math.max(12, Math.round(s / 8) * 8);
+    const key = [e.type, e.variant || '', e.color || '', e.color2 || '', e.colorSet ? 1 : 0, this.season(), sb, far ? 'f' : '', e.id].join('|');
+    let sp = CACHE.get(key);
+    if (!sp) {
+      const pad = .04; let k = 1;
+      const area = (w * 2 + pad * 2) * (up + down + pad * 2) * sb * sb; if (area > 4e6) k = Math.sqrt(4e6 / area);
+      const cw = Math.ceil((w * 2 + pad * 2) * sb * k) + 4, ch = Math.ceil((up + down + pad * 2) * sb * k) + 4;
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const x = cv.getContext('2d'), ay = (up + pad) * sb * k + 2;
+      x.translate(cw / 2, ay); x.scale(k, k); x.lineJoin = 'round'; x.lineCap = 'round';
+      paint(x, sb, seeded(e.id + (e.variant || '')));
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      if (far) { const img = x.getImageData(0, 0, cw, ch), d = img.data, hz = [196, 212, 230], ha = e.haze != null ? e.haze : .42; for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; for (let j = 0; j < 3; j++) d[i + j] = d[i + j] * (1 - ha) + hz[j] * ha; } x.putImageData(img, 0, 0); }
+      const sil = document.createElement('canvas'); sil.width = cw; sil.height = ch; const sx = sil.getContext('2d'); sx.drawImage(cv, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#000'; sx.fillRect(0, 0, cw, ch);
+      sp = { cv, sil, w: cw / k, h: ch / k, ax: cw / 2 / k, ay: ay / k, sb };
+      CACHE.set(key, sp); if (CACHE.size > 160) CACHE.delete(CACHE.keys().next().value);
+    }
+    return sp;
+  };
+  P.putSprite = function (c, sp, x, y, s, e) {
+    const f = s / sp.sb;
+    if (e.mv === 128 && !sp.silG) { const g = document.createElement('canvas'); g.width = sp.sil.width; g.height = sp.sil.height; const gx = g.getContext('2d'); gx.drawImage(sp.sil, 0, 0); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = '#808080'; gx.fillRect(0, 0, g.width, g.height); sp.silG = g; }
+    for (const [cc, img] of [[c, sp.cv], [this.mask, e.mv === 128 ? sp.silG : sp.sil]]) {
+      if (!cc) continue;
+      cc.save(); cc.translate(x, y); if (e.flip) cc.scale(-1, 1);
+      cc.globalAlpha = e.opacity != null ? e.opacity : 1;
+      cc.drawImage(img, -sp.ax * f, -sp.ay * f, sp.w * f, sp.h * f); cc.restore();
+    }
+  };
+  let uid = 0;
+  // e = {type, variant, color, color2, flip, himmel, seed}; x/y = Bodenmitte, s = Größe (Höhe eines Baums ≈ 1,25 s)
+  function draw(c, m, e, x, y, s, season) {
+    P.seasonName = season === 'fruehling' || season === 'herbst' || season === 'winter' ? season : 'sommer';
+    P.mask = m; e = Object.assign({ id: 'k' + ((e.seed != null ? e.seed : uid++) % 6) }, e);
+    if (e.color) e.colorSet = true;
+    const fn = P['draw_' + e.type]; if (!fn) return;
+    fn.call(P, c, e, { x, y, s }, 0, 0);
+    P.mask = null;
+  }
+  return { draw, TREE_EXT, types: ['baum', 'berg', 'see', 'fels', 'busch', 'huette', 'zelt', 'ruine'] };
+})();
+
 /* ---------- v0.6: Ansicht vor Ort – Bühnen-Hintergründe (Comic 1920×1080, Pixel 320×180, Himmelsmaske) ---------- */
 const SEASONS = [['fruehling', 'Frühling'], ['sommer', 'Sommer'], ['herbst', 'Herbst'], ['winter', 'Winter']];
 const DIRS = [['n', 'Norden', 0, -1], ['o', 'Osten', 1, 0], ['s', 'Süden', 0, 1], ['w', 'Westen', -1, 0]];
-const BIOME_NAME = { nadelwald: 'Nadelwald', laubwald: 'Laubwald', mischwald: 'Mischwald', gebirge: 'Gebirge', huegel: 'Hügelland', sumpf: 'Sumpf', wueste: 'Wüste', steppe: 'Steppe', eis: 'Eiswüste', felder: 'Felder', wiese: 'Wiese', kueste: 'Küste', gasse: 'Gasse', markt: 'Marktplatz', innen: 'Raum', gewoelbe: 'Gewölbe', gruft: 'Gruft', hoehle: 'Höhle', aussicht: 'Turmspitze', dorf: 'Dorf' };
-const BUEHNE_ORT = { nadelwald: 'Nadelwald', laubwald: 'Dichter Laubwald', mischwald: 'Sonnige Waldlichtung', gebirge: 'Hochgebirge', huegel: 'Hügelland', sumpf: 'Moor & Heide', wueste: 'Sandwüste & Dünen', steppe: 'Steppe', eis: 'Tundra' };
+const BIOME_NAME = { savanne: 'Savanne', oedland: 'Ödland', dschungel: 'Dschungel', nadelwald: 'Nadelwald', laubwald: 'Laubwald', mischwald: 'Mischwald', gebirge: 'Gebirge', huegel: 'Hügelland', sumpf: 'Sumpf', wueste: 'Wüste', steppe: 'Steppe', eis: 'Eiswüste', felder: 'Felder', wiese: 'Wiese', kueste: 'Küste', gasse: 'Gasse', markt: 'Marktplatz', innen: 'Raum', gewoelbe: 'Gewölbe', gruft: 'Gruft', hoehle: 'Höhle', aussicht: 'Turmspitze', dorf: 'Dorf' };
+const BUEHNE_ORT = { nadelwald: 'Nadelwald', laubwald: 'Dichter Laubwald', mischwald: 'Sonnige Waldlichtung', gebirge: 'Hochgebirge', huegel: 'Hügelland', sumpf: 'Moor & Heide', wueste: 'Sandwüste & Dünen', steppe: 'Steppe', eis: 'Tundra', savanne: 'Savanne', oedland: 'Tote Lande', dschungel: 'Dschungel & Ruine', wiese: 'Wiese', felder: 'Feld & Bauernhof', kueste: 'Küste & Leuchtturm', dorf: 'Dorf', gasse: 'Stadt & Burg', markt: 'Marktplatz', hoehle: 'Höhle (innen)', gewoelbe: 'Kerker (innen)' };
+// v0.14: besondere Orte aus der Karte → passender Bühnen-Ort
+function buehneOrt(sc) { const f = sc.features || {}; if (f.worldtree === 'nah') return 'Vor dem Weltenbaum'; if (sc.townSym === 'burg') return 'Burghof (in der Burg) oder Burgtor & Zugbrücke'; if (f.camp) return f.camp === 'schlachtfeld' ? 'Schlachtfeld oder Heerlager' : 'Heerlager'; if (f.ruin) return 'Ruine'; if (f.lake) return /gebirge/.test(sc.biome) || f.mountains ? 'Bergsee' : 'See & Strand'; if (sc.btype === 'tempel' && /kloster/i.test(sc.room || '')) return 'Kloster (innen)'; return BUEHNE_ORT[sc.biome]; }
 
 /* Umgebung an einem Punkt auslesen */
 function terrainStack(x, y) {
@@ -4500,18 +5111,30 @@ function sampleContext(w, dirKey) {
   }
   // Landschaft
   const T = here.top && here.top.terrain;
-  sc.biome = !here.land ? 'kueste' : { wald_nadel: 'nadelwald', wald_laub: 'laubwald', wald_misch: 'mischwald', gebirge: 'gebirge', huegel: 'huegel', sumpf: 'sumpf', wueste: 'wueste', steppe: 'steppe', eis: 'eis', felder: 'felder' }[T] || 'wiese';
+  sc.biome = !here.land ? 'kueste' : { wald_nadel: 'nadelwald', wald_laub: 'laubwald', wald_misch: 'mischwald', gebirge: 'gebirge', huegel: 'huegel', sumpf: 'sumpf', sumpfland: 'sumpf', wueste: 'wueste', steppe: 'steppe', eis: 'eis', felder: 'felder', dschungel: 'dschungel', savanne: 'savanne', heide: 'huegel', oedland: 'oedland', lavafeld: 'oedland' }[T] || 'wiese';
   const L = D * .14, f = sc.features;
-  let water = 0, mtn = 0, forest = 0, n = 0;
+  let water = 0, mtn = 0, forest = 0, n = 0, lake = 0;
+  const lakes = doc.objects.filter(o => o.kind === 'area' && o.terrain === 'wasser' && onFloor(o) && o.pts && o.pts.length > 2 && (() => { const b = bbox(o); return Math.max(b[2] - b[0], b[3] - b[1]) < D * .18; })());
   for (let k = 1; k <= 10; k++) for (const lat of [-.35, 0, .35]) {
     const d = L * k / 10, px = x + dir[2] * d - dir[3] * d * lat, py = y + dir[3] * d + dir[2] * d * lat;
     if (px < 0 || py < 0 || px > doc.width || py > doc.height) continue;
     const t = terrainStack(px, py); n++;
-    if (!t.land) water++;
+    if (!t.land) { water++; if (lakes.some(o => inShape(o, px, py))) lake++; }
     else if (t.top && t.top.terrain === 'gebirge') mtn++;
     else if (t.top && /^wald/.test(t.top.terrain)) forest++;
   }
   f.water = n && water / n > .25; f.mountains = mtn > 0 || sc.biome === 'gebirge'; f.forest = forest / Math.max(1, n) > .15 || /wald/.test(sc.biome);
+  if (lake && lake >= water * .6 && sc.biome !== 'kueste') { f.lake = true; f.water = false; }
+  // v0.14: besondere Orte in der Nähe oder im Blick (Elemente der PnP Bühne)
+  const stamps = doc.objects.filter(o => o.kind === 'stamp' && onFloor(o));
+  const nearS = (syms, r) => stamps.filter(o => syms.includes(o.sym) && Math.hypot(o.x - x, o.y - y) < r).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  const viewS = syms => stamps.find(o => { if (!syms.includes(o.sym)) return false; const vx = o.x - x, vy = o.y - y, d = Math.hypot(vx, vy); return d < L && d > 1 && (vx * dir[2] + vy * dir[3]) / d > .55; });
+  const camp = nearS(['lager', 'schlachtfeld'], D * .02); if (camp) f.camp = camp.sym;
+  if (nearS(['ruine'], D * .02)) f.ruin = true;
+  if (nearS(['weltenbaum'], D * .02)) f.worldtree = 'nah'; else if (viewS(['weltenbaum'])) f.worldtree = 'fern';
+  if (viewS(['berg', 'vulkan']) && !f.mountains) f.peak = true;
+  if (viewS(['burg'])) f.castleFar = true;
+  if (viewS(['turm', 'leuchtturm'])) f.towerFar = true;
   const lines = doc.objects.filter(o => o.kind === 'line' && onFloor(o));
   f.road = lines.some(o => /strasse|weg|pfad/.test(o.ltype) && distPoly(smoothed(o), x, y) < D * .012);
   f.river = lines.some(o => /fluss|bach/.test(o.ltype) && distPoly(smoothed(o), x, y) < D * .015);
@@ -4550,6 +5173,7 @@ function ridge(r, x0, x1, base, amp, n, jag) {
   for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t; const h = amp * (.45 + .55 * Math.abs(Math.sin(t * Math.PI * (2 + r() * 2) + r() * 6))) * (.6 + r() * .4); pts.push([x, base - h]); if (jag && i < n) pts.push([x + (x1 - x0) / n * .5, base - h * (.55 + r() * .3)]); }
   pts.push([x1, base]); return pts;
 }
+function bu(c, m, e, x, y, s, season) { BUEHNE.draw(c, m, e, x, y, s, season); }
 function paintScene(c, m, W, H, sc, season, seed, lw) {
   const r = mulberry(seed), P = painter(c, m, lw), pal = SEASON_PAL[season] || SEASON_PAL.sommer, b = sc.biome, f = sc.features || {};
   c.save(); m.save();
@@ -4573,6 +5197,7 @@ function paintScene(c, m, W, H, sc, season, seed, lw) {
       c.restore();
     }
   }
+  if (f.peak && b !== 'aussicht') bu(c, m, { type: 'berg', variant: r() < .5 ? 'gebirge' : '', himmel: true, mv: 128, seed: seed }, 300 + r() * 1320, hy + 20, 330 + r() * 120, season);
   // Meer
   if (f.water || b === 'kueste') {
     P.fill(g => g.rect(-10, hy, 1940, 1090 - hy), winter ? '#5d86a6' : '#3f8fd0', 0, false);
@@ -4591,7 +5216,7 @@ function paintScene(c, m, W, H, sc, season, seed, lw) {
   }
   // Hügel in der Ferne
   const hillY = b === 'kueste' ? hy + 140 : hy;
-  const farPts = [[-20, 1090]]; for (let x = -20; x <= 1960; x += 40) farPts.push([x, hillY + 20 - 60 * Math.abs(Math.sin(x * .0025 + seed % 7)) - (b === 'huegel' ? 60 : 0)]); farPts.push([1960, 1090]);
+  const farPts = [[-20, 1090]];/*v014*/ for (let x = -20; x <= 1960; x += 40) farPts.push([x, hillY + 20 - 60 * Math.abs(Math.sin(x * .0025 + seed % 7)) - (b === 'huegel' ? 60 : 0)]); farPts.push([1960, 1090]);
   if (f.water && b !== 'kueste') {
     // Meer im Blick: Land fällt zu einer Seite hin ab
     const side = seed % 2 ? 1 : -1;
@@ -4603,11 +5228,17 @@ function paintScene(c, m, W, H, sc, season, seed, lw) {
     for (let x = -20; x < 1960; x += 26 + r() * 16) { const y = hillY + 30 - 40 * Math.abs(Math.sin(x * .0025 + seed % 7)), h = 50 + r() * 40; farTree(c, m, P, x, y, h, season, /nadel/.test(b) || (b === 'mischwald' && r() < .5) || winter, lw * .5); }
   }
   // Siedlung in der Ferne
-  if (f.townFar && b !== 'dorf') { const cx = 500 + r() * 900, y = hillY + 10; for (let k = 0; k < 7; k++) { const x = cx + (k - 3) * 38, h = 30 + r() * 30; P.fill(g => g.rect(x - 15, y - h, 30, h), '#c9b99a', 0, true, lw * .4); P.fill(P.poly([[x - 19, y - h], [x, y - h - 22], [x + 19, y - h]]), '#a6503a', 0, true, lw * .4); } P.fill(g => g.rect(cx - 12, y - 110, 24, 110), '#b8ad9a', 0, true, lw * .4); P.fill(P.poly([[cx - 16, y - 110], [cx, y - 150], [cx + 16, y - 110]]), '#7a4a3a', 0, true, lw * .4); }
+  if ((f.townFar || f.castleFar || f.towerFar) && b !== 'dorf') {
+    const cx = 420 + r() * 1080, y = hillY + 14, vs = ['fachwerk', 'holz', 'stein', 'fachwerk'];
+    if (f.townFar) for (let k = 0; k < 7; k++) bu(c, m, { type: 'huette', variant: vs[(k + seed) % 4], himmel: true, flip: k % 2, seed: k + seed }, cx + (k - 3) * 46 + (k % 2) * 8, y + (k % 3) * 4, 52 + r() * 18, season);
+    if (f.castleFar || /burg|metropole|stadt/.test(f.townFar || '')) { const tx = f.townFar ? cx + 10 : cx; for (const [dx, s2] of [[-70, 120], [70, 120], [0, 170]]) bu(c, m, { type: 'huette', variant: 'turm', himmel: true, seed: dx + seed }, tx + dx, y + 2, s2, season); bu(c, m, { type: 'ruine', variant: 'mauer', himmel: true, color: '#a9a295', seed: seed }, tx, y + 4, 150, season); }
+    else if (f.towerFar) bu(c, m, { type: 'huette', variant: 'turm', himmel: true, seed: seed }, f.townFar ? cx + 220 : cx, y, 150, season);
+  }
+  if (f.worldtree === 'fern') bu(c, m, { type: 'baum', variant: 'welt', himmel: true, seed: seed }, 400 + r() * 1100, hillY + 30, 170, season);
   // Mittelgrund nach Gelände
   const gTop = 760;
   const midPts = [[-20, 1090]]; for (let x = -20; x <= 1960; x += 40) midPts.push([x, hillY + 70 + 30 * Math.sin(x * .004 + seed)]); midPts.push([1960, 1090]);
-  const groundCol = b === 'wueste' ? '#efd08a' : b === 'eis' ? '#f3f7fa' : b === 'sumpf' ? (winter ? '#e6ecef' : '#7c8f55') : b === 'gebirge' ? (winter ? '#eef3f7' : '#9a9a88') : b === 'kueste' ? '#ecd9a3' : b === 'steppe' ? (winter ? pal.grass : '#c2b762') : pal.grass;
+  const groundCol = b === 'savanne' ? (winter ? '#d8cf9a' : '#c9b45a') : b === 'oedland' ? '#8d8270' : b === 'dschungel' ? '#4f9a3a' : b === 'wueste' ? '#efd08a' : b === 'eis' ? '#f3f7fa' : b === 'sumpf' ? (winter ? '#e6ecef' : '#7c8f55') : b === 'gebirge' ? (winter ? '#eef3f7' : '#9a9a88') : b === 'kueste' ? '#ecd9a3' : b === 'steppe' ? (winter ? pal.grass : '#c2b762') : pal.grass;
   if (b === 'kueste') { P.fill(P.poly(midPts.map(([x, y], i) => [x, i && i < midPts.length - 1 ? Math.max(y, hy + 230 + 20 * Math.sin(x * .01)) : y])), '#ecd9a3', 0, true); }
   else P.fill(P.poly(midPts), shade(groundCol, .93), 0, true);
   if (b === 'felder' && !winter) for (let k = 0; k < 6; k++) { const y0 = hillY + 90 + k * 22, c1 = k % 2 ? '#d9c35a' : (season === 'herbst' ? '#b58a3a' : '#9fc55a'); P.fill(P.poly([[-20, y0], [1960, y0 - 10], [1960, y0 + 14], [-20, y0 + 22]]), c1, 0, false); }
@@ -4615,15 +5246,18 @@ function paintScene(c, m, W, H, sc, season, seed, lw) {
   if (b === 'gebirge') { P.fill(P.poly([[-20, 1090], [-20, 380], [120, 300], [260, 420], [420, 560], [560, gTop], [600, 1090]]), winter ? '#dfe7ee' : '#8d8a80', 0, true); P.fill(P.poly([[1940, 1090], [1940, 340], [1800, 280], [1650, 450], [1480, 600], [1380, gTop], [1340, 1090]]), winter ? '#e7eef4' : '#9a978b', 0, true); for (let k = 0; k < 8; k++) { const x = 200 + r() * 1520, y = gTop - 20 + r() * 40, s = 20 + r() * 40; if (x > 700 && x < 1220) continue; P.fill(g => g.ellipse(x, y, s * 1.3, s, 0, 0, 7), winter ? '#f2f6f9' : '#a19e92', 0, true); } }
   if (b === 'sumpf') for (let k = 0; k < 5; k++) { const x = r() * 1920, y = hillY + 110 + r() * 120, w = 120 + r() * 200; P.fill(g => g.ellipse(x, y, w, 18, 0, 0, 7), winter ? '#cfdde6' : '#4e6b5e', 0, true, lw * .6); }
   if (f.river && b !== 'kueste') { P.fill(P.poly([[-20, hillY + 150], [1960, hillY + 120], [1960, hillY + 175], [-20, hillY + 215]]), winter ? '#bcd3e2' : '#4f9ad6', 0, true); }
+  if (f.lake) bu(c, m, { type: 'see', seed: seed }, 560 + r() * 800, hillY + 150, 780 + r() * 200, season);
+  if (f.camp) { const vs = f.camp === 'schlachtfeld' ? ['pavillon', 'spitz', 'pavillon', 'spitz'] : ['spitz', 'rund', 'spitz', 'spitz', 'rund']; const cols = ['#c9b48a', '#b89a6a', '#d8cbb0', '#a8584a', '#5a6e8a']; for (let k = 0; k < vs.length; k++) { const x = 160 + k * (1600 / vs.length) + r() * 120; if (x > 700 && x < 1220) continue; bu(c, m, { type: 'zelt', variant: vs[k], color: vs[k] === 'pavillon' ? ['#b03a2e', '#2f5fa0', '#3f7a3a'][k % 3] : cols[k % cols.length], color2: '#efe6d2', flip: k % 2, seed: k }, x, hillY + 150 + r() * 40, 150 + r() * 50, season); } }
+  if (f.worldtree === 'nah') bu(c, m, { type: 'baum', variant: 'welt', seed: seed }, r() < .5 ? 520 : 1400, hillY + 200, 380, season);
   // Bäume Mittelgrund
-  const treeBiome = /wald/.test(b) ? b : null;
-  if (treeBiome || b === 'wiese' || b === 'huegel' || b === 'sumpf' || b === 'dorf') {
-    const n = treeBiome ? 16 : b === 'sumpf' ? 5 : 6;
+  const treeBiome = /wald|dschungel/.test(b) ? b : null;
+  if (treeBiome || ['wiese', 'huegel', 'sumpf', 'dorf', 'savanne', 'oedland'].includes(b)) {
+    const n = treeBiome ? 16 : b === 'sumpf' || b === 'oedland' ? 5 : b === 'savanne' ? 4 : 6;
     for (let k = 0; k < n; k++) {
       const x = r() * 1920; if (x > 640 && x < 1280 && r() < .7) continue;
       const y = hillY + 120 + r() * 100, h = 150 + r() * 120;
       const pine = b === 'nadelwald' || (b === 'mischwald' && r() < .5);
-      if (b === 'sumpf') deadTree(c, m, P, x, y, h * .8, lw); else if (pine) pineTree(c, m, P, x, y, h, season, lw); else leafTree(c, m, P, x, y, h, season, lw);
+      if (b === 'sumpf' || b === 'oedland') deadTree(c, m, P, x, y, h * .8, lw, season); else if (b === 'dschungel' && r() < .55) bu(c, m, { type: 'baum', variant: 'palme', flip: r() < .5, seed: k }, x, y, h / 1.18, season); else if (pine) pineTree(c, m, P, x, y, h, season, lw); else leafTree(c, m, P, x, y, h, season, lw);
     }
   }
   // Dorf / Stadt
@@ -4642,48 +5276,33 @@ function paintScene(c, m, W, H, sc, season, seed, lw) {
     if (pal.blossom && b !== 'sumpf') for (let k = 0; k < 40; k++) { const x = r() * 1920, y = gTop + 40 + r() * 280; c.fillStyle = k % 3 ? pal.blossom : '#ffffff'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
   }
   if (b === 'wueste') { c.fillStyle = 'rgba(150,110,50,.35)'; for (let k = 0; k < 300; k++) { c.beginPath(); c.arc(r() * 1920, gTop + 20 + r() * 300, 2.5, 0, 7); c.fill(); } }
+  // v0.14: Büsche, Felsen, Ruinen und Zelte im Vordergrund (Elemente der PnP Bühne); Mitte bleibt frei für die Figuren
+  const side = () => r() < .5 ? 60 + r() * 520 : 1340 + r() * 520;
+  if (['wiese', 'huegel', 'laubwald', 'mischwald', 'dorf', 'savanne', 'felder', 'dschungel'].includes(b)) { const nb = b === 'felder' ? 2 : 3 + Math.floor(r() * 3); for (let k = 0; k < nb; k++) bu(c, m, { type: 'busch', variant: !winter && r() < .35 ? 'beeren' : '', color2: ['#c0283a', '#3a3aa8', '#e8701f'][k % 3], flip: r() < .5, seed: k }, side(), gTop + 40 + r() * 150, 140 + r() * 80, season); }
+  if (['gebirge', 'steppe', 'eis', 'oedland', 'huegel', 'nadelwald'].includes(b) || f.ruin) { const nr = b === 'gebirge' || b === 'oedland' ? 4 : 2; for (let k = 0; k < nr; k++) bu(c, m, { type: 'fels', color: b === 'oedland' ? '#7a6e60' : '#8a8478', flip: r() < .5, seed: k }, side(), gTop + 30 + r() * 170, 120 + r() * 120, season); }
+  if (f.ruin || (b === 'dschungel' && r() < .5)) { const vs = ['saeulen', 'turm', 'mauer', 'tempel']; bu(c, m, { type: 'ruine', variant: b === 'dschungel' ? 'tempel' : vs[seed % 4], color: b === 'dschungel' ? '#9aa08a' : undefined, flip: r() < .5, seed: seed }, r() < .5 ? 330 : 1590, 1010, 430, season); }
+  if (f.camp) bu(c, m, { type: 'zelt', variant: f.camp === 'schlachtfeld' ? 'pavillon' : 'spitz', color: f.camp === 'schlachtfeld' ? '#b03a2e' : '#c9b48a', color2: '#efe6d2', flip: true, seed: 9 }, r() < .5 ? 260 : 1660, 1030, 420, season);
   // Rahmen-Bäume / Felsen am Rand (Mitte bleibt frei für die Figuren)
-  if (treeBiome) { const pine = b === 'nadelwald'; for (const x of [80 + r() * 60, 1840 - r() * 60]) pine || (b === 'mischwald' && x < 960) ? pineTree(c, m, P, x, 1100, 900, season, lw) : leafTree(c, m, P, x, 1100, 820, season, lw); }
-  if (b === 'gebirge' || b === 'steppe' || b === 'wueste') for (const x of [120, 1800]) { const s = 70 + r() * 40; P.fill(g => { g.moveTo(x - s * 1.4, 1090); g.lineTo(x - s, 1000 - s * .4); g.lineTo(x - s * .2, 980 - s); g.lineTo(x + s, 1000 - s * .5); g.lineTo(x + s * 1.4, 1090); g.closePath(); }, winter && b !== 'wueste' ? '#e8eef3' : b === 'wueste' ? '#c9a067' : '#8f8b7f', 0, true); }
+  if (treeBiome) { const pine = b === 'nadelwald'; for (const x of [80 + r() * 60, 1840 - r() * 60]) b === 'dschungel' ? bu(c, m, { type: 'baum', variant: 'palme', flip: x > 960, seed: x | 0 }, x, 1100, 760, season) : pine || (b === 'mischwald' && x < 960) ? pineTree(c, m, P, x, 1100, 900, season, lw) : leafTree(c, m, P, x, 1100, 820, season, lw); }
+  if (b === 'gebirge' || b === 'steppe' || b === 'wueste' || b === 'oedland') for (const x of [120, 1800]) bu(c, m, { type: 'fels', color: b === 'wueste' ? '#c9a067' : b === 'oedland' ? '#6e6458' : '#8f8b7f', flip: x > 960, seed: x }, x, 1110, 760 + r() * 220, season);
+  if (b === 'wueste' && r() < .5) { const ox = r() < .5 ? 380 : 1540; for (let k = 0; k < 3; k++) bu(c, m, { type: 'baum', variant: 'palme', flip: k % 2, seed: k }, ox + (k - 1) * 90, gTop + 20 + k * 8, 200 + k * 30, season); }
   if (b === 'kueste') {
     const bx = 300 + r() * 1300, by = hy + 50 + r() * 60;
     P.fill(P.poly([[bx - 60, by], [bx + 60, by], [bx + 45, by + 22], [bx - 45, by + 22]]), '#8a5a2b', 0, true, lw * .6);
     P.fill(P.poly([[bx, by - 5], [bx, by - 110], [bx + 55, by - 10]]), '#f2ead8', 0, true, lw * .6);
     if (r() < .7) { const ix = r() < .5 ? 200 + r() * 300 : 1400 + r() * 300; P.fill(g => { g.moveTo(ix - 160, hy); g.quadraticCurveTo(ix, hy - 70, ix + 160, hy); g.closePath(); }, '#8fae86', 0, true, lw * .6); }
-    for (const x of [130, 1790]) { const s = 80 + r() * 40; P.fill(g => { g.moveTo(x - s * 1.5, 1090); g.lineTo(x - s, 990 - s * .3); g.lineTo(x - s * .1, 970 - s); g.lineTo(x + s, 990 - s * .4); g.lineTo(x + s * 1.5, 1090); g.closePath(); }, '#8f8b7f', 0, true); }
+    for (const x of [130, 1790]) bu(c, m, { type: 'fels', flip: x > 960, seed: x }, x, 1110, 780 + r() * 200, season);
     c.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 0; k < 12; k++) { const x = r() * 1920; c.beginPath(); c.ellipse(x, hy + 236 + Math.sin(x * .01) * 20, 50 + r() * 60, 6, 0, 0, 7); c.fill(); }
   }
   if (b === 'sumpf' && !winter) for (let k = 0; k < 30; k++) { const x = r() < .5 ? r() * 500 : 1420 + r() * 500, y = 950 + r() * 120; c.strokeStyle = '#3f5a2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 20, y - 60 - r() * 60); c.stroke(); }
   c.restore(); m.restore();
 }
 function farTree(c, m, P, x, y, h, season, pine, lw) {
-  const pal = SEASON_PAL[season], col = pine ? (season === 'winter' ? '#5f7d70' : '#3c6e4a') : (pal.leaf ? shade(pal.leaf, .8) : '#8a7a6a');
-  if (pine) P.fill(P.poly([[x - h * .28, y], [x, y - h], [x + h * .28, y]]), col, 0, true, lw);
-  else P.fill(g => g.ellipse(x, y - h * .5, h * .32, h * .5, 0, 0, 7), col, 0, true, lw);
+  bu(c, m, { type: 'baum', variant: pine ? 'nadel' : 'laub', himmel: true, haze: .3, seed: (x * 7 | 0) }, x, y, h / 1.27, season);
 }
-function pineTree(c, m, P, x, y, h, season, lw) {
-  const winter = season === 'winter', col = '#2f6b3e', col2 = '#245733';
-  P.fill(g => g.rect(x - h * .035, y - h * .18, h * .07, h * .18), '#6b4a2b', 0, true, lw);
-  for (let k = 0; k < 3; k++) {
-    const t = k / 3, w = h * (.36 - t * .09), yb = y - h * (.12 + t * .26), yt = yb - h * .42;
-    P.fill(P.poly([[x - w, yb], [x, yt], [x + w, yb]]), k % 2 ? col : col2, 0, true, lw);
-    if (winter) { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - w * .55, yb - h * .12); c.lineTo(x, yt + 4); c.lineTo(x + w * .45, yb - h * .14); c.quadraticCurveTo(x, yb - h * .05, x - w * .55, yb - h * .12); c.fill(); }
-  }
-}
-function leafTree(c, m, P, x, y, h, season, lw) {
-  const pal = SEASON_PAL[season];
-  P.fill(P.poly([[x - h * .05, y], [x - h * .035, y - h * .5], [x + h * .035, y - h * .5], [x + h * .05, y]]), '#6b4a2b', 0, true, lw);
-  if (!pal.leaf) { for (const [dx, dy] of [[-.22, -.75], [.2, -.8], [0, -.95], [-.12, -.6], [.14, -.62]]) P.line(g => { g.moveTo(x, y - h * .45); g.lineTo(x + dx * h, y + dy * h); }, '#5a3e24', h * .025); c.fillStyle = '#ffffff'; for (const [dx, dy] of [[-.22, -.75], [.2, -.8], [0, -.95]]) { c.beginPath(); c.ellipse(x + dx * h, y + dy * h, h * .05, h * .02, 0, 0, 7); c.fill(); } return; }
-  const blobs = [[-.18, -.62, .22], [.18, -.64, .22], [0, -.8, .26], [-.05, -.55, .2]];
-  P.fill(g => { for (const [dx, dy, rr] of blobs) { g.moveTo(x + dx * h + rr * h, y + dy * h); g.arc(x + dx * h, y + dy * h, rr * h, 0, 7); } }, pal.leaf, 0, true, lw);
-  c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(x - h * .08, y - h * .86, h * .12, 0, 7); c.fill();
-  c.fillStyle = pal.leaf2; for (const [dx, dy, rr] of blobs.slice(0, 2)) { c.beginPath(); c.arc(x + dx * h + rr * h * .3, y + dy * h + rr * h * .3, rr * h * .6, 0, 7); c.fill(); }
-  if (pal.blossom && season === 'fruehling') { c.fillStyle = pal.blossom; for (let k = 0; k < 14; k++) { c.beginPath(); c.arc(x + (Math.sin(k * 7.3) * .3) * h, y - h * (.6 + Math.cos(k * 3.1) * .2), h * .02, 0, 7); c.fill(); } }
-}
-function deadTree(c, m, P, x, y, h, lw) {
-  P.line(g => { g.moveTo(x, y); g.lineTo(x + h * .05, y - h); }, '#4a3a2a', h * .06);
-  for (const [a, l, t] of [[-.9, .3, .5], [.8, .25, .65], [-.6, .2, .8]]) P.line(g => { g.moveTo(x + h * .05 * t, y - h * t); g.lineTo(x + Math.sin(a) * l * h, y - h * t - Math.cos(a) * l * h); }, '#4a3a2a', h * .03);
-}
+function pineTree(c, m, P, x, y, h, season, lw) { bu(c, m, { type: 'baum', variant: 'nadel', flip: (x | 0) % 2, seed: (x * 3 + y | 0) }, x, y, h / 1.28, season); }
+function leafTree(c, m, P, x, y, h, season, lw) { bu(c, m, { type: 'baum', variant: 'laub', flip: (x | 0) % 2, seed: (x * 3 + y | 0) }, x, y, h / 1.25, season); }
+function deadTree(c, m, P, x, y, h, lw, season) { bu(c, m, { type: 'baum', variant: 'kahl', flip: (x | 0) % 2, seed: (x * 3 + y | 0) }, x, y, h / 1.25, season || 'sommer'); }
 function paintTown(c, m, P, sc, r, season, hillY, lw) {
   const winter = season === 'winter', b = sc.biome, f = sc.features || {};
   const roofs = ['#a6503a', '#8a4a32', '#6f6f78', '#9c5a2e', '#7a5a3a'], walls = ['#efe2c4', '#e6d3ad', '#f2ead8', '#dcc7a2', '#e9dcc0'];
@@ -4698,7 +5317,8 @@ function paintTown(c, m, P, sc, r, season, hillY, lw) {
     const w = (open ? 240 : 220) + r() * 100, h = (open ? 200 : low ? 230 : 280) + r() * (low ? 70 : 130), gap = open ? 140 + r() * 220 : (r() < .25 ? 30 + r() * 60 : 4);
     const cx = x + w / 2;
     if (!open || cx < 560 || cx > 1360) {
-      voHouse(c, m, P, cx, yb - (open ? 40 : 0), w, h, walls[Math.floor(r() * walls.length)], roofs[Math.floor(r() * roofs.length)], winter, r, lw);
+      if (open) { const vs = sc.townSym === 'burg' ? ['stein', 'turm', 'stein'] : ['fachwerk', 'holz', 'stein', 'fachwerk', 'holz']; bu(c, m, { type: 'huette', variant: vs[k % vs.length], color: r() < .5 ? roofs[Math.floor(r() * roofs.length)] : undefined, flip: r() < .5, seed: k }, cx, yb - 40, h * 1.15, season); }
+      else voHouse(c, m, P, cx, yb, w, h, walls[Math.floor(r() * walls.length)], roofs[Math.floor(r() * roofs.length)], winter, r, lw);
       const sh = shops.find(q => !q.done && Math.abs(q.x - cx) < w * .75);
       if (sh) { sh.done = true; shopSign(c, m, P, cx + w * .32, yb - h * .45 - (open ? 40 : 0), sh.icon, lw); }
     }
@@ -4874,8 +5494,8 @@ async function vorOrtDialog(w) {
   const info = () => {
     const tags = [BIOME_NAME[sc.biome] + (sc.room ? ` (${sc.room})` : '')];
     const f = sc.features || {};
-    if (f.mountains) tags.push('Berge im Blick'); if (f.water) tags.push('Wasser im Blick'); if (f.forest && !/wald/.test(sc.biome)) tags.push('Wald in der Nähe'); if (f.road) tags.push('Weg'); if (f.river) tags.push('Fluss'); if (f.townFar) tags.push('Ort in der Ferne'); if (f.wall) tags.push('Stadtmauer'); if (f.temple) tags.push('Tempel'); if (f.hills) tags.push('Hügel'); if (f.fountain) tags.push('Brunnen'); if (f.shops && f.shops.length) tags.push(f.shops.length + ' Ladenschild(er)'); if (sc.plan) tags.push((sc.items || []).length + ' Möbel aus dem Grundriss');
-    $('#voInfo').innerHTML = `<span class="small">Erkannt: ${tags.map(esc).join(' · ')}${BUEHNE_ORT[sc.biome] ? ` – ähnlicher eingebauter Bühnen-Ort: <b>${BUEHNE_ORT[sc.biome]}</b>` : ''}</span>`;
+    if (f.mountains) tags.push('Berge im Blick'); if (f.water) tags.push('Wasser im Blick'); if (f.forest && !/wald/.test(sc.biome)) tags.push('Wald in der Nähe'); if (f.road) tags.push('Weg'); if (f.river) tags.push('Fluss'); if (f.townFar) tags.push('Ort in der Ferne'); if (f.camp) tags.push(f.camp === 'schlachtfeld' ? 'Schlachtfeld (Zelte)' : 'Lager (Zelte)'); if (f.ruin) tags.push('Ruine'); if (f.lake) tags.push('See'); if (f.peak) tags.push('Berg im Blick'); if (f.castleFar) tags.push('Burg in der Ferne'); if (f.towerFar) tags.push('Turm in der Ferne'); if (f.worldtree) tags.push('Weltenbaum'); if (f.wall) tags.push('Stadtmauer'); if (f.temple) tags.push('Tempel'); if (f.hills) tags.push('Hügel'); if (f.fountain) tags.push('Brunnen'); if (f.shops && f.shops.length) tags.push(f.shops.length + ' Ladenschild(er)'); if (sc.plan) tags.push((sc.items || []).length + ' Möbel aus dem Grundriss');
+    $('#voInfo').innerHTML = `<span class="small">Erkannt: ${tags.map(esc).join(' · ')}${buehneOrt(sc) ? ` – ähnlicher eingebauter Bühnen-Ort: <b>${buehneOrt(sc)}</b>` : ''}</span>`;
     $('#voSeasons').style.display = indoor() ? 'none' : ''; $('#voAll').parentElement.style.display = indoor() ? 'none' : '';
     $('#voDirs').style.display = indoor() && sc.biome !== 'innen' ? 'none' : '';
   };
@@ -6213,6 +6833,7 @@ function checkPortal() {
   const W = cv.width, H = cv.height;
   for (const g of doc.objects) {
     if (g.kind !== 'gate' || !onFloor(g) || !proj.maps[g.target] || !layerVisible(g.layer)) continue;
+    if (innenMode(doc) === 'klick' && isHouseGate(g, proj.maps[g.target])) continue; // Gebäude nur per Doppelklick
     const X = (g.x - view.x) * view.s, Y = (g.y - view.y) * view.s, gw = g.w * view.s, gh = g.h * view.s;
     const ix = Math.max(0, Math.min(W, X + gw) - Math.max(0, X)), iy = Math.max(0, Math.min(H, Y + gh) - Math.max(0, Y));
     if (ix * iy >= .8 * W * H) { switchInto(g); toast('🔍 ' + proj.maps[g.target].title); return; }
