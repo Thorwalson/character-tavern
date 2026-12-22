@@ -130,6 +130,7 @@ const LINKS={
   karto:[["PnP Kartograph öffnen","pnp-kartograph.html"]],
   chronik:[["PnP Weltenchronik öffnen","pnp-weltenchronik.html"]],
   raetsel:[["PnP Rätselmaschine öffnen","pnp-raetselmaschine.html"]],
+  kreation:[["Kreationsraum öffnen","kreationsraum.html"]],
   buehne:[]
 };
 const LINK_ZIEL="_top";
@@ -138,7 +139,8 @@ const GR={
   wurzel:{n:"Held erschaffen",c:"var(--wurzel)",h:"#a0774c"},
   held:{n:"Held & Figur",c:"var(--held)",h:"#d9963a"},
   welt:{n:"Spielleitung & Welt",c:"var(--welt)",h:"#5f9e57"},
-  tisch:{n:"Am Spieltisch",c:"var(--tisch)",h:"#5b86c9"}
+  tisch:{n:"Am Spieltisch",c:"var(--tisch)",h:"#5b86c9"},
+  weg:{n:"Wegweiser",c:"#c9a227",h:"#c9a227"}
 };
 
 const T=[
@@ -171,9 +173,11 @@ const T=[
  {id:"quest",g:"welt",x:1078,y:580,name:"Auftragsbrett",sub:"Quest-Generator",i:"📋",
   d:"Aufträge von Stadtwache, Händlern, Wirt oder Unterwelt – mit Auftraggeber, Belohnung, Wendung und Folgeauftrag."},
  {id:"chronik",g:"welt",x:845,y:735,name:"Weltenchronik",sub:"Lore & Geschichten",i:"📚",
-  d:"Liest eine Karte des Kartographen und schreibt daraus Weltgeschichte, Reiche, Hauptstory in Akten, Nebenstorys und Figuren – für die Spielleitung oder als Solo-Abenteuerbuch für 1–2 Spieler."},
+  d:"Liest eine Karte des Kartographen und schreibt daraus Weltgeschichte, Reiche, Hauptstory in Akten, Nebenstorys und Figuren – für die Spielleitung oder als Solo-Abenteuerbuch für 1–2 Spieler. Dazu One-Shots als Filler-Abend mit kleiner „Ausbeute des Abends“."},
  {id:"raetsel",g:"welt",x:1078,y:720,name:"Rätselmaschine",sub:"Rätsel & Geheimschriften",i:"🧩",
-  d:"Würfelt eindeutig lösbare Rätsel in fünf Schwierigkeitsstufen – Geheimschriften, Runen, Anagramme und „Was bin ich?“-Reime – mit Spieler-Handout und Spielleiter-Blatt samt Lösungsweg, Tipps und Proben. Logikrätsel, Mechanik-Rätsel, Solo-Modus und die Verknüpfung mit anderen Werkzeugen folgen."}
+  d:"Würfelt eindeutig lösbare Rätsel in 23 Arten und fünf Stufen – Geheimschriften, Runen, Logikgitter, Mechanik, Labyrinth, Schatzkarte und mehr –, auch als Rätselkammer, mit Spieler-Handout, Spielleiter-Blatt und Solo-Modus mit Tipps. Nimmt Akte, Aufträge, Truhen und Karten der anderen Werkzeuge als Vorlage und setzt das Rätsel dort wieder ein."},
+ {id:"kreation",g:"weg",x:180,y:860,name:"Kreationsraum",sub:"Schritt für Schritt",i:"🧭",
+  d:"Die Anleitung zum Mitmachen: Wähle einen Weg (Mein Held, Meine Kampagne, Online-Runde, Spontaner Abend, Solo) und lass dich Schritt für Schritt durch die Werkzeuge führen – mit grünen Haken, EP-Leiste, Rängen und Abzeichen. Erkennt fertige Dateien der Werkzeuge und hakt die passenden Schritte selbst ab."}
 ];
 
 /* Verbindungen: a → b. art: datei | senden | eingebaut. beide: Daten fließen in beide Richtungen */
@@ -208,8 +212,12 @@ const V=[
  ["chronik","hub","datei","Figuren der Geschichte als NSC"],
  ["chronik","puppe","senden","Figur direkt „Für den Puppenmacher“",0,"Figur senden"],
  ["chronik","ausweis","senden","Figur senden"],
- ["raetsel","chronik","geplant","Rätsel für Akte und Solo-Bücher (geplant)",0,"geplant"],
- ["raetsel","quest","geplant","Rätsel als Auftrag (geplant)",0,"geplant"]
+ ["chronik","raetsel","datei",["Akt oder Nebenstory als Vorlage","Rätsel als Szene bzw. Solo-Abschnitte eingesetzt"],1,"Rätsel ⇄ Akt"],
+ ["quest","raetsel","datei",["Auftrag als Vorlage","Rätsel in Spuren, Proben und Meister-Info eingesetzt"],1,"Rätsel ⇄ Auftrag"],
+ ["beute","raetsel","datei",["Truhe als Vorlage","Schloss mit Rätselmechanik eingesetzt"],1,"Rätselschloss",-230],
+ ["karto","raetsel","datei",["Karte mit benannten Orten als Vorlage (auch für Schatzkarten)","Schatz-Symbol an der Lösung der Schatzkarte"],1,"Schatzkarte",[940,520]],
+ ["hub","raetsel","datei","Figuren als Verdächtige im Logikgitter",0,"Verdächtige",[880,655]],
+ ["hub","kreation","datei","erkennt Heldendateien – und die Dateien aller anderen Werkzeuge – und hakt die passenden Schritte ab",0,"Dateien erkennen"]
 ];
 
 const WEGE=[
@@ -229,6 +237,7 @@ const DATEIEN=[
  ["Weltkarte (HTML) & Reisekarte (.reise.json)","Zoombare Karte und Reiseroute aus dem Kartographen für Bühne und Heldenbuch."],
  ["Karte (.karte.json)","Das ganze Kartenprojekt mit Unterkarten – der Kartograph schickt es auch direkt an die Weltenchronik."],
  ["Rätsel (.raetsel.json)","Ein Rätsel samt Lösung, Tipps und Proben aus der Rätselmaschine."],
+ ["Kreationsraum-Sicherung (.kreationsraum.json)","Dein Fortschritt im Kreationsraum – Mappen, Haken und EP – für ein anderes Gerät."],
  ["Bilder & PDF","Token, Ausweise, Handouts und Karten als PNG oder PDF – zum Drucken oder für das Heldenbuch."]
 ];
 
@@ -245,9 +254,13 @@ function rand(a,b){/* Austrittspunkt am Kasten Richtung b */
   const sx=Math.abs(dx)/(w/2+6),sy=Math.abs(dy)/(h/2+6),s=Math.max(sx,sy)||1;
   return[a.x+dx/s,a.y+dy/s];
 }
-function pfad(a,b){
+function pfad(a,b,bog){
+  if(Array.isArray(bog)){/* Umweg über einen Punkt */
+    const m={x:bog[0],y:bog[1]},[x1,y1]=rand(a,m),[x2,y2]=rand(b,m),cx=2*m.x-(x1+x2)/2,cy=2*m.y-(y1+y2)/2;
+    return`M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  }
   const[x1,y1]=rand(a,b),[x2,y2]=rand(b,a),mx=(x1+x2)/2,my=(y1+y2)/2;
-  const bend=(Math.abs(x2-x1)>Math.abs(y2-y1))?[mx,y1,mx,y2]:[x1,my,x2,my];
+  const bend=bog?[x1+bog,y1,x2+bog,y2]:(Math.abs(x2-x1)>Math.abs(y2-y1))?[mx,y1,mx,y2]:[x1,my,x2,my];
   return`M${x1.toFixed(1)},${y1.toFixed(1)} C${bend[0].toFixed(1)},${bend[1].toFixed(1)} ${bend[2].toFixed(1)},${bend[3].toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
 
@@ -267,10 +280,10 @@ const deko=`
 <text x="600" y="30" text-anchor="middle" fill="#8a6a45" font-size="15" font-style="italic">Krone · mit dem Helden weiterarbeiten</text>`;
 
 let html=deko+'<g id="wzbKanten">';
-V.forEach(([a,b,art,lab,beide],k)=>{
+V.forEach(([a,b,art,lab,beide,kurz,bog],k)=>{
   const A=byId[a],B=byId[b];
   const farbe=art==="senden"?"#e0a645":art==="eingebaut"?"#a0774c":art==="geplant"?"#7d6a55":"#cdb48a";
-  html+=`<path class="kante" data-k="${k}" data-a="${a}" data-b="${b}" d="${pfad(A,B)}" fill="none" stroke="${farbe}" stroke-width="2.2" ${art==="senden"?'stroke-dasharray="7 6"':''} ${art==="eingebaut"?'stroke-dasharray="2 5" stroke-linecap="round"':''} ${art==="geplant"?'stroke-dasharray="12 8" opacity=".7"':''} marker-end="url(#wzbPf)" ${beide?'marker-start="url(#wzbPf)"':''}/>`;
+  html+=`<path class="kante" data-k="${k}" data-a="${a}" data-b="${b}" d="${pfad(A,B,bog)}" fill="none" stroke="${farbe}" stroke-width="2.2" ${art==="senden"?'stroke-dasharray="7 6"':''} ${art==="eingebaut"?'stroke-dasharray="2 5" stroke-linecap="round"':''} ${art==="geplant"?'stroke-dasharray="12 8" opacity=".7"':''} marker-end="url(#wzbPf)" ${beide?'marker-start="url(#wzbPf)"':''}/>`;
 });
 html+='</g><g id="wzbLabels"></g><g id="wzbKnoten">';
 T.forEach(t=>{
@@ -337,14 +350,17 @@ function waehle(id){
 function startTafel(){
   tafel.innerHTML=`<h2>🌳 So liest du den Baum</h2>
    <p>Jedes Kästchen ist ein Werkzeug. Tippe eines an, um zu sehen, was es kann und mit wem es Daten tauscht.</p>
-   <h3>Die vier Äste</h3>
+   <h3>Die Äste</h3>
    <ul>${Object.values(GR).map(g=>`<li><span class="dot" style="background:${g.h}"></span><b>${g.n}</b></li>`).join("")}</ul>
    <h3>Linien</h3>
    <ul><li><b>durchgezogen</b><span class="was">Datei speichern und im anderen Werkzeug laden</span></li>
    <li><b>gestrichelt, gold</b><span class="was">direkte Übergabe im Browser, z. B. „An Heldenausweis senden“</span></li>
    <li><b>gepunktet</b><span class="was">fest eingebaut</span></li>
    <li><b>lang gestrichelt, grau</b><span class="was">geplant, noch nicht eingebaut</span></li></ul>
-   <div class="los"><button class="ziel" data-geh="hub">Mit dem Stamm beginnen: 🛡 Heldendatei</button></div>`;
+   <div class="los"><button class="ziel" data-geh="hub">Mit dem Stamm beginnen: 🛡 Heldendatei</button></div>
+   <h3>Lieber Schritt für Schritt?</h3>
+   <p>Der Kreationsraum führt dich der Reihe nach durch die Werkzeuge und hakt mit dir ab.</p>
+   <div class="los"><a href="kreationsraum.html" target="${LINK_ZIEL}">🧭 Zum Kreationsraum</a></div>`;
 }
 
 /* Filter */

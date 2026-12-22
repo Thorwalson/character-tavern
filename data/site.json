@@ -41,7 +41,7 @@
           "icon": "🌳",
           "file": "pages/weltenbaum.html",
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
-          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools",
+          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser",
           "logo": "assets/logo-weltenbaum.png"
         },
         {
@@ -49,9 +49,9 @@
           "title": "Der Kreationsraum",
           "icon": "🚪",
           "logo": "assets/logo-kreationsraum.png",
-          "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird.",
+          "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird. Auf der Website schaut er (nur lesend) in den Browser-Speicher der anderen Werkzeuge und schlägt vor, was du vermutlich schon erledigt hast.",
           "file": "pages/kreationsraum.html",
-          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken"
+          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen"
         },
         {
           "id": "dnd",
@@ -383,6 +383,20 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-23",
+      "kind": "update",
+      "title": "Update: Der Kreationsraum (v0.4)",
+      "text": "Der Kreationsraum sieht auf der Website nach, was du in den anderen Werkzeugen schon gemacht hast, und schlägt passende Schritte als „vermutlich erledigt“ vor – abgehakt wird nur, wenn du es bestätigst.",
+      "link": "kreationsraum"
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "update",
+      "title": "Update: Weltenbaum (v0.7)",
+      "text": "Der Weltenbaum zeigt jetzt den Kreationsraum als Wegweiser und die Rätselmaschine mit allen echten Verbindungen (Weltenchronik, Auftragsbrett, Beute & Händler, Kartograph).",
+      "link": "weltenbaum"
+    },
     {
       "date": "2026-12-23",
       "kind": "neu",
