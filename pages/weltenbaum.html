@@ -50,7 +50,7 @@ html,body{margin:0;background:#1b120b}
 <div class="haupt">
   <div>
     <div class="karte" id="wzbKarte"><svg id="wzbSvg" viewBox="0 0 1200 950" role="img" aria-label="Stammbaum der Werkzeuge"></svg></div>
-    <p class="hinweis">Pfeile zeigen, wohin Daten fließen. Gestrichelt: direkte Übergabe im Browser („An Heldenausweis senden“). Auf schmalen Bildschirmen lässt sich der Baum seitlich verschieben.</p>
+    <p class="hinweis">Pfeile zeigen, wohin Daten fließen. Gold gestrichelt: direkte Übergabe im Browser. Grau gestrichelt: geplant. Auf schmalen Bildschirmen lässt sich der Baum seitlich verschieben.</p>
   </div>
 <style>
 #wzb .tafel{background:linear-gradient(var(--perg),var(--perg2));color:var(--tinte);border-radius:12px;padding:20px 20px 22px;box-shadow:0 6px 18px #0009,inset 0 0 30px #a0773f55;position:sticky;top:12px}
@@ -129,6 +129,7 @@ const LINKS={
   kalender:[["Kalender & Wetter öffnen","aventurischer-kalender.html"]],
   karto:[["PnP Kartograph öffnen","pnp-kartograph.html"]],
   chronik:[["PnP Weltenchronik öffnen","pnp-weltenchronik.html"]],
+  raetsel:[["PnP Rätselmaschine öffnen","pnp-raetselmaschine.html"]],
   buehne:[]
 };
 const LINK_ZIEL="_top";
@@ -150,7 +151,7 @@ const T=[
  {id:"ausweis",g:"held",x:330,y:175,name:"Heldenausweis",sub:"Ausweis-Werkstatt",i:"🪪",
   d:"Ein Personalausweis für den Helden im Plastikkarten-Format, mit Siegeln, Pergamenten, Rückseiten wie Kampf-, Klassen- und Trefferzonenkarte. Druckfertig als PDF."},
  {id:"puppe",g:"held",x:330,y:430,name:"Puppenmacher",sub:"Figuren & Avatare",i:"🧍",
-  d:"Baukasten für Figuren aller Völker mit Emotionen und Posen – als Avatar für die PnP Bühne und Veadotube Mini, als Porträt oder Twitch-Emote."},
+  d:"Baukasten für Figuren aller Völker mit Emotionen und Posen – als Avatar für die PnP Bühne und Veadotube Mini, als Porträt oder Twitch-Emote. Übernimmt Figuren direkt aus der Weltenchronik."},
  {id:"token",g:"held",x:125,y:300,name:"Token-Werkstatt",sub:"Spielfiguren",i:"⭕",
   d:"Macht aus Bildern runde Spielmarken mit Rahmen, Nummern und Zustandsringen – und druckbare Pappaufsteller."},
  {id:"handout",g:"welt",x:125,y:570,name:"Handout-Werkstatt",sub:"Steckbriefe, Briefe, Karten",i:"📜",
@@ -160,17 +161,19 @@ const T=[
  {id:"buehne",g:"tisch",x:600,y:300,name:"PnP Bühne",sub:"Windows-App für Discord",i:"🎭",
   d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker, Würfel, Weltkarte und Reisekarte. Eigenständiges Windows-Programm, nicht im Browser."},
  {id:"karto",g:"welt",x:870,y:170,name:"PnP Kartograph",sub:"Welt bis Stockwerk",i:"🗺",
-  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten und Nebel des Krieges."},
+  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten, Nebel des Krieges und Ansichten vor Ort als Bühnen-Hintergrund. Schickt die ganze Karte auf Knopfdruck an die Weltenchronik."},
  {id:"kalender",g:"welt",x:1078,y:300,name:"Kalender & Wetter",sub:"Aventurien & Faerûn",i:"🌦",
   d:"Kampagnenkalender mit Mondphasen, Feiertagen, Reisezeit-Rechner und Wetter für jede Region – das Wetter kann direkt auf die Bühne."},
  {id:"taverne",g:"welt",x:640,y:440,name:"Tavernen-Generator",sub:"Wirtshäuser",i:"🍺",
   d:"Würfelt ein Wirtshaus mit Schild, Wirt, Stammgästen, Speisekarte und Gerüchten."},
  {id:"beute",g:"welt",x:1078,y:440,name:"Beute & Händler",sub:"Schätze, Läden, Münzen",i:"💰",
   d:"Truheninhalte mit Fallen und Schlössern, Händler mit Angebot und Feilschen, dazu ein Münzumrechner."},
- {id:"chronik",g:"welt",x:870,y:735,name:"Weltenchronik",sub:"Lore & Geschichten",i:"📜",
-  d:"Liest eine Karte aus dem Kartographen und erkennt Städte, Ruinen, Flüsse, Gebirge und Reiche. Daraus schreibt sie Weltgeschichte, eine Hauptstory mit Nebenstorys und alle Figuren – für Runden mit Spielleitung oder als Solo-Abenteuer für 1–2 Spieler."},
  {id:"quest",g:"welt",x:1078,y:580,name:"Auftragsbrett",sub:"Quest-Generator",i:"📋",
-  d:"Aufträge von Stadtwache, Händlern, Wirt oder Unterwelt – mit Auftraggeber, Belohnung, Wendung und Folgeauftrag."}
+  d:"Aufträge von Stadtwache, Händlern, Wirt oder Unterwelt – mit Auftraggeber, Belohnung, Wendung und Folgeauftrag."},
+ {id:"chronik",g:"welt",x:845,y:735,name:"Weltenchronik",sub:"Lore & Geschichten",i:"📚",
+  d:"Liest eine Karte des Kartographen und schreibt daraus Weltgeschichte, Reiche, Hauptstory in Akten, Nebenstorys und Figuren – für die Spielleitung oder als Solo-Abenteuerbuch für 1–2 Spieler."},
+ {id:"raetsel",g:"welt",x:1078,y:720,name:"Rätselmaschine",sub:"Rätsel & Geheimschriften",i:"🧩",
+  d:"Würfelt eindeutig lösbare Rätsel in fünf Schwierigkeitsstufen – Geheimschriften, Runen, Anagramme und „Was bin ich?“-Reime – mit Spieler-Handout und Spielleiter-Blatt samt Lösungsweg, Tipps und Proben. Logikrätsel, Mechanik-Rätsel, Solo-Modus und die Verknüpfung mit anderen Werkzeugen folgen."}
 ];
 
 /* Verbindungen: a → b. art: datei | senden | eingebaut. beide: Daten fließen in beide Richtungen */
@@ -197,20 +200,24 @@ const V=[
  ["kalender","buehne","datei","Tageswetter, Mond & Jahreszeit"],
  ["karto","buehne","datei","Weltkarte, Reisekarte, Hintergründe"],
  ["karto","buch","datei","Weltkarte zum Zoomen"],
- ["karto","chronik","datei","liest Orte, Flüsse, Gebirge und Reiche"],
- ["chronik","hub","datei","Figuren der Geschichte als NSC (z. B. für den Puppenmacher)"],
  ["taverne","ausweis","senden","Wirt oder Gast senden"],
  ["beute","ausweis","senden","Händler senden"],
  ["quest","ausweis","senden","Auftraggeber senden"],
- ["buch","ausweis","senden","Held senden"]
+ ["buch","ausweis","senden","Held senden"],
+ ["karto","chronik","senden","ganze Karte per „📜 Chronik“ oder als .karte.json",0,"Karte senden"],
+ ["chronik","hub","datei","Figuren der Geschichte als NSC"],
+ ["chronik","puppe","senden","Figur direkt „Für den Puppenmacher“",0,"Figur senden"],
+ ["chronik","ausweis","senden","Figur senden"],
+ ["raetsel","chronik","geplant","Rätsel für Akte und Solo-Bücher (geplant)",0,"geplant"],
+ ["raetsel","quest","geplant","Rätsel als Auftrag (geplant)",0,"geplant"]
 ];
 
 const WEGE=[
  {n:"Vom Würfelwurf zum Ausweis",s:["schicksal","ausweis"],t:["Held würfeln – Werte, Name und Aussehen stehen sofort","„An Heldenausweis senden“ – der Ausweis füllt sich selbst","Gestalten und als PDF für die Druckerei speichern"]},
  {n:"Der eigene Held, komplett",s:["schicksal","hub","puppe","token","buch"],t:["Held würfeln oder Werte festlegen","Als Heldendatei speichern","Im Puppenmacher die Figur bauen und das Porträt speichern","In der Token-Werkstatt das Porträt laden: Token und Pappaufsteller","Im Heldenbuch alles zusammenführen: Bogen, Avatar, Token, Ausweis"]},
- {n:"Spielabend vorbereiten",s:["karto","taverne","quest","handout","beute"],t:["Stadt auf der Karte würfeln oder zeichnen","Ein Wirtshaus mit Wirt und Gerüchten erzeugen","Am Auftragsbrett den Auftrag des Abends würfeln","Aushang oder Steckbrief als Handout drucken","Belohnung und Händler für danach bereitlegen"]},
+ {n:"Spielabend vorbereiten",s:["karto","taverne","quest","raetsel","handout","beute"],t:["Stadt auf der Karte würfeln oder zeichnen","Ein Wirtshaus mit Wirt und Gerüchten erzeugen","Am Auftragsbrett den Auftrag des Abends würfeln","In der Rätselmaschine ein Rätsel für den Zielort würfeln – Handout für die Spieler, Lösung für dich","Aushang oder Steckbrief als Handout drucken","Belohnung und Händler für danach bereitlegen"]},
  {n:"Online-Runde über Discord",s:["puppe","kalender","karto","buehne"],t:["Avatar-Pakete der Helden im Puppenmacher speichern","Tageswetter im Kalender würfeln und als Wetterdatei speichern","Weltkarte oder Reisekarte im Kartographen speichern","Alles in der PnP Bühne laden – Kampf-Tracker mit den Heldendateien"]},
- {n:"Eine Welt mit Geschichte",s:["karto","chronik","hub","puppe"],t:["Welt zeichnen oder würfeln und als .karte.json speichern","In der Weltenchronik laden: Umfang, Ton und Spielart wählen, Chronik schreiben","Die Figuren der Geschichte als Heldendateien speichern","Im Puppenmacher jeder Figur ein Gesicht geben"]},
+ {n:"Eine Welt mit Geschichte",s:["karto","chronik","hub","puppe"],t:["Weltkarte im Kartographen würfeln oder zeichnen","Per „📜 Chronik“ an die Weltenchronik senden – sie schreibt Geschichte, Hauptstory und Nebenstorys","Die Figuren der Geschichte als Heldendateien speichern","Im Puppenmacher den Figuren ein Gesicht geben – direkt übergeben"]},
  {n:"Ein NSC mit Gesicht",s:["quest","hub","puppe","ausweis"],t:["Auftraggeber am Auftragsbrett würfeln","Als Heldendatei (NSC) speichern","Im Puppenmacher eine passende Figur bauen","Ausweis oder Steckbrief für den NSC gestalten"]}
 ];
 
@@ -220,6 +227,8 @@ const DATEIEN=[
  ["Puppenmacher-ZIP","Avatar mit allen Emotionsbildern, Porträt und Heldendatei – für Bühne, Token-Werkstatt und Heldenbuch."],
  ["Wetterdatei (.wetter.json)","Tageswetter, Mondphase und Jahreszeit aus dem Kalender für die PnP Bühne."],
  ["Weltkarte (HTML) & Reisekarte (.reise.json)","Zoombare Karte und Reiseroute aus dem Kartographen für Bühne und Heldenbuch."],
+ ["Karte (.karte.json)","Das ganze Kartenprojekt mit Unterkarten – der Kartograph schickt es auch direkt an die Weltenchronik."],
+ ["Rätsel (.raetsel.json)","Ein Rätsel samt Lösung, Tipps und Proben aus der Rätselmaschine."],
  ["Bilder & PDF","Token, Ausweise, Handouts und Karten als PNG oder PDF – zum Drucken oder für das Heldenbuch."]
 ];
 
@@ -260,8 +269,8 @@ const deko=`
 let html=deko+'<g id="wzbKanten">';
 V.forEach(([a,b,art,lab,beide],k)=>{
   const A=byId[a],B=byId[b];
-  const farbe=art==="senden"?"#e0a645":art==="eingebaut"?"#a0774c":"#cdb48a";
-  html+=`<path class="kante" data-k="${k}" data-a="${a}" data-b="${b}" d="${pfad(A,B)}" fill="none" stroke="${farbe}" stroke-width="2.2" ${art==="senden"?'stroke-dasharray="7 6"':''} ${art==="eingebaut"?'stroke-dasharray="2 5" stroke-linecap="round"':''} marker-end="url(#wzbPf)" ${beide?'marker-start="url(#wzbPf)"':''}/>`;
+  const farbe=art==="senden"?"#e0a645":art==="eingebaut"?"#a0774c":art==="geplant"?"#7d6a55":"#cdb48a";
+  html+=`<path class="kante" data-k="${k}" data-a="${a}" data-b="${b}" d="${pfad(A,B)}" fill="none" stroke="${farbe}" stroke-width="2.2" ${art==="senden"?'stroke-dasharray="7 6"':''} ${art==="eingebaut"?'stroke-dasharray="2 5" stroke-linecap="round"':''} ${art==="geplant"?'stroke-dasharray="12 8" opacity=".7"':''} marker-end="url(#wzbPf)" ${beide?'marker-start="url(#wzbPf)"':''}/>`;
 });
 html+='</g><g id="wzbLabels"></g><g id="wzbKnoten">';
 T.forEach(t=>{
@@ -313,7 +322,7 @@ function waehle(id){
     if(b===id){rein.push([a,lab,art]);if(beide)raus.push([a,lab,art])}
     if(a===id){raus.push([b,lab,art]);if(beide)rein.push([b,lab,art])}
   });
-  const zeile=([o,lab,art])=>`<li><button class="ziel" data-geh="${o}">${byId[o].i} ${esc(byId[o].name)}</button><span class="was">${art==="senden"?"🪪 ":""}${esc(lab)}</span></li>`;
+  const zeile=([o,lab,art])=>`<li><button class="ziel" data-geh="${o}">${byId[o].i} ${esc(byId[o].name)}</button><span class="was">${art==="senden"?((o==="ausweis"||id==="ausweis")?"🪪 ":"📨 "):""}${esc(lab)}</span></li>`;
   const gr=t.id==="hub"?{n:"Stamm",h:"#8a5a20"}:GR[t.g];
   const links=(LINKS[id]||[]).map(([n,h])=>`<a href="${esc(h)}" target="${LINK_ZIEL}">${esc(n)}</a>`).join("");
   tafel.innerHTML=`<h2>${t.i} ${esc(t.name)}</h2>
@@ -331,8 +340,9 @@ function startTafel(){
    <ul>${Object.values(GR).map(g=>`<li><span class="dot" style="background:${g.h}"></span><b>${g.n}</b></li>`).join("")}</ul>
    <h3>Linien</h3>
    <ul><li><b>durchgezogen</b><span class="was">Datei speichern und im anderen Werkzeug laden</span></li>
-   <li><b>gestrichelt, gold</b><span class="was">„An Heldenausweis senden“ – direkte Übergabe</span></li>
-   <li><b>gepunktet</b><span class="was">fest eingebaut</span></li></ul>
+   <li><b>gestrichelt, gold</b><span class="was">direkte Übergabe im Browser, z. B. „An Heldenausweis senden“</span></li>
+   <li><b>gepunktet</b><span class="was">fest eingebaut</span></li>
+   <li><b>lang gestrichelt, grau</b><span class="was">geplant, noch nicht eingebaut</span></li></ul>
    <div class="los"><button class="ziel" data-geh="hub">Mit dem Stamm beginnen: 🛡 Heldendatei</button></div>`;
 }
 

@@ -198,6 +198,15 @@
               "file": "pages/pnp-weltenchronik.html",
               "desc": "Aus einer Karte des PnP Kartographen wird eine Welt mit Geschichte: Weltgeschichte, Hauptstory (One-Shot oder 3 bis 10 Akte), Nebenstorys und Figuren – auch als Solo-Abenteuerbuch für 1–2 Spieler. Figuren gehen als Heldendatei an Puppenmacher und Heldenausweis.",
               "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz"
+            },
+            {
+              "id": "pnp-raetselmaschine",
+              "title": "PnP Rätselmaschine",
+              "icon": "🧩",
+              "logo": "assets/logo-pnp-raetselmaschine.png",
+              "desc": "Rätsel und Geheimschriften für DSA und D&D: Cäsar, Atbasch, Zahlencode, Runenschrift, „Was bin ich?“ und Anagramme in fünf Schwierigkeitsstufen – als Spieler-Handout und Spielleiter-Blatt mit Lösung, Lösungsweg und Tipps.",
+              "file": "pages/pnp-raetselmaschine.html",
+              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -349,12 +358,31 @@
             "title": "PnP Weltenchronik",
             "desc": "Weltgeschichte, Haupt- und Nebenstorys und Figuren aus einer Karte des PnP Kartographen – auch als Solo-Abenteuerbuch. Läuft offline.",
             "file": "pages/pnp-weltenchronik.html"
+          },
+          {
+            "title": "PnP Rätselmaschine",
+            "desc": "Rätsel und Geheimschriften mit Spieler-Handout und Spielleiter-Lösung.",
+            "file": "pages/pnp-raetselmaschine.html"
           }
         ]
       }
     ]
   },
   "news": [
+    {
+      "date": "2026-12-22",
+      "kind": "neu",
+      "title": "Neu: PnP Rätselmaschine",
+      "text": "Rätsel und Geheimschriften für deine Runde: Cäsar, Runen, Zahlencode, „Was bin ich?“ und Anagramme – mit Handout für die Spieler und Lösung samt Tipps für die Spielleitung.",
+      "link": "pnp-raetselmaschine"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Weltenbaum v0.5",
+      "text": "Der Weltenbaum zeigt jetzt die Rätselmaschine und die neuen Übergaben (Weltenchronik → Puppenmacher und Heldenausweis); geplante Verbindungen sind grau gestrichelt.",
+      "link": "weltenbaum"
+    },
     {
       "date": "2026-12-22",
       "kind": "update",
