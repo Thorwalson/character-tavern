@@ -372,6 +372,13 @@
     {
       "date": "2026-12-22",
       "kind": "update",
+      "title": "Update: Kalender & Wetter (v1.3) und Weltenbaum (v0.6)",
+      "text": "Kalender & Wetter passt jetzt auf Handys (nichts läuft mehr seitlich über, Wochentage als Kürzel, Reisetabelle wischbar). Der Weltenbaum ist auf v0.6.",
+      "link": "aventurischer-kalender"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "update",
       "title": "Update: PnP Kartograph (v0.14)",
       "text": "Neue Fassung des Kartographen; das Rätselmaschinen-Medaillon im Menü ist jetzt schärfer.",
       "link": "pnp-kartograph"

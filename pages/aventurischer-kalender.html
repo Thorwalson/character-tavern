@@ -33,7 +33,13 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
 #akw .kopf button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 #akw .kopf button.an{background:#fff;color:var(--acc);font-weight:700}
 #akw .raster{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;padding:16px 20px;max-width:1400px;margin:0 auto}
-@media(max-width:900px){#akw .raster{grid-template-columns:1fr;padding:10px}}
+@media(max-width:900px){#akw .raster{grid-template-columns:minmax(0,1fr);padding:10px}}
+#akw .raster>section{min-width:0}
+#akw select,#akw input,#akw textarea{max-width:100%}
+#akw .tabhuelle{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#akw .kal .tag,#akw .woche button{min-width:0}
+#akw .wk-kurz{display:none}
+
 #akw .karte{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:16px}
 #akw .karte h2{margin:0 0 8px;font-size:19px;color:var(--acc2)}
 #akw.dunkel .karte h2{color:var(--acc2)}
@@ -58,7 +64,7 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
 #akw .wgrid b{color:var(--muted);font-weight:600}
 #akw .vorlesen{margin-top:10px;padding:10px 12px;border-left:4px solid var(--acc2);background:var(--panel2);border-radius:6px;font-style:italic;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:15.5px}
 #akw .hinweise{margin:8px 0 0;padding-left:18px;font-size:13.5px}
-#akw .woche{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+#akw .woche{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
 #akw .woche button{padding:4px 2px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
 #akw .woche button .wi{font-size:20px}
 #akw .woche button.sel{outline:2px solid var(--acc2)}
@@ -88,7 +94,7 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
 #akw table.tab{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
 #akw table.tab th,#akw table.tab td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
 #akw table.tab th{color:var(--muted);font-weight:600;font-size:12.5px}
-#akw .formular{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;max-width:640px}
+#akw .formular{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;max-width:640px}
 #akw .formular label{font-weight:600;font-size:14px}
 #akw .ergebnis{margin-top:12px;padding:12px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
 #akw .gross{font-size:19px;font-weight:700}
@@ -107,11 +113,46 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
 #akw .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:9px 16px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:99}
 #akw .toast.an{opacity:1}
 #akw .datumform{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#akw #hdatumform select.dm{min-width:0;flex:1 1 110px}
+#akw #wregion{min-width:0;flex:1 1 160px}
 #akw .regler{display:flex;align-items:center;gap:10px}
 #akw .regler input{flex:1}
 #akw .versteckt{display:none!important}
 #akw .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:1100px){#akw .zweispaltig{grid-template-columns:1fr}}
+@media(max-width:600px){
+  #akw{font-size:14px}
+  #akw .kopf{padding:10px 12px;gap:10px}
+  #akw .kopf h1{font-size:21px}
+  #akw .kopf .rechts{margin-left:0;width:100%;justify-content:flex-end}
+  #akw .karte{padding:12px}
+  #akw .gross-datum{font-size:20px}
+  #akw .monatkopf h2{min-width:0;flex:1 1 100%;order:-1;font-size:18px}
+  #akw .kal{gap:2px}
+  #akw .kal .tag{min-height:52px;padding:2px 3px;border-radius:6px}
+  #akw .kal .tag .nr{font-size:13px}
+  #akw .kal .tag .wx{font-size:14px;right:auto;left:2px;top:auto;bottom:2px}
+  #akw .kal .tag .ft{display:none}
+  #akw .kal .tag.fest::after{content:'★';position:absolute;right:3px;top:2px;font-size:10px;color:var(--acc)}
+  #akw .kal .tag .ic{font-size:10px}
+  #akw .kal .festzeile .ft{display:block}
+  #akw .kal .tag.festzeile::after{content:none}
+  #akw .kal .kopfzelle{font-size:11px;padding:0}
+  #akw .wk-lang{display:none}
+  #akw .wk-kurz{display:inline}
+  #akw .formular{grid-template-columns:minmax(0,1fr);gap:4px 0}
+  #akw .formular>*{min-width:0}
+  #akw .formular label{margin-top:6px}
+  #akw .wgrid{grid-template-columns:auto minmax(0,1fr)}
+  #akw .woche{gap:2px}
+  #akw .woche button{padding:3px 1px;font-size:10.5px}
+  #akw .woche button .wi{font-size:17px}
+  #akw .reiter button{padding:5px 8px;font-size:13.5px}
+  #akw table.tab{font-size:12.5px}
+  #akw .befehl code{font-size:12.5px;word-break:break-all}
+  #akw .fuss{font-size:12px;padding:14px 10px}
+}
+@media(max-width:600px){#akw .kal .tag .mo{right:2px;bottom:2px}#akw .kal .tag .mo svg{width:12px;height:12px}#akw .kal .festzeile .wx{left:auto;right:4px;top:4px;bottom:auto}}
 @media print{
   #akw .kopf,#akw .links,#akw .reiter,#akw .fuss,#akw .monatkopf button,#akw .monatkopf select,#akw .monatkopf input,#akw .nichtdrucken{display:none!important}
   #akw .raster{display:block;padding:0}
@@ -813,13 +854,13 @@ function renderMonat(){
     return `<div class="${kl.join(' ')}" data-a="${x}" title="${esc(C.fmt(x))}${fe.length?'\n'+esc(ftext):''}\n${esc(W.titel)}, ${W.tmax}°/${W.tmin}°"><span class="nr">${C.isFest(f.s)?'':f.d}</span> ${icons}<span class="wx">${W.icon}</span>${C.isFest(f.s)?`<b class="serif">${esc(C.segNames[f.s])}</b>`:''}<span class="ft">${esc(ftext)}</span>${mo}</div>`;
   };
   if(state.sys==='dsa'){
-    g.style.gridTemplateColumns='repeat(7,1fr)';
-    h+=DSA.weekdays.map(w=>`<div class="kopfzelle">${w}</div>`).join('');
+    g.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
+    h+=DSA.weekdays.map((w,i)=>`<div class="kopfzelle" title="${w}"><span class="wk-lang">${w}</span><span class="wk-kurz">${DSA.wdShort[i]}</span></div>`).join('');
     const start=C.abs(V.y,seg,1),off=DSA.wd(start);
     for(let i=0;i<off;i++)h+='<div class="tag leer"></div>';
     for(let d=0;d<C.segLen(V.y,seg);d++)h+=zelle(start+d);
   }else{
-    g.style.gridTemplateColumns='repeat(10,1fr)';
+    g.style.gridTemplateColumns='repeat(10,minmax(0,1fr))';
     for(let i=1;i<=10;i++)h+=`<div class="kopfzelle">${i}.</div>`;
     const start=C.abs(V.y,seg,1);
     for(let d=0;d<30;d++)h+=zelle(start+d);
@@ -918,9 +959,9 @@ function renderReise(init){
     <div class="gross serif">Ankunft: ${esc(C.fmt(ankunft))}</div>
     <div class="klein-text">${zeilen.length} Tag${zeilen.length===1?'':'e'} unterwegs (Ankunft am ${zeilen.length}. Reisetag) · ohne Wetter wären es ${Math.ceil(strecke/(art.v*std*(art.wasser?1:g.m)))} Tage · im Schnitt ${fmtZ(strecke/zeilen.length)} ${einheit} pro Tag</div>
     <div class="zeile" style="margin-top:8px"><button class="haupt" id="rantreten">⏩ Reise antreten (Kampagnendatum auf Ankunft)</button><button id="rkopie">📋 Reiseplan kopieren</button></div>
-    <table class="tab"><thead><tr><th>Tag</th><th>Datum</th><th>Wetter</th><th>Strecke</th><th>Tempo</th></tr></thead><tbody>
+    <div class="tabhuelle"><table class="tab"><thead><tr><th>Tag</th><th>Datum</th><th>Wetter</th><th>Strecke</th><th>Tempo</th></tr></thead><tbody>
     ${zeilen.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(C.fmt(z.tag))}</td><td>${z.W.icon} ${esc(z.W.titel)}</td><td>${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}</td><td>${z.ruhe?'–':Math.round(z.mod*100)+' %'}</td></tr>`).join('')}
-    </tbody></table>`;
+    </tbody></table></div>`;
   if(strecke>0){
     $('#rantreten').onclick=()=>{
       const St=S();const txt=`Reise (${fmtZ(strecke)} ${einheit}, ${art.name.split(' (')[0]}) – ${zeilen.length} Tage, Ankunft ${C.fmt(ankunft)}.`;

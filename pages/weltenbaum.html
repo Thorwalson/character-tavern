@@ -161,7 +161,7 @@ const T=[
  {id:"buehne",g:"tisch",x:600,y:300,name:"PnP Bühne",sub:"Windows-App für Discord",i:"🎭",
   d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker, Würfel, Weltkarte und Reisekarte. Eigenständiges Windows-Programm, nicht im Browser."},
  {id:"karto",g:"welt",x:870,y:170,name:"PnP Kartograph",sub:"Welt bis Stockwerk",i:"🗺",
-  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten, Nebel des Krieges und Ansichten vor Ort als Bühnen-Hintergrund. Schickt die ganze Karte auf Knopfdruck an die Weltenchronik."},
+  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten, Nebel des Krieges und Ansichten vor Ort als Bühnen-Hintergrund – gezeichnet mit denselben Landschafts-Elementen wie die PnP Bühne. Auch schwebende Wolkeninseln mit Wasserfällen sind möglich. Schickt die ganze Karte auf Knopfdruck an die Weltenchronik."},
  {id:"kalender",g:"welt",x:1078,y:300,name:"Kalender & Wetter",sub:"Aventurien & Faerûn",i:"🌦",
   d:"Kampagnenkalender mit Mondphasen, Feiertagen, Reisezeit-Rechner und Wetter für jede Region – das Wetter kann direkt auf die Bühne."},
  {id:"taverne",g:"welt",x:640,y:440,name:"Tavernen-Generator",sub:"Wirtshäuser",i:"🍺",
@@ -198,7 +198,7 @@ const V=[
  ["token","buch","datei","Token-Bilder"],
  ["ausweis","buch","datei","Ausweis-Bilder"],
  ["kalender","buehne","datei","Tageswetter, Mond & Jahreszeit"],
- ["karto","buehne","datei","Weltkarte, Reisekarte, Hintergründe"],
+ ["karto","buehne","datei",["Weltkarte, Reisekarte und Bühnen-Hintergründe","Landschafts-Elemente der Bühne (Bäume, Berge, Hütten, Zelte, Ruinen) – fest eingebaut in die Ansicht vor Ort"],1,"Karten ⇄ Landschaft"],
  ["karto","buch","datei","Weltkarte zum Zoomen"],
  ["taverne","ausweis","senden","Wirt oder Gast senden"],
  ["beute","ausweis","senden","Händler senden"],
@@ -319,8 +319,9 @@ function waehle(id){
   labelsZeigen(meine);
   const rein=[],raus=[];
   V.forEach(([a,b,art,lab,beide])=>{
-    if(b===id){rein.push([a,lab,art]);if(beide)raus.push([a,lab,art])}
-    if(a===id){raus.push([b,lab,art]);if(beide)rein.push([b,lab,art])}
+    const hin=Array.isArray(lab)?lab[0]:lab,zur=Array.isArray(lab)?lab[1]:lab;
+    if(b===id){rein.push([a,hin,art]);if(beide)raus.push([a,zur,art])}
+    if(a===id){raus.push([b,hin,art]);if(beide)rein.push([b,zur,art])}
   });
   const zeile=([o,lab,art])=>`<li><button class="ziel" data-geh="${o}">${byId[o].i} ${esc(byId[o].name)}</button><span class="was">${art==="senden"?((o==="ausweis"||id==="ausweis")?"🪪 ":"📨 "):""}${esc(lab)}</span></li>`;
   const gr=t.id==="hub"?{n:"Stamm",h:"#8a5a20"}:GR[t.g];
