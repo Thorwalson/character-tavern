@@ -123,9 +123,9 @@
               "title": "Puppenmacher",
               "icon": "🧙",
               "logo": "assets/logo-puppenmacher.png",
-              "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis.",
+              "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis. Mit Bild-KI-Prompt für ChatGPT, Midjourney & Co. in 14 Zeichenstilen.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin"
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil"
             },
             {
               "id": "tavernen-generator",
@@ -369,6 +369,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-22",
+      "kind": "update",
+      "title": "Update: Puppenmacher v0.32 – Bild-KI-Prompt",
+      "text": "Neuer Bereich „Bild-KI-Prompt“: beschreibt deine Figur als Text für ChatGPT, Midjourney und Stable Diffusion, in 14 Zeichenstilen (auch als Textdatei im ZIP).",
+      "link": "puppenmacher"
+    },
     {
       "date": "2026-12-22",
       "kind": "update",

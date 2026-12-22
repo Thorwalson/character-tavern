@@ -77,6 +77,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .modal h3{margin:0 0 4px;color:var(--acc2)}.modal .chk{margin:5px 0}.modal .btns{margin-top:12px}
 .hsw{display:inline-block;width:15px;height:15px;border-radius:4px;border:1px solid #000a;vertical-align:-3px;margin:0 2px}
 .hstat{background:#1f150e;border:1px dashed var(--line);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--mut)}.hstat.on{border-style:solid;border-color:var(--acc);color:var(--ink)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.kgrid .lbl{margin-top:4px}#kiSec textarea{width:100%;box-sizing:border-box;background:#120c08;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:vertical}#kiSec input[type=text]{margin-top:4px}#kNegW[hidden],#kBgText[hidden]{display:none}
 .pwrap{display:flex;gap:10px;align-items:flex-start}.pctl{flex:1;min-width:0}.pctl .lbl{margin-top:4px}
 #pPrev{width:150px;height:150px;flex:0 0 150px;border:1px solid var(--line);border-radius:8px;background-color:#d9d2c5;background-image:linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%),linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%);background-size:16px 16px;background-position:0 0,8px 8px}
 </style>
@@ -5746,10 +5747,12 @@ function buildPanel() {
    <div class="lbl">Porträt & Heldendatei</div>
    <label class="chk"><input type="checkbox" id="xPortrait" checked> Porträt als PNG mit ins ZIP (Einstellungen aus „🖼 Porträt“)</label>
    <label class="chk" id="xHeldL"><input type="checkbox" id="xHeld" checked> Heldendatei (.held.json mit Porträt) mit ins ZIP – die PnP Bühne übernimmt daraus Name, Werte und Eigenschaften</label>
+   <label class="chk"><input type="checkbox" id="xPrompt" checked> Bild-KI-Prompts (alle Zeichenstile, Einstellungen aus „🎨 Bild-KI-Prompt“) als Text mit ins ZIP</label>
    <button class="b big" id="xGo">⬇️ ZIP erstellen</button>
    <div id="xProg" class="prog" hidden><div></div></div><div id="xMsg" class="hint"></div>`;
   ex.append(xb); P.append(ex);
   buildPortraitSection(P);
+  buildPromptSection(P);
   $('#xGo').onclick = exportZip;
   $('#xTwitch').checked = false; $('#xSticker').checked = false;
   $('#xPix').onchange = () => render(); $('#xPixSrc').onchange = () => render();
@@ -5933,7 +5936,7 @@ function render() {
   }
   document.querySelectorAll('#tb [data-v]').forEach(b => { const [k, v] = b.dataset.v.split(':'); b.classList.toggle('on', String(V[k]) === v); });
   $('#tMouth').classList.toggle('on', V.mouth); $('#tEyes').classList.toggle('on', V.eyes); $('#tTalk').classList.toggle('on', V.talking); const tierF = (!!(C.form && C.form !== 'mensch') && !(C.companions || []).length && !isDragon(C)); if (tierF) V.edit = false; $('#tEdit').disabled = tierF; $('#tEdit').title = tierF ? (V.view !== 'vorne' ? 'Posen nur in der Vorderansicht bearbeiten – sie gelten für alle Ansichten' : 'In der Tierform gibt es keine Pose zum Bearbeiten (nur Begleiter lassen sich verschieben)') : ''; $('#tEdit').classList.toggle('on', V.edit);
-  renderPoseBar();
+  renderPoseBar(); schedulePrompt();
 }
 function renderGallery() {
   const G = $('#gallery'); G.innerHTML = '';
@@ -6132,6 +6135,7 @@ async function buildExport(c, opts) {
   if (opts.cmds) { const st0 = styles[0]; files.push({ name: `${base}/Befehle StreamKit.png`, data: await makeCmdPNG(c, emos, 'streamkit', st0) }); files.push({ name: `${base}/Befehle Bot.png`, data: await makeCmdPNG(c, emos, 'bot', st0) }); }
   if (opts.portrait) files.push({ name: `${base}/${base}_Portrait.png`, data: await toBytes(await portraitCanvas(c, PV.size)) });
   if (opts.held && c.held) files.push({ name: `${base}/${heldFileName(c)}`, data: new TextEncoder().encode(JSON.stringify(await heldOut(c, Math.min(PV.size, 1024)), null, 1)) });
+  if (opts.prompt) files.push({ name: `${base}/${base}_KI-Prompts.txt`, data: new TextEncoder().encode('\ufeff' + kAllStylesText(c)) });
   files.push({ name: `${base}/${base}.figur.json`, data: new TextEncoder().encode(JSON.stringify({ app: 'pngtuber-werkstatt', version: 2, figur: c }, null, 1)) });
   files.push({ name: `${base}/LIESMICH.txt`, data: new TextEncoder().encode(
     `Puppenmacher – ${c.name}\r\n\r\n` +
@@ -6141,12 +6145,13 @@ async function buildExport(c, opts) {
     `twitch-emotes-…: pro Emotion 3 quadratische PNGs (_28, _56, _112) – beim Hochladen eines Emotes auf Twitch die drei Größen nacheinander auswählen.\r\n` +
     `sticker-…: pro Emotion ein Brustbild mit 512 × 512 px, z. B. für Discord-Sticker oder Overlays.\r\n` +
     (opts.portrait ? `${base}_Portrait.png: quadratisches Porträt mit durchsichtigem Hintergrund (Token-Werkstatt, Heldenausweis).\r\n` : '') +
+    (opts.prompt ? `${base}_KI-Prompts.txt: fertige Texte (Prompts) für Bild-KIs wie ChatGPT, Midjourney oder Stable Diffusion – ein Abschnitt pro Zeichenstil.\r\n` : '') +
     (opts.held && c.held ? `${heldFileName(c)}: Heldendatei mit Porträt – für PnP Bühne („📦 Paket“), Heldenausweis und Token-Werkstatt; im Puppenmacher stellt sie auch die Puppe wieder her.\r\n` : '') +
     `${base}.figur.json: im Puppenmacher über „📂 Figur laden“ weiter bearbeiten.\r\n\r\nmade by 8bithorizon.de\r\n`) });
   return files;
 }
 async function exportZip() {
-  const opts = { twitch: $('#xTwitch').checked, sticker: $('#xSticker').checked, comic: $('#xComic').checked, buehneStil: $('#xBuehne').checked, simple: $('#xSimple').checked, pixel: $('#xPixel').checked, buehne: $('#xFmtB').checked, veado: $('#xVeado').checked, crop: $('#xCrop').value, pix: +$('#xPix').value, size: +$('#xSize').value, cmds: $('#xCmds') && $('#xCmds').checked, portrait: !!($('#xPortrait') && $('#xPortrait').checked), held: !!(C.held && $('#xHeld') && $('#xHeld').checked), blink: $('#xBlink') && $('#xBlink').checked, views: ['vorne', 'hinten', 'links', 'rechts'].filter(v => $('#xV_' + v) && $('#xV_' + v).checked) };
+  const opts = { twitch: $('#xTwitch').checked, sticker: $('#xSticker').checked, comic: $('#xComic').checked, buehneStil: $('#xBuehne').checked, simple: $('#xSimple').checked, pixel: $('#xPixel').checked, buehne: $('#xFmtB').checked, veado: $('#xVeado').checked, crop: $('#xCrop').value, pix: +$('#xPix').value, size: +$('#xSize').value, cmds: $('#xCmds') && $('#xCmds').checked, portrait: !!($('#xPortrait') && $('#xPortrait').checked), held: !!(C.held && $('#xHeld') && $('#xHeld').checked), prompt: !!($('#xPrompt') && $('#xPrompt').checked), blink: $('#xBlink') && $('#xBlink').checked, views: ['vorne', 'hinten', 'links', 'rechts'].filter(v => $('#xV_' + v) && $('#xV_' + v).checked) };
   const msg = $('#xMsg'), pr = $('#xProg'), btn = $('#xGo');
   if (!opts.comic && !opts.buehneStil && !opts.simple && !opts.pixel) { msg.textContent = 'Bitte mindestens einen Stil wählen.'; return; }
   if (!opts.buehne && !opts.veado && !opts.twitch && !opts.sticker) { msg.textContent = 'Bitte mindestens ein Format wählen.'; return; }
@@ -6343,7 +6348,7 @@ function openHeldDialog(h) {
     applyHeld(h, md, plan, on); closeHeldDialog();
   };
   document.body.append(m);
-  box.querySelector('#hOk').focus();
+  if (!navigator.userActivation || navigator.userActivation.isActive) { try { box.querySelector('#hOk').focus({ preventScroll: true }); } catch (e) { } }
 }
 function closeHeldDialog() { const d = $('#heldDlg'); if (d) d.remove(); }
 function applyHeld(h, md, plan, on) {
@@ -6525,6 +6530,381 @@ function initPuppeUebergabe() {
   window.addEventListener('hashchange', () => { if (location.hash === '#held-uebergabe') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} checkPuppeUebergabe(true); } });
 }
 setTimeout(initPuppeUebergabe, 300);
+
+/* ---------- v0.32: Prompt für Bild-KIs aus der Figur ---------- */
+const KSTORE = 'puppenmacher-prompt';
+const KV = (() => { const d = { style: 'fantasy', target: 'allgemein', lang: 'en', frame: 'ganz', view: 'dreiviertel', emo: 'aktuell', bg: 'passend', bgText: '', extra: '', gear: true, comp: true }; try { return { ...d, ...JSON.parse(localStorage.getItem(KSTORE) || '{}') }; } catch (e) { return d; } })();
+
+/* Stile: Anfang (lead) und Ende (tail) des Prompts, Stichworte für Stable Diffusion, zusätzliche Negativ-Wörter */
+const KI_STYLES = {
+  realistisch: { n: 'Realistisch (wie ein Foto)', en: ['Photorealistic fantasy character photograph', 'cinematic lighting, highly detailed skin, hair and fabric textures, shallow depth of field, 85mm lens, 8k'], de: 'fotorealistisch wie ein Foto, filmische Beleuchtung, sehr detaillierte Haut-, Haar- und Stofftexturen, geringe Tiefenschärfe', neg: 'cartoon, anime, illustration, painting, drawing, 3d render, doll, plastic skin' },
+  fantasy: { n: 'Fantasy-Gemälde (digital)', en: ['Epic fantasy digital painting', 'detailed character concept art, dramatic lighting, painterly brushwork, rich colors, artstation quality'], de: 'episches Fantasy-Digitalgemälde, detaillierte Charakter-Konzeptkunst, dramatisches Licht, malerischer Pinselstrich', neg: 'photo, photograph, blurry' },
+  oel: { n: 'Ölgemälde (klassisch)', en: ['Classical oil painting', 'visible brush strokes, rich warm colors, chiaroscuro lighting, old master portrait style, canvas texture'], de: 'klassisches Ölgemälde mit sichtbaren Pinselstrichen, warme satte Farben, Hell-Dunkel-Licht wie bei alten Meistern', neg: 'photo, 3d render, anime, cartoon' },
+  comic: { n: 'Comic (westlich)', en: ['Western comic book illustration', 'bold black ink outlines, cel shading, halftone dots, vibrant flat colors, dynamic comic art'], de: 'westlicher Comic-Stil mit kräftigen schwarzen Tuschelinien, Cel-Shading, Rasterpunkten und leuchtenden Flächenfarben', neg: 'photo, photorealistic, 3d render, blurry' },
+  cartoon: { n: 'Cartoon', en: ['Cartoon character illustration', 'clean thick outlines, simple rounded shapes, playful exaggerated proportions, flat bright colors, friendly look'], de: 'Cartoon-Stil mit klaren dicken Umrisslinien, einfachen runden Formen, verspielten übertriebenen Proportionen und hellen Flächenfarben', neg: 'photo, photorealistic, realistic, gritty, 3d render' },
+  anime: { n: 'Anime / Manga', en: ['Anime style illustration', 'clean lineart, cel shaded, expressive eyes, vibrant colors, detailed key visual'], de: 'Anime-/Manga-Stil mit klaren Linien, Cel-Shading, ausdrucksstarken Augen und leuchtenden Farben', neg: 'photo, photorealistic, 3d render, western comic' },
+  chibi: { n: 'Chibi (niedlich)', en: ['Cute chibi character illustration', 'super deformed proportions, big head and small body, kawaii, soft shading, clean outlines'], de: 'niedlicher Chibi-Stil: großer Kopf, kleiner Körper, weiche Schatten, klare Umrisse', neg: 'photo, photorealistic, realistic proportions, scary' },
+  aquarell: { n: 'Aquarell', en: ['Watercolor painting', 'soft washes, delicate ink lines, paper texture, loose expressive brushwork, gentle colors'], de: 'Aquarell mit weichen Farbverläufen, feinen Tuschelinien, Papierstruktur und lockerem Pinselstrich', neg: 'photo, 3d render, harsh digital look' },
+  skizze: { n: 'Bleistiftskizze', en: ['Detailed pencil sketch', 'graphite on paper, fine linework, cross-hatching, monochrome, sketchbook style'], de: 'detaillierte Bleistiftzeichnung auf Papier, feine Linien, Schraffuren, schwarz-weiß', neg: 'color, photo, 3d render' },
+  holzschnitt: { n: 'Tusche / Holzschnitt (wie in alten Büchern)', en: ['Medieval woodcut illustration', 'black ink engraving lines, high contrast, black and white, old book print style'], de: 'mittelalterlicher Holzschnitt bzw. Kupferstich in schwarzer Tusche, starker Kontrast, wie in alten Büchern', neg: 'color, photo, 3d render, smooth gradients' },
+  pixel: { n: 'Pixel-Art', en: ['Pixel art character sprite', '16-bit retro game style, limited color palette, crisp pixels, no anti-aliasing'], de: 'Pixel-Art im Stil alter 16-Bit-Spiele, wenige Farben, scharfe Pixel', neg: 'blurry, smooth, photo, 3d render, anti-aliasing' },
+  render3d: { n: '3D-Animationsfilm', en: ['3D animated movie character', 'stylized proportions, soft global illumination, subsurface scattering, highly detailed render, appealing design'], de: '3D-Animationsfilm-Stil mit stilisierten Proportionen, weichem Licht und sehr detailliertem Rendering', neg: 'photo, 2d, sketch, flat colors' },
+  miniatur: { n: 'Bemalte Tabletop-Miniatur', en: ['Hand-painted tabletop miniature figure', '28mm scale on a round base, macro studio photo, detailed brush-painted highlights, blurred background'], de: 'handbemalte Tabletop-Miniatur (28 mm) auf einem runden Sockel, Makro-Studiofoto', neg: 'real person, drawing, anime, flat illustration' },
+  karte: { n: 'Sammelkarten-Kunst', en: ['Trading card game fantasy art', 'dynamic composition, highly detailed illustration, glowing magical effects, vivid colors'], de: 'Fantasy-Sammelkarten-Kunst, dynamischer Bildaufbau, sehr detailliert, leuchtende Effekte', neg: 'photo, text, card frame, blurry' },
+};
+const KI_TARGETS = { allgemein: 'Allgemein (ChatGPT, Gemini …)', midjourney: 'Midjourney', sd: 'Stable Diffusion' };
+const KI_FRAMES = { portrait: ['Porträt (Kopf & Schultern)', 'Head-and-shoulders portrait of {s}', 'Porträt (Kopf und Schultern)', '4:5', 'head-and-shoulders portrait'], halb: ['Halbfigur (bis zur Hüfte)', 'Half-body portrait of {s}, from the waist up', 'Halbfigur bis zur Hüfte', '3:4', 'half-body portrait, waist up'], ganz: ['Ganzkörper', 'Full-body view of {s}, the entire figure visible from head to toe', 'Ganzkörper, die ganze Figur von Kopf bis Fuß sichtbar', '2:3', 'full-body view, head to toe'] };
+const KI_VIEWS = { vorne: ['Von vorne', 'facing the viewer', 'von vorne, Blick zum Betrachter'], dreiviertel: ['Leicht seitlich (Dreiviertel)', 'three-quarter view', 'leicht seitlich (Dreiviertelansicht)'], seite: ['Seitlich (Profil)', 'side profile view', 'seitlich im Profil'], hinten: ['Von hinten', 'seen from behind, looking back over the shoulder', 'von hinten, Blick über die Schulter'] };
+const KI_BGS = {
+  passend: ['Passend zur Figur', 'atmospheric fantasy background that suits the character, softly blurred', 'stimmungsvoller Fantasy-Hintergrund passend zur Figur, leicht unscharf'],
+  neutral: ['Schlicht (neutral)', 'plain neutral studio background', 'schlichter neutraler Hintergrund'],
+  weiss: ['Weiß (zum Freistellen)', 'isolated on a plain white background', 'freigestellt vor reinweißem Hintergrund'],
+  taverne: ['Taverne', 'cozy medieval tavern interior with warm candlelight', 'gemütliche mittelalterliche Taverne mit warmem Kerzenlicht'],
+  wald: ['Verwunschener Wald', 'misty enchanted forest', 'nebliger verwunschener Wald'],
+  burg: ['Burgsaal', 'grand castle hall with banners', 'großer Burgsaal mit Bannern'],
+  gebirge: ['Gebirge', 'rugged mountain landscape', 'raue Berglandschaft'],
+  stadt: ['Mittelalterliche Stadt', 'busy medieval city street', 'belebte Gasse einer mittelalterlichen Stadt'],
+  kerker: ['Kerker / Dungeon', 'dark dungeon lit by torches', 'dunkler Kerker im Fackelschein'],
+  bibliothek: ['Magische Bibliothek', 'arcane library with floating candles', 'magische Bibliothek mit schwebenden Kerzen'],
+  schlacht: ['Schlachtfeld', 'battlefield with smoke and banners', 'Schlachtfeld mit Rauch und Bannern'],
+  lager: ['Lagerfeuer bei Nacht', 'campfire at night under a starry sky', 'Lagerfeuer bei Nacht unter Sternenhimmel'],
+  meer: ['Schiff auf dem Meer', 'deck of a sailing ship on the open sea', 'Deck eines Segelschiffs auf offener See'],
+  eigener: ['Eigener Text …', '', ''],
+};
+const KI_NEG = 'lowres, blurry, worst quality, bad anatomy, bad hands, extra fingers, missing fingers, extra limbs, deformed, disfigured, cropped, out of frame, text, watermark, signature, logo';
+
+/* ---- Farbnamen ---- */
+const KCOL = {
+  gen: [['#111111', 'black', 'Schwarz'], ['#3a3a3a', 'charcoal grey', 'Anthrazit'], ['#7a7a7a', 'grey', 'Grau'], ['#b8b8b8', 'light grey', 'Hellgrau'], ['#c0c6cc', 'silver', 'Silber'], ['#f4f1e8', 'white', 'Weiß'], ['#efe6cf', 'cream', 'Cremeweiß'], ['#d8c8a0', 'beige', 'Beige'], ['#b8a070', 'sand-colored', 'Sandfarbe'], ['#a07850', 'light brown', 'Hellbraun'], ['#7a5232', 'brown', 'Braun'], ['#4a3020', 'dark brown', 'Dunkelbraun'], ['#2a1c14', 'very dark brown', 'Schwarzbraun'], ['#b0623a', 'copper', 'Kupfer'], ['#e07a2a', 'orange', 'Orange'], ['#f0d040', 'yellow', 'Gelb'], ['#e2b53c', 'gold', 'Gold'], ['#b8862e', 'brass', 'Messing'], ['#c0392b', 'red', 'Rot'], ['#8a1a24', 'crimson', 'Karminrot'], ['#5a1a24', 'burgundy', 'Weinrot'], ['#f0a0c0', 'pink', 'Rosa'], ['#ff7ad9', 'bright pink', 'Pink'], ['#c03a9a', 'magenta', 'Magenta'], ['#7a3aa8', 'purple', 'Lila'], ['#4a2070', 'dark purple', 'Dunkellila'], ['#b8a0e0', 'lavender', 'Lavendel'], ['#1f2f5a', 'navy blue', 'Marineblau'], ['#2f5d9e', 'blue', 'Blau'], ['#2f7fd0', 'bright blue', 'Leuchtblau'], ['#7fd0ff', 'sky blue', 'Himmelblau'], ['#bfe6ff', 'pale blue', 'Hellblau'], ['#2a7a7a', 'teal', 'Petrol'], ['#3ac0b0', 'turquoise', 'Türkis'], ['#1f3a28', 'dark green', 'Dunkelgrün'], ['#3d7a4a', 'forest green', 'Waldgrün'], ['#4a9a4a', 'green', 'Grün'], ['#6b7a3a', 'olive green', 'Olivgrün'], ['#9be36a', 'lime green', 'Hellgrün'], ['#a8e0c0', 'mint green', 'Mintgrün'], ['#6b7a5a', 'sage green', 'Graugrün'], ['#7a6a52', 'taupe', 'Graubraun'], ['#8a7a5a', 'khaki', 'Khaki'], ['#5a4a3a', 'dull dark brown', 'Mattbraun']],
+  hair: [['#111111', 'black', 'schwarz'], ['#2a1c14', 'very dark brown', 'schwarzbraun'], ['#4a3020', 'dark brown', 'dunkelbraun'], ['#7a5232', 'brown', 'braun'], ['#a07850', 'light brown', 'hellbraun'], ['#8a3a1a', 'auburn', 'rotbraun'], ['#c0502a', 'ginger red', 'rot'], ['#e07a2a', 'copper red', 'kupferrot'], ['#c9a050', 'dark blonde', 'dunkelblond'], ['#e8c870', 'blonde', 'blond'], ['#f0e6c0', 'platinum blonde', 'platinblond'], ['#8a8a8a', 'grey', 'grau'], ['#c8c8c8', 'silver-grey', 'silbergrau'], ['#f4f4f4', 'white', 'weiß'], ['#c0392b', 'bright red', 'knallrot'], ['#2f5d9e', 'blue', 'blau'], ['#7fd0ff', 'light blue', 'hellblau'], ['#3d7a4a', 'green', 'grün'], ['#9be36a', 'lime green', 'hellgrün'], ['#f0a0c0', 'pink', 'rosa'], ['#7a3aa8', 'purple', 'lila']],
+  skin: [['#f6dcc8', 'pale', 'sehr helle'], ['#f0c8a8', 'fair', 'helle'], ['#e0b090', 'light', 'hellbeige'], ['#c8946a', 'olive', 'olivfarbene'], ['#a8744a', 'tanned', 'gebräunte'], ['#8a5a3a', 'brown', 'braune'], ['#5a3a24', 'dark brown', 'dunkelbraune'], ['#3a2418', 'deep dark brown', 'sehr dunkle'], ['#6a8a4a', 'green', 'grüne'], ['#8aa060', 'light green', 'hellgrüne'], ['#4a6a3a', 'dark green', 'dunkelgrüne'], ['#7a8a7a', 'grey-green', 'graugrüne'], ['#8a8a96', 'ashen grey', 'aschgraue'], ['#b0b0b8', 'pale grey', 'fahlgraue'], ['#c03a3a', 'red', 'rote'], ['#8a2a3a', 'dark red', 'dunkelrote'], ['#6a4a9a', 'purple', 'lila'], ['#3a4a8a', 'blue', 'blaue'], ['#6a8ab0', 'blue-grey', 'blaugraue'], ['#d8d0b8', 'bone-white', 'knochenweiße'], ['#3a3048', 'dark grey-violet', 'dunkel-grauviolette'], ['#e8e0f0', 'alabaster', 'alabasterweiße'], ['#a08a6a', 'earthy brown', 'erdbraune']],
+  eye: [['#2f5d9e', 'blue', 'blaue'], ['#7fb0e0', 'light blue', 'hellblaue'], ['#3d7a4a', 'green', 'grüne'], ['#8a7a3a', 'hazel', 'haselnussbraune'], ['#6b4426', 'brown', 'braune'], ['#3a2418', 'dark brown', 'dunkelbraune'], ['#e0a030', 'amber', 'bernsteinfarbene'], ['#8a9098', 'grey', 'graue'], ['#c0392b', 'red', 'rote'], ['#7a3aa8', 'violet', 'violette'], ['#e2b53c', 'golden', 'goldene'], ['#111111', 'black', 'schwarze'], ['#f4f4f4', 'pale white', 'weiße']],
+};
+function kRGB(h) { h = String(h || '#808080').replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h.slice(0, 6), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function kColor(hex, pal = 'gen', de = false) {
+  const [r, g, b] = kRGB(hex); let best = null, bd = 1e12;
+  for (const e of KCOL[pal]) { const [R, G, B] = kRGB(e[0]), rm = (r + R) / 2, d = (2 + rm / 256) * (r - R) ** 2 + 4 * (g - G) ** 2 + (2 + (255 - rm) / 256) * (b - B) ** 2; if (d < bd) { bd = d; best = e; } }
+  return de ? best[2] : best[1];
+}
+
+/* ---- Englische Beschreibungen ---- */
+const KEN = {
+  race: { mensch: 'human', halbelf: 'half-elf', elf: 'elf', zwerg: 'dwarf', halbling: 'halfling', gnom: 'gnome', goblin: 'goblin', ork: 'orc', halbork: 'half-orc', troll: 'troll', goliath: 'goliath', tiefling: 'tiefling', untot: 'undead zombie', skelett: 'skeleton', oger: 'ogre', kobold: 'small reptilian kobold', echse: 'lizardfolk', gnoll: 'hyena-headed gnoll', ghul: 'ghoul', gargoyle: 'stone gargoyle', dunkelelf: 'dark elf', hobgoblin: 'hobgoblin', vampir: 'vampire', daemon: 'demon', lich: 'lich', fee: 'fairy', engel: 'angelic aasimar', dryade: 'dryad', satyr: 'satyr', harpyie: 'harpy', golem: 'golem', kind: 'young human child', greis: 'elderly human', minotaurus: 'minotaur', grottenschrat: 'bugbear', werwolf: 'werewolf', mumie: 'mummy', medusa: 'medusa', baumhirte: 'treant (living tree being)', riese: 'giant' },
+  golem: { stein: 'stone', eisen: 'iron', bronze: 'bronze', lehm: 'clay', lava: 'molten lava', eis: 'ice', kristall: 'crystal', holz: 'wooden', sturm: 'storm', obsidian: 'obsidian' },
+  build: { duenn: 'slender', normal: '', sportlich: 'athletic', muskuloes: 'muscular', dick: 'stout, heavyset' },
+  hair: { halbglatze: 'balding {c} hair', kurz: 'short {c} hair', stachel: 'spiky {c} hair', locken: 'short curly {c} hair', bob: 'a {c} bob haircut', seitenrasur: '{c} hair with shaved sides and a long braid on top', irokese: 'a spiked {c} punk mohawk', mohawk: 'a {c} mohawk combed up into a crest', vokuhila: 'a {c} mullet', irovokuhila: 'a spiked {c} mohawk mullet', mohawkvokuhila: 'a {c} mohawk mullet', kriegerknoten: '{c} hair in a warrior topknot', zurueck: 'slicked-back {c} hair', wikinger: '{c} side braids with shaved sides', schulterlang: 'shoulder-length {c} hair', lang: 'long {c} hair', sehrlang: 'very long {c} hair', lockenlang: 'long curly {c} hair', dreads: '{c} dreadlocks', zopf: '{c} hair in a ponytail', zoepfe: '{c} hair in two braids', zopfkrone: '{c} hair in a braided crown', dutt: '{c} hair in a bun', maehne: 'a wild {c} mane' },
+  beard: { stoppeln: '{c} stubble', schnurrbart: 'a {c} mustache', zwirbel: 'a curled {c} handlebar mustache', koteletten: '{c} sideburns', kinnbart: 'a {c} chin beard', ziegenbart: 'a {c} goatee', henriquatre: 'a {c} van dyke beard', kurz: 'a short {c} beard', voll: 'a full {c} beard', wild: 'a wild, unkempt {c} beard', gabel: 'a forked {c} beard', tropfen: 'a pointed {c} beard', spaten: 'a spade-shaped {c} beard', kinnband: 'a {c} chinstrap beard', lang: 'a long {c} beard', geflochten: 'a braided {c} beard', doppelzopf: 'a {c} beard in two braids', zwerg: 'a long braided {c} dwarven beard' },
+  hat: { kapuze: 'hood', gugel: 'medieval hood with shoulder cape', spitzhut: 'pointed wizard hat', helm: 'helmet', hoernerhelm: 'horned helmet', barett: 'beret', kopftuch: 'headscarf', stirnband: 'headband', strohhut: 'straw hat', dreispitz: 'tricorn hat', narrenkappe: "jester's cap with bells", pilgerhut: "wide-brimmed pilgrim's hat with a scallop shell", zauberhut: 'oversized floppy wizard hat with stars and a moon' },
+  crown: { klassisch: 'golden crown', koenig: 'ornate royal crown with velvet and pearls', hoerner: 'crown of horns', daemon: 'demonic crown with ram horns', wald: 'crown of antlers and leaves', eis: 'crown of icicles', knochen: 'crown of bones with a skull', dornen: 'crown of thorny vines and roses', sonne: 'radiant sun crown', drache: 'dragon crown', diadem: 'elegant elven diadem', haeuptling: 'tribal crown of teeth and feathers', sterne: 'crown of moon and stars', feuer: 'crown of flames' },
+  top: { hemd: 'long-sleeved shirt', tunika: 'tunic', kurzarm: 'short-sleeved shirt', aermellos: 'sleeveless shirt', kleid: 'dress', robe: 'long robe' },
+  pants: { hose: 'trousers', weit: 'wide baggy trousers', kurz: 'knee-length breeches', rock: 'skirt' },
+  shoes: { barfuss: 'barefoot', schuhe: 'shoes', stiefel: 'boots', gewickelt: 'cloth foot wraps', hoch: 'tall boots' },
+  belt: { guertel: 'leather belt with a pouch and a knife', breit: 'wide belt', schaerpe: 'sash', kordel: 'rope belt', werkzeug: 'tool belt with a hammer, a wrench and pliers' },
+  armor: { weste: 'leather vest', weste_platten: 'leather vest with shoulder plates', fell: 'fur vest', leder: 'leather armor', gambeson: 'padded gambeson', brigantine: 'brigandine armor', kette: 'chainmail', schuppen: 'scale armor', platte: 'steel breastplate', vollplatte: 'full plate armor' },
+  crest: { stern: 'star', sterne3: 'three stars', mond: 'crescent moon', sonne: 'sun', lilie: 'fleur-de-lis', krone: 'crown', schwerter: 'crossed swords', hammer: 'hammer', turm: 'tower', auge: 'eye', blitz: 'lightning bolt', kreuz: 'cross', standard: 'star emblem' },
+  weapon: { axt: 'axe', aexte: 'two axes', schwert: 'sword', saebel: 'sabre', zweihaender: 'two-handed greatsword', kolben: 'mace', kriegshammer: 'warhammer', speer: 'spear', hellebarde: 'halberd', dolche: 'two daggers', bogen: 'bow with a quiver of arrows', stab: 'wooden staff', knochenstab: 'bone staff', rabenschnabel: "raven's beak war pick", mistgabel: 'pitchfork', schmiedehammer: "blacksmith's hammer", schreibfeder: 'quill pen', schraubenschluessel: 'large wrench', d_axt_einfach: 'axe', d_axt_bart: 'bearded axe', d_axt_asgurd: 'ornate axe', d_windschneide: 'ornate axe', d_zorn: 'ornate axe', d_asgurd_paar: 'two ornate axes', d_hammer_sven: 'warhammer', d_bogen_shaya: 'short bow', d_wurfmesser: 'throwing knives' },
+  staffTip: { kugel: 'topped with a glowing orb', kristall: 'topped with a crystal', aeste: 'with gnarled branches and leaves at the top', schaedel: 'topped with a skull', mond: 'topped with a crescent moon', krumm: "with a shepherd's crook", flamme: 'topped with a flame', kalebasse: 'with a gourd tied to it', keine: '' },
+  sigil: { siegel_runen: 'rune sigil', siegel_arkan: 'arcane hexagram', siegel_mond: 'moon sigil', siegel_natur: 'nature sigil', siegel_heilig: 'holy sigil', pentagramm: 'pentagram', pentagramm_inv: 'inverted pentagram' },
+  off: { fackel: 'a burning torch', laterne: 'a lantern', rundschild: 'a round shield', wappenschild: 'a heraldic shield', turmschild: 'a large tower shield', buckler: 'a small buckler', dolch: 'a dagger', ritualdolch: 'a wavy ritual dagger', zauberstab: 'a magic wand', talisman: 'a talisman', schrumpfkopf: 'a shrunken head', buch: 'a book', zauberbuch: 'a spellbook with a gem', buch_rune: 'a book of runes', buch_totenkopf: 'a book with a skull on the cover', buch_auge: 'a book with an eye on the cover', buch_mond: 'a book with a moon symbol', buch_sonne: 'a holy book with a sun symbol', buch_kreuz: 'a prayer book', buch_blatt: 'a nature tome with a leaf symbol', buch_flamme: 'a book with a flame symbol', buch_pentagramm: 'a book with a pentagram', buch_tentakel: 'a forbidden tome with tentacles', waage: "a merchant's scale", schriftrolle: 'a sealed scroll', krug: 'a tankard of ale', zange: "blacksmith's tongs holding glowing iron", moerser: 'a mortar and pestle', sichel: 'a sickle', kolben: 'an alchemy flask with glowing liquid', baelle: 'juggling balls', bettelschale: 'a wooden begging bowl with coins', zahnrad: 'a brass gear', d_wurfmesser: 'a throwing knife', img_wurfmesser: 'a throwing knife' },
+  earrings: { ringe: 'hoop earrings', stecker: 'stud earrings', mehrere: 'several earrings', haenger: 'drop earrings', federn: 'feather earrings', zahn: 'a tooth earring', knochen: 'bone earrings', totenkopf: 'skull earrings' },
+  necklace: { stein: 'a stone pendant', kristall: 'a crystal pendant', totenkopf: 'a skull pendant', totenkoepfe: 'a necklace of small skulls', zaehne: 'a necklace of teeth', amulett: 'an amulet', hammer: 'a hammer pendant', mond: 'a moon pendant', perlen: 'a pearl necklace', torques: 'a torc', feder: 'a feather pendant', amtskette: 'a golden chain of office', knochenkragen: 'a collar of bones', gebetskette: 'wooden prayer beads' },
+  circlet: { stirnreif: 'a circlet', juwelkette: 'a jeweled forehead chain', runenreif: 'a rune-engraved circlet', dornen: 'a circlet of thorns' },
+  piercings: { nasenring: 'nose ring', nasenstecker: 'nose stud', septum: 'septum ring', lippe: 'lip piercing', augenbraue: 'eyebrow piercing' },
+  bracelets: { metall: 'metal bracelets', perlen: 'beaded bracelets', leder: 'leather wristbands', runen: 'rune bracelets' },
+  beltItems: { schaedel: 'a small skull', trank: 'a potion', kraeuter: 'a herb pouch', muenzbeutel: 'a coin purse', horn: 'a drinking horn', schluessel: 'a ring of keys', wuerfel: 'dice', tinte: 'an inkwell with a quill', flaeschchen: 'small vials' },
+  hairDeco: { federn: 'feathers', blume: 'a flower', perlen: 'beads', knochen: 'small bones' },
+  glasses: { rund: 'round spectacles', eckig: 'square glasses', halb: 'half-moon reading glasses', schutz: 'brass goggles over the eyes', schutzstirn: 'brass goggles pushed up on the forehead' },
+  mask: { tuch: 'a cloth mask covering mouth and nose', augen: 'a domino eye mask' },
+  marks: { goliath: 'stone-like skin patterns', naehte: 'stitched seams across the skin', schuppen: 'scales on the skin', rinde: 'bark-like skin', flecken: 'spotted skin', falten: 'wrinkled skin', golem: 'cracked stone skin', fell: 'fur', mumie: 'wrapped in old linen bandages', baum: 'tree bark skin with moss' },
+  tusks: { klein: 'small tusks', gross: 'large tusks', fangs: 'vampire fangs' },
+  horns: { klein: 'small horns', geschwungen: 'curved horns', widder: 'ram horns', stier: 'bull horns' },
+  tail: { teufel: 'a devil tail', echse: 'a lizard tail', quaste: 'a tufted tail', wolf: 'a bushy wolf tail' },
+  wings: { fledermaus: 'bat wings', feder: 'feathered wings', feen: 'translucent fairy wings' },
+  ears: { klein: 'small ears', gross: 'large ears', abstehend: 'protruding ears', halbspitz: 'slightly pointed ears', spitz: 'pointed ears', langspitz: 'long pointed elven ears', goblin: 'large goblin ears', wolf: 'wolf ears', rind: 'cattle ears', baer: 'round bear ears' },
+  muzzle: { stier: 'a bull snout', wolf: 'a wolf muzzle', baer: 'a bear snout' },
+  nose: { haken: 'a hooked nose', knolle: 'a bulbous nose', breit: 'a broad nose' },
+  collar: { narr: 'jester collar with pointed flaps and bells', blaetter: 'collar of leaves', ruesche: 'ruff collar' },
+  clothPat: { flicken: 'patched and torn', rauten: 'harlequin diamond pattern', zweifarbig: 'split into two colors', sterne: 'embroidered with stars and moons', blaetter: 'covered in leaves and blossoms' },
+  cloakPat: { schimmer: 'shimmering iridescent', sterne: 'starry night pattern', blaetter: 'leaf and blossom pattern', flicken: 'tattered, patched' },
+  creature: { baer: 'bear', wolf: 'wolf', fuchs: 'fox', panther: 'panther', tiger: 'sabertooth cat', katze: 'cat', hirsch: 'stag', wildschwein: 'wild boar', ratte: 'rat', eulenbaer: 'owlbear', adler: 'eagle', eule: 'owl', rabe: 'raven', schlange: 'snake', kroete: 'toad', imp: 'small imp demon', hoellenhund: 'hellhound', schatten: 'shadow demon', auge: 'floating eye creature', spinne: 'giant spider', riesenschlange: 'giant snake', kobra: 'cobra', skorpion: 'giant scorpion', mimik: 'mimic treasure chest monster', gallertwuerfel: 'gelatinous cube', schleim: 'slime creature', irrlicht: "will-o'-the-wisp", pilzling: 'mushroom creature', drache: 'dragon', wyvern: 'wyvern', lindwurm: 'wingless wyrm', feendrache: 'fairy dragon', knochendrache: 'bone dragon', eisdrache: 'ice dragon', dr_drache: 'small dragon', dr_wyvern: 'small wyvern', dr_lindwurm: 'small wingless wyrm', dr_feendrache: 'fairy dragon', dr_knochendrache: 'small bone dragon', dr_eisdrache: 'small ice dragon' },
+};
+const KEMO = {
+  normal: ['calm neutral expression', 'ruhiger, neutraler Gesichtsausdruck'], freude: ['happy smile', 'fröhliches Lächeln'], lachen: ['laughing heartily', 'lacht herzhaft'], wut: ['angry frown, gritted teeth', 'wütend, zusammengebissene Zähne'], rage: ['furious battle rage, shouting', 'rasende Kampfeswut, schreit'], traurig: ['sad expression', 'traurig'], schock: ['shocked, wide eyes and open mouth', 'geschockt, weit aufgerissene Augen, offener Mund'], skeptisch: ['skeptical look, one eyebrow raised', 'skeptisch, eine Augenbraue hochgezogen'], schuechtern: ['shy blushing smile', 'schüchtern, errötet'], betrunken: ['tipsy grin with rosy cheeks', 'angetrunken, rote Wangen, schiefes Grinsen'], verliebt: ['lovestruck dreamy look', 'verliebt, verträumter Blick'], angst: ['frightened expression', 'ängstlich'], muede: ['tired, sleepy eyes', 'müde, schläfrige Augen'], kampf: ['fierce, battle-ready stance with weapon raised', 'kampfbereit, Waffe erhoben'], sieg: ['triumphant victory pose, arm raised', 'triumphierende Siegerpose, Arm erhoben'], zwinkern: ['playful wink', 'zwinkert verschmitzt'], stolz: ['proud, confident look', 'stolz und selbstbewusst'], nachdenklich: ['thoughtful, hand on chin', 'nachdenklich, Hand am Kinn'], verwirrt: ['confused, puzzled look', 'verwirrt'], ekel: ['disgusted grimace', 'angeekelt'], gelangweilt: ['bored expression', 'gelangweilt'], boese: ['wicked, evil grin', 'fieses, böses Grinsen'], zaubern: ['casting a spell, glowing magic between the hands', 'wirkt einen Zauber, leuchtende Magie zwischen den Händen'], schmerz: ['wincing in pain', 'verzieht das Gesicht vor Schmerz'], weinen: ['crying, tears on the cheeks', 'weint, Tränen auf den Wangen'], uebel: ['nauseous, slightly green in the face', 'übel, leicht grün im Gesicht'], schwitzen: ['sweating nervously', 'schwitzt nervös'], frieren: ['shivering from the cold, frost on the clothes', 'friert, Raureif auf der Kleidung'], fieber: ['feverish, flushed face', 'fiebrig, gerötetes Gesicht'], vergiftet: ['poisoned, sickly pale with a green tint', 'vergiftet, kränklich blass mit grünlichem Schimmer'], benommen: ['dazed, seeing stars', 'benommen, sieht Sterne'], erschoepft: ['exhausted and out of breath', 'erschöpft, außer Atem'], sitzen: ['sitting on a log', 'sitzt auf einem Baumstamm'], sitzenprost: ['sitting and raising a drink in a toast', 'sitzt und hebt ein Getränk zum Anstoßen'], schneidersitz: ['sitting cross-legged', 'sitzt im Schneidersitz'], knien: ['kneeling on one knee', 'kniet auf einem Knie'], fersensitz: ['kneeling, sitting on the heels', 'kniet, sitzt auf den Fersen'], verletzt1: ['lightly wounded with scratches', 'leicht verletzt, ein paar Kratzer'], verletzt2: ['wounded, with bandages and cuts', 'verletzt, mit Verbänden und Schnitten'], verletzt3: ['badly wounded and exhausted, barely standing', 'schwer verletzt, hält sich kaum auf den Beinen'], schlafen: ['sleeping peacefully', 'schläft friedlich'],
+};
+
+/* ---- deutsche Namen aus den Auswahllisten ---- */
+const KDE = { top: { kurzarm: 'Kurzarmhemd', aermellos: 'ärmelloses Hemd' }, shoes: { gewickelt: 'Fußwickel' }, belt: { breit: 'breiter Gürtel', kordel: 'Kordel' }, nose: { haken: 'Hakennase', knolle: 'Knollennase', breit: 'breite Nase' } };
+function kOpt(k, v) {
+  if (v == null) return '';
+  if (KDE[k] && KDE[k][v]) return KDE[k][v];
+  const grp = { race: () => RACES[v] && RACES[v].n, weapon: () => WEAPONS[v], form: () => (FORM_GROUPS.find(g => g[1][v]) || [0, {}])[1][v], offhand: () => (OFFHAND_GROUPS.find(g => g[1][v]) || [0, {}])[1][v], crown: () => CROWNS[v] && CROWNS[v].n };
+  let s = grp[k] ? grp[k]() : null;
+  if (!s) for (const sec of SECTIONS) for (const it of (sec.items || [])) if (it.k === k) { try { const o = typeof it.o === 'function' ? it.o(C) : it.o; const hit = (o || []).find(x => Array.isArray(x) ? x[0] === v : x === v); if (hit) s = Array.isArray(hit) ? hit[1] : hit; } catch (e) { } }
+  return String(s || v).replace(/\s*\([^)]*\)/g, '').replace(/^Drache: /, '').trim();
+}
+const kList = (a, en = true) => { a = a.filter(Boolean); if (a.length < 2) return a[0] || ''; return a.slice(0, -1).join(', ') + (en ? ' and ' : ' und ') + a[a.length - 1]; };
+const kArt = s => (/^[aeiou]/i.test(s) && !/^(one|uni|eu)/i.test(s) ? 'an ' : 'a ') + s;
+const kCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const kAn = s => s.replace(/\b([Aa]) (?=[aeiouAEIOU])/g, '$1n ');
+
+/* ---- Beschreibung der Figur sammeln (Englisch + Deutsch) ---- */
+function kDescribe(c, o) {
+  const P = { subject: ['', ''], feat: [], clothes: [], gear: [], magic: [], comp: [], expr: ['', ''], skipRest: false };
+  const w = c.sex === 'w', frame = o.frame, col = (h, p) => kColor(h, p), colD = (h, p) => kColor(h, p, true);
+  const add = (arr, en, de) => { if (en || de) arr.push([en, de || en]); };
+  // Ausdruck
+  const emo = o.emo === 'aktuell' ? (typeof V !== 'undefined' ? V.emo : 'normal') : o.emo;
+  const ke = KEMO[emo] || (EMO[emo] ? [EMO[emo].n.toLowerCase() + ' expression', EMO[emo].n] : KEMO.normal);
+  P.expr = emo === 'nackt' ? KEMO.normal : ke;
+  // Tierform / Kreatur ersetzt die ganze Figur
+  if (c.form && c.form !== 'mensch') {
+    const en = KEN.creature[c.form] || kOpt('form', c.form), de = kOpt('form', c.form);
+    const tint = (c.formTint || (typeof formCols === 'function' && formCols(c))) && c.formCol ? col(c.formCol) : '';
+    P.subject = [kArt((tint ? tint + ' ' : '') + en), de + (tint ? ` (${colD(c.formCol)})` : '')];
+    if (c.formMark) add(P.feat, 'a glowing leaf mark on its forehead (druid wild shape)', 'leuchtendes Blatt-Zeichen auf der Stirn (Druiden-Tiergestalt)');
+    P.skipRest = true; return P;
+  }
+  // Volk, Geschlecht, Körperbau
+  const race = c.race || 'mensch';
+  let rEn = KEN.race[race] || kOpt('race', race), rDe = kOpt('race', race);
+  if (race === 'golem') { const el = c.golemEl || 'stein'; rEn = `${KEN.golem[el] || el} golem`; rDe = `Golem aus ${kOpt('golemEl', el)}`; }
+  const bEn = KEN.build[c.build] || '', bDe = c.build && c.build !== 'normal' ? kOpt('build', c.build).toLowerCase() : '';
+  const sEn = race === 'kind' ? (w ? 'girl' : 'boy') : (w ? 'female' : 'male');
+  P.subject = [kArt([bEn, race === 'kind' ? '' : sEn, race === 'kind' ? rEn.replace('child', sEn) : rEn].filter(Boolean).join(' ')), [rDe, w ? 'weiblich' : 'männlich', bDe].filter(Boolean).join(', ')];
+  // Haut, Augen, Haare, Bart
+  const skel = race === 'skelett' || race === 'lich';
+  if (!skel && race !== 'golem') add(P.feat, `${col(c.skin, 'skin')} skin`, `${colD(c.skin, 'skin')} Haut`);
+  if (race === 'golem') add(P.feat, `${col(c.skin)} ${KEN.golem[c.golemEl || 'stein'] || ''} body with ${col(c.golemCol3 || '#7fd0ff')} glowing eyes${c.golemRune !== false ? ' and a glowing rune on the chest' : ''}`, `Körper in ${colD(c.skin)}, leuchtende Augen in ${colD(c.golemCol3 || '#7fd0ff')}${c.golemRune !== false ? ', leuchtende Rune auf der Brust' : ''}`);
+  else {
+    const e1 = col(c.eyeL, 'eye'), d1 = colD(c.eyeL, 'eye');
+    if (c.eyeDiff && c.eyeR) add(P.feat, `heterochromia with one ${e1} and one ${col(c.eyeR, 'eye')} eye`, `zwei Augenfarben (${d1.replace(/e$/, '')} und ${colD(c.eyeR, 'eye').replace(/e$/, '')})`);
+    else if (skel) { if (c.eyeGlow) add(P.feat, `glowing ${col(c.eyeL)} lights in the empty eye sockets`, `leuchtende Lichter in ${colD(c.eyeL)} in den leeren Augenhöhlen`); }
+    else add(P.feat, `${c.eyeGlow ? 'glowing ' : ''}${e1} eyes`, `${c.eyeGlow ? 'leuchtende ' : ''}${d1} Augen`);
+  }
+  if (c.hair && c.hair !== 'glatze' && !skel) {
+    const hc = col(c.hairCol, 'hair'), hd = colD(c.hairCol, 'hair');
+    if (c.hair === 'schlangen') add(P.feat, `${hc} living snakes instead of hair`, `Schlangen statt Haaren (${hd})`);
+    else if (c.hair === 'aeste') add(P.feat, 'branches with leaves instead of hair', 'Äste mit Blättern statt Haaren');
+    else add(P.feat, (KEN.hair[c.hair] || '{c} hair').replace('{c}', hc), `Haare ${hd} (${kOpt('hair', c.hair)})`);
+  } else if (c.hair === 'glatze' && !skel && race !== 'golem') add(P.feat, 'bald head', 'Glatze');
+  if (c.beard && c.beard !== 'kein') { const bc = c.beardCol || c.hairCol; add(P.feat, (KEN.beard[c.beard] || 'a {c} beard').replace('{c}', col(bc, 'hair')), `Bart: ${kOpt('beard', c.beard)} (${colD(bc, 'hair')})`); }
+  if (c.hairDeco && c.hairDeco.length) add(P.feat, `${kList(c.hairDeco.map(x => KEN.hairDeco[x]))} in the hair`, `${kList(c.hairDeco.map(x => kOpt('hairDeco', x)), false)} im Haar`);
+  // besondere Merkmale
+  if (c.ears && !['auto', 'rund'].includes(c.ears) && KEN.ears[c.ears]) add(P.feat, KEN.ears[c.ears], 'Ohren: ' + kOpt('ears', c.ears));
+  if (c.muzzle && c.muzzle !== 'keine') add(P.feat, KEN.muzzle[c.muzzle], kOpt('muzzle', c.muzzle) + '-Schnauze');
+  if (KEN.nose[c.nose]) add(P.feat, KEN.nose[c.nose], kOpt('nose', c.nose));
+  if (c.horns && c.horns !== 'keine') add(P.feat, `${col(c.hornCol)} ${KEN.horns[c.horns]}`, `Hörner: ${kOpt('horns', c.horns)} (${colD(c.hornCol)})`);
+  if (c.tusks && c.tusks !== 'keine') add(P.feat, KEN.tusks[c.tusks], kOpt('tusks', c.tusks));
+  if (c.marks && c.marks !== 'keine') add(P.feat, KEN.marks[c.marks], kOpt('marks', c.marks));
+  if (c.scars && c.scars.length) add(P.feat, c.scars.length > 2 ? 'several battle scars on the face' : (c.scars.some(s => s.startsWith('auge')) ? 'a scar across one eye' : 'a scar on the face'), c.scars.length > 2 ? 'mehrere Kampfnarben im Gesicht' : 'Narbe im Gesicht');
+  if (c.blindR || c.blindL) add(P.feat, 'one blind, milky white eye', 'ein blindes, milchig weißes Auge');
+  if (c.patch && c.patch !== 'keine') add(P.feat, kArt(`${col(c.patchCol)} eye patch`), `Augenklappe in ${colD(c.patchCol)}`);
+  if (c.warpaint && c.warpaint !== 'keine') add(P.feat, `${col(c.warpaintCol)} war paint ${c.warpaint === 'maske' ? 'mask' : 'stripes'} on the face`, `Kriegsbemalung in ${colD(c.warpaintCol)}`);
+  if (c.freckles) add(P.feat, 'freckles', 'Sommersprossen');
+  if (c.mole) add(P.feat, 'a beauty mark', 'ein Muttermal');
+  if (c.glasses && c.glasses !== 'keine') { const gl = kOpt('glasses', c.glasses); add(P.feat, KEN.glasses[c.glasses], /brille/i.test(gl) ? gl : 'Brille: ' + gl); }
+  if (c.mask && c.mask !== 'keine') add(P.feat, kArt(`${col(c.maskCol)} ${KEN.mask[c.mask].replace(/^an? /, '')}`), `${kOpt('mask', c.mask)} in ${colD(c.maskCol)}`);
+  if (c.wings && c.wings !== 'keine') add(P.feat, `${col(c.wingCol)} ${KEN.wings[c.wings]}`, `Flügel: ${kOpt('wings', c.wings)} (${colD(c.wingCol)})`);
+  if (c.tailType && c.tailType !== 'keine') add(P.feat, KEN.tail[c.tailType], 'Schwanz: ' + kOpt('tailType', c.tailType));
+  const lb = c.limbs || {};
+  if (lb.r === 'haken' || lb.l === 'haken') add(P.feat, 'a hook instead of one hand', 'Haken statt einer Hand');
+  if (lb.r === 'holz' || lb.l === 'holz') add(P.feat, 'a wooden prosthetic arm', 'Holzarm');
+  if (lb.r === 'fehlt' || lb.l === 'fehlt') add(P.feat, 'one arm missing', 'ein Arm fehlt');
+  if ((lb.br === 'holzbein' || lb.bl === 'holzbein') && frame === 'ganz') add(P.feat, 'a wooden peg leg', 'Holzbein');
+  // Kopfbedeckung
+  if (c.hat && c.hat !== 'kein') {
+    if (c.hat === 'krone') add(P.clothes, kArt(KEN.crown[c.crown || 'klassisch']), kOpt('crown', c.crown || 'klassisch'));
+    else {
+      const two = ['narrenkappe'].includes(c.hat) ? ` in ${col(c.hatCol)} and ${col(c.hatCol2)}` : '';
+      add(P.clothes, kArt(two ? KEN.hat[c.hat] + two : `${col(c.hatCol)} ${KEN.hat[c.hat] || 'hat'}`), `${kOpt('hat', c.hat)} in ${colD(c.hatCol)}${two ? ' und ' + colD(c.hatCol2) : ''}`);
+      if (['kapuze', 'gugel'].includes(c.hat) && c.hoodFace === 'schatten') add(P.feat, 'face hidden in the shadow of the hood', 'Gesicht im Schatten der Kapuze verborgen');
+      if (['kapuze', 'gugel'].includes(c.hat) && c.hoodFace === 'augen') add(P.feat, `face hidden in shadow, only ${col(c.hoodEyeCol)} glowing eyes visible`, `Gesicht im Schatten, nur leuchtende Augen in ${colD(c.hoodEyeCol)}`);
+    }
+  }
+  if (c.circlet && c.circlet !== 'keine') add(P.clothes, KEN.circlet[c.circlet], kOpt('circlet', c.circlet));
+  // Kleidung
+  const pat = c.clothPat && c.clothPat !== 'keine' ? c.clothPat : '';
+  if (c.top && c.top !== 'keins') {
+    let en = `${col(c.topCol)} ${KEN.top[c.top] || 'shirt'}`, de = `${kOpt('top', c.top)} in ${colD(c.topCol)}`;
+    if (pat === 'zweifarbig') { en = `${KEN.top[c.top]} split vertically into ${col(c.topCol)} and ${col(c.patCol)}`; de = `${kOpt('top', c.top)}, längs geteilt in ${colD(c.topCol)} und ${colD(c.patCol)}`; }
+    else if (pat === 'rauten') { en = `${KEN.top[c.top]} with a ${col(c.topCol)} and ${col(c.patCol)} harlequin diamond pattern`; de = `${kOpt('top', c.top)} mit Rautenmuster in ${colD(c.topCol)} und ${colD(c.patCol)}`; }
+    else if (pat === 'flicken') { en = `ragged, patched ${col(c.topCol)} ${KEN.top[c.top]}`; de = `zerlumpte, geflickte ${kOpt('top', c.top)} in ${colD(c.topCol)}`; }
+    else if (pat) { en += ` ${KEN.clothPat[pat].replace(/stars|leaves/, m => col(c.patCol) + ' ' + m)}`; de += ` mit ${pat === 'sterne' ? 'Sternen und Monden' : 'Blättern und Blüten'} in ${colD(c.patCol)}`; }
+    if (c.neckline === 'hoch') { en += ' with a high collar'; de += ' mit hohem Kragen'; }
+    add(P.clothes, kArt(en), de);
+  } else if (!c.armor || c.armor === 'keine') { if (!w && race !== 'kind') add(P.clothes, 'bare-chested', 'mit freiem Oberkörper'); }
+  if (c.armor && c.armor !== 'keine') {
+    const metal = ['kette', 'schuppen', 'platte', 'vollplatte'].includes(c.armor), ac = metal ? c.metalCol : c.armorCol;
+    add(P.clothes, (/(armor|chainmail)$/.test(KEN.armor[c.armor]) ? (x => x) : kArt)(`${col(ac)} ${KEN.armor[c.armor]}`), `${kOpt('armor', c.armor)} in ${colD(ac)}`);
+  }
+  if (c.tabard) add(P.clothes, `a ${col(c.tabardCol)} tabard with a ${col(c.tabardCol2)} ${KEN.crest[c.tabardCrest] || 'heraldic'} emblem`, `Wappenrock in ${colD(c.tabardCol)} mit Wappen in ${colD(c.tabardCol2)}`);
+  if (c.collar && c.collar !== 'keiner') add(P.clothes, kArt(c.collar === 'narr' ? `${KEN.collar.narr} in ${col(c.collarCol)} and ${col(c.collarCol2)}` : `${col(c.collarCol)} ${KEN.collar[c.collar]}`), `${kOpt('collar', c.collar)} in ${colD(c.collarCol)}${c.collar === 'narr' ? ' und ' + colD(c.collarCol2) : ''}`);
+  if (c.shoulderFur) add(P.clothes, `a ${col(c.furCol)} fur mantle on the shoulders`, `Schulterfell in ${colD(c.furCol)}`);
+  if (c.cloak) {
+    const cp = c.cloakPat && c.cloakPat !== 'keins' ? c.cloakPat : '';
+    add(P.clothes, kArt(cp === 'schimmer' ? `shimmering iridescent ${col(c.cloakCol)} cloak with sparkles` : cp === 'flicken' ? `tattered, patched ${col(c.cloakCol)} cloak` : `${col(c.cloakCol)} cloak${cp ? ' with a ' + col(c.patCol) + ' ' + KEN.cloakPat[cp] : ''}`), `Umhang in ${colD(c.cloakCol)}${cp ? ' (' + kOpt('cloakPat', cp) + ')' : ''}`);
+  }
+  if (c.apron) add(P.clothes, 'a leather apron', 'Lederschurz');
+  if (c.schuerze && c.schuerze !== 'keine') add(P.clothes, kArt(`${col(c.schuerzeCol)} ${c.schuerze === 'latz' ? 'bib apron' : 'waist apron'}`), `${kOpt('schuerze', c.schuerze)} in ${colD(c.schuerzeCol)}`);
+  if (c.strap) add(P.clothes, 'a leather chest strap', 'Brustriemen');
+  if (c.bracers) add(P.clothes, 'bracers', 'Armschienen');
+  if (c.armWraps) add(P.clothes, `${col(c.wrapCol || '#e8e4da')} cloth wraps on hands and forearms`, `Wickelbinden an Händen und Unterarmen (${colD(c.wrapCol || '#e8e4da')})`);
+  if (frame !== 'portrait') {
+    if (c.belt && c.belt !== 'keiner') add(P.clothes, kArt(`${col(c.beltCol)} ${KEN.belt[c.belt]}`), `${kOpt('belt', c.belt)} in ${colD(c.beltCol)}`);
+    if (c.beltItems && c.beltItems.length) add(P.clothes, `${kList(c.beltItems.map(x => KEN.beltItems[x]))} hanging from the belt`, `am Gürtel: ${kList(c.beltItems.map(x => kOpt('beltItems', x)), false)}`);
+  }
+  if (frame === 'ganz') {
+    if (c.pants && c.pants !== 'keine') add(P.clothes, (c.pants === 'rock' ? kArt : x => x)(`${col(c.pantsCol)} ${KEN.pants[c.pants]}${c.patPants && pat === 'flicken' ? ' with patches' : ''}`), `${kOpt('pants', c.pants)} in ${colD(c.pantsCol)}`);
+    if (c.greaves) add(P.clothes, 'greaves', 'Beinschienen');
+    if (c.calfWraps) add(P.clothes, 'leg wraps', 'Wadenwickel');
+    if (c.shoes === 'barfuss') add(P.clothes, 'barefoot', 'barfuß');
+    else if (c.shoes) add(P.clothes, `${col(c.shoesCol)} ${KEN.shoes[c.shoes] || 'boots'}`, `${kOpt('shoes', c.shoes)} in ${colD(c.shoesCol)}`);
+  }
+  // Schmuck
+  if (c.necklace && c.necklace !== 'keine') add(P.clothes, KEN.necklace[c.necklace], kOpt('necklace', c.necklace));
+  if (c.earrings && c.earrings !== 'keine') add(P.clothes, KEN.earrings[c.earrings], 'Ohrringe: ' + kOpt('earrings', c.earrings));
+  if (c.piercings && c.piercings.length) add(P.clothes, kList(c.piercings.map(x => kArt(KEN.piercings[x]))), kList(c.piercings.map(x => kOpt('piercings', x)), false));
+  if (c.bracelets && c.bracelets !== 'keine') add(P.clothes, KEN.bracelets[c.bracelets], 'Armreife: ' + kOpt('bracelets', c.bracelets));
+  // Waffen & Gegenstände
+  if (o.gear) {
+    const mc = col(c.magicCol || '#7fd0ff'), md = colD(c.magicCol || '#7fd0ff');
+    if (c.weapon && c.weapon !== 'keine') {
+      const wp = c.weapon.replace(/^img_/, 'd_');
+      if (KEN.sigil[c.weapon]) add(P.gear, `a glowing ${mc} ${KEN.sigil[c.weapon]} floating above one hand`, `leuchtendes ${kOpt('weapon', c.weapon)} in ${md} über einer Hand`);
+      else {
+        let en = KEN.weapon[wp] || 'weapon'; const de = kOpt('weapon', c.weapon);
+        if (['stab', 'knochenstab'].includes(c.weapon) && KEN.staffTip[c.staffTip || 'kugel']) en += ' ' + KEN.staffTip[c.staffTip || 'kugel'];
+        const pos = ['kampf', 'rage', 'sieg'].includes(emo) ? 'hand' : (c.wPos || 'ruecken'), two = /^two /.test(en);
+        add(P.gear, pos === 'hand' ? `holding ${two ? en : kArt(en)}` : pos === 'guertel' ? `${two ? en : kArt(en)} at the belt` : `${two ? en : kArt(en)} strapped to the back`, `${de}${c.weapon === 'stab' && c.staffTip && c.staffTip !== 'keine' ? ' (' + kOpt('staffTip', c.staffTip) + ')' : ''} ${pos === 'hand' ? 'in der Hand' : pos === 'guertel' ? 'am Gürtel' : 'auf dem Rücken'}`);
+      }
+    }
+    if (c.offhand && c.offhand !== 'keine') {
+      if (KEN.sigil[c.offhand]) add(P.gear, `a glowing ${mc} ${KEN.sigil[c.offhand]} in the other hand`, `leuchtendes ${kOpt('offhand', c.offhand)} in ${md} in der anderen Hand`);
+      else if (c.offhand === 'kolben') add(P.gear, `an alchemy flask with glowing ${col(c.oCol2 || '#7fd0ff')} liquid in the other hand`, `Alchemie-Kolben mit leuchtender Flüssigkeit in ${colD(c.oCol2 || '#7fd0ff')}`);
+      else if (c.offhand === 'baelle') add(P.gear, 'juggling three colorful balls', 'jongliert mit drei bunten Bällen');
+      else if (KEN.off[c.offhand]) add(P.gear, `${KEN.off[c.offhand]} in the other hand`, `${kOpt('offhand', c.offhand)} in der anderen Hand`);
+    }
+    if (c.handGlow) add(P.magic, `glowing ${mc} magic sparks swirling around both hands`, `leuchtende Magie-Funken in ${md} um beide Hände`);
+  }
+  // Begleiter
+  if (o.comp) for (const cp of (c.companions || [])) {
+    const en = KEN.creature[cp.type]; if (!en) continue;
+    const fly = String(cp.pos || '').startsWith('flug');
+    add(P.comp, `${kArt(en)}${fly ? ' flying nearby' : ' at the side'}`, `${String(CREATURES[cp.type] ? CREATURES[cp.type].n : cp.type).replace(/\s*\([^)]*\)/g, '')}${fly ? ' (fliegt daneben)' : ' (an der Seite)'}`);
+  }
+  return P;
+}
+
+/* ---- Prompt zusammensetzen ---- */
+function kBuild(c, o = KV) {
+  const st = KI_STYLES[o.style] || KI_STYLES.fantasy, fr = KI_FRAMES[o.frame] || KI_FRAMES.ganz, vw = KI_VIEWS[o.view] || KI_VIEWS.dreiviertel;
+  const bg = o.bg === 'eigener' ? [o.bgText || '', o.bgText || ''] : (KI_BGS[o.bg] || KI_BGS.passend).slice(1);
+  const P = kDescribe(c, o), de = o.lang === 'de', w = c.sex === 'w';
+  const E = a => a.map(x => x[0]), D = a => a.map(x => x[1]);
+  const extra = (o.extra || '').trim();
+  let neg = KI_NEG + (st.neg ? ', ' + st.neg : '');
+  if (o.target === 'allgemein' && de) {
+    const L = [`Erstelle ein Bild dieser Fantasy-Figur.`, `Stil: ${st.de}.`, `Bildausschnitt: ${fr[2]}, ${vw[2]}.`, `Figur: ${P.subject[1]}.`];
+    if (P.feat.length) L.push(`Aussehen: ${D(P.feat).join(', ')}.`);
+    if (P.clothes.length) L.push(`${P.skipRest ? 'Details' : 'Kleidung & Schmuck'}: ${D(P.clothes).join(', ')}.`);
+    if (P.gear.length) L.push(`Ausrüstung: ${D(P.gear).join(', ')}.`);
+    if (P.magic.length) L.push(`Magie: ${D(P.magic).join(', ')}.`);
+    if (P.comp.length) L.push(`Begleiter: ${D(P.comp).join(', ')}.`);
+    L.push(`Ausdruck/Haltung: ${P.expr[1]}.`);
+    if (bg[1]) L.push(`Hintergrund: ${bg[1]}.`);
+    if (extra) L.push(`Außerdem: ${extra}.`);
+    L.push('Kein Text, keine Schrift, kein Wasserzeichen im Bild.');
+    return { prompt: L.join('\n'), neg: '' };
+  }
+  if (o.target === 'allgemein') {
+    const pr = P.skipRest ? 'It' : w ? 'She' : 'He', has = P.skipRest ? 'has' : 'has';
+    const S = [`${st.en[0]}.`, `${fr[1].replace('{s}', P.subject[0])}, ${vw[1]}.`];
+    if (P.feat.length) S.push(`${pr} ${has} ${kList(E(P.feat))}.`);
+    if (P.clothes.length) S.push(`${pr} ${P.skipRest ? 'has' : 'wears'} ${kList(E(P.clothes))}.`);
+    if (P.gear.length) S.push(`${pr} is ${kList(E(P.gear).map(x => /^(holding|juggling)/.test(x) ? x : /in the other hand$|above one hand$/.test(x) ? 'holding ' + x : 'carrying ' + x))}.`);
+    if (P.magic.length) S.push(kCap(E(P.magic).join(', ')) + '.');
+    if (P.comp.length) S.push(`Accompanied by ${kList(E(P.comp))}.`);
+    S.push(kCap(P.expr[0]) + '.');
+    if (bg[0]) S.push(`Background: ${bg[0]}.`);
+    if (extra) S.push(extra.replace(/\.?$/, '.'));
+    S.push(kCap(st.en[1]) + '. No text, no lettering, no watermark.');
+    return { prompt: kAn(S.join(' ')), neg: '' };
+  }
+  // Stichwort-Listen (Midjourney, Stable Diffusion)
+  const pick = a => (de ? D(a) : E(a));
+  const parts = [de ? st.de : st.en[0], de ? fr[2] : fr[4], de ? P.subject[1] : P.subject[0].replace(/^an? /, '')]
+    .concat(pick(P.feat), (de ? [] : ['wearing ' + kList(E(P.clothes))]).filter(x => x !== 'wearing '), de ? D(P.clothes) : [], pick(P.gear), pick(P.magic), pick(P.comp).map(x => de ? x : 'with ' + x), [de ? P.expr[1] : P.expr[0], de ? vw[2] : vw[1]], bg[de ? 1 : 0] ? [bg[de ? 1 : 0]] : [], extra ? [extra] : [], de ? [] : [st.en[1]]);
+  const clean = kAn(parts.filter(Boolean).join(', ').replace(/\s+/g, ' '));
+  if (o.target === 'midjourney') return { prompt: `${clean} --ar ${fr[3]} --no text, watermark, signature, blurry, extra fingers`, neg: '' };
+  return { prompt: `masterpiece, best quality, highly detailed, solo, ${clean}`, neg };
+}
+function kAllStylesText(c) {
+  const o = { ...KV }, lines = [`KI-Prompts für „${c.name || 'Figur'}“ – erstellt mit dem Puppenmacher (8bithorizon.de)`, `Für: ${KI_TARGETS[o.target]} · Sprache: ${o.lang === 'de' ? 'Deutsch' : 'Englisch'} · Ausschnitt: ${KI_FRAMES[o.frame][0]} · Ansicht: ${KI_VIEWS[o.view][0]}`, ''];
+  for (const [k, s] of Object.entries(KI_STYLES)) { const r = kBuild(c, { ...o, style: k }); lines.push(`=== ${s.n} ===`, r.prompt); if (r.neg) lines.push('', 'Negativ-Prompt: ' + r.neg); lines.push(''); }
+  return lines.join('\r\n');
+}
+
+/* ---- Bereich „🎨 Bild-KI-Prompt“ ---- */
+let kT = null;
+function schedulePrompt() { clearTimeout(kT); kT = setTimeout(updatePrompt, 200); }
+function updatePrompt() {
+  const sec = $('#kiSec'); if (!sec || !sec.open) return;
+  const r = kBuild(C, KV); $('#kOut').value = r.prompt;
+  $('#kNegW').hidden = !r.neg; $('#kNeg').value = r.neg || ''; $('#kCopyNeg').hidden = !r.neg;
+  $('#kHint').textContent = KV.lang === 'de' && KV.target !== 'allgemein' ? 'Hinweis: Midjourney und Stable Diffusion verstehen Englisch deutlich besser als Deutsch.' : '';
+  $('#kBgText').hidden = KV.bg !== 'eigener';
+  const es = $('#kEmo'); if (es && !es.dataset.n) syncPromptEmos();
+}
+function syncPromptEmos() {
+  const es = $('#kEmo'); if (!es) return;
+  const list = Object.keys(EMO).filter(e => !e.startsWith('d_') && e !== 'nackt');
+  es.innerHTML = `<option value="aktuell">Wie in der Vorschau</option>` + list.map(e => `<option value="${e}"${KV.emo === e ? ' selected' : ''}>${hesc(EMO[e].n)}</option>`).join('');
+  if (KV.emo === 'aktuell') es.value = 'aktuell';
+  es.dataset.n = '1';
+}
+async function kCopy(txt, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { }
+  if (!ok) { const t = el('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (e) { } t.remove(); }
+  $('#kMsg').textContent = ok ? msg : 'Kopieren hat nicht geklappt – bitte den Text markieren und mit Strg+C kopieren.';
+}
+function buildPromptSection(P) {
+  const d = el('details', { class: 'sec', id: 'kiSec' }); d.append(el('summary', {}, '🎨 Bild-KI-Prompt (Text für ChatGPT, Midjourney & Co.)'));
+  const b = el('div', { class: 'body' });
+  const sel = (id, opts, val) => `<select id="${id}">${Object.entries(opts).map(([k, n]) => `<option value="${k}"${String(val) === k ? ' selected' : ''}>${Array.isArray(n) ? n[0] : (n.n || n)}</option>`).join('')}</select>`;
+  b.innerHTML = `<p class="hint">Beschreibt die Figur als Text für Bild-KIs – Volk, Haare, Augen, Kleidung mit Farben, Waffen, Schmuck und Begleiter. Einfach kopieren und in die Bild-KI einfügen. Der Text passt sich bei jeder Änderung an der Figur an.</p>
+    <div class="kgrid">
+    <div><div class="lbl">Zeichenstil</div>${sel('kStyle', KI_STYLES, KV.style)}</div>
+    <div><div class="lbl">Für welche KI</div>${sel('kTarget', KI_TARGETS, KV.target)}</div>
+    <div><div class="lbl">Sprache</div>${sel('kLang', { en: 'Englisch (empfohlen)', de: 'Deutsch' }, KV.lang)}</div>
+    <div><div class="lbl">Ausschnitt</div>${sel('kFrame', KI_FRAMES, KV.frame)}</div>
+    <div><div class="lbl">Ansicht</div>${sel('kView', KI_VIEWS, KV.view)}</div>
+    <div><div class="lbl">Ausdruck / Haltung</div><select id="kEmo"></select></div>
+    <div><div class="lbl">Hintergrund</div>${sel('kBg', KI_BGS, KV.bg)}</div>
+    </div>
+    <input id="kBgText" type="text" placeholder="z. B. auf einer Klippe bei Sonnenuntergang" value="${hesc(KV.bgText)}">
+    <label class="chk"><input type="checkbox" id="kGear"${KV.gear ? ' checked' : ''}> Waffen, Gegenstände & Magie beschreiben</label>
+    <label class="chk"><input type="checkbox" id="kComp"${KV.comp ? ' checked' : ''}> Begleiter beschreiben</label>
+    <div class="lbl">Eigene Wünsche (werden angehängt)</div>
+    <input id="kExtra" type="text" placeholder="z. B. Regen, Mondlicht, hält eine Karte in der Hand" value="${hesc(KV.extra)}">
+    <p class="hint" style="margin-top:6px">„Allgemein“ = ganze Sätze für ChatGPT, Gemini, Copilot, Leonardo, Flux u. Ä. · Midjourney = Stichworte mit Seitenverhältnis · Stable Diffusion = Stichworte plus Negativ-Prompt.</p>
+    <div class="lbl">Prompt</div><textarea id="kOut" rows="8" spellcheck="false"></textarea>
+    <div id="kNegW"><div class="lbl">Negativ-Prompt (bei Stable Diffusion ins Feld „Negative Prompt“)</div><textarea id="kNeg" rows="3" spellcheck="false"></textarea></div>
+    <div id="kHint" class="hint"></div>
+    <div class="btns"><button class="b" id="kCopy">📋 Prompt kopieren</button><button class="b" id="kCopyNeg">📋 Negativ kopieren</button><button class="b" id="kAll">💾 Alle Stile als Text speichern</button></div>
+    <div id="kMsg" class="hint"></div>`;
+  d.append(b); P.append(d);
+  const keep = () => { try { localStorage.setItem(KSTORE, JSON.stringify(KV)); } catch (e) { } updatePrompt(); };
+  for (const [id, k] of [['kStyle', 'style'], ['kTarget', 'target'], ['kLang', 'lang'], ['kFrame', 'frame'], ['kView', 'view'], ['kEmo', 'emo'], ['kBg', 'bg']]) $('#' + id).onchange = e => { KV[k] = e.target.value; keep(); };
+  $('#kBgText').oninput = e => { KV.bgText = e.target.value; keep(); };
+  $('#kExtra').oninput = e => { KV.extra = e.target.value; keep(); };
+  $('#kGear').onchange = e => { KV.gear = e.target.checked; keep(); };
+  $('#kComp').onchange = e => { KV.comp = e.target.checked; keep(); };
+  $('#kCopy').onclick = () => kCopy($('#kOut').value, 'Prompt kopiert – jetzt in der Bild-KI einfügen (Strg+V).');
+  $('#kCopyNeg').onclick = () => kCopy($('#kNeg').value || KI_NEG, 'Negativ-Prompt kopiert.');
+  $('#kAll').onclick = async () => { const ok = await download(new Blob(['\ufeff' + kAllStylesText(C)], { type: 'text/plain;charset=utf-8' }), safe(C.name) + '_KI-Prompts.txt'); $('#kMsg').textContent = ok ? `Gespeichert: ${safe(C.name)}_KI-Prompts.txt (alle ${Object.keys(KI_STYLES).length} Stile).` : 'Speichern abgebrochen.'; };
+  d.addEventListener('toggle', () => { if (d.open) { syncPromptEmos(); updatePrompt(); } });
+}
 
 /* ---------- Start ---------- */
 function initToolbar() {
