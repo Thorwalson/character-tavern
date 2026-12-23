@@ -123,9 +123,9 @@
               "title": "Heldenausweis-Werkstatt",
               "icon": "🪪",
               "logo": "assets/logo-heldenausweis.png",
-              "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen.",
+              "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
               "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage"
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief"
             },
             {
               "id": "puppenmacher",
@@ -383,6 +383,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-23",
+      "kind": "update",
+      "title": "Update: Heldenausweis-Werkstatt (v26)",
+      "text": "Helden aus der DSA-Helden-Software (XML) lassen sich laden: Name, Werte, Herkunft, Größe in Finger, Sprachen und Bild werden übernommen – die Karte bleibt voll bearbeitbar.",
+      "link": "heldenausweis-werkstatt"
+    },
     {
       "date": "2026-12-23",
       "kind": "update",

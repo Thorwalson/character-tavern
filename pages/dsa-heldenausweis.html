@@ -132,6 +132,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
 .ha-chk input{width:20px;height:20px;accent-color:var(--accent)}
 .ha-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ha-note{color:var(--muted);font-size:.88rem;margin:0}
+.ha-hsdlg{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:16px 18px;max-width:min(92vw,460px);box-shadow:var(--shadow)}.ha-hsdlg::backdrop{background:rgba(0,0,0,.45)}.ha-hsdlg h3{margin:0 0 6px;font-size:1.05rem}.ha-hslist{display:grid;gap:6px;margin:10px 0 12px}.ha-hslist .ha-btn{text-align:left;white-space:normal;height:auto;line-height:1.3;padding-top:7px;padding-bottom:7px}
 .ha-traypv{display:flex;gap:10px;flex-wrap:wrap}.ha-traypv figure{margin:0;flex:1 1 150px;max-width:230px}.ha-traypv canvas{width:100%;height:auto;display:block}.ha-traypv figcaption{margin-top:4px}
 .ha-traymeas,.ha-trayoff{display:grid;gap:6px;align-items:center}.ha-traymeas{grid-template-columns:4.6em repeat(4,minmax(0,1fr))}.ha-trayoff{grid-template-columns:4.6em 1em minmax(0,1fr) 1em minmax(0,1fr)}
 .ha-traymeas span,.ha-trayoff span{font-size:.86rem;color:var(--muted)}.ha-traymeas input,.ha-trayoff input{width:100%;min-width:0}.ha-howto summary{cursor:pointer;font-weight:600}.ha-howto ol{padding-left:1.3em;display:grid;gap:4px;margin:6px 0 0}
@@ -279,7 +280,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <span class="ha-grow"></span>
         <button class="ha-btn" data-act="new" title="Leeren Ausweis beginnen (beide Seiten)">Neu</button>
         <button class="ha-btn" data-act="load" title="Gespeicherten Ausweis (.json) laden">Laden</button>
-        <button class="ha-btn" data-act="loadheld" title="Heldendatei (.held.json) laden – z. B. aus Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- oder Quest-Generator oder Weltenchronik: Angaben, Eigenschaften, Werte und Bild">Heldendatei laden</button>
+        <button class="ha-btn" data-act="loadheld" title="Held laden: Heldendatei (.held.json) aus Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- oder Quest-Generator oder Weltenchronik – oder die XML-Datei aus der Helden-Software (DSA 4.1): Angaben, Eigenschaften, Werte und Bild">Heldendatei laden</button>
         <button class="ha-btn" data-act="save" title="Ausweis als .json speichern (mit Bildern)">Speichern</button>
         <div class="ha-exmenu">
           <button class="ha-btn" data-act="exmenu" aria-haspopup="menu" aria-expanded="false" title="Beispielausweis laden (Vorder- und Rückseite)">Beispiel laden <span aria-hidden="true">▾</span></button>
@@ -491,6 +492,8 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <div class="ha-body">
           <label class="ha-chk"><input type="checkbox" data-k="fields.show"> Angaben zeigen</label>
           <p class="ha-note">Helden und NSC aus den anderen Tools (Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- & Händler- und Quest-Generator, Weltenchronik) übernimmst du mit „Heldendatei laden“ (.held.json) oder direkt dort mit „An Heldenausweis senden“ – die Gestaltung deiner Karte bleibt dabei erhalten.</p>
+          <div class="ha-inline"><button class="ha-btn ha-sm" data-act="loadxml" title="In der Helden-Software den Helden als XML exportieren (oder die Helden-XML-Datei nehmen) und hier laden">Aus der Helden-Software laden (.xml)</button></div>
+          <p class="ha-note">Helden-Software (DSA 4.1): Name, Titel, Rasse, Kultur, Profession, Geburtstag, Größe (in Finger, 1 Finger = 2 cm), Augen, Haare, Aussehen, Sprachen, Eigenschaften, LeP, AuP, AsP, KaP, MR, INI, AT, PA, Bild und Notizen. Danach ist alles wie gewohnt änderbar.</p>
           <div data-ref="fieldlist" class="ha-panel"></div>
           <div class="ha-inline">
             <button class="ha-btn ha-sm" data-act="addfield">+ Feld hinzufügen</button>
@@ -2869,10 +2872,10 @@ function loadData(d){
 /* ===== Datei-Dialog ===== */
 var pickTarget=null;
 function pickFile(t){pickTarget=t;var f=ref('file');f.value='';f.multiple=t==='font';
-  f.accept=t==='font'?'.ttf,.otf,.woff,.woff2':(t==='json'||t==='held')?'.json,application/json':'image/*';f.click()}
+  f.accept=t==='font'?'.ttf,.otf,.woff,.woff2':t==='xml'?'.xml,text/xml,application/xml':(t==='json'||t==='held')?'.json,.xml,application/json,text/xml,application/xml':'image/*';f.click()}
 ref('file').addEventListener('change',function(e){var fs=Array.prototype.slice.call(e.target.files||[]);if(!fs.length)return;
   if(pickTarget==='font')fs.forEach(addFontFile);
-  else if(pickTarget==='json'||pickTarget==='held'){var fr=new FileReader();fr.onload=function(){readHeldText(String(fr.result||''))};fr.readAsText(fs[0])}
+  else if(pickTarget==='json'||pickTarget==='held'||pickTarget==='xml')readHeldFile(fs[0]);
   else setImage(pickTarget,fs[0])});
 
 /* ===== Export ===== */
@@ -3041,7 +3044,7 @@ ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-a
     case'traypdf':trayExport(ref('dpi').value);break;case'traytest':trayTest();break;case'traymeas':trayMeasure();break;
     case'trayreset':TRAY.off=[[0,0],[0,0]];traySave();trayUI();scheduleTrayPreview();toast('Verschiebung zurückgesetzt.');break;
     case'trayid1':var fs1=$('[data-k="card.fmt"]');fs1.value='id1';fs1.dispatchEvent(new Event('input',{bubbles:true}));trayUI();scheduleTrayPreview();toast('Format: Plastikkarte 85,6 × 54 mm (beide Seiten). Rückgängig mit Strg+Z.');break;
-    case'loadheld':pickFile('held');break;
+    case'loadheld':pickFile('held');break;case'loadxml':pickFile('xml');break;
     case'pickimg':pickFile('portrait.img');break;case'delimg':S.portrait.img=null;S.portrait.imgOrig=null;setWand(false);changed(true);break;
     case'wand':setWand(!wandOn);break;
     case'wandreset':if(S.portrait.imgOrig){S.portrait.img=S.portrait.imgOrig;S.portrait.imgOrig=null;changed(true);toast('Originalbild wiederhergestellt.')}else toast('Das Bild ist noch unverändert.');break;
@@ -3075,7 +3078,7 @@ var desk=ref('desk');
 ROOT.addEventListener('dragover',function(e){e.preventDefault();desk.classList.add('ha-drop')});
 ROOT.addEventListener('dragleave',function(e){if(!ROOT.contains(e.relatedTarget))desk.classList.remove('ha-drop')});
 ROOT.addEventListener('drop',function(e){e.preventDefault();desk.classList.remove('ha-drop');Array.prototype.slice.call(e.dataTransfer.files||[]).forEach(function(f){
-  if(/\.(ttf|otf|woff2?)$/i.test(f.name))addFontFile(f);else if(/\.json$/i.test(f.name)||f.type==='application/json'){var fr=new FileReader();fr.onload=function(){readHeldText(String(fr.result||''))};fr.readAsText(f)}else if(f.type.indexOf('image')===0)setImage('portrait.img',f)})});
+  if(/\.(ttf|otf|woff2?)$/i.test(f.name))addFontFile(f);else if(/\.(json|xml)$/i.test(f.name)||/json|xml/.test(f.type))readHeldFile(f);else if(f.type.indexOf('image')===0)setImage('portrait.img',f)})});
 
 /* ===== v20: D&D – Listen für die Vorschläge in den Angaben ===== */
 LISTS.dvolk=['Mensch','Elf','Elfe','Hochelf','Waldelf','Dunkelelf (Drow)','Halbelf','Zwerg','Hügelzwerg','Bergzwerg','Halbling','Halbling (Leichtfuß)','Halbling (Robust)','Gnom','Felsgnom','Waldgnom','Tiefengnom','Drachenblütiger','Tiefling','Halbork','Ork','Goliath','Aasimar','Genasi','Tabaxi','Firbolg','Kenku','Echsenvolk','Tortle','Triton','Goblin','Hobgoblin','Grottenschrat','Kobold','Yuan-Ti','Githyanki','Githzerai','Zentaur','Minotaurus','Satyr','Harengon','Owlin','Wechselbalg','Kriegsgeschmiedeter','Wandler','Kalashtar','Fee'];
@@ -3371,7 +3374,7 @@ function renderResList(){var box=ref('reslist');if(!box)return;var L=S.combat.re
 
 /* ===== v23/v24: Heldendatei (.held.json, Format „8bh-held“) laden und Übergabe aus den anderen Tools ===== */
 /* v24: Absender der Übergabe (von) lesbar benennen; unbekannte Absender werden trotzdem angenommen */
-var VON_TXT={'schicksalsfeder-dsa':'der DSA-Schicksalsfeder','schicksalsfeder-dnd':'der D&D-Schicksalsfeder',schicksalsfeder:'der Schicksalsfeder',puppenmacher:'dem Puppenmacher','tavernen-generator':'dem Tavernen-Generator','beute-haendler-generator':'dem Beute- & Händler-Generator',heldenbuch:'dem Heldenbuch','quest-generator':'dem Quest-Generator','pnp-weltenchronik':'der PnP Weltenchronik','pnp-kartograph':'dem PnP Kartographen','token-werkstatt':'der Token-Werkstatt','handout-werkstatt':'der Handout-Werkstatt','pnp-raetselmaschine':'der PnP Rätselmaschine','pnp-buehne':'der PnP Bühne','kalender-wetter':'Kalender & Wetter'};
+var VON_TXT={'schicksalsfeder-dsa':'der DSA-Schicksalsfeder','schicksalsfeder-dnd':'der D&D-Schicksalsfeder',schicksalsfeder:'der Schicksalsfeder',puppenmacher:'dem Puppenmacher','tavernen-generator':'dem Tavernen-Generator','beute-haendler-generator':'dem Beute- & Händler-Generator',heldenbuch:'dem Heldenbuch','quest-generator':'dem Quest-Generator','pnp-weltenchronik':'der PnP Weltenchronik','pnp-kartograph':'dem PnP Kartographen','token-werkstatt':'der Token-Werkstatt','handout-werkstatt':'der Handout-Werkstatt','pnp-raetselmaschine':'der PnP Rätselmaschine','pnp-buehne':'der PnP Bühne','kalender-wetter':'Kalender & Wetter','helden-software':'der Helden-Software'};
 function vonTxt(v){var k=hTxt(v).toLowerCase(),t=VON_TXT[k];if(t)return t;if(!k)return'';
   if(/schicksalsfeder/.test(k))return/dnd|d&d/.test(k)?VON_TXT['schicksalsfeder-dnd']:/dsa/.test(k)?VON_TXT['schicksalsfeder-dsa']:VON_TXT.schicksalsfeder;
   var F=[[/puppen/,'puppenmacher'],[/tavern/,'tavernen-generator'],[/beute|h(ae|ä)ndler/,'beute-haendler-generator'],[/heldenbuch/,'heldenbuch'],[/quest|auftrag/,'quest-generator'],[/chronik|lore/,'pnp-weltenchronik'],[/kartograph/,'pnp-kartograph'],[/token/,'token-werkstatt'],[/handout/,'handout-werkstatt'],[/r(ae|ä)tsel/,'pnp-raetselmaschine'],[/b(ue|ü)hne/,'pnp-buehne']];
@@ -3394,18 +3397,18 @@ function importHeld(h,von,ueb){
     var F=frontS(),B=backS(),nm=h.name||{},full=[hTxt(nm.vorname),hTxt(nm.nachname)].filter(Boolean).join(' '),au=h.aussehen||{},cm=hCm(au.groesse),
       kls=Array.isArray(h.klassen)?h.klassen.filter(function(k){return k&&hTxt(k.klasse)}):[],e=h.eigenschaften||{},w=h.werte||{},map={};
     Object.keys(e).forEach(function(k){map[hStatKey(k)]=hTxt(e[k])});Object.keys(w).forEach(function(k){map[hStatKey(k)]=hTxt(w[k])});
-    [F,B].forEach(function(st){hSet(st,'name',[full,'',nm.beiname])});
+    [F,B].forEach(function(st){hSet(st,'name',[full,hTxt(nm.titel),nm.beiname])});var spr=Array.isArray(h.sprachen)?h.sprachen.map(hTxt).filter(Boolean).join(', '):hTxt(h.sprachen);
     if(!dnd){
       hSet(F,'geb',[h.geburtsdatum]);hSet(F,'herkunft',[hTxt(h.kultur)||hTxt(h.heimat)]);hSet(F,'rasse',[h.volk]);hSet(F,'prof',[hTxt(h.profession)||hTxt(h.beruf)]);
       hSet(F,'koerper',[cm?Math.round(cm/2)+'{Fin}':hTxt(au.groesse),au.augen,au.haare]);
-      hSet(B,'wohnort',[h.heimat]);hSet(B,'sprachen',['']);hSet(B,'glaube',[h.glaube]);hSet(B,'kennz',[au.kennzeichen]);
+      hSet(B,'wohnort',[h.heimat]);hSet(B,'sprachen',[spr]);hSet(B,'glaube',[h.glaube]);hSet(B,'kennz',[au.kennzeichen]);
       /* Standard-Raster passend zur Regelversion: DSA 4.1 mit AuP, MR, AT, PA – DSA 5 mit SK, ZK, AW, GS */
       var ks=B.stats.items.map(function(it){return it.k}).join(','),pre=sy==='dsa41'?'dsa4':sy==='dsa5'?'dsa5':'';
       if(pre&&[STAT_PRE.std,STAT_PRE.dsa4,STAT_PRE.dsa5].some(function(a){return a.join(',')===ks})&&STAT_PRE[pre].join(',')!==ks)withSide('back',function(){applyStatPre(pre)});
     }else{
       var k0=kls[0],k1=kls[1],cs=function(k){return k?(hTxt(k.klasse)+(k.stufe?' '+k.stufe:'')):''};
       hSet(F,'dvolk',[h.volk]);hSet(F,'dklasse',k0?[cs(k0),k0.unterklasse]:[hTxt(h.beruf)||hTxt(h.profession),'']);hSet(F,'dzweit',[kls.length>1?kls.slice(1).map(cs).join(', '):'']);hSet(F,'dhint',[h.hintergrund]);hSet(F,'dgesinn',[h.gesinnung]);
-      hSet(B,'dheimat',[h.heimat]);hSet(B,'dsprachen',['']);hSet(B,'dgott',[h.glaube]);
+      hSet(B,'dheimat',[h.heimat]);hSet(B,'dsprachen',[spr]);hSet(B,'dgott',[h.glaube]);
       hSet(B,'dkoerper',[cm?(cm/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' m':hTxt(au.groesse),au.augen,au.haare]);hSet(B,'kennz',[au.kennzeichen]);
       /* Klassen- und Kampfkarte: Klasse, Stufe, Regeln, Modifikator und feste Kampfwerte */
       var c=k0?clsByName(k0.klasse):null,lv=Math.max(1,Math.min(20,parseInt(k0&&k0.stufe,10)||parseInt(h.stufe,10)||1)),ed=sy==='dnd2014'?'2014':'2024',ab=c&&+e[CLS_ABIL[c.id]];
@@ -3414,7 +3417,7 @@ function importHeld(h,von,ueb){
         if(map.RK)C.rk=map.RK;if(map.INI)C.ini=map.INI;if(map.BEW)C.bew=map.BEW;if(map.TP)C.tpmax=map.TP;
         var tw=kls.map(function(k){var cc=clsByName(k.klasse);return cc&&k.stufe?k.stufe+'W'+cc.hd:''}).filter(Boolean).join(' + ');if(tw)C.tw=tw})}
     if(Object.keys(map).length){hStats(F,map);hStats(B,map)}
-    if(hTxt(h.notizen))B.notes.text=hTxt(h.notizen);
+    B.notes.text=hTxt(h.notizen);
     F.sig.text=hTxt(nm.vorname)||full;
     if(/^data:image\//.test(String(h.portrait||''))){var P=F.portrait;P.img=addAsset(h.portrait);P.imgOrig=null;P.zoom=1;P.ox=0;P.oy=0;if(tplOf(F)==='ausweis')P.show=true}
     resetCache();select(null);syncUI();renderFields();orderSections();scheduleTplPreviews();changed(true);
@@ -3545,6 +3548,101 @@ function trayInit(){trayLoad();var sec=$('[data-sec="tray"]');if(!sec)return;
     if(m)TRAY.off[+m[1]][m[2]==='x'?0:1]=trayNum(String(t.value).replace(',','.'));else TRAY[k]=/^(slots|over|rot|mix)$/.test(k)?+t.value:t.value;
     traySave();trayUI();scheduleTrayPreview()});
   trayUI()}
+
+/* ===== v26: Held aus der Helden-Software (DSA 4.1) als XML laden ===== */
+/* Zwei Formate: (A) die Heldendatei/der Export der Helden-Software (<helden><held>…, ab 5.2 mit <basis> und <eigenschaften>),
+   (B) die Daten-XML der Heldenbögen (<daten><angaben>…<eigenschaften><mut><akt>…). Aus A werden die Basiswerte nach DSA 4.1 berechnet,
+   aus B die fertigen Werte („akt“) genommen. Das Ergebnis läuft wie eine Heldendatei durch importHeld – alles bleibt danach bearbeitbar. */
+var HS_MON=['Praios','Rondra','Efferd','Travia','Boron','Hesinde','Firun','Tsa','Phex','Peraine','Ingerimm','Rahja','Namenlose Tage'];
+function hsKids(el,tag){return el?Array.prototype.filter.call(el.children||[],function(c){return c.localName===tag}):[]}
+function hsKid(el,tag){return hsKids(el,tag)[0]||null}
+function hsAll(el,tag){return el?Array.prototype.slice.call(el.getElementsByTagName(tag)):[]}
+function hsA(el,a){return el?hTxt(el.getAttribute(a)):''}
+function hsNum(v){v=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(v)?v:0}
+function hsClean(s){s=hTxt(s);return s==='-'||s==='–'||s==='?'?'':s}
+/* Größe in cm: „188“, „1,88“, „1,88 Schritt“, „188 cm“ */
+function hsCm(s){s=hTxt(s).toLowerCase().replace(',','.');var n=parseFloat(s);if(!(n>0))return 0;return n<4?Math.round(n*100):Math.round(n)}
+/* Text einer XML-Datei mit der angegebenen Kodierung lesen (UTF-8 oder ISO-8859-1/Windows-1252) */
+function decodeXmlBytes(buf){var u=new Uint8Array(buf),head=String.fromCharCode.apply(null,Array.prototype.slice.call(u,0,200)),m=/encoding\s*=\s*["']([\w.-]+)["']/i.exec(head),enc=m?m[1].toLowerCase():'utf-8';
+  if(/^(iso-8859-1|latin-?1|windows-1252|cp1252)$/.test(enc))enc='windows-1252';else if(enc!=='utf-16'&&enc!=='utf-16le'&&enc!=='utf-16be')enc='utf-8';
+  if(u[0]===0xFF&&u[1]===0xFE)enc='utf-16le';else if(u[0]===0xFE&&u[1]===0xFF)enc='utf-16be';
+  try{return new TextDecoder(enc).decode(u)}catch(e){return new TextDecoder('utf-8').decode(u)}}
+function isXmlText(t){return/^\s*(\ufeff)?\s*</.test(t)}
+/* Datei (als ArrayBuffer) einlesen: XML → Helden-Software, sonst JSON wie bisher */
+function readHeldFile(f){var fr=new FileReader();fr.onload=function(){var buf=fr.result,txt=decodeXmlBytes(buf);
+    if(isXmlText(txt))readHeldenSoftwareXml(txt,f.name);else readHeldText(txt.replace(/^\ufeff/,''))};
+  fr.onerror=function(){toast('Die Datei „'+f.name+'“ ließ sich nicht lesen.')};fr.readAsArrayBuffer(f)}
+
+/* Format A: <held> der Helden-Software */
+function hsHeroA(held){
+  var basis=hsKid(held,'basis')||held,rasse=hsKid(basis,'rasse'),au=hsKid(rasse,'aussehen'),gr=hsKid(rasse,'groesse'),kultur=hsKid(basis,'kultur'),
+    aus=hsAll(basis,'ausbildung'),hp=aus.filter(function(a){return hsA(a,'art')==='Hauptprofession'})[0]||aus[0],E={},ve=hsKid(held,'eigenschaften');
+  (ve?hsKids(ve,'eigenschaft'):hsKids(held,'eigenschaft')).forEach(function(e){E[hsA(e,'name')]=e});
+  var cur=function(n){var e=E[n];return e?hsNum(e.getAttribute('value'))+hsNum(e.getAttribute('mod')):0},
+    has=function(n){return!!E[n]},vt=hsAll(held,'vorteil').map(function(v){return hsA(v,'name')}),
+    sf=hsAll(held,'sonderfertigkeit'),sfn=sf.map(function(s){return hsA(s,'name')});
+  var MU=cur('Mut'),KL=cur('Klugheit'),IN=cur('Intuition'),CH=cur('Charisma'),FF=cur('Fingerfertigkeit'),GE=cur('Gewandtheit'),KO=cur('Konstitution'),KK=cur('Körperkraft'),
+    eig={MU:MU,KL:KL,IN:IN,CH:CH,FF:FF,GE:GE,KO:KO,KK:KK},w={},r=Math.round;
+  /* DSA 4.1: Grundwerte (kaufmännisch gerundet) + Modifikator (Rasse, Vor-/Nachteile) + Zukauf */
+  if(has('Lebensenergie'))w.LeP=r((KO+KO+KK)/2)+cur('Lebensenergie');
+  if(has('Ausdauer'))w.AuP=r((MU+KO+GE)/2)+cur('Ausdauer');
+  var AE=E.Astralenergie;
+  if(AE&&(hsNum(AE.getAttribute('mod'))||hsNum(AE.getAttribute('value'))||hsNum(AE.getAttribute('grossemeditation'))))
+    w.AsP=r((MU+IN+CH+(sfn.indexOf('Gefäß der Sterne')>=0?CH:0))/2)+cur('Astralenergie')+hsNum(AE.getAttribute('grossemeditation'));else w.AsP='–';
+  var KE=E.Karmaenergie,kp=KE?cur('Karmaenergie')+hsNum(KE.getAttribute('karmalqueste')):0;w.KaP=kp>0?kp:'–';
+  if(has('Magieresistenz'))w.MR=r((MU+KL+KO)/5)+cur('Magieresistenz');
+  var bas=function(n,f){var e=E[n];return e&&e.getAttribute('value')!=null&&hsNum(e.getAttribute('value'))>0?cur(n):r(f)+cur(n)};
+  w.INI=bas('ini',(MU+MU+IN+GE)/5);w.AT=bas('at',(MU+GE+KK)/5);w.PA=bas('pa',(IN+GE+KK)/5);w.FK=bas('fk',(IN+FF+KK)/5);
+  w.WS=Math.ceil(KO/2)+(vt.indexOf('Eisern')>=0?2:0)-(vt.indexOf('Glasknochen')>=0?2:0);
+  var rs=hsA(rasse,'string');w.GS=(/zwerg/i.test(rs)?6:8)+(vt.indexOf('Flink')>=0?1:0)-(vt.indexOf('Behäbig')>=0?1:0);
+  /* Geburtstag: Tag, Monat (1–13), Jahr im gewählten Kalender (Hal wird in BF umgerechnet: Hal + 993) */
+  var gt=hsNum(hsA(au,'gbtag')),gm=hsNum(hsA(au,'gbmonat')),gj=hsNum(hsA(au,'gbjahr')),kal=hsA(au,'kalender'),geb='';
+  if(gt>0&&gm>=1&&gm<=13){geb=gt+'. '+HS_MON[gm-1];if(gj){geb+=' '+(/^hal$/i.test(kal)?(gj+993)+' BF':/^bf$/i.test(kal)||!kal?gj+' BF':gj+' '+kal)}}
+  var spr=hsAll(held,'talent').map(function(t){var m=/^Sprachen kennen\s+(.+)$/.exec(hsA(t,'name'));return m?{n:m[1].trim(),v:hsNum(t.getAttribute('value'))}:null})
+    .filter(function(x){return x&&x.v>0}).sort(function(a,b){return b.v-a.v}).map(function(x){return x.n});
+  var glaube='';sf.forEach(function(s){var n=hsA(s,'name');if(glaube||!/^Liturgiekenntnis/.test(n))return;var m=/\(([^)]+)\)/.exec(n);
+    glaube=m?m[1]:hsA(s,'value')||hsA(hsKid(s,'auswahl')||hsKid(s,'gottheit'),'wert')||hsA(hsKid(s,'auswahl'),'name')});
+  var nz=hsKid(held,'notiz')||hsKid(basis,'notiz'),notes=[];if(nz)for(var i=0;i<12;i++){var t=hsA(nz,'notiz'+i);if(t&&!(i===0&&t==='Notizen'))notes.push(t)}
+  var pt=hsKid(held,'portraet')||hsKid(basis,'portraet'),pv=hsA(pt,'value').replace(/\s+/g,''),portrait='';
+  if(/^data:image\//.test(pv))portrait=pv;else if(pv.length>200&&/^[A-Za-z0-9+/=]+$/.test(pv))portrait='data:image/'+(/^\/9j\//.test(pv)?'jpeg':/^R0lGOD/.test(pv)?'gif':'png')+';base64,'+pv;
+  var name=hsA(held,'name'),sp=name.split(/\s+/),kz=[0,1,2,3].map(function(i){return hsA(au,'aussehentext'+i)}).filter(Boolean).join(', ');
+  return{format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:hsA(au,'titel')},
+    geschlecht:hsA(hsKid(basis,'geschlecht'),'name'),volk:rs,kultur:hsA(kultur,'string'),profession:hsA(hp,'string'),beruf:'',klassen:[],heimat:'',glaube:glaube,
+    geburtsdatum:geb,alter:hsA(au,'alter'),aussehen:{groesse:gr&&hsNum(gr.getAttribute('value'))>0?hsCm(gr.getAttribute('value'))+' cm':'',augen:hsClean(hsA(au,'augenfarbe')),
+    haare:hsClean(hsA(au,'haarfarbe')),kennzeichen:kz},eigenschaften:eig,werte:w,sprachen:spr,portrait:portrait,notizen:notes.join('\n'),quelle:{tool:'helden-software'}}}
+
+/* Format B: Daten-XML der Heldenbögen (<daten>) */
+function hsHeroB(d){
+  var path=function(p){var el=d;p.split('/').some(function(t){el=hsKid(el,t);return!el});return el},
+    txt=function(p){var el=path(p);return el?hTxt(el.textContent)||hsA(el,'value'):''},
+    akt=function(n){var el=path('eigenschaften/'+n);if(!el)return null;var a=hsKid(el,'akt');return a?hsNum(a.textContent||a.getAttribute('value')):hsNum(el.getAttribute('akt'))},
+    eig={},w={},K={MU:'mut',KL:'klugheit',IN:'intuition',CH:'charisma',FF:'fingerfertigkeit',GE:'gewandtheit',KO:'konstitution',KK:'koerperkraft'},
+    W={LeP:'lebensenergie',AuP:'ausdauer',AsP:'astralenergie',KaP:'karmaenergie',MR:'magieresistenz',INI:'initiative',AT:'attacke',PA:'parade',FK:'fernkampf-basis',GS:'geschwindigkeit'};
+  Object.keys(K).forEach(function(k){var v=akt(K[k]);if(v!=null)eig[k]=v});
+  Object.keys(W).forEach(function(k){var v=akt(W[k]);if(v!=null)w[k]=(k==='AsP'||k==='KaP')&&!v?'–':v});
+  var ws=txt('angaben/wundschwelle');if(ws)w.WS=ws;
+  var name=txt('angaben/name'),sp=name.split(/\s+/),cm=hsCm(txt('angaben/groesse')),
+    kz=txt('angaben/aussehen/text')||['a0','a1','a2','a3'].map(function(a){return txt('angaben/aussehen/'+a)}).filter(Boolean).join(', '),
+    nt=txt('angaben/notizen/text')||Array.apply(null,Array(12)).map(function(_,i){return txt('angaben/notizen/n'+i)}).filter(Boolean).join('\n');
+  return{format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:txt('angaben/titel')},
+    geschlecht:txt('angaben/geschlecht'),volk:txt('angaben/rasse'),kultur:txt('angaben/kultur'),profession:txt('angaben/profession/text')||txt('angaben/profession/textkurz'),
+    beruf:'',klassen:[],heimat:'',glaube:'',geburtsdatum:txt('angaben/geburtstag'),aussehen:{groesse:cm?cm+' cm':'',augen:hsClean(txt('angaben/augenfarbe')),haare:hsClean(txt('angaben/haarfarbe')),kennzeichen:kz},
+    eigenschaften:eig,werte:w,portrait:'',notizen:nt==='Notizen'?'':nt,quelle:{tool:'helden-software'}}}
+
+function readHeldenSoftwareXml(txt,fname){var doc;try{doc=new DOMParser().parseFromString(txt.replace(/^\ufeff/,''),'application/xml')}catch(e){doc=null}
+  if(!doc||doc.getElementsByTagName('parsererror').length){toast('Die XML-Datei „'+(fname||'')+'“ ist beschädigt oder unvollständig.');return}
+  var root=doc.documentElement,helden=hsAll(doc,'held').filter(function(h){return hsA(h,'name')||hsKid(h,'basis')||hsKids(h,'eigenschaft').length});
+  if(root.localName==='daten'&&hsKid(root,'angaben')){importHeld(hsHeroB(root),'helden-software');return}
+  if(!helden.length){toast('In dieser XML-Datei steckt kein Held aus der Helden-Software.');return}
+  if(helden.length===1){importHeld(hsHeroA(helden[0]),'helden-software');return}
+  hsChoose(helden)}
+/* Mehrere Helden in einer Datei: Auswahl */
+function hsChoose(helden){var dl=document.createElement('dialog');dl.className='ha-hsdlg';
+  dl.innerHTML='<form method="dialog"><h3>Welchen Helden übernehmen?</h3><p class="ha-note">Die Datei enthält '+helden.length+' Helden.</p><div class="ha-hslist"></div><div class="ha-inline"><button class="ha-btn" value="">Abbrechen</button></div></form>';
+  var list=dl.querySelector('.ha-hslist');helden.forEach(function(h,i){var b=document.createElement('button');b.className='ha-btn';b.value=String(i);
+    var rs=hsA(hsKid(hsKid(h,'basis')||h,'rasse'),'string'),pr=hsA(hsAll(h,'ausbildung')[0],'string');b.textContent=(hsA(h,'name')||'Held '+(i+1))+(rs||pr?' – '+[rs,pr].filter(Boolean).join(', '):'');list.appendChild(b)});
+  dl.addEventListener('close',function(){var v=dl.returnValue;dl.remove();if(v!==''&&helden[+v])importHeld(hsHeroA(helden[+v]),'helden-software')});
+  ROOT.appendChild(dl);dl.showModal()}
 
 /* ===== Start ===== */
 (function init(){
