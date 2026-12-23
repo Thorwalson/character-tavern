@@ -14,6 +14,14 @@
         "text": "Wirf einen Blick auf den Weltenbaum: Er zeigt alle Werkzeuge als Baum und welches seine Dateien an welches weitergibt – etwa vom Würfelwurf der Schicksalsfeder über den Heldenausweis bis zum Spielabend. Ein Klick auf ein Tool zeigt, was es kann und wohin es führt. Und wenn du nicht weißt, wo du anfangen sollst: Der Kreationsraum führt dich Schritt für Schritt durch die Werkzeuge – vom ersten Namen bis zum fertigen Spielabend – und hakt ab, was du schon geschafft hast."
       },
       {
+        "heading": "Deine Stände sichern",
+        "text": "Alles, was du in den Werkzeugen angelegt hast – Helden, Karten, Tokens, Fortschritt –, liegt nur in deinem Browser. Im Kreationsraum sicherst du alles mit einem Klick in eine Datei und stellst es später oder auf einem anderen Gerät wieder her.",
+        "link": {
+          "text": "💾 Alles sichern",
+          "href": "#/p/kreationsraum/alles-sichern"
+        }
+      },
+      {
         "heading": "Du kannst dich nicht entscheiden?",
         "text": "Dann überlass die Wahl einfach dem Schicksal. Die Zufallscharaktere würfeln dir Volk, Klasse und mehr – und wenn dir das Ergebnis nicht gefällt, wird einfach neu gewürfelt."
       },
@@ -383,6 +391,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-23",
+      "kind": "update",
+      "title": "Update: Der Kreationsraum (v0.5) – Alles sichern",
+      "text": "Mit „Alles sichern“ speicherst du die Stände aller Werkzeuge in einer Datei und stellst sie wieder her. Auf der Startseite gibt es dafür einen eigenen Knopf.",
+      "link": "kreationsraum"
+    },
     {
       "date": "2026-12-23",
       "kind": "update",

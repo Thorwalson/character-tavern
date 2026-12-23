@@ -343,7 +343,9 @@
 
     var blocks = el('section', { class: 'blocks' });
     (h.blocks || []).forEach(function (b) {
-      blocks.append(el('article', { class: 'parchment' }, el('h3', { text: b.heading }), el('p', { text: b.text })));
+      var art = el('article', { class: 'parchment' }, el('h3', { text: b.heading }), el('p', { text: b.text }));
+      if (b.link && b.link.href) art.append(el('p', {}, el('a', { class: 'btn small gold', href: b.link.href }, b.link.text || 'Öffnen')));
+      blocks.append(art);
     });
     wrap.append(blocks);
     setView(wrap, false);
@@ -400,13 +402,13 @@
     }, true);
   }
 
-  function viewPage(entry) {
+  function viewPage(entry, anchor) {
     var it = entry.node;
     var bar = el('div', { class: 'pagebar' },
       crumbs(entry.path, it.title),
       el('a', { class: 'btn small', href: it.file, target: '_blank', rel: 'noopener' }, 'In neuem Tab'),
       el('a', { class: 'btn small gold', href: it.file, download: base(it.file) }, '⬇ Herunterladen'));
-    var frame = el('iframe', { class: 'frame', src: it.file, title: it.title, allow: 'clipboard-write',
+    var frame = el('iframe', { class: 'frame', src: it.file + (anchor ? '#' + anchor : ''), title: it.title, allow: 'clipboard-write',
       sandbox: 'allow-scripts allow-same-origin allow-downloads allow-popups allow-forms allow-modals' });
     frame.addEventListener('load', function () { hookFrame(frame); });
     var wrap = document.createDocumentFragment();
@@ -480,9 +482,10 @@
     $('#burger').setAttribute('aria-expanded', 'false');
     var m = h.match(/^\/([pg])\/(.+)$/);
     if (m) {
-      var id = decodeURIComponent(m[2]), entry = lookup(id);
+      var rest = m[2].split('/'), anchor = rest.length > 1 ? rest.slice(1).join('/') : '';
+      var id = decodeURIComponent(rest[0]), entry = lookup(id);
       if (entry) {
-        if (isPage(entry.node)) { viewPage(entry); markActive('/p/' + id, null); }
+        if (isPage(entry.node)) { viewPage(entry, anchor); markActive('/p/' + id, null); }
         else { viewGroup(entry); markActive('/g/' + id, id); }
         return;
       }
