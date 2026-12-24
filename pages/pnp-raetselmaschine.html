@@ -176,6 +176,10 @@
   #rma .blatt li,#rma .blatt p{break-inside:avoid}
 }
 
+#rma .held{margin:-4px 0 13px}
+#rma .weiter{margin-top:12px}
+@media print{#rma .held,#rma .weiter{display:none!important}}
+
 </style>
 <div id="rma" data-standalone>
 <header>
@@ -210,6 +214,7 @@
   <section class="panel vorg" aria-label="Vorgaben">
     <h2>Vorgaben</h2>
     <div class="bezug nursl" id="rmaBezug"></div>
+    <div class="nursl held" id="rmaHeld"></div>
     <label class="feld einzeln"><span>Rätselart</span><select id="rmaArt"></select></label>
     <div class="feld einzeln"><span>Schwierigkeit: 1 Lehrling, 2 Geselle, 3 Adept, 4 Meister, 5 Großmeister</span><div class="stufen" id="rmaStufen" role="group" aria-label="Schwierigkeit"></div></div>
     <label class="feld nursl" id="rmaThemaF"><span>Worum geht die Botschaft?</span><select id="rmaThema"></select></label>
@@ -228,8 +233,9 @@
   <section class="handout" aria-label="Spieler-Handout">
     <canvas id="rmaBild"></canvas>
     <p class="info" id="rmaInfo" role="status" hidden></p>
-    <div class="leiste"><button class="btn gold" id="rmaSpiel" hidden>▶ Hier spielen</button><button class="btn" id="rmaNeu" hidden>↺ Von vorn</button><button class="btn gold" id="rmaPng">🖼 Handout als PNG</button><button class="btn" id="rmaTextS">📋 Spielertext</button><button class="btn nursl" id="rmaTextM">📋 Spielleiter-Text</button><button class="btn nursl" id="rmaMrein">➕ In die Mappe</button><button class="btn nursl" id="rmaSoloDatei">🧙 Solo-Datei</button><button class="btn nursl" id="rmaBuchB">📖 Solo-Fassung drucken</button></div>
+    <div class="leiste"><button class="btn gold" id="rmaSpiel" hidden>▶ Hier spielen</button><button class="btn" id="rmaNeu" hidden>↺ Von vorn</button><button class="btn gold" id="rmaPng">🖼 Handout als PNG</button><button class="btn" id="rmaTextS">📋 Spielertext</button><button class="btn nursl" id="rmaTextM">📋 Spielleiter-Text</button><button class="btn nursl" id="rmaMrein">➕ In die Rätselmappe</button><button class="btn nursl" id="rmaSoloDatei">🧙 Solo-Datei</button><button class="btn nursl" id="rmaBuchB">📖 Solo-Fassung drucken</button></div>
     <label class="spar"><input type="checkbox" id="rmaSpar"> 🖋 Tinte sparen beim Drucken</label>
+    <div class="nursl weiter" id="rmaWeiter"></div>
   </section>
   <section class="blatt nursl" id="rmaBlatt" aria-label="Spielleiter-Blatt"></section>
   <section class="blatt nursolo" id="rmaSolo" aria-label="Solo-Modus" aria-live="polite"></section>
@@ -241,12 +247,585 @@
 </details>
 <footer>
   made by <a href="https://8bithorizon.de" target="_blank" rel="noopener"><img class="bhl" src="data:image/webp;base64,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" alt="8-Bit Horizon"> 8bithorizon.de</a>
-  <div class="marke">PnP Rätselmaschine v0.6 · Inoffizielles Fanprojekt. „Das Schwarze Auge“ ist eine Marke von Ulisses Spiele, „Dungeons &amp; Dragons“ eine Marke von Wizards of the Coast. Keine Verbindung zu den Rechteinhabern.</div>
+  <div class="marke">PnP Rätselmaschine v0.7 · Inoffizielles Fanprojekt. „Das Schwarze Auge“ ist eine Marke von Ulisses Spiele, „Dungeons &amp; Dragons“ eine Marke von Wizards of the Coast. Keine Verbindung zu den Rechteinhabern.</div>
 </footer>
 <input type="file" id="rmaDatei" accept=".json,application/json" hidden>
 <div id="rmaBuch"></div>
 <div class="toast" id="rmaToast" role="status" aria-live="polite"></div>
 </div>
+<script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+</script>
 <script>
 {
 /* ================= Inhalte: hier lassen sich Texte leicht ergänzen ================= */
@@ -1307,7 +1886,7 @@ function beuteTeil(j){const D=j.daten||{},sys=D.sys==="dnd"?"dnd":"dsa",r=D[sys]
   const mz={D:"Dukaten",S:"Silbertaler",H:"Heller",K:"Kreuzer",PM:"Platinmünzen",GM:"Goldmünzen",EM:"Elektrummünzen",SM:"Silbermünzen",KM:"Kupfermünzen"},geld=Object.entries(r.muenzen||{}).filter(x=>x[1]>0).map(([k,n])=>n+" "+(mz[k]||k)),dinge=(r.items||[]).map(x=>(x.qty>1?x.qty+"× ":"")+putz(x.name,40)).slice(0,8);
   return {name:"Behälter: "+putz(r.beh.text,46),stufe:[1,2,2,3,4][r.schloss]||2,art:"zufall-puzzle",system:sys,ziel:{beute:sys},bezug:{titel:"Verschlossene Beute",orte:[],wer:[],leute:[],karte:null,szene:putz(r.beh.text,200)+" Statt eines Schlüssellochs hat jemand ein Rätsel angebracht.",erfolg:"Der Deckel springt auf. Darin liegen: "+([...geld,...dinge].join(", ")||"Staub und Spinnweben")+"."}}}
 /* Datei eines anderen Tools einlesen -> {quelle,titel,roh,teile} */
-function liesFremd(o){const f=o&&o.format;let teile,sys=/^dnd/.test(o.system||"")?"dnd":"dsa",titel="";
+function liesFremd(o){const f=o&&o.format;let teile,sys=/^dnd/.test(o.system||"")?"dnd":"dsa",titel="";if(f==="8bh-held"&&!o.system)sys=S.v.system;
   if(f==="8bh-karte"){teile=karteTeile(o);const m=o.maps&&(o.maps[o.rootId]||Object.values(o.maps)[0])||o;sys=/^dnd/.test(o.system||m.system||"")?"dnd":"dsa";titel=m.title}
   else if(f==="8bh-chronik"){teile=chronikTeile(o);sys=/^dnd/.test((o.einstellungen||{}).sys||"")?"dnd":"dsa";titel=o.welt.titel}
   else if(f==="8bh-quest"){if(!o.quest)throw new Error("Die Quest-Datei ist leer.");teile=[questTeil(o.quest,sys,0)];titel=teile[0].name}
@@ -1321,10 +1900,13 @@ function saubererBezug(b){if(!b||typeof b!=="object")return null;const z=v=>Math
   return {id:putz(b.id,12),teil:Math.round(+b.teil)||0,quelle:putz(b.quelle,30),titel:putz(b.titel,60),orte:L(b.orte,14).map(x=>putz(x,70)).filter(Boolean),wer:L(b.wer,8).filter(Array.isArray).map(p=>[putz(p[0],50),p[1]==="sie"?"sie":"er"]).filter(p=>p[0]),leute:L(b.leute,12).map(x=>putz(x,14)).filter(Boolean),vorrang:Math.min(4,Math.round(+b.vorrang)||0),szene:b.szene?putz(b.szene,400):"",erfolg:b.erfolg?putz(b.erfolg,700):"",
     karte:k&&typeof k==="object"?{h:Math.max(200,Math.min(2500,z(k.h))),base:k.base==="wasser"?"wasser":"land",orte:L(k.orte,40).filter(Boolean).map(o=>({n:putz(o.n,26),t:putz(o.t,20),x:z(o.x),y:z(o.y)})).filter(o=>o.n),land:L(k.land,40).filter(Boolean).map(f=>({t:putz(f.t,8),r:Math.max(0,z(f.r)),p:P(f.p)})).filter(f=>f.p.length),fluss:L(k.fluss,12).map(P).filter(p=>p.length>1)}:null}}
 function nimmTeil(i,neuesRaetsel){const t=IMPORT.teile[i];if(!t)return;S.v.bezug=saubererBezug(t.bezug);S.v.system=t.system||IMPORT.sys;S.v.eigen="";delete S.lock.loesung;if(t.stufe)S.v.stufe=t.stufe;if(neuesRaetsel){S.v.art=t.art;wuerfle()}}
-function importiere(o,von,teil){const I=liesFremd(o);if(!I)return false;if(K){sichern();if(EINZEL)try{uebernimm(JSON.parse(EINZEL))}catch(_){K=null}K=null}I.rueck=von&&von.rueckgabe?String(von.von||""):null;IMPORT=I;S.solo=false;S.spieler=false;SPIEL=null;const i=Math.max(0,Math.min(I.teile.length-1,Math.round(+teil)||0));nimmTeil(i,true);importSichern();meld(I.quelle+" geladen: "+I.titel+(I.teile.length>1?". "+I.teile.length+" Teile stehen zur Auswahl.":"."));return true}
-function importSichern(){try{if(IMPORT)localStorage.setItem(SPEICHER+"-import",JSON.stringify({o:IMPORT.roh,id:IMPORT.id,rueck:IMPORT.rueck}));else localStorage.removeItem(SPEICHER+"-import")}catch(e){try{localStorage.removeItem(SPEICHER+"-import")}catch(_){}}}
-function importLaden(){try{const q=JSON.parse(localStorage.getItem(SPEICHER+"-import")||"null");if(!q)return;const I=liesFremd(q.o);if(!I)return;I.id=q.id;I.rueck=q.rueck||null;I.teile.forEach(t=>t.bezug.id=q.id);IMPORT=I}catch(e){IMPORT=null}}
-function zeigeBezug(){const e=$("Bezug"),b=S.v.bezug,offen=b&&IMPORT&&IMPORT.id===b.id,ziel=offen&&IMPORT.teile[b.teil]&&IMPORT.teile[b.teil].ziel;
+/* Stand vor dem Übernehmen, für „Rückgängig“ */
+function merkeStand(){sichern();const p=JSON.stringify(paket()),k=K?JSON.stringify(kammerDaten()):null,e=EINZEL,imp=IMPORT,an=[S.solo,S.spieler];
+  return ()=>{SPIEL=null;if(k){nimmKammer(JSON.parse(k));EINZEL=e}else uebernimm(JSON.parse(p));IMPORT=imp;importSichern();[S.solo,S.spieler]=an;zeige();meld("Der vorige Stand ist wieder da.")}}
+function importiere(o,von,teil){const I=liesFremd(o);if(!I)return false;const zurueck=merkeStand();if(K){sichern();if(EINZEL)try{uebernimm(JSON.parse(EINZEL))}catch(_){K=null}K=null}I.rueck=von&&von.rueckgabe?String(von.von||""):null;IMPORT=I;S.solo=false;S.spieler=false;SPIEL=null;const i=Math.max(0,Math.min(I.teile.length-1,Math.round(+teil)||0));nimmTeil(i,true);importSichern();TB.hinweis((von&&von.von?"Übernommen "+TB.vonName(von.von):I.quelle+" geladen")+": "+I.titel+(I.teile.length>1?". "+I.teile.length+" Teile stehen zur Auswahl.":"."),{knopf:"Rückgängig",aktion:zurueck});return true}
+function importSichern(){const k=SPEICHER+"-import",v=m=>{try{localStorage.setItem(k,JSON.stringify({o:IMPORT.roh,id:IMPORT.id,rueck:IMPORT.rueck,letzte:m?IMPORT.letzte:null}));return true}catch(e){return false}};if(IMPORT&&(v(true)||v(false)))return;try{localStorage.removeItem(k)}catch(e){}}
+function importLaden(){try{const q=JSON.parse(localStorage.getItem(SPEICHER+"-import")||"null");if(!q)return;const I=liesFremd(q.o);if(!I)return;I.id=q.id;I.rueck=q.rueck||null;I.letzte=q.letzte||null;I.teile.forEach(t=>t.bezug.id=q.id);IMPORT=I}catch(e){IMPORT=null}}
+function zeigeBezug(){$("Held").hidden=!!S.v.bezug;const e=$("Bezug"),b=S.v.bezug,offen=b&&IMPORT&&IMPORT.id===b.id,ziel=offen&&IMPORT.teile[b.teil]&&IMPORT.teile[b.teil].ziel;
   if(!b){e.innerHTML='<button class="btn" data-bez="laden">🔗 Mit einem anderen Tool verbinden</button><small>Nimmt Dateien aus Weltenchronik, Kartograph, Auftragsbrett, Beute-Generator und Heldendateien. Das Rätsel nutzt dann eure Orte und Figuren.</small>'+(IMPORT?'<button class="btn" data-bez="wieder">↺ '+esc(IMPORT.titel)+"</button>":"");return}
   const mitKarte=ziel&&ziel.id!=null,geht=ziel&&(!mitKarte||(R.art==="schatzkarte"&&!K));
   e.innerHTML="<p><b>🔗 "+esc(b.quelle)+"</b><br>"+esc(b.titel)+"</p>"+(offen&&IMPORT.teile.length>1&&!K?'<select id="rmaTeil" aria-label="Teil auswählen">'+IMPORT.teile.map((t,i)=>'<option value="'+i+'"'+(i===b.teil?" selected":"")+">"+esc(t.name)+"</option>").join("")+"</select>":"")+
@@ -1341,7 +1923,13 @@ function einsetzen(){const I=IMPORT,b=S.v.bezug,z=I.teile[b.teil].ziel,o=kopie(I
   else if(z.quest!=null){const q=I.format==="8bh-questbuch"?o.buch[z.quest].quest:o.quest,t=q.texte;t.spuren=plus(t.spuren,"Ein Rätsel: „"+s.titel+"“ (Handout)"," · ");t.meister=plus(t.meister,sl," ");if(s.probe)t.proben=plus(t.proben,"Rätsel: "+s.probe," · ")}
   else if(z.beute){const r=o.daten[z.beute].beute.r;r.beh.text=putz(r.beh.text,300).replace(/ Verschlossen mit dem Rätsel .*$/,"")+" Verschlossen mit dem Rätsel "+s.titel+" (Handout).";r.schloss=4}
   else if(z.id!=null){const m=o.maps?o.maps[z.id]:o,d=R.d,W=+m.width||1000,H=+m.height||700,x=(d.ziel%d.C+.5)/d.C*W,y=(Math.floor(d.ziel/d.C)+.5)/d.R*H,v=(m.objects||[]).find(q=>q.kind==="stamp");m.objects=[...(m.objects||[]),{...(v?{layer:v.layer,size:v.size,...(v.floor!=null?{floor:v.floor}:{})}:{layer:"symbole",size:W/40}),kind:"stamp",id:"schatz"+Date.now().toString(36),sym:"schatz",x,y,name:"Schatz"}]}
-  I.roh=o;importSichern();return {o,info}}
+  return {o,info}}
+/* Teil der Ursprungsdatei, in den schon ein Rätsel eingesetzt wurde: ersetzen oder zusätzlich? */
+const teilId=()=>JSON.stringify(IMPORT.teile[S.v.bezug.teil].ziel);
+async function einsetzenFragen(){const I=IMPORT,t=teilId();let basis=I.roh;
+  if(I.letzte&&I.letzte.teil===t){const a=await TB.frage("Schon ein Rätsel eingesetzt","In „"+I.teile[S.v.bezug.teil].name+"“ steckt schon das Rätsel „"+I.letzte.titel+"“. Soll das neue Rätsel es ersetzen?",[["ersetzen","Ersetzen",1],["dazu","Zusätzlich einsetzen"],[null,"Abbrechen"]]);if(!a)return null;if(a==="ersetzen")basis=I.letzte.vorher}
+  const war=I.roh;I.roh=basis;let e;try{e=einsetzen()}catch(x){I.roh=war;throw x}
+  return {...e,fertig(){I.letzte={teil:t,titel:steckbrief().titel,vorher:basis};I.roh=e.o;importSichern()}}}
 /* Solo-Abenteuer der Weltenchronik: Rätsel vor dem Höhepunkt („C…“) des Aktes einfügen */
 function inSoloBuch(o,akt,s){const A=o.solo&&o.solo.abschnitte;if(!Array.isArray(A))return false;const c=A.find(a=>a.id==="C"+akt);if(!c||!c.nr)return false;
   let n=Math.max(...A.map(a=>+a.nr||0));const nr=()=>++n,L=loesungszahl(),k="Q"+akt+"_"+n,rn=nr(),t=[nr(),nr(),nr()],au=nr(),ok=nr(),diff=ok-L.z,schaden=(o.einstellungen||{}).sys==="dnd"?"Du erleidest 1W6 Schaden.":"Du verlierst 1W6 LeP.";
@@ -1351,19 +1939,54 @@ function inSoloBuch(o,akt,s){const A=o.solo&&o.solo.abschnitte;if(!Array.isArray
    ...t.map((x,i)=>({id:k+"t"+i,nr:x,text:"Tipp "+(i+1)+": "+s.tipps[i],wahlen:[{t:"Zurück zum Rätsel",nr:rn},...(i<2?[{t:"Noch ein Tipp",nr:t[i+1]}]:[])]})),
    {id:k+"a",nr:au,text:"Die Lösung wäre gewesen: "+s.loesung+". "+schaden,wahlen:[{t:"Weiter",nr:c.nr}]},{id:k+"r",nr:ok,titel:"Richtig!",text:s.erfolg||"",wahlen:[{t:"Weiter",nr:c.nr}]});return true}
 const ENDUNG={"8bh-chronik":".chronik.json","8bh-quest":".quest.json","8bh-questbuch":".questbuch.json","8bh-beute":".beute.json","8bh-karte":".karte.json"};
-/* Auftrag eines anderen Tools: localStorage["8bh-raetsel-auftrag"]={zeit,von,datei,teil?,rueckgabe?} + #raetsel-auftrag */
-function auftragAnnehmen(){let u=null;try{if(location.hash==="#raetsel-auftrag"){u=JSON.parse(localStorage.getItem("8bh-raetsel-auftrag")||"null");localStorage.removeItem("8bh-raetsel-auftrag")}else if(location.hash==="#karte-uebergabe"){const k=JSON.parse(localStorage.getItem("8bh-karte-uebergabe")||"null");if(k){localStorage.removeItem("8bh-karte-uebergabe");u={zeit:k.zeit,von:k.von,datei:k.karte}}}}catch(e){}
-  if(!u||!u.datei||Date.now()-(+u.zeit||0)>600000)return false;try{return importiere(u.datei,u,u.teil)}catch(e){meld(e.message);return false}}
+/* Auftrag eines anderen Tools: localStorage["8bh-raetsel-auftrag"]={zeit,von,datei,teil?,rueckgabe?} + #raetsel-auftrag (Empfang über den Baustein) */
+async function auftrag(u){if(!u||!u.datei){meld("Der Auftrag war leer.");return}
+  const eigen=Object.keys(S.hand).length||S.v.eigen;
+  if(eigen&&R.art!=="tuer"&&!K){const a=await TB.frage("Rätsel zum Auftrag","Dein Rätsel „"+R.texte.titel+"“ hast du selbst bearbeitet. Der Auftrag "+TB.vonName(u.von)+" ersetzt es durch ein neues.",[["ja","Übernehmen",1],...(MAPPE.length<60?[["mappe","Erst in die Rätselmappe legen"]]:[]),[null,"Abbrechen"]]);
+    if(!a)return;if(a==="mappe")inMappe()}
+  try{if(!importiere(u.datei,u,u.teil))meld("Mit dieser Datei kann die Rätselmaschine nichts anfangen.")}catch(e){meld(e.message)}}
+/* Die Karten-Übergabe gehört der Weltenchronik: hier nur annehmen, wenn die Adresse sie ausdrücklich nennt */
+function karteAnnehmen(){if(location.hash!=="#karte-uebergabe")return;try{const k=JSON.parse(localStorage.getItem("8bh-karte-uebergabe")||"null");history.replaceState(null,"",location.pathname+location.search);if(k&&k.karte&&Date.now()-(+k.zeit||0)<600000){localStorage.removeItem("8bh-karte-uebergabe");auftrag({von:k.von,datei:k.karte})}}catch(e){}}
+const RUECK={"quest-generator":"quest-generator.html","pnp-weltenchronik":"pnp-weltenchronik.html","beute-haendler-generator":"beute-haendler-generator.html","pnp-kartograph":"pnp-kartograph.html"};
+/* Zurück an das Tool, das den Auftrag geschickt hat: 8bh-raetsel-rueckgabe + #raetsel-rueckgabe */
+function zurueckgeben(e){try{localStorage.setItem("8bh-raetsel-rueckgabe",JSON.stringify({zeit:Date.now(),von:"pnp-raetselmaschine",datei:e.o,raetsel:K?null:paket()}))}catch(x){try{localStorage.removeItem("8bh-raetsel-rueckgabe")}catch(_){}meld("Zu groß für die direkte Übergabe. Bitte „Rätsel dort einsetzen“ benutzen.");return}
+  e.fertig();const ziel=RUECK[IMPORT.rueck],auf=()=>window.open(ziel+"#raetsel-rueckgabe","_blank");
+  if(ziel&&!auf())TB.hinweis("Der Browser hat das neue Fenster blockiert.",{knopf:"Öffnen",aktion:auf});else TB.hinweis("Zurückgegeben: "+S.v.bezug.quelle+".")}
+
+/* ================= Baustein: Meine Helden, Weiter mit, Spielabend-Mappe ================= */
+const SYSTEM=()=>S.v.system==="dnd"?"dnd":S.v.regel==="5"?"dsa5":"dsa41";
+/* Diese Arten sind reiner Text ohne feste Zeilen; alle anderen brauchen die Zeichnung */
+const NURTEXT=["caesar","atbasch","zahlen","wasbinich","anagramm","gitter","waechter","waage","reihe","vigenere"];
+/* Die Handout-Werkstatt füllt ihren Bildkasten (504 × 326,7) ganz aus und schneidet Überstehendes ab:
+   leeren Rand weg, dann auf genau dieses Seitenverhältnis ergänzen, damit nichts vom Rätsel fehlt */
+const KASTEN=504/326.7;
+function passend(cv){const w=cv.width,h=cv.height,p=cv.getContext("2d").getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(p[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0||y1<=y0)return cv;const m=26,bw=x1-x0+2*m,bh=y1-y0+2*m,o=document.createElement("canvas");o.width=Math.ceil(Math.max(bw,bh*KASTEN));o.height=Math.ceil(Math.max(bh,bw/KASTEN));
+  o.getContext("2d").drawImage(cv,x0,y0,x1-x0+2,y1-y0+2,(o.width-bw)/2+m,(o.height-bh)/2+m,x1-x0+2,y1-y0+2);return o}
+/* Nur das Rätsel selbst, ohne Papier, Titel und Einleitung, auf durchsichtigem Grund */
+function raetselbild(){const alt=[R.papier,SPAR,FELD];R.papier="pergament";SPAR=false;NURBILD=true;
+  try{const H=Math.ceil(inhalt(document.createElement("canvas").getContext("2d"),false))-120,cv=document.createElement("canvas");cv.width=BREIT*1.6;cv.height=H*1.6;const c=cv.getContext("2d");c.scale(1.6,1.6);inhalt(c,true);return passend(cv).toDataURL("image/png")}
+  finally{[R.papier,SPAR,FELD]=alt;NURBILD=false}}
+/* Übergabe an die Handout-Werkstatt: nur, was die Spieler sehen dürfen */
+function fuerHandout(){const T=R.texte,leer={anrede:"",gruss:"",unterschrift:"",ortdatum:"",initiale:false,kleckse:false},aus={system:SYSTEM(),titel:T.titel};
+  if(NURTEXT.includes(R.art))return {art:"brief",...aus,text:spielerText().split("\n").slice(2).join("\n").trim().replace(/\n\n/,"\n"),felder:leer};
+  return {art:"aushang",...aus,text:T.einl,felder:{kopf:"",untertitel:"",fuss:"",bildgroesse:"gross"},bild:raetselbild()}}
+function fuerMappe(){const was=K?"Rätselkammer mit "+K.wort.length+" Räumen":R.texte.titel;
+  return {art:"raetsel",titel:was,kurz:K?STUFEN[K.stufe-1]:ARTEN[R.art].n.split(":")[0]+" · "+STUFEN[R.stufe-1],system:SYSTEM(),datei:K?kammerPaket():paket(),bild:zeichne(1.4).toDataURL("image/jpeg",.86)}}
+function bausteinStart(){
+  TB.heldenKnopf($("Held"),{text:"Meine Helden",titel:"🛡 Rätsel für einen Helden",get system(){return S.v.system},nehmen:h=>{const {format,version,system,rolle,name,geschlecht,heimat,regalId}=h;try{importiere({format:"8bh-held",version,system,rolle,name,geschlecht,heimat,regalId})}catch(e){meld(e.message)}}});
+  TB.leiste($("Weiter"),{ziele:[{an:"handout",text:"Handout-Werkstatt",hinweis:"Das Spieler-Handout dort weiter gestalten (ohne Lösung)",daten:fuerHandout}],mappe:fuerMappe});
+  karteAnnehmen();TB.empfangen("raetsel",auftrag)}
 function klickBezug(w){
   if(w==="laden"){$("Datei").click();return}
   if(w==="weg"){S.v.bezug=null;if(K)K.raeume.forEach(q=>q.v.bezug=null);if(S.v.art==="schatzkarte"&&!K)S.salz.loesung=neuSeed();kernNeu();neu();return}
   if(w==="wieder"){nimmTeil(0,true);return}
-  let e;try{e=einsetzen()}catch(x){meld("Das Einsetzen hat nicht geklappt. Die Datei ist anders aufgebaut als erwartet.");return}
-  if(w==="rueck"){const D={"quest-generator":"quest-generator.html","pnp-weltenchronik":"pnp-weltenchronik.html","beute-haendler-generator":"beute-haendler-generator.html","pnp-kartograph":"pnp-kartograph.html"}[IMPORT.rueck];try{localStorage.setItem("8bh-raetsel-rueckgabe",JSON.stringify({zeit:Date.now(),von:"pnp-raetselmaschine",datei:e.o,raetsel:K?null:paket()}));if(D)window.open(D+"#raetsel-rueckgabe","_blank");meld("Zurückgegeben an: "+S.v.bezug.quelle+".")}catch(x){meld("Zu groß für die direkte Übergabe. Bitte „Rätsel dort einsetzen“ benutzen.")}return}
-  lade(new Blob([JSON.stringify(e.o,null,1)],{type:"application/json"}),(norm(IMPORT.titel).toLowerCase().replace(/ /g,"-")||"datei")+"-mit-raetsel"+ENDUNG[IMPORT.format]);meld("Eingesetzt und gespeichert."+e.info)}
+  einsetzenFragen().then(e=>{if(!e)return;if(w==="rueck"){zurueckgeben(e);return}
+  lade(new Blob([JSON.stringify(e.o,null,1)],{type:"application/json"}),(norm(IMPORT.titel).toLowerCase().replace(/ /g,"-")||"datei")+"-mit-raetsel"+ENDUNG[IMPORT.format]);e.fertig();meld("Eingesetzt und gespeichert."+e.info)}).catch(()=>meld("Das Einsetzen hat nicht geklappt. Die Datei ist anders aufgebaut als erwartet."))}
 
 /* ================= Zustand ================= */
-const VERSION="0.6",SPEICHER="8bh-raetselmaschine";
+const VERSION="0.7",SPEICHER="8bh-raetselmaschine";
 const wz=document.getElementById("rma"),$=id=>document.getElementById("rma"+id);
 const FELDER=["loesung","raetsel","titel","einl","vorlese","proben","erfolg","folgen","weg","tipps"];
 const neuSeed=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let s="";for(let i=0;i<7;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
@@ -1488,15 +2111,17 @@ function werkzeug(c,malen,ink,text){const Z={c,malen,ink,innen:BREIT-2*RAND,mitt
   feld(x,y,w,h,v){if(malen)FELD.push([x,y,w,h,v])}};return Z}
 /* c = Zeichenfläche; malen=false misst nur die Höhe */
 let FELD=[],SPIEL=null; // SPIEL = {z,fertig}: laufendes Spiel auf dem Bild
+let NURBILD=false; // nur das Rätsel, ohne Titel und Einleitung (für die Handout-Werkstatt)
 function inhalt(c,malen,z){
   const {art,stufe:st,d,papier,texte:T,k}=R,ink=SPAR?"#000":TINTE[papier],innen=BREIT-2*RAND,mitte=BREIT/2;let y=92;
   c.textAlign="center";c.textBaseline="alphabetic";
   const text=(t,x,yy,font,farbe)=>{c.font=font;if(!malen)return;if(papier==="stein"&&!SPAR){c.fillStyle="#ffffff66";c.fillText(t,x+1.5,yy+1.5)}c.fillStyle=farbe||ink;c.fillText(t,x,yy)};
   const absatz=(t,gr,stil,zh,farbe)=>{const f=stil+" "+gr+"px "+SERIF;c.font=f;for(const z of umbruch(c,t,innen)){y+=zh;text(z,mitte,y,f,farbe)}};
+  if(NURBILD)y=30;else{
   if(K){text(art==="tuer"?"Die Rätselkammer":"Raum "+ROEM[K.raum],mitte,y-2,"italic 24px "+SERIF);y+=12}
   absatz(T.titel,46,"bold",52);
   y+=24;if(malen){c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(mitte-190,y);c.lineTo(mitte-16,y);c.moveTo(mitte+16,y);c.lineTo(mitte+190,y);c.stroke();c.save();c.translate(mitte,y);c.rotate(Math.PI/4);c.fillRect(-6,-6,12,12);c.restore()}
-  y+=8;absatz(T.einl,25,"italic",34);y+=30;
+  y+=8;absatz(T.einl,25,"italic",34);y+=30}
   /* Zellen: Wörter aus gleich breiten Feldern, umbrechen, zentrieren */
   const zellen=(worte,cw,ch,luecke,mal,trenner)=>{const zeilen=[[]];let b=0;
     for(const w of worte){let teile=[w];const mx=Math.floor(innen/cw);if(w.length>mx)teile=Array.from({length:Math.ceil(w.length/mx)},(_,i)=>w.slice(i*mx,i*mx+mx));
@@ -1570,6 +2195,7 @@ function loesungsbild(){const M=MODUL[R.art];if(!M||!M.loes)return null;const al
 const chiffreText=()=>R.art==="runen"?"(Zeichenschrift, siehe Bild)":R.d.text||"(siehe Bild)";
 function spielerText(){const T=R.texte,z=[T.titel.toUpperCase(),"",T.einl,"",chiffreText()];if(R.art==="wasbinich")z.push("","Was bin ich?");if(R.d.hinweis)z.push("","„"+R.d.hinweis+"“");
   const st=R.stufe,d=R.d;if(R.art==="caesar"){if(st===1)z.push("","Schlüssel: "+bu(d.s)+" bedeutet A, "+bu(d.s+1)+" bedeutet B …");if(st===2)z.push("","Am Rand: „"+d.s+" Schritte nach vorn, sagte der Hauptmann.“");if(st===3)z.push("","Am Rand: "+"†".repeat(d.s))}
+  if(ARTEN[R.art].g==="code"&&st<=3&&R.art!=="runen"&&hatUmlaut(R.klar))z.push("","(Ä = AE, Ö = OE, Ü = UE, ß = SS)");
   if(R.art==="atbasch"&&st<3)z.push("","Schlüssel: A = Z, B = Y, C = X …");if(R.art==="zahlen"){if(st<3)z.push("","Schlüssel: A = 1, B = 2 …");if(st===4)z.push("","Am Rand: „"+d.beispiel+" = "+d.w(d.beispiel)+"“")}
   T.tipps.forEach((t,i)=>S.zeig[i]&&z.push("","Hinweis: "+t));if(R.kammer)z.push("","Für die letzte Tür: "+R.kammer.text+".");return z.join("\n")}
 function slText(){const T=R.texte;return ["SPIELLEITER-BLATT: "+T.titel,ARTEN[R.art].n+" · "+STUFEN[R.stufe-1]+" (Stufe "+R.stufe+") · "+(R.system==="dsa"?"DSA "+S.v.regel:"D&D"),"","VORLESEN",T.vorlese,"","RÄTSEL",T.einl,chiffreText(),"","LÖSUNG",R.klar,...(R.kammer?["Buchstabe für die letzte Tür: "+R.kammer.b+" ("+R.kammer.text+")"]:[]),"","LÖSUNGSWEG",...T.weg.map((w,i)=>(i+1)+". "+w),"","TIPPS",...T.tipps.map((w,i)=>(i+1)+". "+w),"","PROBEN",...T.proben.map(w=>"- "+w),"","RICHTIG GELÖST",T.erfolg,"","FALSCHE LÖSUNG",T.folgen].join("\n")}
@@ -1606,6 +2232,7 @@ function zeige(){
   const lb=loesungsbild();if(lb)$("Lbild").appendChild(lb);
   sichern()}
 function neu(){baue();zeige()}
+function inMappe(){MAPPE.push({titel:R.texte.titel,art:R.art,stufe:R.stufe,z:{...schnapp(),v:{...kopie(S.v),art:R.art}}});mappeSichern();zeigeMappe()}
 function sichern(){try{if(K){K.raeume[K.raum]=schnapp();localStorage.setItem(SPEICHER+"-kammer",JSON.stringify(kammerDaten()));if(EINZEL)localStorage.setItem(SPEICHER,EINZEL)}else localStorage.setItem(SPEICHER,JSON.stringify(paket()));localStorage.setItem(SPEICHER+"-modus",JSON.stringify({kammer:!!K,ansicht:S.solo?"solo":S.spieler?"spieler":"sl"}))}catch(e){}}
 function zeigeKammer(){
   $("Mod1").setAttribute("aria-pressed",!K);$("Mod2").setAttribute("aria-pressed",!!K);$("Kammer").hidden=!K;$("BuchB").textContent=K?"📖 Solo-Buch drucken":"📖 Solo-Fassung drucken";if(!K)return;
@@ -1671,7 +2298,7 @@ wz.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(D.zeig){S.zeig[+D.zeig]=!S.zeig[+D.zeig];zeige();return}
   switch(b.id){case"rmaWurf":wuerfle();break;case"rmaMod1":if(K){sichern();const e=EINZEL;K=null;SPIEL=null;try{uebernimm(JSON.parse(e))}catch(_){baue()}zeige()}break;
    case"rmaMod2":if(!K){EINZEL=JSON.stringify(paket());SPIEL=null;let da=false;try{const k=localStorage.getItem(SPEICHER+"-kammer");if(k){nimmKammer(JSON.parse(k));da=true}}catch(_){K=null}if(!da)kammerNeu();else zeige()}break;
-   case"rmaMrein":if(R.art==="tuer"){meld("Die letzte Tür gehört zur Kammer und lässt sich nicht einzeln ablegen.");break}if(MAPPE.length>=60){meld("Die Mappe ist voll (60 Rätsel).");break}MAPPE.push({titel:R.texte.titel,art:R.art,stufe:R.stufe,z:{...schnapp(),v:{...kopie(S.v),art:R.art}}});mappeSichern();zeigeMappe();meld("In die Mappe gelegt. Sie enthält jetzt "+MAPPE.length+(MAPPE.length===1?" Rätsel.":" Rätsel."));break;
+   case"rmaMrein":if(R.art==="tuer"){meld("Die letzte Tür gehört zur Kammer und lässt sich nicht einzeln ablegen.");break}if(MAPPE.length>=60){meld("Die Rätselmappe ist voll (60 Rätsel).");break}inMappe();meld("In die Rätselmappe gelegt. Sie enthält jetzt "+MAPPE.length+(MAPPE.length===1?" Rätsel.":" Rätsel."));break;
    case"rmaMheft":druckeBuch(()=>baueHeft($("Mtitel").value.trim()));break;
    case"rmaMsp":lade(new Blob([JSON.stringify({format:"8bh-raetselmappe",version:1,tool:"pnp-raetselmaschine "+VERSION,titel:$("Mtitel").value.trim(),raetsel:jeMappe(()=>paket())},null,1)],{type:"application/json"}),(norm($("Mtitel").value).toLowerCase().replace(/ /g,"-")||"raetsel")+".raetselmappe.json");meld("Mappe gespeichert (mit allen Lösungen).");break;
    case"rmaMleer":if(b.dataset.sicher){MAPPE=[];mappeSichern();zeigeMappe();delete b.dataset.sicher;b.textContent="Mappe leeren"}else{b.dataset.sicher=1;b.textContent="Wirklich leeren?";setTimeout(()=>{delete b.dataset.sicher;b.textContent="Mappe leeren"},4000)}break;
@@ -1729,8 +2356,10 @@ try{SPAR_WAHL=!!localStorage.getItem(SPEICHER+"-spar");$("Spar").checked=SPAR_WA
 try{const q=JSON.parse(localStorage.getItem(SPEICHER+"-solo")||"{}");if(q.SOLO&&typeof q.SOLO==="object")SOLO=q.SOLO;if(PREISE[q.PREIS])PREIS=q.PREIS;$("Preis").value=PREIS;
   const m=JSON.parse(localStorage.getItem(SPEICHER+"-modus")||"{}");S.solo=m.ansicht==="solo";S.spieler=m.ansicht==="spieler";
   if(m.kammer){EINZEL=JSON.stringify(paket());try{nimmKammer(JSON.parse(localStorage.getItem(SPEICHER+"-kammer")))}catch(e){K=null;uebernimm(JSON.parse(EINZEL))}}}catch(e){}
-importLaden();if(!auftragAnnehmen())zeige();
-window.RMA={S,get R(){return R},baue,zeige,neu,wuerfle,zeichne,paket,uebernimm,slText,spielerText,norm,lesbar,passende,DINGE,ARTEN,MODUL,get FELD(){return FELD},get SPIEL(){return SPIEL},get K(){return K},get SOLO(){return SOLO},neueKammer,kammerNeu,jeRaum,geheRaum,solo,pruefeAntwort,loesungszahl,baueHeft,jeMappe,importiere,einsetzen,liesFremd,ortsAngabe,get IMPORT(){return IMPORT},get MAPPE(){return MAPPE},ZEILEN,baueSoloBuch,baueKammerDruck,kammerPaket};
+importLaden();zeige();
+const TB=TavernBaustein.start({tool:"pnp-raetselmaschine",hell:()=>S.hell});
+window.RMA={TB,fuerHandout,fuerMappe,raetselbild,S,get R(){return R},baue,zeige,neu,wuerfle,zeichne,paket,uebernimm,slText,spielerText,norm,lesbar,passende,DINGE,ARTEN,MODUL,get FELD(){return FELD},get SPIEL(){return SPIEL},get K(){return K},get SOLO(){return SOLO},neueKammer,kammerNeu,jeRaum,geheRaum,solo,pruefeAntwort,loesungszahl,baueHeft,jeMappe,importiere,einsetzen,liesFremd,ortsAngabe,get IMPORT(){return IMPORT},get MAPPE(){return MAPPE},ZEILEN,baueSoloBuch,baueKammerDruck,kammerPaket};
+bausteinStart();
 
 }
 </script>

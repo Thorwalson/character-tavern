@@ -118,6 +118,9 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
 #akw .regler{display:flex;align-items:center;gap:10px}
 #akw .regler input{flex:1}
 #akw .versteckt{display:none!important}
+#akw{--tb-schrift:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#akw .route-kopf{font-weight:700}
+#akw .route-abschnitte{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 #akw .zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:1100px){#akw .zweispaltig{grid-template-columns:1fr}}
 @media(max-width:600px){
@@ -180,6 +183,7 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
     <section class="links">
       <div class="karte" id="heute"></div>
       <div class="karte" id="wetterkarte"></div>
+      <div id="wmappe" style="margin:-6px 0 16px"></div>
     </section>
 
     <section class="rechts-spalte">
@@ -213,6 +217,7 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
         <p class="klein-text" style="margin-top:0">Rechnet Tag für Tag ab dem ausgewählten Datum – mit dem erwürfelten Wetter der Region. So siehst du, an welchem Tag die Gruppe ankommt.</p>
         <div class="formular">
           <label>Start</label><div id="rstart" class="serif"></div>
+          <label class="rroute-l versteckt">Route</label><div id="rroute" class="versteckt"></div>
           <label for="rstrecke">Strecke</label><div class="zeile"><input type="number" id="rstrecke" value="120" min="1" step="1"> <span id="reinheit" class="klein-text"></span></div>
           <label for="rart">Fortbewegung</label><select id="rart"></select>
           <label for="rgelaende">Gelände</label><select id="rgelaende"></select>
@@ -277,8 +282,8 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
         <ul class="feierliste" id="fliste"></ul>
 
         <h3>Helden-Geburtstage</h3>
-        <p class="klein-text" style="margin-top:0">Lade Heldendateien (<code>.held.json</code>) aus Schicksalsfeder, Heldenausweis, Puppenmacher oder Tavernen-Generator. Steht ein Geburtsdatum drin (z. B. „12. Rondra 1020 BF“), erscheint 🎂 im Kalender.</p>
-        <div class="zeile"><button id="hladen">🛡 Heldendateien laden</button><input type="file" id="hdatei" accept=".json,application/json" multiple class="versteckt"></div>
+        <p class="klein-text" style="margin-top:0">Nimm Helden aus „🛡 Meine Helden“ (dem Heldenregal der Website) oder lade Heldendateien (<code>.held.json</code>) aus Schicksalsfeder, Heldenausweis, Puppenmacher, Heldenbuch oder Tavernen-Generator. Steht ein Geburtsdatum drin (z. B. „12. Rondra 1020 BF“), erscheint 🎂 im Kalender.</p>
+        <div class="zeile"><button id="hregal">🛡 Aus „Meine Helden“</button><button id="hladen">📂 Heldendateien laden</button><input type="file" id="hdatei" accept=".json,application/json" multiple class="versteckt"></div>
         <ul class="feierliste" id="hliste"></ul>
 
         <h3>Kampagne</h3>
@@ -287,10 +292,584 @@ body:has(#akw[data-standalone]){margin:0;background:#16120e}
       </div>
     </section>
   </main>
-  <footer class="fuss">made by <a class="marke" href="https://8bithorizon.de" target="_blank" rel="noopener"><img src="data:image/webp;base64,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" alt="8-Bit Horizon" width="48" height="48"><span>8bithorizon.de</span></a><br>Kalenderangaben nach bestem Wissen (Wiki Aventurica / Forgotten Realms), ohne Gewähr · Das Schwarze Auge und Dungeons &amp; Dragons sind Marken ihrer Rechteinhaber</footer>
+  <footer class="fuss">made by <a class="marke" href="https://8bithorizon.de" target="_blank" rel="noopener"><img src="data:image/webp;base64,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" alt="8-Bit Horizon" width="48" height="48"><span>8bithorizon.de</span></a><br>Kalender &amp; Wetter v1.4 · Kalenderangaben nach bestem Wissen (Wiki Aventurica / Forgotten Realms), ohne Gewähr · Das Schwarze Auge und Dungeons &amp; Dragons sind Marken ihrer Rechteinhaber</footer>
   <div class="toast" id="toast"></div>
 </div>
 
+<script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+
+</script>
 <script>
 (()=>{
 'use strict';
@@ -500,7 +1079,9 @@ function neuSys(id){return id==='dsa'
   :{tag:HAR.abs(1492,0,1),sel:HAR.abs(1492,0,1),region:'schwertkueste',seed:1492,reroll:{},notes:{},feiertage:[],helden:[]}}
 let state={sys:'dsa',dunkel:window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,wechsel:1,drama:1,seite:'monat',dsa:neuSys('dsa'),dnd:neuSys('dnd')};
 try{const raw=localStorage.getItem(SPEICHER);if(raw){const s=JSON.parse(raw);if(s&&s.dsa&&s.dnd)state=Object.assign(state,s,{dsa:Object.assign(neuSys('dsa'),s.dsa),dnd:Object.assign(neuSys('dnd'),s.dnd)})}}catch(e){}
-let ansicht={dsa:null,dnd:null};   /* {y, p} = angezeigter Monat */
+let ansicht={dsa:null,dnd:null};
+const TB=window.TavernBaustein?TavernBaustein.start({tool:'kalender-wetter',hell:()=>!state.dunkel}):null;
+let reiseRoute={dsa:null,dnd:null};   /* übernommene Route aus dem Kartographen */   /* {y, p} = angezeigter Monat */
 const cal=()=>state.sys==='dsa'?DSA:HAR;
 const S=()=>state[state.sys];
 const regionen=()=>RG[state.sys];
@@ -893,7 +1474,8 @@ const REISE={
   {id:'flussab',name:'Flussschiff talwärts (≈ 7)',v:7,wasser:1},
   {id:'flussauf',name:'Flussschiff bergwärts (≈ 3)',v:3,wasser:1},
   {id:'kogge',name:'Hochseeschiff / Kogge (≈ 8, segelt Tag und Nacht)',v:8,wasser:1,see:1},
-  {id:'otta',name:'Thorwaler Otta (≈ 10, segelt Tag und Nacht)',v:10,wasser:1,see:1}
+  {id:'otta',name:'Thorwaler Otta (≈ 10, segelt Tag und Nacht)',v:10,wasser:1,see:1},
+  {id:'fliegend',name:'fliegend – Greif, Flugtier, Zauber (≈ 15, Gelände egal)',v:15,flug:1}
  ],
  dnd:[
   {id:'langsam',name:'zu Fuß/beritten – langsam (2 Meilen/Std., Schleichen möglich)',v:2},
@@ -904,15 +1486,35 @@ const REISE={
   {id:'segelschiff',name:'Segelschiff (2, Tag und Nacht)',v:2,wasser:1,see:1},
   {id:'kriegsschiff',name:'Kriegsschiff (2,5, Tag und Nacht)',v:2.5,wasser:1,see:1},
   {id:'langschiff',name:'Langschiff (3, Tag und Nacht)',v:3,wasser:1,see:1},
-  {id:'galeere',name:'Galeere (4, Tag und Nacht)',v:4,wasser:1,see:1}
+  {id:'galeere',name:'Galeere (4, Tag und Nacht)',v:4,wasser:1,see:1},
+  {id:'fliegend',name:'fliegend – Flugreittier (≈ 8 Meilen/Std., Gelände egal)',v:8,flug:1}
  ]
 };
 const GELAENDE=[
   {id:'strasse',name:'Straße (× 1)',m:1},{id:'weg',name:'Weg / Karrenpfad (× 0,85)',m:0.85},{id:'offen',name:'Grasland, offenes Land (× 0,75)',m:0.75},
   {id:'huegel',name:'Hügelland (× 0,65)',m:0.65},{id:'wald',name:'Wald (× 0,6)',m:0.6},{id:'wueste',name:'Wüste, Sand (× 0,6)',m:0.6},
-  {id:'gebirge',name:'Gebirge (× 0,45)',m:0.45},{id:'schnee',name:'Schnee / Eis (× 0,45)',m:0.45},{id:'sumpf',name:'Sumpf / Moor (× 0,4)',m:0.4},{id:'dschungel',name:'Dschungel (× 0,35)',m:0.35}
+  {id:'gebirge',name:'Gebirge (× 0,45)',m:0.45},{id:'schnee',name:'Schnee / Eis (× 0,45)',m:0.45},{id:'sumpf',name:'Sumpf / Moor (× 0,4)',m:0.4},{id:'dschungel',name:'Dschungel (× 0,35)',m:0.35},
+  {id:'wasser',name:'Wasser / Überfahrt mit Fähre (× 1)',m:1}
 ];
 let reiseErg=null;
+function routeText(r){return [r.start&&('von '+r.start),r.ziel&&('nach '+r.ziel)].filter(Boolean).join(' ')}
+function ohneWetterTage(strecke,art,std,abschnitte,g){
+  if(art.wasser||art.flug)return Math.ceil(strecke/(art.v*std));
+  if(!abschnitte)return Math.ceil(strecke/(art.v*std*g.m));
+  const stunden=abschnitte.reduce((a,t)=>a+t.strecke/(art.v*(GELAENDE.find(x=>x.id===t.g)||GELAENDE[2]).m),0);
+  return Math.ceil(stunden/std-1e-9);
+}
+function routeZeigen(r){
+  const el=$('#rroute'),lab=$('.rroute-l');
+  if(!r){el.classList.add('versteckt');lab.classList.add('versteckt');el.innerHTML='';return}
+  el.classList.remove('versteckt');lab.classList.remove('versteckt');
+  const fz=x=>(+x).toFixed(x<10?1:0).replace('.',',');
+  el.innerHTML=`<div class="route-kopf">${esc(routeText(r)||'Route')}</div>
+    <div class="klein-text">${esc(TB?TB.vonName(r.von):'aus einem anderen Tool')} übernommen${r.abschnitte.length?` · ${r.abschnitte.length} Abschnitt${r.abschnitte.length===1?'':'e'}`:''}</div>
+    ${r.abschnitte.length?`<div class="route-abschnitte">${r.abschnitte.map(a=>`<span class="chip">${esc((GELAENDE.find(x=>x.id===a.g)||GELAENDE[2]).name.split(' (')[0])} · ${fz(a.strecke)}</span>`).join('')}</div>`:''}
+    <button class="klein" id="rroutelos">✕ Route lösen</button>`;
+  $('#rroutelos').onclick=()=>{reiseRoute[state.sys]=null;renderReise(false);toast('Route gelöst – Strecke und Gelände sind wieder frei')};
+}
 function renderReise(init){
   const C=cal(),dsa=state.sys==='dsa';
   if(init){
@@ -923,14 +1525,20 @@ function renderReise(init){
     $('#reinheit').textContent=dsa?'Meilen (1 aventurische Meile = 1 km)':'Meilen (1 Meile ≈ 1,6 km)';
   }
   const art=REISE[state.sys].find(r=>r.id===$('#rart').value)||REISE[state.sys][0];
-  $('#rgelaende').disabled=!!art.wasser;
+  const route=reiseRoute[state.sys];
+  $('#rgelaende').disabled=!!(art.wasser||art.flug||(route&&route.abschnitte.length));
+  $('#rstrecke').readOnly=!!(route&&route.abschnitte.length);
+  routeZeigen(route);
   const st=$('#rstunden');
   if(art.see&&!st.dataset.manuell)st.value=24;else if(!art.see&&!st.dataset.manuell&&+st.value===24)st.value=8;
   $('#rstundenhinweis').textContent=art.see?'Seeschiffe segeln mit Wachwechsel rund um die Uhr':dsa?'üblich: 6–8 (Gewaltmarsch 10+)':'üblich: 8 (jede Stunde darüber: KON-Rettungswurf)';
   const start=S().sel;
   $('#rstart').textContent=C.fmt(start)+' · '+region().name;
+  if(route&&route.abschnitte.length)$('#rstrecke').value=+route.abschnitte.reduce((a,b)=>a+b.strecke,0).toFixed(1);
   const strecke=Math.max(0,parseFloat($('#rstrecke').value)||0);
   const g=GELAENDE.find(x=>x.id===$('#rgelaende').value)||GELAENDE[0];
+  /* Abschnitte: aus der Route oder ein einziger mit dem gewählten Gelände */
+  const teile=(route&&route.abschnitte.length&&!art.wasser&&!art.flug)?route.abschnitte.map(a=>({g:GELAENDE.find(x=>x.id===a.g)||GELAENDE[2],rest:a.strecke})):[{g:art.wasser||art.flug?{m:1}:g,rest:strecke}];
   const std=clamp(parseFloat(st.value)||8,1,24);
   const mitW=$('#rwetter').checked;const rast=$('#rrast').value;
   let rest=strecke,tag=start,n=0,zeilen=[],reisetage=0;
@@ -941,9 +1549,13 @@ function renderReise(init){
     if(rast==='w7'&&(n+1)%7===0)ruhe=true;
     let km=0,mod=1;
     if(!ruhe){
-      if(art.wasser){mod=mitW?(art.see?[0.35,0.7,1,1.15,0.9,0.2][W.windLvl]:[1,1,1,0.95,0.8,0.5][W.windLvl])*(W.nebel>=3?0.7:1):1}
-      else{mod=g.m*(mitW?W.travel:1)}
-      km=art.v*std*mod;
+      if(art.wasser){mod=mitW?(art.see?[0.35,0.7,1,1.15,0.9,0.2][W.windLvl]:[1,1,1,0.95,0.8,0.5][W.windLvl])*(W.nebel>=3?0.7:1):1;km=art.v*std*mod}
+      else{
+        /* Stunden des Tages über die Abschnitte verteilen */
+        const wf=mitW?(art.flug?W.travel*(W.windLvl>=4?0.6:1):W.travel):1;let h=std;
+        for(const t of teile){if(h<=1e-6)break;if(t.rest<=1e-6)continue;const v=art.v*t.g.m*wf;const d=Math.min(t.rest,v*h);t.rest-=d;h-=d/v;km+=d}
+        const used=std-h;mod=used>1e-6?km/(art.v*used):wf*((teile.find(t=>t.rest>1e-6)||teile[0]).g.m);
+      }
       reisetage++;
     }
     const heute=Math.min(km,rest);rest-=heute;
@@ -957,19 +1569,19 @@ function renderReise(init){
   reiseErg={start,ankunft,strecke,art,g};
   $('#rergebnis').innerHTML=strecke<=0?'Bitte eine Strecke eingeben.':`
     <div class="gross serif">Ankunft: ${esc(C.fmt(ankunft))}</div>
-    <div class="klein-text">${zeilen.length} Tag${zeilen.length===1?'':'e'} unterwegs (Ankunft am ${zeilen.length}. Reisetag) · ohne Wetter wären es ${Math.ceil(strecke/(art.v*std*(art.wasser?1:g.m)))} Tage · im Schnitt ${fmtZ(strecke/zeilen.length)} ${einheit} pro Tag</div>
+    <div class="klein-text">${route&&(route.start||route.ziel)?esc(routeText(route))+' · ':''}${zeilen.length} Tag${zeilen.length===1?'':'e'} unterwegs (Ankunft am ${zeilen.length}. Reisetag) · ohne Wetter wären es ${ohneWetterTage(strecke,art,std,(route&&route.abschnitte.length&&!art.wasser&&!art.flug)?route.abschnitte:null,g)} Tage · im Schnitt ${fmtZ(strecke/zeilen.length)} ${einheit} pro Tag</div>
     <div class="zeile" style="margin-top:8px"><button class="haupt" id="rantreten">⏩ Reise antreten (Kampagnendatum auf Ankunft)</button><button id="rkopie">📋 Reiseplan kopieren</button></div>
     <div class="tabhuelle"><table class="tab"><thead><tr><th>Tag</th><th>Datum</th><th>Wetter</th><th>Strecke</th><th>Tempo</th></tr></thead><tbody>
     ${zeilen.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(C.fmt(z.tag))}</td><td>${z.W.icon} ${esc(z.W.titel)}</td><td>${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}</td><td>${z.ruhe?'–':Math.round(z.mod*100)+' %'}</td></tr>`).join('')}
     </tbody></table></div>`;
   if(strecke>0){
     $('#rantreten').onclick=()=>{
-      const St=S();const txt=`Reise (${fmtZ(strecke)} ${einheit}, ${art.name.split(' (')[0]}) – ${zeilen.length} Tage, Ankunft ${C.fmt(ankunft)}.`;
+      const St=S();const txt=`Reise${route&&(route.start||route.ziel)?' '+routeText(route):''} (${fmtZ(strecke)} ${einheit}, ${art.name.split(' (')[0]}) – ${zeilen.length} Tage, Ankunft ${C.fmt(ankunft)}.`;
       St.notes[start]=(St.notes[start]?St.notes[start]+'\n':'')+'Aufbruch: '+txt;
       St.notes[ankunft]=(St.notes[ankunft]?St.notes[ankunft]+'\n':'')+'Ankunft nach '+zeilen.length+' Tagen Reise.';
       St.tag=ankunft;waehle(ankunft);toast('Kampagnendatum auf die Ankunft gesetzt');
     };
-    $('#rkopie').onclick=()=>kopieren(`Reise: ${fmtZ(strecke)} ${einheit}, ${art.name}\nStart: ${C.fmt(start)} (${region().name})\nAnkunft: ${C.fmt(ankunft)} nach ${zeilen.length} Tagen\n\n`+zeilen.map((z,i)=>`${i+1}. ${C.fmt(z.tag)} – ${z.W.titel}, ${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}`).join('\n'));
+    $('#rkopie').onclick=()=>kopieren(`Reise${route&&(route.start||route.ziel)?' '+routeText(route):''}: ${fmtZ(strecke)} ${einheit}, ${art.name}\nStart: ${C.fmt(start)} (${region().name})\nAnkunft: ${C.fmt(ankunft)} nach ${zeilen.length} Tagen\n\n`+zeilen.map((z,i)=>`${i+1}. ${C.fmt(z.tag)} – ${z.W.titel}, ${z.ruhe?'Ruhetag':fmtZ(z.km)+' '+einheit}`).join('\n'));
   }
 }
 
@@ -1145,7 +1757,7 @@ function alles(){
 
 /* ---------- Ereignisse ---------- */
 $$('.sysknopf').forEach(b=>b.onclick=()=>{if(state.sys===b.dataset.sys)return;state.sys=b.dataset.sys;uDatum=null;speichern();renderReise(true);alles();if(state.seite==='umrechnen')renderUmrechnen(true)});
-$('#dunkelknopf').onclick=()=>{state.dunkel=!state.dunkel;speichern();alles()};
+$('#dunkelknopf').onclick=()=>{state.dunkel=!state.dunkel;speichern();alles();if(TB)TB.faerben()};
 $$('.reiter button').forEach(b=>b.onclick=()=>seite(b.dataset.seite));
 $('#mzurueck').onclick=()=>monatSchritt(-1);
 $('#mvor').onclick=()=>monatSchritt(1);
@@ -1173,16 +1785,122 @@ $('#hdatei').onchange=async e=>{
   for(const file of e.target.files){
     try{const j=JSON.parse(await file.text());const h=j.held&&j.held.format?j.held:j;
       if(h.format!=='8bh-held'){falsch++;continue}
-      const sys=String(h.system||'').startsWith('dnd')?'dnd':'dsa';
-      const name=[h.name?.vorname,h.name?.nachname].filter(Boolean).join(' ')||file.name.replace(/\.held\.json$|\.json$/,'');
-      const g=gebLesen(h.geburtsdatum,sys);
-      if(!g){ohne.push(name);continue}
-      const L=state[sys].helden;const i=L.findIndex(x=>x.name===name);const eintrag={name,...g};if(i>=0)L[i]=eintrag;else L.push(eintrag);ok++;
+      const r=gebUebernehmen(h,file.name.replace(/\.held\.json$|\.json$/,''));
+      if(r.ok)ok++;else ohne.push(r.name);
     }catch(err){falsch++}
   }
   e.target.value='';speichern();alles();
   toast(`${ok} Geburtstag${ok===1?'':'e'} übernommen${ohne.length?` · ohne lesbares Geburtsdatum: ${ohne.join(', ')}`:''}${falsch?` · ${falsch} Datei(en) keine Heldendatei`:''}`);
 };
+function heldSys(h){const s=String(h.system||'');return s.startsWith('dnd')?'dnd':s.startsWith('dsa')?'dsa':state.sys}
+function heldAnzeigeName(h,ersatz){const n=h.name;if(typeof n==='string')return n.trim()||ersatz||'Ohne Namen';return [n&&n.vorname,n&&n.nachname].filter(Boolean).join(' ')||(TB?TB.heldName(h):'')||ersatz||'Ohne Namen'}
+/* Geburtstag eines Helden übernehmen → {ok, name}; vorhandene Einträge (gleiche regalId oder gleicher Name) werden ersetzt */
+function gebUebernehmen(h,ersatz){
+  const sys=heldSys(h),name=heldAnzeigeName(h,ersatz),g=gebLesen(h.geburtsdatum,sys);
+  if(!g)return{ok:false,name};
+  const L=state[sys].helden;
+  const i=L.findIndex(x=>(h.regalId&&x.regalId===h.regalId)||x.name===name);
+  const eintrag={name,...g};if(h.regalId)eintrag.regalId=h.regalId;
+  if(i>=0)L[i]=eintrag;else L.push(eintrag);
+  return{ok:true,name};
+}
+$('#hregal').onclick=async()=>{
+  if(!TB){toast('„Meine Helden“ ist hier nicht verfügbar');return}
+  const liste=await TB.helden.waehlen({titel:'🛡 Geburtstage aus „Meine Helden“',mehrere:true,system:state.sys});
+  if(!liste||!liste.length)return;
+  let ok=0;const ohne=[];
+  liste.forEach(h=>{const r=gebUebernehmen(h);if(r.ok)ok++;else ohne.push(r.name)});
+  speichern();alles();
+  TB.hinweis(`${ok} Geburtstag${ok===1?'':'e'} übernommen${ohne.length?` · ohne lesbares Geburtsdatum: ${ohne.join(', ')}`:''}`);
+};
+/* Geburtstage der Helden aus dem Regal aktuell halten (Name oder Datum im Regal geändert) */
+async function regalAbgleich(){
+  if(!TB)return;let neu=false;
+  for(const sys of ['dsa','dnd'])for(const e of state[sys].helden){
+    if(!e.regalId)continue;
+    let h=null;try{h=await TB.helden.holen(e.regalId)}catch(x){return}
+    if(!h)continue;
+    const g=gebLesen(h.geburtsdatum,sys);if(!g)continue;
+    const name=heldAnzeigeName(h,e.name);
+    if(name!==e.name||g.s!==e.s||g.d!==e.d||g.y!==e.y){Object.assign(e,{name,s:g.s,d:g.d,y:g.y});neu=true}
+  }
+  if(neu){speichern();alles()}
+}
+
+/* ---------- Reise aus einem anderen Tool (8bh-reise-uebergabe) ---------- */
+const ohneUml=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+function gelaendeId(t){
+  const x=ohneUml(t);
+  if(GELAENDE.some(g=>g.id===x))return x;
+  const R=[[/dschungel|urwald|regenwald/,'dschungel'],[/sumpf|moor|marsch|bruch/,'sumpf'],[/gebirge|berg|fels|pass|klippe|vulkan|lava/,'gebirge'],
+    [/schnee|eis|gletscher|tundra|frost/,'schnee'],[/wueste|sand|duene|oedland|einoede/,'wueste'],[/strasse|reichsstr|chaussee|handelsstr/,'strasse'],[/weg|pfad|karren|trampel/,'weg'],
+    [/meer|see|fluss|wasser|kueste|ozean|bach|faehre/,'wasser'],[/wald|forst|hain|gehoelz/,'wald'],[/huegel/,'huegel']];
+  for(const [re,id] of R)if(re.test(x))return id;
+  return 'offen';
+}
+function reiseartId(t,sys){
+  const x=ohneUml(t);if(!x)return null;
+  if(REISE[sys].some(r=>r.id===x))return x;
+  if(/flieg|flug|greif|luft|drache/.test(x))return 'fliegend';
+  if(sys==='dsa'){
+    if(/otta/.test(x))return 'otta';
+    if(/schiff|kogge|see|segel/.test(x))return 'kogge';
+    if(/boot|fluss|kahn/.test(x))return /auf|berg/.test(x)?'flussauf':'flussab';
+    if(/eilritt|galopp/.test(x))return 'eilritt';
+    if(/pferd|reit|ritt|beritten/.test(x))return 'pferd';
+    if(/kutsche|wagen/.test(x))return /plan|ochs|karren/.test(x)?'karren':'kutsche';
+    if(/karren|ochs/.test(x))return 'karren';
+    if(/kamel|karawane/.test(x))return 'kamel';
+    if(/tross|gepaeck/.test(x))return 'tross';
+    return 'fuss';
+  }
+  if(/galeere/.test(x))return 'galeere';
+  if(/langschiff/.test(x))return 'langschiff';
+  if(/kriegsschiff/.test(x))return 'kriegsschiff';
+  if(/schiff|segel|see/.test(x))return 'segelschiff';
+  if(/ruder/.test(x))return 'ruderboot';
+  if(/boot|fluss|kiel/.test(x))return 'kielboot';
+  if(/langsam|schleich/.test(x))return 'langsam';
+  if(/schnell|eil/.test(x))return 'schnell';
+  return 'normal';
+}
+/* Strecke in die Einheit des Systems (DSA: Meilen = km, D&D: Meilen) */
+function inSystemEinheit(wert,einheit,sys){
+  const v=parseFloat(String(wert).replace(',','.'));if(!isFinite(v)||v<0)return 0;
+  const e=ohneUml(einheit);let km;
+  if(/^km|kilometer/.test(e))km=v;
+  else if(/schritt|^m$|meter/.test(e))km=v/1000;
+  else if(/fuss|feet|ft/.test(e))km=v*0.0003048;
+  else if(/meil|mile|^mi$/.test(e))km=sys==='dsa'?v:v*1.609344;
+  else km=sys==='dsa'?v:v*1.609344;
+  return sys==='dsa'?km:km/1.609344;
+}
+function regionSuchen(t,sys){
+  const x=ohneUml(t);if(!x)return null;
+  const L=RG[sys];
+  return L.find(r=>r.id===x)||L.find(r=>ohneUml(r.name).includes(x))||L.find(r=>ohneUml(r.name).split(/[^a-z']+/).some(w=>w.length>3&&x.includes(w)))||null;
+}
+async function reiseUebernehmen(p){
+  const fam=/^dnd/.test(p.system||'')?'dnd':/^dsa/.test(p.system||'')?'dsa':state.sys;
+  const abschn=(Array.isArray(p.abschnitte)?p.abschnitte:[]).map(a=>({g:gelaendeId(a&&a.gelaende),strecke:inSystemEinheit(a&&a.strecke,a&&a.einheit||p.einheit,fam)})).filter(a=>a.strecke>0);
+  const neu={start:String(p.start||'').trim(),ziel:String(p.ziel||'').trim(),abschnitte:abschn,von:p.von||''};
+  const alt=reiseRoute[fam];
+  if(alt&&(alt.start!==neu.start||alt.ziel!==neu.ziel)&&TB){
+    const a=await TB.frage('Neue Reise übernehmen?',`Im Reisezeit-Rechner steht schon die Reise ${routeText(alt)||'aus einem anderen Tool'}. Soll sie durch ${routeText(neu)||'die neue Reise'} ersetzt werden?`,[['ja','Ersetzen',1],[null,'Behalten']]);
+    if(!a)return;
+  }
+  if(fam!==state.sys){state.sys=fam;uDatum=null;renderReise(true);alles()}
+  const R=regionSuchen(p.region,fam);if(R)S().region=R.id;
+  reiseRoute[fam]=neu;
+  speichern();seite('reise');alles();
+  const art=reiseartId(p.reiseart,fam);if(art)$('#rart').value=art;
+  delete $('#rstunden').dataset.manuell;
+  if(!abschn.length){const st=inSystemEinheit(p.strecke,p.einheit,fam);if(st>0)$('#rstrecke').value=+st.toFixed(1)}
+  renderReise(false);
+  const was=routeText(neu);
+  (TB?TB.hinweis:toast)(`Reise${was?' '+was:''} ${TB?TB.vonName(p.von):''} übernommen${R?' · Wetter-Region: '+R.name:''}.`);
+}
+
 $('#ksave').onclick=()=>download('Kampagne.kalender.json',JSON.stringify({format:'8bh-kalender',version:1,gespeichert:new Date().toISOString(),daten:state},null,2));
 $('#kload').onclick=()=>$('#kdatei').click();
 $('#kdatei').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text());if(j.format!=='8bh-kalender'||!j.daten)throw 0;const s=j.daten;state=Object.assign(state,s,{dsa:Object.assign(neuSys('dsa'),s.dsa),dnd:Object.assign(neuSys('dnd'),s.dnd)});ansicht={dsa:null,dnd:null};uDatum=null;speichern();renderReise(true);alles();toast('Kalender geladen')}catch(err){toast('Das ist keine Kalender-Datei')}e.target.value=''};
@@ -1194,9 +1912,19 @@ root.tabIndex=-1;
 renderReise(true);
 seite(state.seite||'monat');
 alles();
+if(TB){
+  /* 📋 Wetter des ausgewählten Tages in die Spielabend-Mappe (Knopf erscheint erst, wenn es die Mappe auf der Website gibt) */
+  TB.leiste($('#wmappe'),{titel:'Wetter',ziele:[],mappe:()=>{
+    const D=buehnenDaten(S().sel,$('#btageszeit').value);
+    return{art:'wetter',titel:'Wetter: '+D.datum.text,kurz:`${D.titel}, ${D.temperatur.tag}°/${D.temperatur.nacht}° · ${D.region.name}`,system:state.sys,datei:D};
+  }});
+  TB.empfangen('reise',reiseUebernehmen);
+  TB.beiAenderung(w=>{if(w==='helden')regalAbgleich()});
+  regalAbgleich();
+}
 
 /* Für Tests und andere Tools */
-window.AKW={DSA,HAR,wetter:(a)=>wetter(a),buehnenDaten,state:()=>state};
+window.AKW={DSA,HAR,wetter:(a)=>wetter(a),buehnenDaten,state:()=>state,reise:()=>reiseRoute,reiseUebernehmen};
 })();
 </script>
 </body>

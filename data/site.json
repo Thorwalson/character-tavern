@@ -150,7 +150,7 @@
               "icon": "🍺",
               "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
               "file": "pages/tavernen-generator.html",
-              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc",
+              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc meine helden regal auftraggeber weiter mit stammgast ablegen",
               "logo": "assets/logo-tavernen-generator.png"
             },
             {
@@ -159,7 +159,7 @@
               "icon": "📅",
               "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, Faerûn nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
               "file": "pages/aventurischer-kalender.html",
-              "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn",
+              "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn meine helden regal geburtstag route reise",
               "logo": "assets/logo-aventurischer-kalender.png"
             },
             {
@@ -168,7 +168,7 @@
               "icon": "📜",
               "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
               "file": "pages/handout-werkstatt.html",
-              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld",
+              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief",
               "logo": "assets/logo-handout-werkstatt.png"
             },
             {
@@ -177,7 +177,7 @@
               "icon": "💰",
               "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
               "file": "pages/beute-haendler-generator.html",
-              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc",
+              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc rätselschloss rätsel meine helden regal weiter mit",
               "logo": "assets/logo-beute-haendler-generator.png"
             },
             {
@@ -204,7 +204,7 @@
               "icon": "📋",
               "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
               "file": "pages/quest-generator.html",
-              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook",
+              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber",
               "logo": "assets/logo-quest-generator.png"
             },
             {
@@ -223,7 +223,7 @@
               "logo": "assets/logo-pnp-raetselmaschine.png",
               "desc": "Rätsel und Geheimschriften für DSA und D&D: 23 Rätselarten von Cäsar und Runen über Logikgitter, Labyrinth und Schatzkarte bis zur Rätselkammer – mit Spieler-Handout, Spielleiter-Lösung und PDF; verknüpfbar mit Weltenchronik, Kartograph, Auftragsbrett und Beute-Generator.",
               "file": "pages/pnp-raetselmaschine.html",
-              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft"
+              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft meine helden regal weiter mit handout rückgabe"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"
@@ -391,6 +391,48 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Kalender & Wetter (v1.4)",
+      "text": "Geburtstage aus „Meine Helden“ und Reisen aus dem Kartographen.",
+      "link": "aventurischer-kalender"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Tavernen-Generator (v1.2)",
+      "text": "Wirt und Stammgäste in „Meine Helden“ ablegen und als Auftraggeber ans Auftragsbrett schicken.",
+      "link": "tavernen-generator"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Beute- & Händler-Generator (v1.2)",
+      "text": "Rätselschloss aus der Rätselmaschine, Händler in „Meine Helden“ ablegen und weitergeben.",
+      "link": "beute-haendler-generator"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Handout-Werkstatt (v1.2)",
+      "text": "Helden aus „Meine Helden“ als Steckbrief; nimmt Aushänge, Steckbriefe und Rätsel aus anderen Werkzeugen direkt an.",
+      "link": "handout-werkstatt"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Auftragsbrett (v0.3)",
+      "text": "„Rätsel dazu“ mit Rückweg, Aushang und Steckbrief an die Handout-Werkstatt, Belohnung als Beute und Auftraggeber aus „Meine Helden“.",
+      "link": "quest-generator"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Rätselmaschine (v0.7)",
+      "text": "Rätsel gehen jetzt direkt an die Handout-Werkstatt (Aushang oder Brief), „Meine Helden“ liefert Namen, und Rätsel aus Auftragsbrett und Beute-Generator kommen zurück.",
+      "link": "pnp-raetselmaschine"
+    },
     {
       "date": "2026-12-24",
       "kind": "update",
