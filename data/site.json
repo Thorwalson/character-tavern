@@ -186,7 +186,7 @@
               "icon": "🗺",
               "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
               "file": "pages/pnp-kartograph.html",
-              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden",
               "logo": "assets/logo-pnp-kartograph.png"
             },
             {
@@ -214,7 +214,7 @@
               "logo": "assets/logo-pnp-weltenchronik.png",
               "file": "pages/pnp-weltenchronik.html",
               "desc": "Aus einer Karte des PnP Kartographen wird eine Welt mit Geschichte: Weltgeschichte, Hauptstory (One-Shot oder 3 bis 10 Akte), Nebenstorys und Figuren – auch als Solo-Abenteuerbuch für 1–2 Spieler. Figuren gehen als Heldendatei an Puppenmacher und Heldenausweis.",
-              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz, Filler, Ausbeute des Abends, Belohnung, Erfahrung"
+              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz, Filler, Ausbeute des Abends, Belohnung, Erfahrung rätsel auftrag nebenstory questbuch meine helden weiter mit"
             },
             {
               "id": "pnp-raetselmaschine",
@@ -391,6 +391,20 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: PnP Kartograph (v0.15)",
+      "text": "Schatzkarten-Rätsel, Beute, Taverne, Händler und Reiseplanung direkt aus der Karte – Name und Ort kommen mit. Dazu „Einfach | Profi“.",
+      "link": "pnp-kartograph"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: PnP Weltenchronik (v0.4)",
+      "text": "Rätsel für Akte und Nebenstorys, Nebenstorys als Aufträge ans Auftragsbrett, „Meine Helden“ und „Weiter mit“.",
+      "link": "pnp-weltenchronik"
+    },
     {
       "date": "2026-12-24",
       "kind": "update",

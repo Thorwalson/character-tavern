@@ -220,6 +220,7 @@
     </div>
     <button class="btn gold" id="wchErzeugen" style="width:100%;justify-content:center;min-height:48px;font-size:18px">📜 Chronik schreiben</button>
     <p class="hinweis">Gesperrte Teile (🔒) bleiben beim Neuschreiben erhalten. Jeder Text lässt sich direkt anklicken und ändern.</p>
+    <div id="wchWeiter" class="nodruck"></div>
   </aside>
 
   <main>
@@ -236,6 +237,579 @@
 <div class="toast" id="wchToast" role="status" aria-live="polite"></div>
 <dialog id="wchDialog"></dialog>
 </div>
+<script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+</script>
 <script>
 {
 /* ================= Zufall ================= */
@@ -428,7 +1002,7 @@ const AKTARTEN={
  ermittlung:{n:"Spurensuche",orte:["siedlung","heilig","feste"],ein:["Die Spur führt {nach:ort}, wo [jemand etwas weiß, aber schweigt|ein Archiv alte Antworten birgt|ein Zeuge untergetaucht ist|eine verdächtige Gestalt gesehen wurde].","{in:ort} müssen die Helden [Fragen stellen|Akten durchsuchen|einen Verdächtigen beschatten|ein Fest besuchen], ohne Aufsehen zu erregen."],ziel:["Den nächsten Teil des Rätsels lösen.","Den Verbindungsmann der Gegenseite entlarven."]},
  reise:{n:"Gefährliche Reise",orte:["landschaft","wildnis","siedlung"],ein:["Der Weg {nach:ort} ist [verschüttet|überwacht|von Wölfen heimgesucht|von einem Unwetter bedroht].","Die Helden müssen {akk:ort} erreichen, bevor [die Gegenseite dort ist|das Wetter umschlägt|die Brücke einstürzt|die Frist abläuft]."],ziel:["Sicher ankommen – und unterwegs nicht die Spur verlieren.","{ort} vor der Gegenseite erreichen."]},
  verbuendete:{n:"Verbündete gewinnen",orte:["feste","siedlung","heilig"],ein:["{in:ort} lebt jemand, dessen Hilfe die Helden brauchen – doch [der Preis ist hoch|er schuldet der Gegenseite etwas|sie misstraut Fremden|er ist selbst in Gefahr].","Die Herrin {von:ort} könnte Truppen, Wissen oder Zugang geben, wenn die Helden [eine Probe ihres Mutes ablegen|ein altes Unrecht klären|einen Streit schlichten]."],ziel:["Einen mächtigen Verbündeten überzeugen.","Ein Bündnis schmieden, das im Finale zählt."]},
- schluessel:{n:"Der Schlüssel",orte:["dungeon","magisch","heilig"],ein:["{in:ort} liegt [ein Siegel|eine Klinge|eine Schriftrolle|ein Amulett], das die Gegenseite unbedingt braucht.","Uralte Fallen und Wächter schützen das, was {in:ort} verborgen liegt."],ziel:["Den Schlüsselgegenstand finden und in Sicherheit bringen.","Vor der Gegenseite an das Geheimnis {von:ort} gelangen."]},
+ schluessel:{n:"Der Schlüssel",orte:["dungeon","magisch","heilig"],ein:["{in:ort} liegt [ein Siegel, das|eine Klinge, die|eine Schriftrolle, die|ein Amulett, das] die Gegenseite unbedingt braucht.","Uralte Fallen und Wächter schützen das, was {in:ort} verborgen liegt."],ziel:["Den Schlüsselgegenstand finden und in Sicherheit bringen.","Vor der Gegenseite an das Geheimnis {von:ort} gelangen."]},
  verrat:{n:"Verrat",orte:["siedlung","feste"],ein:["{in:ort} zeigt sich, dass [ein Verbündeter|der Auftraggeber|ein Freund aus dem ersten Akt] ein doppeltes Spiel treibt.","Ein Hinterhalt {in:ort}: Jemand hat die Helden verraten."],ziel:["Den Verrat überleben und den Verräter stellen.","Herausfinden, wem man noch trauen kann."]},
  rettung:{n:"Rettung",orte:["dungeon","feste","wildnis"],ein:["Die Gegenseite hat [einen Verbündeten|Dorfbewohner|ein Kind|eine Gelehrte] {nach:ort} verschleppt.","{in:ort} warten Gefangene auf Rettung – und eine Falle auf die Retter."],ziel:["Die Gefangenen befreien.","Rechtzeitig {nach:ort} gelangen und alle lebend herausbringen."]},
  verteidigung:{n:"Belagerung",orte:["siedlung","feste"],ein:["Die Schergen der Gegenseite marschieren auf {akk:ort}.","{ort} muss eine Nacht lang gehalten werden."],ziel:["{akk:ort} verteidigen und die Menschen schützen.","Den Angriff zurückschlagen und dabei etwas über den Feind lernen."]},
@@ -747,14 +1321,14 @@ function figurWerte(st,f,rng,staerke){/* staerke 0 = Alltag, 1 = Kämpfer, 2 = B
   return{eigenschaften:e,werte:{TP:Math.max(4,staerke?L*(6+mod(e.KON)):4+mod(e.KON)),RK:10+mod(e.GES)+(staerke?R.int(1,5):0),INI:(mod(e.GES)>=0?"+":"")+mod(e.GES),"ÜB":"+"+ub,PW:10+mod(e.WEI)+(staerke?ub:0),BEW:"9 m"}}}
 function heldDatei(chr,f){const st=chr.einstellungen;const rng=RNG(chr.seed+":werte:"+f.id);const staerke=f.rolle==="Bösewicht"?2:/Rechte Hand|Verbündete|Kämpf/.test(f.rolle)?1:0;
   const w=figurWerte(st,f,rng,staerke);const sys=st.sys==="dsa"?st.regeln:st.regeln;
-  return{format:"8bh-held",version:1,system:sys,erstellt:new Date().toISOString(),rolle:"nsc",
+  return Object.assign(f.regalId?{regalId:f.regalId}:{},{format:"8bh-held",version:1,system:sys,erstellt:new Date().toISOString(),rolle:"nsc",
     name:{vorname:f.name.vorname,nachname:f.name.nachname||"",beiname:f.beiname||""},geschlecht:f.geschlecht,volk:f.volk,kultur:f.kultur||"",
     profession:st.sys==="dsa"?(f.beruf||""):"",beruf:f.beruf||"",klassen:st.sys==="dnd"&&f.klasse?[{klasse:f.klasse,unterklasse:"",stufe:Math.max(1,(+st.stufe||1)+staerke)}]:[],
     stufe:st.sys==="dnd"?Math.max(1,(+st.stufe||1)+staerke):0,hintergrund:"",gesinnung:"",glaube:f.glaube||"",heimat:f.heimat||"",geburtsdatum:"",alter:f.alter,erfahrung:st.sys==="dsa"?(ERFAHRUNG[st.regeln]||[])[+st.stufe-1]||"":"",
     aussehen:Object.assign({},f.aussehen),eigenschaften:w.eigenschaften,werte:w.werte,
     persoenlichkeit:{charakterzuege:f.zug,eigenart:f.eigenart,antrieb:f.antrieb,geheimnis:f.geheimnis||"",sprechweise:"",haltung:"",besitz:""},
     portrait:"",notizen:[f.rolle+(f.bezug?" – "+f.bezug:""),f.beschreibung||""].filter(Boolean).join("\n"),
-    quelle:{tool:"pnp-weltenchronik",version:1,daten:{chronik:chr.welt.titel,rolle:f.rolle,bezug:f.bezug}}}}
+    quelle:{tool:"pnp-weltenchronik",version:1,daten:{chronik:chr.welt.titel,rolle:f.rolle,bezug:f.bezug}}})}
 
 /* ---------- Ortsauswahl ---------- */
 function gruppe(e){return(TYPEN[e.typ]||{}).g||"landschaft"}
@@ -771,7 +1345,7 @@ function waehleOrt(c,rng,arten,prev,finale,genutzt){
 function unterOrt(rng,e,lieber){if(!e||!e.innen||!e.innen.orte.length)return"";const l=e.innen.orte.filter(o=>!lieber||lieber.includes(o.typ));const o=rng.pick(l.length?l:e.innen.orte);return o?o.name:""}
 
 function anreiseText(c,a,b,sys){if(!a||!b||a===b)return"";const d=entfernung(c.welt,a,b);const t=d/tagesTempo(c.welt,sys);const r=RICHT[sys][richtung(a,b)];
-  const lm=landmarken(c.welt,a,b).map(n=>{const t=TYPEN[n.typ];return n.typ==="fluss"?"über den Fluss "+n.name:n.typ==="gebirge"?"durch "+(/berge$/i.test(n.name)?"die ":"")+n.name:n.typ==="wald"?"durch den Wald "+n.name:"durch "+n.name});
+  const lm=landmarken(c.welt,a,b).map(n=>{const t=TYPEN[n.typ];return n.typ==="fluss"?"über den Fluss "+n.name:n.typ==="gebirge"?"durch "+(/berge$/i.test(n.name)?"die ":"")+n.name:n.typ==="wald"?"durch den "+(/^wald\b|wald$|forst$/i.test(n.name)?"":"Wald ")+n.name:"durch "+n.name});
   const tage=t<.5?"weniger als einen halben Tagesmarsch":t<1.5?"etwa einen Tagesmarsch":"etwa "+Math.round(t)+" Tagesmärsche";
   return`${gross(ortFormen(b).nom)} liegt ${r} ${ortFormen(a).von}, rund ${Math.max(1,Math.round(d))} ${einheitText(c.welt)} (${tage} zu Fuß)${lm.length?"; der Weg führt "+lm.slice(0,3).join(", dann "):""}.`}
 
@@ -813,7 +1387,7 @@ function reiseEtappe(c,rng,a,b,i,n,plan){const sys=c.st.sys,W=c.welt;const diag=
     const text=fuell(rng,e.x,{wo,fluss:e.fluss||"Ein Fluss",anta:c.bedrohung.name,schergen:c.bedrohung.schergen});
     const o={titel:e.t+(woN&&e.g!=="allgemein"?" ("+woN+")":""),text,probe:probe(e.k)};if(e.kampf&&rng.chance(.7))o.gegner=Object.assign({name:e.g==="allgemein"?c.bedrohung.schergen.split(/,| und /)[0].trim():e.t,anzahl:rng.int(2,4)},gegnerBlock(c,rng,Math.max(0,i-1),n,false));ev.push(o)}
   const T=Math.round(tage);
-  const text=(durch.length?`Unterwegs liegen ${durch.map(e=>e.name).join(", ")} – gut für Rast, Vorräte und Gerüchte. `:"")+(wasser>2?"Ein Teil der Strecke führt übers Wasser – ein Schiff muss her (am besten von einem Hafen aus). ":"")+(tage>=.75?`Rund ${Math.max(1,T)} Reisetag${T>1?"e":""} zu Fuß, mit Pferden etwa ${Math.max(1,Math.round(tage*(sys==="dsa"?.67:.8)))}.`:"Weniger als ein Tag Weg.");
+  const text=(durch.length?`Unterwegs ${durch.length===1?"liegt":"liegen"} ${durch.map(e=>e.name).join(", ")} – gut für Rast, Vorräte und Gerüchte. `:"")+(wasser>2?"Ein Teil der Strecke führt übers Wasser – ein Schiff muss her (am besten von einem Hafen aus). ":"")+(tage>=.75?`Rund ${Math.max(1,T)} Reisetag${T>1?"e":""} zu Fuß, mit Pferden etwa ${Math.max(1,Math.round(tage*(sys==="dsa"?.67:.8)))}.`:"Weniger als ein Tag Weg.");
   return{tage:Math.round(tage*10)/10,text,durch:durch.map(e=>e.id),ereignisse:ev}}
 
 /* ---------- Gegner ---------- */
@@ -1083,7 +1657,7 @@ function soloBuch(chr){const st=chr.einstellungen,sys=st.sys,R=RNG(chr.seed+":so
     /* Gefahr / Kampf */
     const rwZeilen=fuer.map(({nb})=>`Hast du das Stichwort ${nb.stichwort}? ${fuell(R,nb.rw.solo,{aw:+st.umfang===1?"Szene":"Akt",nsc:nb.helfer&&fig(nb.helfer)?figurName(fig(nb.helfer)):"dein Verbündeter",akt:i+1,item:nb.rw.item,wert,anta:chr.bedrohung.name})}`);
     if(i===n-1){const b=a.boss||{text:""};const wissen=chr.neben.filter(nb=>nb.rw.art==="Wissen").map(nb=>`Hast du das Stichwort ${nb.stichwort}? Dann hat ${chr.bedrohung.name} ${wert} Lebenspunkte weniger.`);
-      sek("C"+i,{titel:"Der Endkampf",text:(a.finale||"")+(a.gegner?`\n\nZuerst stellen sich dir ${a.gegner.anzahl>2?2:1}× ${a.gegner.name} in den Weg.`:""),kampf:[a.gegner?{name:a.gegner.name+(a.gegner.anzahl>2?" (2×)":""),werte:a.gegner.text}:null,{name:chr.bedrohung.name,werte:b.text}].filter(Boolean),boni:rwZeilen.concat(wissen),ja:"E",nein:"F"+i});
+      sek("C"+i,{titel:"Der Endkampf",text:ohneRaetsel(a.finale)+(a.gegner?`\n\nZuerst stellen sich dir ${a.gegner.anzahl>2?2:1}× ${a.gegner.name} in den Weg.`:""),kampf:[a.gegner?{name:a.gegner.name+(a.gegner.anzahl>2?" (2×)":""),werte:a.gegner.text}:null,{name:chr.bedrohung.name,werte:b.text}].filter(Boolean),boni:rwZeilen.concat(wissen),ja:"E",nein:"F"+i});
       sek("F"+i,{text:"Du wirst zurückgeschlagen und kannst dich gerade noch retten. Erhole dich (Lebenspunkte auf die Hälfte deines Maximums) und versuche es noch einmal – diesmal kennst du die Angriffe der Gegenseite: Du darfst im nächsten Versuch einmal einen Wurf wiederholen.",wahlen:[{t:"Noch einmal",z:"C"+i}]});
       sek("E",{titel:"Epilog",text:"Es ist vollbracht. "+(chr.bedrohung.drache?"Der Drache":chr.bedrohung.name)+" ist besiegt. "+fuell(R,"[Die Glocken läuten in ganz {stadt}.|Man wird noch lange Lieder über dich singen.|Doch in der Stille danach findest du einen Hinweis, dass dies nicht das Ende war …]",{stadt:ort(chr.akte[0].ort)?ort(chr.akte[0].ort).name:"der Stadt"})+(chr.ausbeute?"\n\n🎁 Ausbeute des Abends:\n• Erfahrung: "+chr.ausbeute.ep+"\n• Geld: "+chr.ausbeute.geld+"\n• Fund: "+chr.ausbeute.fund+"\n• Was bleibt: "+chr.ausbeute.bleibt+"\n• Aufhänger (optional): "+chr.ausbeute.haken:"\n\nBelohnung: "+a.belohnung+".")+"\n\nZähle deine Stichwörter: Für jedes hast du jemandem auf deinem Weg geholfen – das Land wird es dir nicht vergessen.",ende:true})}
     else if(a.gegner){sek("C"+i,{text:s2.text,kampf:[{name:a.gegner.name+" ("+Math.max(1,a.gegner.anzahl-2)+"×)",werte:a.gegner.text}],boni:rwZeilen,ja:"D"+i,nein:"F"+i});
@@ -1096,7 +1670,7 @@ function soloBuch(chr){const st=chr.einstellungen,sys=st.sys,R=RNG(chr.seed+":so
     sek("N1_"+k,{titel:nb.icon+" "+nb.titel,text:[nb.anreise?"🧭 "+nb.anreise:"",nb.aufhaenger,af?`${figurKurz(af)} bittet dich um Hilfe. Als Lohn winken ${nb.belohnung}.`:""].filter(Boolean).join("\n\n"),wahlen:[{t:"Du hilfst.",z:"N2_"+k},{t:"Du lehnst ab und kehrst zur Hauptgeschichte zurück.",z:"H"+nb.ab}]});
     sek("N2_"+k,{text:nb.schritte[1]+" "+nb.schritte[2],probe:{name:chr.akte[nb.ab].szenen[R.int(0,2)].probe,ja:"N3_"+k,nein:"N2f_"+k}});
     sek("N2f_"+k,{text:"Es wird brenzlig. "+(sys==="dsa"?"Du verlierst 1W6 LeP":"Du erleidest 1W6 Schaden")+" – aber du gibst nicht auf.",wahlen:[{t:"Weiter",z:"N3_"+k}]});
-    sek("N3_"+k,{text:"Wendung: "+nb.wendung+"\n\nAm Ende ist die Sache erledigt. Belohnung: "+nb.belohnung+".\n\n"+nb.rw.icon+" Notiere das Stichwort "+nb.stichwort+". "+fuell(R,"Es wird dir in "+(+st.umfang===1?"Szene":"Akt")+" {akt} helfen.",{akt:nb.zu+1}),wahlen:[{t:"Zurück zur Hauptgeschichte",z:"H"+nb.ab}]})});
+    sek("N3_"+k,{text:"Wendung: "+ohneRaetsel(nb.wendung)+"\n\nAm Ende ist die Sache erledigt. Belohnung: "+nb.belohnung+".\n\n"+nb.rw.icon+" Notiere das Stichwort "+nb.stichwort+". "+fuell(R,"Es wird dir in "+(+st.umfang===1?"Szene":"Akt")+" {akt} helfen.",{akt:nb.zu+1}),wahlen:[{t:"Zurück zur Hauptgeschichte",z:"H"+nb.ab}]})});
   /* Nummern: A0 = 1, Rest gemischt */
   const ids=Object.keys(S).filter(x=>x!=="A0");const nums=R.shuffle(ids.map((_,i)=>i+2));const nr={A0:1};ids.forEach((id,i)=>nr[id]=nums[i]);
   const liste=Object.values(S).map(s=>{s.nr=nr[s.id];s.wahlen=s.wahlen.map(w=>({t:w.t,nr:nr[w.z]}));if(s.probe){s.probe.ja=nr[s.probe.ja];s.probe.nein=nr[s.probe.nein]}if(s.kampf){s.ja=nr[s.ja];s.nein=nr[s.nein]}return s}).sort((a,b)=>a.nr-b.nr);
@@ -1110,18 +1684,81 @@ function soloRegeln(st){const zwei="Zu zweit: Entscheidet gemeinsam. Bei einer P
    "Kampf: Würfle Initiative. Dein Angriff trifft, wenn W20 + Angriffsbonus mindestens die RK des Gegners erreicht. Der Gegner greift mit seinem Bonus gegen deine RK an. Wer keine TP mehr hat, verliert.",
    "Lies bei Abschnitt 1. Bei einer Wahl liest du beim angegebenen Abschnitt weiter. Stichwörter notierst du – sie helfen dir später.",zwei]}
 
+/* ================= Rätsel aus der Rätselmaschine =================
+   Format wie die Rätselmaschine es einsetzt: Akt = Szene art:"Rätsel" + Lösung in finale, Nebenstory = Schritt + Lösung in wendung,
+   Solo-Buch = Abschnitte mit id „Q<Akt>_<n>“. Teil-Nummer: Akte ab 0, Nebenstorys danach. */
+const RM=/(?=🧩 Rätsel „)/u;
+function slTrennen(t){const p=String(t||"").split(RM);const rest=p[0].startsWith("🧩 Rätsel „")?"":p.shift();return{rest:rest.trim(),sl:p.map(x=>x.trim())}}
+const ohneRaetsel=t=>slTrennen(t).rest;
+const raetselTitel=t=>(String(t||"").match(/Rätsel „([^“]*)“/)||[])[1]||"";
+const istRaetselSchritt=s=>/^Rätsel „/.test(String(s));
+/* Titel allein ist nicht eindeutig: Titel + Lösung */
+const raetselLoesung=sl=>(String(sl||"").split(/ Tipps: (?=1\) )/)[0].match(/Lösung: ([\s\S]*)$/)||["",""])[1].replace(/\.$/,"");
+const raetselSchluessel=sl=>raetselTitel(sl)+"|"+raetselLoesung(sl);
+/* Alle eingesetzten Rätsel je Teil: [[{szene,sl,block}], …] */
+function raetselVon(chr){const bl=soloBloecke(chr);
+  const paare=(szenen,sl,bloecke)=>{const frei=sl.slice(),fb=(bloecke||[]).slice();const nimm=(l,f)=>{const i=l.findIndex(f);return i<0?null:l.splice(i,1)[0]};
+    const erg=szenen.map(s=>{const t=raetselTitel(s.text);return{szene:Object.assign({},s),sl:nimm(frei,x=>raetselTitel(x)===t)||"",block:nimm(fb,b=>b.titel===t)}});
+    erg.forEach(r=>{if(!r.sl&&frei.length)r.sl=frei.shift();if(!r.block&&fb.length)r.block=fb.shift()});return erg};
+  return chr.akte.map((a,i)=>paare((a.szenen||[]).filter(s=>s.art==="Rätsel"),slTrennen(a.finale).sl,bl[i]))
+    .concat(chr.neben.map(n=>paare((n.schritte||[]).filter(istRaetselSchritt).map(text=>({art:"Rätsel",text})),slTrennen(n.wendung).sl)))}
+function raetselSetzen(chr,teil,liste){const n=chr.akte.length,sl=liste.map(r=>r.sl).filter(Boolean);
+  if(teil<n){const a=chr.akte[teil];a.szenen=a.szenen.filter(s=>s.art!=="Rätsel").concat(liste.map(r=>({art:"Rätsel",text:r.szene.text,probe:r.szene.probe||"Klugheit"})));
+    a.finale=[ohneRaetsel(a.finale)].concat(sl).filter(Boolean).join("\n\n")}
+  else{const x=chr.neben[teil-n];if(!x)return;x.schritte=x.schritte.filter(s=>!istRaetselSchritt(s)).concat(liste.map(r=>r.szene.text));x.wendung=[ohneRaetsel(x.wendung)].concat(sl).filter(Boolean).join("\n\n")}}
+/* Rätsel in allen Teilen setzen und das Solo-Buch passend neu bauen */
+function raetselAnwenden(chr,listen){const z=chr.akte.length+chr.neben.length;for(let i=0;i<z;i++)raetselSetzen(chr,i,listen[i]||[]);
+  if(chr.einstellungen.modus==="solo"){chr.solo=soloBuch(chr);for(let i=0;i<z;i++)(listen[i]||[]).forEach(r=>soloEinfuegen(chr,i,r))}
+  if(chr.raetselDateien){const da=new Set(listen.flat().map(r=>raetselSchluessel(r.sl)));Object.keys(chr.raetselDateien).forEach(k=>{if(!da.has(k))delete chr.raetselDateien[k]})}}
+const soloNeu=chr=>raetselAnwenden(chr,raetselVon(chr));
+
+/* ---------- Solo-Buch ---------- */
+function soloBloecke(chr){const je={};const m={};((chr.solo&&chr.solo.abschnitte)||[]).forEach(a=>{const t=String(a.id||"").match(/^Q(\d+)_(\d+)/);if(t)(m[t[0]]=m[t[0]]||{akt:+t[1],n:+t[2],secs:[]}).secs.push(JSON.parse(JSON.stringify(a)))});
+  Object.keys(m).sort((a,b)=>m[a].n-m[b].n).forEach(k=>{const b=m[k];b.secs.sort((x,y)=>x.nr-y.nr);b.kopf=k;const s=b.secs.find(x=>x.id===k);if(!s)return;b.titel=String(s.titel||"").replace(/^🧩 Rätsel: /,"");(je[b.akt]=je[b.akt]||[]).push(b)});return je}
+/* Für Rätsel ohne eigene Abschnitte (Nebenstory, Rätselkammer, Chronik war vorher ohne Solo): aus Text, Lösung und Tipps bauen */
+function ersatzBlock(chr,r){const sl=r.sl,dsa=chr.einstellungen.sys==="dsa";const teile=sl.split(/ Tipps: (?=1\) )/);const loes=raetselLoesung(sl);
+  const tipps=teile[1]?teile[1].split(/(?:^| )[1-9]\) /).filter(Boolean):[];const t=raetselTitel(r.szene.text),au=2+tipps.length;
+  const secs=[{id:"K",nr:1,titel:"🧩 Rätsel: "+t,text:r.szene.text+"\n\nLege das Handout vor dich und löse das Rätsel, bevor du weiterliest.",wahlen:(tipps.length?[{t:"💡 Du brauchst einen Tipp.",nr:2}]:[]).concat([{t:"Du hast eine Lösung oder gibst auf.",nr:au}])}];
+  tipps.forEach((x,i)=>secs.push({id:"Kt"+i,nr:2+i,text:"Tipp "+(i+1)+": "+x,wahlen:[{t:"Zurück zum Rätsel",nr:1}].concat(i<tipps.length-1?[{t:"Noch ein Tipp",nr:3+i}]:[])}));
+  secs.push({id:"Ka",nr:au,text:(loes?"Die Lösung lautet: "+loes+". ":"")+"Hattest du sie gefunden, geht es ohne Schaden weiter. Sonst: "+(dsa?"Du verlierst 1W6 LeP.":"Du erleidest 1W6 Schaden."),wahlen:[{t:"Weiter",nr:0}]});return{kopf:"K",titel:t,secs}}
+function soloEinfuegen(chr,teil,r){const A=chr.solo.abschnitte,n=chr.akte.length,akt=teil<n;const zielId=akt?"C"+teil:"N3_"+(teil-n),aus=akt?"F"+teil:"";
+  const ziel=A.find(a=>a.id===zielId);if(!ziel)return;const b=JSON.parse(JSON.stringify(r.block||ersatzBlock(chr,r)));const basis=Math.max(...A.map(a=>a.nr));const neu={};b.secs.forEach((s,j)=>neu[s.nr]=basis+1+j);
+  const start=neu[b.secs.find(s=>s.id===b.kopf).nr];const um=(a,f)=>{(a.wahlen||[]).forEach(w=>w.nr=f(w.nr));if(a.probe){a.probe.ja=f(a.probe.ja);a.probe.nein=f(a.probe.nein)}if(a.kampf){a.ja=f(a.ja);a.nein=f(a.nein)}};
+  A.forEach(a=>{if(a.id!==aus)um(a,x=>x===ziel.nr?start:x)});
+  const ok=b.secs.find(s=>s.id===b.kopf+"r");const kopf=(akt?"Q"+teil:"QN"+(teil-n))+"_"+(basis);
+  b.secs.forEach(s=>{if(s.id===b.kopf&&ok)s.text=nummerAnpassen(s.text,neu[ok.nr]-ok.nr);um(s,x=>neu[x]||ziel.nr);s.nr=neu[s.nr];s.id=kopf+s.id.slice(b.kopf.length);A.push(s)})}
+/* „Zähle 12 dazu. Lies bei dieser Nummer weiter“ – die Zahl wandert mit der Abschnittsnummer mit */
+function nummerAnpassen(t,um){if(!um)return t;const re=/(?:Zähle (\d+) dazu\. |Ziehe (\d+) ab\. )?(?=Lies bei dieser Nummer weiter)/;
+  if(!re.test(t))return t+" (Zur errechneten Nummer "+(um>0?um+" dazuzählen":-um+" abziehen")+".)";
+  return t.replace(re,(m,p,q)=>{const d=(p?+p:q?-q:0)+um;return d>0?"Zähle "+d+" dazu. ":d<0?"Ziehe "+-d+" ab. ":""})}
+
+/* ---------- Nebenstorys als Aufträge (Kurzform des Auftragsbretts) ---------- */
+const QUEST_ART={Ungeheuer:"ungeheuer",Vermisst:"vermisst",Geleitschutz:"eskorte",Gestohlenes:"wieder",Spuk:"spuk",Schlichten:"diplomatie",Sammeln:"sammeln",Erkundung:"erkundung","Kleiner Gefallen":"alltag",Kopfgeld:"kopfgeld"};
+function nebenAuftrag(chr,k){const n=chr.neben[k],st=chr.einstellungen,e=id=>chr.welt.eintraege.find(x=>x.id===id),af=chr.figuren.find(f=>f.id===n.auftraggeber),o=e(n.ort),z=e(n.ziel),w=slTrennen(n.wendung),aw=+st.umfang===1?"Szene":"Akt";
+  return{titel:n.titel,art:QUEST_ART[n.art]||"alltag",system:st.regeln,status:"offen",ort:o?o.name:"",ziel:[z?z.name+".":"",n.anreise?"Anreise: "+n.anreise:""].filter(Boolean).join(" "),auftrag:n.aufhaenger,spuren:n.schritte.slice(1),wendung:w.rest,belohnung:n.belohnung,
+    meister:["Nebenstory aus der Chronik „"+chr.welt.titel+"“, spielbar ab "+aw+" "+(n.ab+1)+".","Rückenwind für "+aw+" "+(n.zu+1)+" ("+n.rw.art+"): "+n.rw.text].concat(w.sl).join(" "),
+    wiederfinden:af&&o?figurName(af)+" wartet "+ortFormen(o).in+".":"",
+    auftraggeber:af?{name:figurName(af),beruf:af.beruf||af.klasse||"",held:heldDatei(chr,af)}:undefined}}
+const questbuch=(chr,ks)=>({format:"8bh-questbuch",version:1,system:chr.einstellungen.regeln,buch:ks.map(k=>nebenAuftrag(chr,k))});
+
 /* ================= Oberfläche ================= */
 const ROOT=document.getElementById("wch");const $=s=>ROOT.querySelector(s);const $$=s=>[...ROOT.querySelectorAll(s)];
-const SPEICHER="8bh-weltenchronik";const VERSION="0.3";
+const SPEICHER="8bh-weltenchronik";const VERSION="0.4";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ST={sys:"dsa",regeln:"dsa5",modus:"gruppe",umfang:5,reichweite:"gegend",ton:"gemischt",neben:6,stufe:3,seed:""};
 const AW=()=>CHR&&+CHR.einstellungen.umfang===1?"Szene":"Akt";
 let WELT=null,CHR=null,TAB="karte",ZAEHL=0,KARTE_DATEI="";
+let DA={};/* welche Tool-Seiten gibt es auf der Website? */
+const TB=TavernBaustein.start({tool:"pnp-weltenchronik",hell:()=>ROOT.classList.contains("hell")});
 const MINI={haupt:true,neben:true,namen:true};
 
 function toast(t){const e=$("#wchToast");e.textContent=t;e.classList.add("an");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("an"),3200)}
 function neuerSeed(){const w=["Rabe","Eiche","Nebel","Stern","Wolf","Glut","Mond","Asche","Dorn","Quell","Sturm","Funke"];const r=RNG(Date.now()+":"+Math.random());return r.pick(w)+"-"+r.int(100,999)}
-function speichern(){try{localStorage.setItem(SPEICHER,JSON.stringify({st:ST,welt:WELT,chr:CHR?Object.assign({},CHR,{welt:null}):null,tab:TAB,karte:KARTE_DATEI,hell:ROOT.classList.contains("hell")}))}catch(e){/* zu groß – dann eben nicht */}}
+function speichern(){try{localStorage.setItem(SPEICHER,JSON.stringify({st:ST,welt:WELT,chr:CHR?Object.assign({},CHR,{welt:null}):null,tab:TAB,karte:KARTE_DATEI,hell:ROOT.classList.contains("hell")}));speichern.voll=false;return true}catch(e){if(!speichern.voll){speichern.voll=true;TB.hinweis("Der Browser-Speicher ist voll: Speichere die Chronik bitte als Datei (💾).",{fehler:1})}return false}}
+function standNehmen(){return JSON.stringify({st:ST,welt:WELT,chr:CHR?Object.assign({},CHR,{welt:null}):null,karte:KARTE_DATEI,tab:TAB})}
+function standZurueck(j){const d=JSON.parse(j);ST=d.st;WELT=d.welt;CHR=d.chr;if(CHR)CHR.welt=WELT;KARTE_DATEI=d.karte;TAB=d.tab;einstellungenZeigen();render();speichern()}
+const rueck=alt=>({knopf:"Rückgängig",aktion:()=>standZurueck(alt)});
+const neueKennung=()=>"c-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function laden(){try{const d=JSON.parse(localStorage.getItem(SPEICHER)||"null");if(!d)return;Object.assign(ST,d.st||{});WELT=d.welt||null;CHR=d.chr||null;if(CHR)CHR.welt=WELT;TAB=d.tab||TAB;KARTE_DATEI=d.karte||"";if(d.hell)ROOT.classList.add("hell")}catch(e){}}
 function vereinfache(pts,max){if(!pts||pts.length<=max)return pts;const s=Math.ceil(pts.length/max);return pts.filter((_,i)=>i%s===0||i===pts.length-1).map(p=>[Math.round(p[0]),Math.round(p[1])])}
 function weltKompakt(w){w.linien=w.linien.filter(l=>l.typ&&l.typ!=="grenze").map(l=>Object.assign({},l,{pts:vereinfache(l.pts,160)}));
@@ -1153,14 +1790,26 @@ function karteUebernehmen(j,dateiname){let w;try{w=liesKarte(j)}catch(e){toast(e
   CHR=null;TAB="karte";einstellungenZeigen();render();speichern();toast(`Karte „${w.titel}“ gelesen: ${w.eintraege.length} Einträge.`);return true}
 function dateiLesen(file){const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result)}catch(e){toast("Die Datei ist kein gültiges JSON.");return}
   if(j.format==="8bh-karte")karteUebernehmen(j,file.name);
-  else if(j.format==="8bh-chronik"){CHR=j;WELT=j.welt;ST=Object.assign(ST,j.einstellungen);KARTE_DATEI="";einstellungenZeigen();TAB="story";render();speichern();toast("Chronik geladen.")}
+  else if(j.format==="8bh-chronik"){const alt=CHR?standNehmen():null;try{chronikLaden(j)}catch(e){console.error(e);if(alt)standZurueck(alt);toast("Die Chronik-Datei ist unvollständig.");return}TB.hinweis("Chronik geladen.",alt&&rueck(alt))}
   else toast("Unbekanntes Format. Erwartet: .karte.json (Kartograph) oder .chronik.json.")};r.readAsText(file)}
 
+function chronikLaden(j){if(!j.welt||!Array.isArray(j.akte)||!Array.isArray(j.neben))throw new Error("unvollständig");delete j.raetselStand;CHR=j;WELT=j.welt;ST=Object.assign(ST,j.einstellungen);KARTE_DATEI="";einstellungenZeigen();TAB="story";render();speichern()}
+
 /* ---------- Erzeugen ---------- */
-function erzeugen(){if(!WELT){toast("Lade zuerst eine Karte oder würfle eine Beispielwelt.");return}
+async function erzeugen(){if(!WELT){toast("Lade zuerst eine Karte oder würfle eine Beispielwelt.");return}
   if(!WELT.eintraege.filter(istAnspielbar).length){toast("Keine anspielbaren Orte. Aktiviere im Ortsregister Siedlungen oder Ruinen.");return}
   if(!ST.seed){ST.seed=neuerSeed();$("#wchSeed").value=ST.seed}
-  CHR=chronikErzeugen(Object.assign({},ST),WELT,CHR);if(TAB==="karte"||(TAB==="solo"&&ST.modus!=="solo"))TAB="story";render();speichern();toast("Die Chronik ist geschrieben.")}
+  const alt=CHR,listen=alt?raetselVon(alt):[];let behalten=true;const zahl=listen.flat().length;
+  if(zahl){const a=await TB.frage("Eingesetzte Rätsel",(zahl===1?"In deiner Chronik steckt ein Rätsel":"In deiner Chronik stecken "+zahl+" Rätsel")+" aus der Rätselmaschine. Behaltene Rätsel kommen wieder in denselben Akt oder dieselbe Nebenstory. Sie können noch Orte und Namen der alten Geschichte nennen.",[["ja","Rätsel behalten",1],["nein","Ohne Rätsel neu schreiben"],[null,"Abbrechen"]]);if(!a)return;behalten=a==="ja"}
+  const war=alt?standNehmen():null,altAkte=alt?alt.akte.slice():[],altNeben=alt?alt.neben.slice():[];
+  CHR=chronikErzeugen(Object.assign({},ST),WELT,alt);CHR.id=neueKennung();
+  if(zahl){if(alt.raetselDateien)CHR.raetselDateien=alt.raetselDateien;const n=CHR.akte.length,neu=[];
+    listen.forEach((l,i)=>{if(!l.length)return;let z;const a=altAkte[i],nb=altNeben[i-altAkte.length];
+      if(a){if(!behalten&&!CHR.akte.includes(a))return;z=Math.min(i,n-1)}
+      else{const w=CHR.neben.indexOf(nb);if(!behalten&&w<0)return;const k=w>=0?w:i-altAkte.length;z=k<CHR.neben.length?n+k:Math.min(nb.ab||0,n-1)}
+      neu[z]=(neu[z]||[]).concat(l)});
+    raetselAnwenden(CHR,neu)}
+  if(TAB==="karte"||(TAB==="solo"&&ST.modus!=="solo"))TAB="story";render();speichern();TB.hinweis("Die Chronik ist geschrieben."+(zahl&&behalten?" Die Rätsel sind wieder drin.":""),war&&rueck(war))}
 
 /* ---------- Pfade für Bearbeiten ---------- */
 function holePfad(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o)}
@@ -1247,17 +1896,17 @@ function ausbeuteKarte(x){const p="ausbeute.";
 function aktKarte(a,i){const n=CHR.akte.length,o=ort(a.ort),p="akte."+i;const nsc=fig(a.nsc);
   const hilfe=CHR.neben.map((x,k)=>({x,k})).filter(q=>q.x.zu===i);const ab=CHR.neben.map((x,k)=>({x,k})).filter(q=>q.x.ab===i);
   return`<div class="karte akt" id="akt${i}"><div class="kk"><h3><span class="tag rot">${AW()} ${i+1}</span> ${ed(p+".titel",a.titel)}</h3>
-   <div class="knoepfe">${knopf("lockA:"+i,"Sperren",a.lock?"🔒":"🔓",a.lock)}${knopf("neuA:"+i,"Neu würfeln (Ort bleibt)","🎲")}${knopf("ortA:"+i,"Ort ändern","📍")}${o&&o.innen&&o.innen.orte&&o.innen.orte.length?knopf("spA:"+i,"Gebäude/Schauplatz in "+o.name+" wählen","🏛"):""}</div></div>
+   <div class="knoepfe">${knopf("lockA:"+i,"Sperren",a.lock?"🔒":"🔓",a.lock)}${knopf("neuA:"+i,"Neu würfeln (Ort bleibt)","🎲")}${knopf("raet:"+i,"Rätsel dazu: öffnet die Rätselmaschine, mit „📨 Direkt zurückgeben“ kommt das Rätsel hierher","🧩 Rätsel dazu")}${knopf("ortA:"+i,"Ort ändern","📍")}${o&&o.innen&&o.innen.orte&&o.innen.orte.length?knopf("spA:"+i,"Gebäude/Schauplatz in "+o.name+" wählen","🏛"):""}</div></div>
    <div>${ortLink(a.ort)}${stufenText(i)}</div>
    ${a.anreise?`<div class="weg">🧭 ${ed(p+".anreise",a.anreise)}</div>`:""}
    ${a.reise&&(a.reise.text||a.reise.ereignisse.length)?`<div class="reise"><h4>🥾 Unterwegs${a.reise.tage>=1?" (ca. "+Math.round(a.reise.tage)+" Tage)":""}</h4>${a.reise.text?`<p>${ed(p+".reise.text",a.reise.text)}</p>`:""}${a.reise.ereignisse.length?`<ul>${a.reise.ereignisse.map((e,k)=>`<li><b>${ed(p+".reise.ereignisse."+k+".titel",e.titel)}:</b> ${ed(p+".reise.ereignisse."+k+".text",e.text)} <span class="tag">🎲 ${esc(e.probe)}</span>${e.gegner?`<br><span class="stat">${e.gegner.anzahl}× ${esc(e.gegner.name)}: ${esc(e.gegner.text)}</span>`:""}</li>`).join("")}</ul>`:""}</div>`:""}
    <p>${ed(p+".einstieg",a.einstieg)}</p><p><b>Ziel:</b> ${ed(p+".ziel",a.ziel)}</p>
    ${a.ortDetail?`<p class="hinweis">🗺 ${ed(p+".ortDetail",a.ortDetail)}</p>`:""}
    ${nsc?`<p><b>Wichtige Figur:</b> ${figLink(nsc.id)} – ${esc(nsc.rolle)}</p>`:""}
-   <h4>Szenen</h4><ul>${a.szenen.map((s,k)=>`<li><b>${esc(s.art)}:</b> ${ed(p+".szenen."+k+".text",s.text)} <span class="tag">🎲 ${ed(p+".szenen."+k+".probe",s.probe)}</span></li>`).join("")}</ul>
+   <h4>Szenen</h4><ul>${a.szenen.map((s,k)=>`<li><b>${esc(s.art)}:</b> ${ed(p+".szenen."+k+".text",s.text)} <span class="tag">🎲 ${ed(p+".szenen."+k+".probe",s.probe)}</span>${s.art==="Rätsel"?raetselKnoepfe(i,a.szenen.slice(0,k).filter(x=>x.art==="Rätsel").length):""}</li>`).join("")}</ul>
    ${a.gegner?`<p><b>Gegner:</b> ${a.gegner.anzahl}× ${ed(p+".gegner.name",a.gegner.name)}<br><span class="stat">${esc(a.gegner.text)}</span></p>`:""}
    ${a.boss?`<p><b>Endgegner:</b> ${esc(a.boss.name)}<br><span class="stat">${esc(a.boss.text)}</span></p>`:""}
-   ${a.finale?`<div class="sl">${ed(p+".finale",a.finale)}</div>`:""}
+   ${a.finale?`<div class="sl"><div style="white-space:pre-line">${ed(p+".finale",a.finale)}</div></div>`:""}
    ${a.item?`<p><b>Schlüsselgegenstand:</b> ${ed(p+".item",a.item)}</p>`:""}
    ${a.hinweise.length?`<h4>Hinweise auf ${AW()} ${i+2}</h4><p class="hinweis" style="margin-top:-4px">Drei Wege führen weiter – die Gruppe muss nur einen finden.</p><ul>${a.hinweise.map((h,k)=>`<li>${ed(p+".hinweise."+k,h)}</li>`).join("")}</ul>`:""}
    <p><b>Belohnung:</b> ${ed(p+".belohnung",a.belohnung)} <span class="hinweis">(Gegenstände z. B. im Beute- & Händler-Generator würfeln)</span></p>
@@ -1266,30 +1915,32 @@ function aktKarte(a,i){const n=CHR.akte.length,o=ort(a.ort),p="akte."+i;const ns
    ${hilfe.length?`<div class="rw"><b>Rückenwind aus Nebenstorys:</b><ul>${hilfe.map(q=>`<li>${q.x.rw.icon} <b>${esc(q.x.titel)}</b>: ${esc(q.x.rw.text)}</li>`).join("")}</ul></div>`:""}
   </div>`}
 
+const raetselKnoepfe=(teil,nr)=>{const r=raetselVon(CHR)[teil][nr],t=raetselSchluessel(r&&r.sl);return` <span class="knoepfe nodruck nursl" style="display:inline-flex">${CHR.raetselDateien&&CHR.raetselDateien[t]?knopf("raetDatei:"+teil+":"+nr,"Rätsel als Datei speichern (.raetsel.json) – in der Rätselmaschine öffnen und das Handout drucken","💾"):""}${knopf("raetWeg:"+teil+":"+nr,"Rätsel wieder herausnehmen","✕")}</span>`};
 /* ---------- Tab: Nebenstorys ---------- */
 function tabNeben(){if(!CHR.neben.length)return`<h2>🌿 Nebenstorys</h2><p>Keine Nebenstorys gewählt. Stell links die Anzahl ein und schreib die Chronik neu.</p>`;
   return`<h2>🌿 Nebenstorys</h2><p class="hinweis">Alle freiwillig. Wer sie spielt, bekommt <b>Rückenwind</b> für die Hauptstory – einen Verbündeten, einen Gegenstand, einen Hinweis oder eine Abkürzung.</p>
+  <div class="zeile nodruck nursl">${DA.quest?`<button class="btn gold" data-akt="brettAlle">📋 Alle ans Auftragsbrett</button>`:""}<button class="btn" data-akt="buchDatei">💾 Alle als Questbuch speichern</button></div>
   ${CHR.neben.map((n,k)=>nebenKarte(n,k)).join("")}`}
 function nebenKarte(n,k){const p="neben."+k;const af=fig(n.auftraggeber),hf=fig(n.helfer);const solo=CHR.einstellungen.modus==="solo";
   return`<div class="karte neben" id="neben${k}"><div class="kk"><h3><span class="tag gruen">${String.fromCharCode(65+k%26)}</span> ${n.icon} ${ed(p+".titel",n.titel)}</h3>
-   <div class="knoepfe">${knopf("lockN:"+k,"Sperren",n.lock?"🔒":"🔓",n.lock)}${knopf("neuN:"+k,"Neu würfeln","🎲")}</div></div>
+   <div class="knoepfe">${knopf("lockN:"+k,"Sperren",n.lock?"🔒":"🔓",n.lock)}${knopf("neuN:"+k,"Neu würfeln","🎲")}${knopf("raet:"+(CHR.akte.length+k),"Rätsel dazu: öffnet die Rätselmaschine, mit „📨 Direkt zurückgeben“ kommt das Rätsel hierher","🧩 Rätsel dazu")}${knopf("brett:"+k,DA.quest?"Als Auftrag ins Questbuch des Auftragsbretts legen":"Als Auftrag speichern (.questbuch.json) – im Auftragsbrett laden",DA.quest?"📋 Auftragsbrett":"💾 Auftrag")}</div></div>
    <div><span class="tag">${esc(n.art)}</span><span class="tag">ab ${AW()} ${n.ab+1}</span><span class="tag gruen">hilft in ${AW()} ${n.zu+1}</span>${ortLink(n.ort)}${n.ziel?" → "+ortLink(n.ziel):""}${solo&&n.stichwort?`<span class="tag blau">Stichwort ${esc(n.stichwort)}</span>`:""}</div>
    ${n.anreise?`<div class="weg">🧭 ${ed(p+".anreise",n.anreise)}</div>`:""}
    <p>${ed(p+".aufhaenger",n.aufhaenger)}</p>${af?`<p><b>Auftraggeber*in:</b> ${figLink(af.id)}</p>`:""}
-   <ol>${n.schritte.map((s,i)=>`<li>${ed(p+".schritte."+i,s)}</li>`).join("")}</ol>
-   <div class="sl"><b>Wendung:</b> ${ed(p+".wendung",n.wendung)}</div>
+   <ol>${n.schritte.map((s,i)=>`<li>${ed(p+".schritte."+i,s)}${istRaetselSchritt(s)?raetselKnoepfe(CHR.akte.length+k,n.schritte.slice(0,i).filter(istRaetselSchritt).length):""}</li>`).join("")}</ol>
+   <div class="sl"><b>Wendung:</b> <span style="white-space:pre-line">${ed(p+".wendung",n.wendung)}</span></div>
    <p><b>Belohnung:</b> ${ed(p+".belohnung",n.belohnung)}</p>
    <div class="rw">${n.rw.icon} <b>Rückenwind (${esc(n.rw.art)}):</b> ${ed(p+".rw.text",n.rw.text)}${hf?" "+figLink(hf.id):""}</div></div>`}
 
 /* ---------- Tab: Figuren ---------- */
 function tabFiguren(){const F=CHR.figuren;
   return`<h2>👥 Figuren der Geschichte</h2>
-  <div class="regeln nodruck"><b>🧍 Figuren im Puppenmacher bauen:</b> Jede Figur lässt sich als <b>Heldendatei (.held.json)</b> speichern. Im Puppenmacher unter <b>„🛡 Heldendatei“</b> laden (oder die Datei auf den Puppenmacher ziehen) – Volk, Geschlecht, Haare, Bart, Augen, Haut, Statur, Kennzeichen und Kleidung nach Beruf werden übernommen. Mit <b>„Alle als ZIP“</b> bekommst du alle Figuren auf einmal.
+  <div class="regeln nodruck"><b>🧍 Figuren im Puppenmacher bauen:</b> Mit 🧍 geht es direkt zum Puppenmacher, mit 🛡 legst du die Figur in <b>„Meine Helden“</b> ab. Oder als <b>Heldendatei (.held.json)</b> speichern (💾). Im Puppenmacher unter <b>„🛡 Heldendatei“</b> laden (oder die Datei auf den Puppenmacher ziehen) – Volk, Geschlecht, Haare, Bart, Augen, Haut, Statur, Kennzeichen und Kleidung nach Beruf werden übernommen. Mit <b>„Alle als ZIP“</b> bekommst du alle Figuren auf einmal.
   <div class="zeile" style="margin-top:8px"><button class="btn gold" data-akt="zipFig">🧍 Alle Figuren als ZIP (.held.json)</button></div></div>
   ${F.map(f=>figurKarte(f)).join("")}`}
 function figurKarte(f){const i=CHR.figuren.indexOf(f),p="figuren."+i;const A=f.aussehen;
   return`<div class="karte fig" id="fig${f.id}"><div class="kk"><h3>${esc(figurName(f))} <small style="font-weight:400;font-size:15px">· ${esc(f.rolle)}</small></h3>
-   <div class="knoepfe">${knopf("lockF:"+f.id,"Sperren",f.lock?"🔒":"🔓",f.lock)}${knopf("neuF:"+f.id,"Figur neu würfeln","🎲")}${knopf("heldF:"+f.id,"Als Heldendatei speichern","🛡")}${knopf("puppeF:"+f.id,"Im Puppenmacher bauen (öffnet ihn auf der Website, sonst Heldendatei speichern)","🧍")}${knopf("ausweisF:"+f.id,"An Heldenausweis senden","🪪")}</div></div>
+   <div class="knoepfe">${knopf("lockF:"+f.id,"Sperren",f.lock?"🔒":"🔓",f.lock)}${knopf("neuF:"+f.id,"Figur neu würfeln","🎲")}${knopf("regalF:"+f.id,"In „Meine Helden“ ablegen – danach in allen Tools wählbar","🛡")}${knopf("heldF:"+f.id,"Als Heldendatei speichern","💾")}${knopf("puppeF:"+f.id,"Im Puppenmacher bauen (öffnet ihn auf der Website, sonst Heldendatei speichern)","🧍")}${knopf("ausweisF:"+f.id,"Heldenausweis gestalten (öffnet ihn auf der Website, sonst Heldendatei speichern)","🪪")}</div></div>
    ${f.bezug?`<div><span class="tag">${esc(f.bezug)}</span></div>`:""}
    <p><b>Name:</b> ${ed(p+".name.vorname",f.name.vorname)} ${ed(p+".name.nachname",f.name.nachname)} · ${ed(p+".geschlecht",f.geschlecht)} · ${ed(p+".volk",f.volk)}${f.kultur?" ("+ed(p+".kultur",f.kultur)+")":""} · ${ed(p+".alter",f.alter)} Jahre</p>
    <p><b>${CHR.einstellungen.sys==="dsa"?"Profession/Beruf":"Beruf"}:</b> ${ed(p+".beruf",f.beruf||"–")}${CHR.einstellungen.sys==="dnd"?` · <b>Klasse:</b> ${ed(p+".klasse",f.klasse||"–")}`:""}</p>
@@ -1315,7 +1966,7 @@ function tabExport(){return`<h2>📦 Export</h2>
   <div class="karte"><h3>📄 Als Text</h3><p>Die ganze Chronik als Markdown-Text, z. B. für Notizen, das Heldenbuch oder ein Dokument.</p><div class="zeile"><button class="btn" data-akt="md">📄 .md speichern</button><button class="btn" data-akt="mdKopie">📋 Text kopieren</button><label><input type="checkbox" id="wchMdSL" checked> mit Spielleiter-Teilen 🎭</label></div></div>
   <div class="karte"><h3>🖨 Kampagnenbuch drucken / PDF</h3><p>Druckt alle Teile hintereinander. Für ein PDF im Druckfenster „Als PDF speichern“ wählen. Mit <b>👁 Spieleransicht</b> fehlen die 🎭-Teile.</p><button class="btn" data-akt="drucken">🖨 Drucken</button></div>
   <div class="karte"><h3>🧍 Figuren</h3><p>Alle Figuren als Heldendateien in einer ZIP – für Puppenmacher, Heldenausweis, Token-Werkstatt und PnP Bühne.</p><button class="btn" data-akt="zipFig">🧍 Figuren-ZIP</button></div>
-  <p class="hinweis">Geplant für die nächsten Versionen: Quests direkt ans Auftragsbrett (.quest.json/.questbuch.json), Beute an den Beute- & Händler-Generator, Lore-Ebene zurück in den Kartographen.</p>`}
+  <div class="karte nursl"><h3>📋 Nebenstorys als Aufträge</h3><p>Alle Nebenstorys mit Auftraggeber, Spuren, Belohnung und Rückenwind für das Questbuch im Auftragsbrett.</p><div class="zeile">${DA.quest?`<button class="btn" data-akt="brettAlle">📋 Ans Auftragsbrett</button>`:""}<button class="btn" data-akt="buchDatei">💾 .questbuch.json speichern</button></div></div>`}
 
 /* ---------- Markdown ---------- */
 function alsMarkdown(mitSL){const C=CHR,st=C.einstellungen;const L=[];const o=id=>ort(id)?ort(id).name:"";
@@ -1350,14 +2001,43 @@ function zipBauen(dateien){const enc=new TextEncoder();const teile=[],zentral=[]
   const zl=zentral.reduce((s,x)=>s+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,dateien.length,true);e.setUint16(10,dateien.length,true);e.setUint32(12,zl,true);e.setUint32(16,off,true);
   return new Blob([...teile,...zentral,new Uint8Array(e.buffer)],{type:"application/zip"})}
 function figurDatei(f){return{name:dateiname(figurName(f))+".held.json",data:JSON.stringify(heldDatei(CHR,f),null,2)}}
-async function existiert(url){if(!/^https?:/.test(location.protocol))return false;try{const r=await fetch(url,{method:"HEAD",cache:"no-store"});return r.ok}catch(e){return false}}
-async function senden(f,wohin){const held=heldDatei(CHR,f);
-  if(wohin==="ausweis"){localStorage.setItem("8bh-held-uebergabe",JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}));
-    if(await existiert("dsa-heldenausweis.html")){window.open("dsa-heldenausweis.html#held-uebergabe","_blank");toast("Heldenausweis wird geöffnet …")}else toast("Übergeben! Öffne jetzt die Heldenausweis-Werkstatt im selben Browser – sie übernimmt die Figur.");return}
-  try{localStorage.setItem("8bh-puppe-uebergabe",JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}))}catch(e){}
-  if(await existiert("puppenmacher.html")){window.open("puppenmacher.html#held-uebergabe","_blank");toast("Puppenmacher wird geöffnet – er übernimmt die Figur.");return}
-  const d=figurDatei(f);herunterladen(d.name,d.data);
-  toast("Heldendatei gespeichert – im Puppenmacher unter „🛡 Heldendatei“ laden (oder den Puppenmacher innerhalb von 10 Minuten im selben Browser öffnen).")}
+async function senden(f,wohin){const held=heldDatei(CHR,f),z=TB.ZIELE[wohin];
+  if(await TB.gibt(z.seite)){TB.senden(wohin,held);return}
+  try{localStorage.setItem(z.schluessel,JSON.stringify({zeit:Date.now(),von:"pnp-weltenchronik",held}))}catch(e){}
+  const d=figurDatei(f);herunterladen(d.name,d.data);toast("Heldendatei gespeichert – lade sie im Tool „"+z.name+"“.")}
+
+/* ---------- Rätsel und Auftragsbrett ---------- */
+const teilName=(c,t)=>t<c.akte.length?(+c.einstellungen.umfang===1?"Szene ":"Akt ")+(t+1):"Nebenstory "+String.fromCharCode(65+(t-c.akte.length)%26);
+const raetselSpur=l=>JSON.stringify(l.map(r=>[r.szene.text,r.sl]));
+function chronikDatei(){return Object.assign({},CHR,{welt:WELT,app:{name:"pnp-weltenchronik",version:VERSION}})}
+async function raetselDazu(teil){if(!CHR.id)CHR.id=neueKennung();speichern();
+  const datei=chronikDatei();delete datei.raetselDateien;datei.raetselStand=raetselVon(CHR).map(raetselSpur);
+  if(await TB.gibt(TB.ZIELE.raetsel.seite)&&await TB.senden("raetsel",{datei,teil,rueckgabe:true}))return;
+  $("#wchSpeichern").click();TB.hinweis("Chronik gespeichert. Lade die Datei in der Rätselmaschine („🔗 Mit einem anderen Tool verbinden“), wähle „"+teilName(CHR,teil)+"“ und setze das Rätsel dort ein.")}
+/* Rückweg: nur die Teile mit neuem Rätsel übernehmen, alles andere bleibt, wie es hier inzwischen ist */
+async function raetselZurueck(p){const d=p.datei;if(!d||!Array.isArray(d.akte)||!d.welt){TB.hinweis("Die Rückgabe war unvollständig.",{fehler:1});return}
+  const alt=CHR?standNehmen():null,neu=raetselVon(d),stand=d.raetselStand||[];const teile=neu.map((l,i)=>i).filter(i=>raetselSpur(neu[i])!==(stand[i]||"[]"));
+  const merke=()=>{const l=neu[teile[0]]||[],r=l[l.length-1];if(p.raetsel&&r)(CHR.raetselDateien=CHR.raetselDateien||{})[raetselSchluessel(r.sl)]=p.raetsel};
+  let hier=!!CHR&&CHR.id===d.id;
+  if(!CHR){chronikLaden(d);merke();speichern();render();TB.hinweis("Chronik mit dem Rätsel geladen.");return}
+  if(!teile.length){TB.hinweis("In der Rückgabe steckt kein neues Rätsel.");return}
+  const ziel=t=>t<d.akte.length?(t<CHR.akte.length?t:-1):(t-d.akte.length<CHR.neben.length?CHR.akte.length+t-d.akte.length:-1);
+  if(!hier){const geht=teile.every(t=>ziel(t)>=0);const a=await TB.frage("Rätsel für eine andere Fassung","Das Rätsel gehört zu einer Chronik, die hier nicht mehr offen ist („"+d.welt.titel+"“, "+teilName(d,teile[0])+").",(geht?[["hier","In die offene Chronik einsetzen",1]]:[]).concat([["laden","Die andere Chronik laden"],[null,"Abbrechen"]]));
+    if(!a)return;if(a==="laden"){chronikLaden(d);merke();speichern();render();TB.hinweis("Chronik mit dem Rätsel geladen.",rueck(alt));return}}
+  const listen=raetselVon(CHR);teile.forEach(t=>{const z=ziel(t);if(z>=0)listen[z]=hier?neu[t]:listen[z].concat(neu[t].filter(r=>!(stand[t]||"").includes(JSON.stringify(r.szene.text))))});
+  merke();raetselAnwenden(CHR,listen);const z=ziel(teile[0]),akt=z<CHR.akte.length;TAB=akt?"story":"neben";render();speichern();
+  const k=$(akt?"#akt"+z:"#neben"+(z-CHR.akte.length));if(k)k.scrollIntoView({block:"start"});
+  TB.hinweis("Das Rätsel steckt jetzt in "+teilName(CHR,z)+(CHR.solo?", auch im Solo-Buch.":"."),rueck(alt))}
+async function ansBrett(ks){if(!CHR.neben.length){TB.hinweis("Diese Chronik hat keine Nebenstorys.");return}
+  const neu=ks.filter(k=>!CHR.neben[k].amBrett);
+  if(neu.length<ks.length){const war=ks.length-neu.length;const a=await TB.frage("Schon am Auftragsbrett",ks.length===1?"Diese Nebenstory hast du schon ans Auftragsbrett geschickt. Ein zweites Mal steht sie dort doppelt.":(war===1?"Eine Nebenstory hast":war+" Nebenstorys hast")+" du schon geschickt. Ein zweites Mal stehen sie dort doppelt.",(neu.length?[["neu","Nur die neuen schicken",1]]:[]).concat([["alle",ks.length===1?"Noch einmal schicken":"Alle noch einmal schicken"],[null,"Abbrechen"]]));if(!a)return;if(a==="neu")ks=neu}
+  const q=questbuch(CHR,ks);if(await TB.senden("quest",{system:q.system,buch:q.buch})){ks.forEach(k=>CHR.neben[k].amBrett=true);speichern()}}
+function buchSpeichern(ks){if(!CHR||!CHR.neben.length){TB.hinweis("Es gibt noch keine Nebenstorys.");return}
+  herunterladen(dateiname(ks.length===1?CHR.neben[ks[0]].titel:WELT.titel+" Nebenstorys")+".questbuch.json",JSON.stringify(questbuch(CHR,ks),null,1));TB.hinweis("Questbuch gespeichert. Lade es im Auftragsbrett über „📂 Laden“ (ab Auftragsbrett v0.3).")}
+const alleNeben=()=>CHR.neben.map((_,k)=>k);
+
+/* Akt oder Nebenstory neu würfeln, eingesetzte Rätsel behalten */
+function mitRaetseln(fn){const l=raetselVon(CHR);fn();raetselAnwenden(CHR,l)}
 
 /* ---------- Ereignisse ---------- */
 ROOT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-tab]");if(!b||!ROOT.contains(b))return;
@@ -1371,18 +2051,25 @@ ROOT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-t
   if(b.dataset.gehePrev)return;
   if(b.dataset.geheFig){TAB="figuren";render();const z=$("#fig"+b.dataset.geheFig);if(z){z.scrollIntoView({behavior:"smooth",block:"center"});z.style.outline="3px solid #e0a645";setTimeout(()=>z.style.outline="",1600)}return}
   if(b.dataset.geheNeben){TAB="neben";render();const z=$("#neben"+b.dataset.geheNeben);if(z)z.scrollIntoView({behavior:"smooth",block:"center"});return}
-  const a=b.dataset.akt;if(!a)return;const[cmd,arg]=a.split(":");
+  const a=b.dataset.akt;if(!a)return;const[cmd,arg,arg2]=a.split(":");
   if(cmd==="lockB"){CHR.bedrohung.lock=!CHR.bedrohung.lock;render();speichern();return}
   if(cmd==="lockA"){CHR.akte[+arg].lock=!CHR.akte[+arg].lock;render();speichern();return}
   if(cmd==="lockN"){CHR.neben[+arg].lock=!CHR.neben[+arg].lock;render();speichern();return}
   if(cmd==="lockF"){const f=fig(arg);f.lock=!f.lock;render();speichern();return}
   if(cmd==="lockAus"){CHR.ausbeute.lock=!CHR.ausbeute.lock;render();speichern();return}
-  if(cmd==="neuAus"){const l=CHR.ausbeute.lock;ausbeuteNeu(CHR,++ZAEHL);CHR.ausbeute.lock=l;if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();toast("Ausbeute neu gewürfelt.");return}
-  if(cmd==="neuA"){aktNeu(CHR,+arg,++ZAEHL);if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();toast("Akt "+(+arg+1)+" neu gewürfelt.");return}
-  if(cmd==="neuN"){nebenNeu(CHR,+arg,++ZAEHL);if(CHR.solo)CHR.solo=soloBuch(CHR);render();speichern();return}
+  if(cmd==="neuAus"){const l=CHR.ausbeute.lock;ausbeuteNeu(CHR,++ZAEHL);CHR.ausbeute.lock=l;if(CHR.solo)soloNeu(CHR);render();speichern();toast("Ausbeute neu gewürfelt.");return}
+  if(cmd==="neuA"){mitRaetseln(()=>aktNeu(CHR,+arg,++ZAEHL));render();speichern();toast("Akt "+(+arg+1)+" neu gewürfelt.");return}
+  if(cmd==="neuN"){mitRaetseln(()=>nebenNeu(CHR,+arg,++ZAEHL));render();speichern();return}
   if(cmd==="neuF"){figurNeu(CHR,arg,++ZAEHL);render();speichern();return}
   if(cmd==="ortA"){ortWahl(+arg);return}
   if(cmd==="spA"){schauWahl(+arg);return}
+  if(cmd==="raet"){raetselDazu(+arg);return}
+  if(cmd==="raetWeg"){const alt=standNehmen(),l=raetselVon(CHR);l[+arg].splice(+arg2,1);raetselAnwenden(CHR,l);render();speichern();TB.hinweis("Das Rätsel ist herausgenommen.",rueck(alt));return}
+  if(cmd==="raetDatei"){const d=CHR.raetselDateien[raetselSchluessel(raetselVon(CHR)[+arg][+arg2].sl)];if(d)herunterladen(dateiname(d.titel)+".raetsel.json",JSON.stringify(d,null,1));return}
+  if(cmd==="brett"){DA.quest?ansBrett([+arg]):buchSpeichern([+arg]);return}
+  if(cmd==="brettAlle"){ansBrett(alleNeben());return}
+  if(cmd==="buchDatei"){buchSpeichern(CHR?alleNeben():[]);return}
+  if(cmd==="regalF"){const f=fig(arg);const r=await TB.helden.ablegen(heldDatei(CHR,f));if(r){f.regalId=r.id;speichern()}return}
   if(cmd==="heldF"){const d=figurDatei(fig(arg));herunterladen(d.name,d.data);return}
   if(cmd==="puppeF"){senden(fig(arg),"puppe");return}
   if(cmd==="ausweisF"){senden(fig(arg),"ausweis");return}
@@ -1408,13 +2095,13 @@ ROOT.addEventListener("keydown",e=>{if(e.target.isContentEditable&&e.key==="Ente
 function ortWahl(i){const d=$("#wchDialog");const a=CHR.akte[i];const L=WELT.eintraege.filter(istAnspielbar);
   d.innerHTML=`<h3>📍 Ort für Akt ${i+1}</h3><p class="hinweis" style="color:#5a4128">Der Akt wird für den neuen Ort neu geschrieben, die Hinweise im Akt davor zeigen dann dorthin.</p><select id="wchOrtSel" style="width:100%">${L.map(e=>`<option value="${e.id}" ${e.id===a.ort?"selected":""}>${(TYPEN[e.typ]||{}).i} ${esc(e.name)} (${esc(TYPEN[e.typ].n)})</option>`).join("")}</select>
   <div class="zeile" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="wchOrtAb">Abbrechen</button><button class="btn gold" id="wchOrtOk">Übernehmen</button></div>`;
-  d.showModal();d.querySelector("#wchOrtAb").onclick=()=>d.close();d.querySelector("#wchOrtOk").onclick=()=>{CHR.akte[i].ort=d.querySelector("#wchOrtSel").value;aktNeu(CHR,i,++ZAEHL);
+  d.showModal();d.querySelector("#wchOrtAb").onclick=()=>d.close();d.querySelector("#wchOrtOk").onclick=()=>{CHR.akte[i].ort=d.querySelector("#wchOrtSel").value;const listen=raetselVon(CHR);aktNeu(CHR,i,++ZAEHL);
     if(i+1<CHR.akte.length){const c=chronikKontext(CHR);const o2=ortVon(c,CHR.akte[i+1].ort),o1=ortVon(c,CHR.akte[i].ort);CHR.akte[i+1].anreise=anreiseText(c,o1,o2,CHR.einstellungen.sys)}
-    if(CHR.solo)CHR.solo=soloBuch(CHR);d.close();render();speichern();toast("Ort geändert.")}}
+    raetselAnwenden(CHR,listen);d.close();render();speichern();toast("Ort geändert.")}}
 function schauWahl(i){const d=$("#wchDialog");const a=CHR.akte[i];const o=ort(a.ort);const L=o.innen.orte;const cur=a.schauplatz?a.schauplatz.name:"";
   d.innerHTML=`<h3>🏛 Schauplatz in ${esc(o.name)}</h3><p class="hinweis" style="color:#5a4128">Gebäude mit 🔍 haben einen Grundriss auf deiner Karte – Räume und Stockwerke fließen in die Geschichte ein.</p><select id="wchSpSel" style="width:100%"><option value="">– ganze Stadt, kein bestimmtes Gebäude –</option>${L.map(x=>`<option value="${esc(x.name)}" ${x.name===cur?"selected":""}>${x.innen?"🔍 ":""}${esc(x.name)}</option>`).join("")}</select>
   <div class="zeile" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="wchSpAb">Abbrechen</button><button class="btn gold" id="wchSpOk">Übernehmen</button></div>`;
-  d.showModal();d.querySelector("#wchSpAb").onclick=()=>d.close();d.querySelector("#wchSpOk").onclick=()=>{schauplatzWechsel(CHR,i,d.querySelector("#wchSpSel").value||null,++ZAEHL);if(CHR.solo)CHR.solo=soloBuch(CHR);d.close();render();speichern();toast("Schauplatz geändert.")}}
+  d.showModal();d.querySelector("#wchSpAb").onclick=()=>d.close();d.querySelector("#wchSpOk").onclick=()=>{mitRaetseln(()=>schauplatzWechsel(CHR,i,d.querySelector("#wchSpSel").value||null,++ZAEHL));d.close();render();speichern();toast("Schauplatz geändert.")}}
 function druck(){const alt=TAB;const teile=["welt","story","neben","figuren"].concat(CHR&&CHR.solo?["solo"]:[]);if(!CHR){window.print();return}
   const b=$("#wchBlatt");b.innerHTML=teile.map(t=>`<div class="tabinhalt">${({welt:tabWelt,story:tabStory,neben:tabNeben,figuren:tabFiguren,solo:tabSolo})[t]()}</div>`).join("");
   setTimeout(()=>{window.print();TAB=alt;render()},60)}
@@ -1424,15 +2111,23 @@ $("#wchSeedNeu").onclick=()=>{ST.seed=neuerSeed();$("#wchSeed").value=ST.seed;sp
 $("#wchKarteLaden").onclick=()=>$("#wchDatei").click();$("#wchLaden").onclick=()=>$("#wchDatei").click();
 $("#wchDatei").onchange=e=>{const f=e.target.files[0];if(f)dateiLesen(f);e.target.value=""};
 $("#wchBeispiel").onclick=()=>{const s=neuerSeed();karteUebernehmen(beispielKarte(s,ST.sys),"Beispielwelt");};
-$("#wchSpeichern").onclick=()=>{if(!WELT){toast("Noch nichts zu speichern.");return}const d=CHR?Object.assign({},CHR,{welt:WELT,app:{name:"pnp-weltenchronik",version:VERSION}}):{format:"8bh-chronik",version:1,einstellungen:ST,welt:WELT,akte:[],neben:[],figuren:[],orte:{},geschichte:{epochen:[],fraktionen:[]},bedrohung:null};
+$("#wchSpeichern").onclick=()=>{if(!WELT){toast("Noch nichts zu speichern.");return}const d=CHR?chronikDatei():{format:"8bh-chronik",version:1,einstellungen:ST,welt:WELT,akte:[],neben:[],figuren:[],orte:{},geschichte:{epochen:[],fraktionen:[]},bedrohung:null};
   if(!CHR){toast("Erst die Chronik schreiben – dann speichern.");return}herunterladen(dateiname(WELT.titel)+".chronik.json",JSON.stringify(d,null,1))};
 $("#wchDruck").onclick=druck;
 $("#wchSpieler").onclick=e=>{const an=!ROOT.classList.contains("spieler");ROOT.classList.toggle("spieler",an);e.currentTarget.setAttribute("aria-pressed",an)};
 $("#wchHell").onclick=()=>{ROOT.classList.toggle("hell");einstellungenZeigen();speichern()};
 ROOT.addEventListener("dragover",e=>{e.preventDefault()});ROOT.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)dateiLesen(f)});
-/* Übergabe vom Kartographen (für später): localStorage["8bh-karte-uebergabe"] */
-try{const u=JSON.parse(localStorage.getItem("8bh-karte-uebergabe")||"null");if(u&&u.karte&&Date.now()-(u.zeit||0)<600000&&location.hash==="#karte-uebergabe"){localStorage.removeItem("8bh-karte-uebergabe");laden();karteUebernehmen(u.karte,"vom Kartographen")}else laden()}catch(e){laden()}
-if(!ST.seed)ST.seed=neuerSeed();einstellungenZeigen();render();
+laden();if(!ST.seed)ST.seed=neuerSeed();einstellungenZeigen();render();
+/* Änderungen aus einem zweiten Tab übernehmen, damit der ältere Stand nichts überschreibt */
+window.addEventListener("storage",e=>{if(e.key!==SPEICHER||!e.newValue)return;clearTimeout(speichern.t);const t=TAB;laden();TAB=t;einstellungenZeigen();render()});
+TB.leiste($("#wchWeiter"),{ziele:[{an:"quest",text:"Nebenstorys ans Auftragsbrett",hinweis:"Alle Nebenstorys als Aufträge ins Questbuch legen",daten:()=>{if(!CHR){TB.hinweis("Schreib zuerst die Chronik.");return null}ansBrett(alleNeben());return null},sonst:()=>buchSpeichern(CHR?alleNeben():[])}],
+  mappe:()=>{if(!CHR){TB.hinweis("Schreib zuerst die Chronik.");return null}const d=chronikDatei();return{art:"chronik",titel:WELT.titel,kurz:(+CHR.einstellungen.umfang===1?"One-Shot":CHR.akte.length+" Akte")+(CHR.neben.length?", "+CHR.neben.length+" Nebenstorys":""),system:CHR.einstellungen.regeln,datei:d}}});
+["quest","raetsel"].forEach(k=>TB.gibt(TB.ZIELE[k].seite).then(da=>{DA[k]=da;if(da&&CHR&&TAB==="neben")render()}));
+/* Übergaben erst annehmen, wenn der eigene Stand geladen ist */
+TB.empfangen("chronik",async p=>{if(!p.karte)return;const alt=CHR?standNehmen():null;
+  if(CHR){const a=await TB.frage("Neue Karte","Der Kartograph schickt eine Karte. Deine offene Chronik „"+WELT.titel+"“ wird dadurch ersetzt.",[["ja","Karte übernehmen",1],["sichern","Erst Chronik speichern"],[null,"Abbrechen"]]);if(!a)return;if(a==="sichern")$("#wchSpeichern").click()}
+  if(karteUebernehmen(p.karte,"vom Kartographen")&&alt)TB.hinweis("Karte „"+WELT.titel+"“ übernommen.",rueck(alt))});
+TB.empfangen({schluessel:"8bh-raetsel-rueckgabe",hash:"raetsel-rueckgabe",passt:p=>!!p.datei&&p.datei.format==="8bh-chronik"},raetselZurueck);
 
 }
 </script>

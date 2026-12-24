@@ -131,6 +131,7 @@ body.embed main{height:100vh}
     <button data-style="sw" title="Schwarz/Weiß zum Drucken – Grenzen und Akzente bleiben farbig">⚪ S/W</button>
   </div>
   <div class="grow"></div>
+  <div id="tbModus"></div>
   <button id="bUndo" title="Rückgängig (Strg+Z)">↶</button>
   <button id="bRedo" title="Wiederholen (Strg+Y)">↷</button>
   <button id="bNew">✨ Neu</button>
@@ -140,7 +141,7 @@ body.embed main{height:100vh}
   <button id="bPng">🖼 PNG</button>
   <button id="bPdf">📄 PDF</button>
   <button id="bChronik" title="Karte an die PnP Weltenchronik übergeben (Lore, Storys)">📜 Chronik</button>
-  <button id="bHtml" title="Als eigenständige HTML-Karte speichern (Zoom, Suche, Navigation)">🌐 HTML</button>
+  <button id="bHtml" data-profi title="Als eigenständige HTML-Karte speichern (Zoom, Suche, Navigation)">🌐 HTML</button>
   <button id="bTheme" title="Hell/Dunkel">🌙</button>
   <button id="bHelp" title="Hilfe">❔</button>
   <input type="file" id="fileIn" accept=".json,.karte.json,application/json" hidden>
@@ -155,10 +156,10 @@ body.embed main{height:100vh}
     <button data-tool="stamp" title="Symbole setzen (S)">🏰<span>Symbole</span></button>
     <button data-tool="text" title="Beschriftung (T)">🔤<span>Text</span></button>
     <button data-tool="eraser" title="Radierer (E)">🧽<span>Radierer</span></button>
-    <button data-tool="measure" title="Entfernung messen (M)">📏<span>Messen</span></button>
-    <button data-tool="gate" title="Zoom-Tor: Unterkarte anlegen (G)">🔍<span>Zoom-Tor</span></button>
+    <button data-tool="measure" data-profi title="Entfernung messen (M)">📏<span>Messen</span></button>
+    <button data-tool="gate" data-profi title="Zoom-Tor: Unterkarte anlegen (G)">🔍<span>Zoom-Tor</span></button>
     <button data-tool="navi" title="Suchen &amp; Navigation (N)">🔎<span>Navi</span></button>
-    <button data-tool="reise" title="Reise &amp; Nebel des Krieges (J)">🧭<span>Reise</span></button>
+    <button data-tool="reise" data-profi title="Reise &amp; Nebel des Krieges (J)">🧭<span>Reise</span></button>
     <button data-tool="vorort" title="Ansicht vor Ort: Bühnen-Hintergrund aus einem Kartenpunkt (O)">📷<span>Vor Ort</span></button>
     <div class="sep"></div>
     <button id="zIn" title="Hineinzoomen (+)">＋</button>
@@ -171,20 +172,593 @@ body.embed main{height:100vh}
     <section id="secTool"><h3 id="toolTitle">Werkzeug</h3><div id="toolOpts"></div></section>
     <section id="secSel" hidden><h3>Ausgewählt</h3><div id="selOpts"></div></section>
     <section id="secTree"><h3>Kartenbaum</h3><div id="treeList"></div></section>
-    <section id="secLayers"><h3>Ebenen <button id="bAddLayer" class="mini" title="Neue Ebene">＋</button></h3><div id="layerList"></div>
+    <section id="secLayers" data-profi><h3>Ebenen <button id="bAddLayer" class="mini" title="Neue Ebene">＋</button></h3><div id="layerList"></div>
       <label class="chk"><input type="checkbox" id="autoLayer" checked> Ebene automatisch wählen</label></section>
-    <section id="secMap"><h3>Karte</h3><div id="mapOpts"></div></section>
+    <section id="secMap"><h3>Karte</h3><div id="tbWeiter"></div><div id="mapOpts"></div></section>
   </aside>
 </main>
 <footer id="status"><span id="stZoom"></span><span id="stPos"></span><span class="grow"></span><a class="made" href="https://8bithorizon.de" target="_blank" rel="noopener" title="8-Bit Horizon Game Studio">made by <img src="data:image/webp;base64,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" alt="8-Bit Horizon" width="20" height="20"> 8bithorizon.de</a></footer>
 <div id="modal" hidden><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
 <div id="toast"></div>
 <script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+</script>
+<script>
 'use strict';
 const BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const KG_DATA = (() => { const e = document.getElementById('kgData'); if (!e) return null; try { return JSON.parse(e.textContent); } catch (x) { return null; } })();
 const VIEWER = !!KG_DATA;
-const VERSION = '0.14';
+const VERSION = '0.15';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -3672,9 +4246,11 @@ function buildSel() {
     h = `<p>🔍 <b>Zoom-Tor</b> zu „${esc(ch ? ch.title : '(fehlt)')}“</p>` + row('Breite', rng('sGateW', 10, Math.round(doc.width), 1, Math.round(o.w)));
   }
   h += portalSelHtml(o);
+  h += '<div id="sTavern" class="btnrow"></div>';
   h += row('Ebene', `<select id="sLayer">${doc.layers.map(l => `<option value="${l.id}" ${o.layer === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>`);
   h += `<div class="btnrow"><button id="sFront">⬆ Nach vorn</button><button id="sBack">⬇ Nach hinten</button><button id="sDup">⧉ Verdoppeln</button><button id="sDel">🗑 Löschen</button></div>`;
   el.innerHTML = h;
+  tavernSel(o);
   // Live-Änderungen: ein Rückgängig-Schritt pro Feld
   let started = false;
   const live = fn => v => { if (!started) { pushUndo(); started = true; } fn(v); rev++; scheduleSave(); requestDraw(); };
@@ -3797,12 +4373,12 @@ function buildMapOpts() {
   const d = doc, el = $('#mapOpts');
   el.innerHTML = (d.gen ? `<div class="btnrow"><span class="small">🎲 Zufallskarte · Seed ${d.gen.seed}</span><button class="mini" id="mReroll" style="float:none">Neu würfeln</button><button class="mini" id="mGenEdit" style="float:none">Einstellungen …</button></div>` : '') +
     row('Titel', `<input id="mTitleIn" value="${esc(d.title)}"><button id="mRoll" title="Namen würfeln">🎲</button>`) +
-    row('Kategorie', `<select id="mCat"><option value="">automatisch (${CAT_PLAIN[mapCategory(Object.assign({}, d, { category: undefined }))]})</option>${CATS.map(([k]) => `<option value="${k}" ${d.category === k ? 'selected' : ''}>${CAT_PLAIN[k]}</option>`).join('')}</select>`) +
+    `<div data-profi>` + row('Kategorie', `<select id="mCat"><option value="">automatisch (${CAT_PLAIN[mapCategory(Object.assign({}, d, { category: undefined }))]})</option>${CATS.map(([k]) => `<option value="${k}" ${d.category === k ? 'selected' : ''}>${CAT_PLAIN[k]}</option>`).join('')}</select>`) + `</div>` +
     row('Größe', `<input id="mW" type="number" min="200" max="20000" step="100" value="${d.width}" style="width:70px"> × <input id="mH" type="number" min="200" max="20000" step="100" value="${d.height}" style="width:70px">`) +
     `<div class="btnrow">${SIZES.map((s, i) => `<button class="mini" data-sz="${i}" style="float:none">${s[0]}</button>`).join('')}</div>` +
     row('Untergrund', `<select id="mBase"><option value="wasser" ${d.base === 'wasser' ? 'selected' : ''}>Wasser (Land malen)</option><option value="land" ${d.base === 'land' ? 'selected' : ''}>Land (Wasser malen)</option><option value="fels" ${d.base === 'fels' ? 'selected' : ''}>Fels (Dungeon/Gebäude)</option></select>`) +
     (d.base !== 'fels' ? row('Küstenlinie', `<select id="mCoast">${COAST_STYLES.map(([k, n]) => `<option value="${k}" ${(d.coastStyle || 'standard') === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`) : '') +
-    (d.objects.some(o => o.kind === 'gate' && proj.maps[o.target] && isHouseGate(o, proj.maps[o.target])) || (d.gen && d.gen.kind === 'stadt') ? row('Gebäude innen', `<select id="mInnen" title="Wann beim Hineinzoomen das Innere der Gebäude erscheint">${INNEN_MODES.map(([k, n]) => `<option value="${k}" ${innenMode(d) === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`) : '') +
+    `<div data-profi>` + (d.objects.some(o => o.kind === 'gate' && proj.maps[o.target] && isHouseGate(o, proj.maps[o.target])) || (d.gen && d.gen.kind === 'stadt') ? row('Gebäude innen', `<select id="mInnen" title="Wann beim Hineinzoomen das Innere der Gebäude erscheint">${INNEN_MODES.map(([k, n]) => `<option value="${k}" ${innenMode(d) === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`) : '') +
     row('Maßstab', `100 Pkt = <input id="mPer" type="number" min="0.01" step="any" value="${d.scale.per100}" style="width:60px"><select id="mUnit">${['Meilen', 'km', 'Schritt', 'Fuß', 'Meter', 'Tagesreisen'].map(u => `<option ${d.scale.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>`) +
     `<h3 style="margin-top:12px">Raster (Battlemap)</h3>` +
     `<div class="btnrow"><button data-gt="none" class="${d.grid.type === 'none' ? 'on' : ''}">Kein</button><button data-gt="square" class="${d.grid.type === 'square' ? 'on' : ''}">▦ Quadrat</button><button data-gt="hex" class="${d.grid.type === 'hex' ? 'on' : ''}">⬡ Hex</button></div>` +
@@ -3813,7 +4389,7 @@ function buildMapOpts() {
       : `<p class="small">Für Gebäude, Türme und mehrstöckige Dungeons.</p><button id="mFloors">🏢 Stockwerke anlegen</button>`) +
     `<h3 style="margin-top:12px">Kartenschmuck</h3>` +
     [['frame', 'Rahmen'], ['title', 'Titelband'], ['compass', 'Windrose'], ['scalebar', 'Maßstabsleiste']].map(([k, n]) => `<label class="chk"><input type="checkbox" data-deco="${k}" ${d.deco[k] ? 'checked' : ''}> ${n}</label>`).join('') +
-    `<p class="small">Windrose zeigt bei DSA Firun/Rahja/Praios/Efferd, bei D&amp;D N/O/S/W.</p>`;
+    `<p class="small">Windrose zeigt bei DSA Firun/Rahja/Praios/Efferd, bei D&amp;D N/O/S/W.</p></div>`;
   const live = (fn, rebuild) => { let started = false; return v => { if (!started) { pushUndo(); started = true; } fn(v); rev++; scheduleSave(); requestDraw(); if (rebuild) buildMapOpts(); }; };
   if (d.gen) { $('#mReroll').onclick = () => runGen(Object.assign({}, d.gen, { seed: rnd32() % 1000000 })); $('#mGenEdit').onclick = () => genDialog(d.gen.kind || 'welt'); }
   { const c = $('#mCoast'); if (c) c.onchange = e => commit(() => { if (e.target.value === 'standard') delete doc.coastStyle; else doc.coastStyle = e.target.value; }); }
@@ -4180,7 +4756,7 @@ $('#bHelp').onclick = () => modal('PnP Kartograph – Hilfe', `<table class="hel
 <p>🎲 <b>Zufallskarte</b>: Kontinent, Inselwelt, Insel, Küste oder Binnenland mit Gebirgen, Wäldern, Flüssen, Städten, Reichen, Straßen und Namen. Mit dem Seed bekommt man dieselbe Karte wieder.</p>
 <p>🏘 <b>Stadt & Dorf</b>, 🕳 <b>Dungeon & Höhle</b> und 🏠 <b>Gebäude</b> findest du als Reiter im Zufallskarten-Fenster. Gebäude und mehrstöckige Dungeons bekommen <b>Stockwerke</b> – umschalten oben links auf der Karte oder mit <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>. Unter „Karte → Stockwerke“ kann man auch eigene Karten mehrstöckig machen.</p>
 <p>🔍 <b>Ultimative Karte</b>: Mit dem Werkzeug <b>Zoom-Tor</b> (<kbd>G</kbd>) oder „Innenkarte erzeugen“ an einem Stadt-, Gasthaus-, Tempel-, Turm-, Höhlen- oder Ruinen-Symbol (oder einem Haus im Stadtplan) entsteht eine Unterkarte. Hineinzoomen blendet sie ein und wechselt automatisch hinein, Herauszoomen zurück. Doppelklick ins Tor fliegt hinein. Oben rechts: Brotkrumen, rechts: Kartenbaum. Alles wird zusammen in einer .karte.json gespeichert.</p>
-<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
+<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>🔗 <b>Character Tavern</b>: Oben schaltest du zwischen <b>Einfach</b> (nur das Wichtigste) und <b>Profi</b> (alle Werkzeuge, Ebenen, Raster, Stockwerke …) um. Liegt der Kartograph auf der Website, gibt es: unter „Karte“ <b>🧩 Schatzkarte</b> (Rätsel in der Rätselmaschine, danach kommt der Schatz auf die Karte) und <b>📋 Spielabend-Mappe</b>; in der Auswahl an Truhe, Schatz oder Drache <b>💰 Beute würfeln</b>, an Gasthaus oder Taverne <b>🍺 Taverne erzeugen</b>, an Läden <b>🛒 Händler würfeln</b>, an Reiserouten und in der Navi <b>🌦 Reise planen</b> (Kalender & Wetter). Name, Ort, Ortsgröße und Reich kommen aus der Karte.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
 
 /* ---------- Start ---------- */
 async function start() {
@@ -4193,6 +4769,7 @@ async function start() {
   resize();
   if (d && d.format === '8bh-karte') setProject(d); else setProject(sampleMap('dsa', 'pergament'));
   setTool(d ? 'terrain' : 'select');
+  tavernStart(!!d);
 }
 
 /* v0.9: Küstenstile & „nur auf Land“ */
@@ -6162,7 +6739,7 @@ function showNavResult(el) {
       h += `<div class="layer ${N.sel === i ? 'act' : ''}" data-ri="${i}" style="display:block"><b style="color:${ROUTE_COLS[i]}">━ ${esc(rt.name)}</b><br><span class="small">${fmt(Math.round(rt.dist * 10) / 10)} ${esc(unit)} · ${fmtTime(rt.days)}${mix ? '<br>' + mix : ''}</span></div>`;
     });
     for (const l of r.legs || []) h += `<div class="layer" data-leg="${l.mapId}" style="display:block;cursor:pointer"><b>${l.start ? '🚪 Aus' : '🚪 In'} „${esc(mapTitle(l.mapId))}“</b>${l.start ? ' bis zum Rand' : ' vom Rand zum Ziel'}<br><span class="small">${fmt(Math.round(l.dist))} ${esc(l.unit)} · ${fmtTime(l.days)}${l.mode !== N.mode ? ' (zu Fuß)' : ''} · 🔍 ansehen</span></div>`;
-    if (!VIEWER) h += `<div class="btnrow"><button id="nTake">🧭 Als Reiseroute übernehmen</button></div>`;
+    if (!VIEWER) h += `<div class="btnrow"><button id="nTake">🧭 Als Reiseroute übernehmen</button><button id="nReise" hidden title="Kalender & Wetter öffnen: Reisetage, Ankunft und Wetter unterwegs">🌦 Reise planen</button></div>`;
     el.innerHTML = h;
   }
   if (N.cmp) {
@@ -6171,6 +6748,7 @@ function showNavResult(el) {
   $$('[data-ri]').forEach(d => d.onclick = () => { N.sel = +d.dataset.ri; showNavResult(el); requestDraw(); });
   $$('[data-leg]').forEach(d => d.onclick = () => { const l = r.legs.find(x => x.mapId === d.dataset.leg); goToMap(l.mapId); setTimeout(() => { const xs = l.pts.map(p => p[0]), ys = l.pts.map(p => p[1]); const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, pad = Math.max(w, h) * .12 + 30; flyTo(fitView([x0 - pad, y0 - pad, w + pad * 2, h + pad * 2]), 500); }, 700); });
   $$('[data-cm]').forEach(d => d.onclick = () => { N.mode = d.dataset.cm; runNav(navEl()); });
+  if (!VIEWER && !r.error) tavernNavi(r, N);
   const t = $('#nTake'); if (t) t.onclick = () => {
     const rt = r.routes[N.sel]; if (!rt) return;
     if (doc.id !== r.mapId) { proj.cur = r.mapId; doc = proj.maps[r.mapId]; showMap(true); }
@@ -6716,6 +7294,304 @@ function setupPinch() {
   cv.addEventListener('pointerup', up, cap); cv.addEventListener('pointercancel', up, cap);
 }
 $('#bHtml').onclick = htmlExportDialog;
+
+/* v0.15: Anbindung an die Character Tavern (Tavern-Baustein v1.0, Fahrplan A4 Schritt 14)
+   Einfach | Profi · 🧩 Schatzkarte mit Rückweg · 💰 Beute würfeln · 🍺 Taverne erzeugen · 🛒 Händler · 🌦 Reise planen · 📋 Spielabend-Mappe */
+let TB = null;
+const TAV = { ok: {} };
+const TAV_SEITEN = { beute: 'beute-haendler-generator.html', taverne: 'tavernen-generator.html', reise: 'aventurischer-kalender.html', raetsel: 'pnp-raetselmaschine.html' };
+const SHOP_HAENDLER = { gemischtwaren: 'kraemer', waffen: 'waffen', schmiede: 'waffen', juwelier: 'juwelier', kraeuter: 'alchimist', alchemist: 'alchimist', stoff: 'schneider', sattler: 'ausruester', stall: 'stall', buecherei: 'buch', kontor: 'kraemer' };
+const ICON_HAENDLER = { buch: 'buch', edelstein: 'juwelier', trank: 'alchimist', hufeisen: 'stall', waage: 'kraemer', wappen: 'waffen' };
+const REISEART = { fuss: 'zu Fuß', pferd: 'Pferd', kutsche: 'Kutsche', schiff: 'Schiff', boot: 'Flussboot', flug: 'fliegend' };
+const NC_GELAENDE = ['Wasser', 'offenes Land', 'Straße', 'Fluss', 'Wald', 'Dschungel', 'Hügel', 'Gebirge', 'Sumpf', 'Wüste', 'Eis', 'offenes Land', 'offenes Land', 'Straße', 'Gebirge', 'Gebirge', 'Straße', 'Meer'];
+const ORTSGROESSE = { weiler: 'Weiler', dorf: 'Dorf', kleinstadt: 'Stadt', stadt: 'Stadt', grossstadt: 'Großstadt', metropole: 'Metropole', burg: 'Dorf' };
+
+function tavernStart(hatStand) {
+  if (VIEWER || !window.TavernBaustein) return;
+  try { TB = TavernBaustein.start({ tool: 'pnp-kartograph', hell: () => document.body.classList.contains('light') }); } catch (e) { console.error(e); TB = null; return; }
+  $('#bTheme').addEventListener('click', () => setTimeout(() => TB.faerben(), 0));
+  // Einfach | Profi
+  TAV.modus = TB.modus($('#tbModus'), {
+    wurzel: document.body, hatStand,
+    eigenes: () => {
+      const l = [];
+      if (doc.grid && doc.grid.type !== 'none') l.push('Raster');
+      if (doc.layers.some(x => x.visible === false || x.locked)) l.push('ausgeblendete/gesperrte Ebenen');
+      if (doc.fog && doc.fog.on) l.push('Nebel des Krieges');
+      if (doc.underlay) l.push('Vorlage zum Nachmalen');
+      if (doc.floors) l.push('Stockwerke');
+      if (doc.objects.some(o => o.kind === 'line' && o.ltype === 'route')) l.push('Reiserouten');
+      return l;
+    },
+    beiWechsel: m => { if (m === 'einfach' && ['measure', 'gate', 'reise'].includes(ui.tool)) setTool('select'); }
+  });
+  // Weiter mit: Schatzkarte, Spielabend-Mappe
+  TB.leiste($('#tbWeiter'), {
+    ziele: [{
+      an: 'raetsel', icon: '🧩', text: 'Schatzkarte', hinweis: 'Schatzkarten-Rätsel in der Rätselmaschine – der Schatz kommt danach auf die Karte',
+      daten: () => schatzDaten(), sonst: () => schatzDatei()
+    }],
+    mappe: () => mappeDaten()
+  });
+  for (const [k, s] of Object.entries(TAV_SEITEN)) TB.gibt(s).then(da => { TAV.ok[k] = da; if (ui.sel) buildSel(); if (ui.nav && ui.nav.res) { const el = navEl(); if (el) showNavResult(el); } });
+  // Rückweg der Rätselmaschine
+  TB.empfangen({ schluessel: '8bh-raetsel-rueckgabe', hash: 'raetsel-rueckgabe', passt: p => p.datei && p.datei.format === '8bh-karte' }, schatzZurueck);
+  setInterval(() => { if (TAV.modus) TAV.modus.aktualisieren(); }, 4000);
+}
+const tavSys = () => (doc.system === 'dnd' ? 'dnd' : 'dsa');
+
+/* ---------- Schatzkarte ---------- */
+function benannteOrte(m) { return m.objects.filter(o => o.kind === 'stamp' && o.name && String(o.name).trim()).length; }
+function schatzPruefen() {
+  bindAllMaps();
+  const maps = Object.values(proj.maps), gut = maps.filter(m => benannteOrte(m) >= 3);
+  if (!gut.length) { toast('Für eine Schatzkarte braucht die Karte mindestens 3 benannte Orte (Symbole mit Namen).'); return null; }
+  return chronikProject();
+}
+function schatzDaten() {
+  const p = schatzPruefen(); if (!p) return null;
+  const n = JSON.stringify(p).length;
+  if (n > 4.5e6) { schatzDatei(p); return null; }
+  return { datei: p, rueckgabe: true };
+}
+function schatzDatei(p) {
+  p = p || schatzPruefen(); if (!p) return;
+  download(new Blob([JSON.stringify(p)], { type: 'application/json' }), fileBase() + '.karte.json');
+  toast('Gespeichert als ' + fileBase() + '.karte.json – in der Rätselmaschine über „Laden“ öffnen und „Schatzkarte“ wählen.');
+}
+function gleichesProjekt(d) {
+  if (!d || !d.maps) return false;
+  let ja = 0, nein = 0;
+  for (const [id, m] of Object.entries(d.maps)) {
+    const our = proj.maps[id]; if (!our) { nein++; continue; }
+    const ids = new Set(our.objects.map(o => o.id));
+    const theirs = (m.objects || []).filter(o => !(o.kind === 'stamp' && o.sym === 'schatz'));
+    if (!theirs.length) { ja++; continue; }
+    const hit = theirs.filter(o => ids.has(o.id)).length;
+    if (hit / theirs.length > .8) ja++; else nein++;
+  }
+  return ja > 0 && ja >= nein;
+}
+async function schatzZurueck(p) {
+  const d = p.datei;
+  if (!gleichesProjekt(d)) {
+    const a = await TB.frage('Andere Karte', `Die Schatzkarte gehört zur Karte „${(d.maps && d.maps[d.rootId || 'root'] || {}).title || 'ohne Titel'}“, nicht zu deinem offenen Projekt.`, [['neu', 'Als neues Projekt öffnen', 1], ['datei', 'Nur als Datei speichern'], [null, 'Abbrechen']]);
+    if (a === 'datei') { download(new Blob([JSON.stringify(d)], { type: 'application/json' }), 'Schatzkarte.karte.json'); return; }
+    if (a !== 'neu') return;
+    pushUndo(); setProject(d); toast('Schatzkarte als Projekt geöffnet');
+    return;
+  }
+  pushUndo();
+  const neu = [], weg = [];
+  for (const [id, m] of Object.entries(d.maps)) {
+    const our = proj.maps[id]; if (!our) continue;
+    const ids = new Set(our.objects.map(o => o.id)), theirIds = new Set((m.objects || []).map(o => o.id));
+    for (const o of m.objects || []) if (o.kind === 'stamp' && o.sym === 'schatz' && !ids.has(o.id)) {
+      if (!our.layers.some(l => l.id === o.layer)) o.layer = (our.layers.find(l => l.id === 'symbole') || our.layers[our.layers.length - 1]).id;
+      if (our.floors && !our.floors.some(f => f.id === o.floor)) o.floor = our.activeFloor || our.floors[0].id;
+      if (!our.floors) delete o.floor;
+      if (p.raetsel && JSON.stringify(p.raetsel).length < 300000) o.raetsel = p.raetsel;
+      our.objects.push(o); neu.push([id, o]);
+    }
+    for (const o of our.objects.slice()) if (o.kind === 'stamp' && o.sym === 'schatz' && /^schatz/.test(o.id) && !theirIds.has(o.id)) { our.objects.splice(our.objects.indexOf(o), 1); weg.push(o); }
+  }
+  rev++; scheduleSave();
+  if (!neu.length) { toast(weg.length ? 'Schatz von der Karte genommen' : 'Die Rätselmaschine hat keinen neuen Schatz eingetragen.'); requestDraw(); return; }
+  const [mid, o] = neu[neu.length - 1];
+  if (doc.id !== mid) goToMap(mid);
+  setTimeout(() => {
+    if (o.floor && doc.floors && doc.activeFloor !== o.floor) { doc.activeFloor = o.floor; buildFloorBar(); }
+    ui.sel = o.id; setTool('select'); buildSel();
+    { const z = Math.min(doc.width, doc.height) * .18; flyTo(fitView([o.x - z, o.y - z * .7, z * 2, z * 1.4]), 500); }
+    TB.hinweis('Der Schatz ist auf der Karte' + (weg.length ? ' (alter Schatz ersetzt)' : '') + '.', { knopf: 'Rückgängig', aktion: () => undo() });
+  }, doc.id === mid ? 0 : 700);
+}
+
+/* ---------- Spielabend-Mappe ---------- */
+function mappeDaten() {
+  const datei = chronikProject();
+  let bild = '';
+  try { const c = renderExport(800); bild = c.toDataURL('image/jpeg', .82); } catch (e) { }
+  return { art: 'karte', titel: doc.title || 'Karte', system: tavSys(), kurz: CAT_PLAIN[mapCategory(doc)] || '', datei, bild };
+}
+
+/* ---------- Ort, Region, Größe aus der Karte ---------- */
+function obenPunkt(x, y) { // Punkt in der Weltkarte (über die Zoom-Tore)
+  let m = doc, px = x, py = y;
+  const pfad = [];
+  while (m && m.parent && proj.maps[m.parent]) {
+    const g = gateOf(m); if (!g) break;
+    px = g.x + px / m.width * g.w; py = g.y + py / m.height * g.h;
+    m = proj.maps[m.parent]; pfad.push({ m, x: px, y: py });
+  }
+  return pfad;
+}
+function naechsterOrt(m, x, y, r) {
+  const t = m.objects.filter(o => o.kind === 'stamp' && /metropole|stadt|dorf|weiler|burg/.test(o.sym) && o.name).map(o => [o, Math.hypot(o.x - x, o.y - y)]).filter(a => a[1] < r).sort((a, b) => a[1] - b[1])[0];
+  return t ? t[0] : null;
+}
+function reichAn(m, x, y) {
+  const D = Math.max(m.width, m.height);
+  const pos = o => o.along ? o.along[1] : [o.x, o.y];
+  const t = m.objects.filter(o => o.kind === 'text' && !o.labelFor && /^[A-ZÄÖÜ][A-ZÄÖÜß \-’']{3,}$/.test(o.text || '')).map(o => [o, Math.hypot(pos(o)[0] - x, pos(o)[1] - y)]).filter(a => a[1] < D * .3).sort((a, b) => a[1] - b[1])[0];
+  return t ? t[0].text.replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|[\s\-])\S/g, s => s.toUpperCase()) : '';
+}
+function ortsInfo(x, y) {
+  const info = { ort: '', ortsgroesse: '', region: '' };
+  const k = doc.gen && doc.gen.kind;
+  if (k === 'stadt') { info.ort = doc.title || ''; info.ortsgroesse = ORTSGROESSE[doc.gen.size] || ''; }
+  else {
+    const o = naechsterOrt(doc, x, y, Math.max(doc.width, doc.height) * .03);
+    if (o) { info.ort = o.name; info.ortsgroesse = ORTSGROESSE[o.sym] || ''; }
+  }
+  for (const s of obenPunkt(x, y)) {
+    if (!info.ort) {
+      if (s.m.gen && s.m.gen.kind === 'stadt') { info.ort = s.m.title || ''; info.ortsgroesse = ORTSGROESSE[s.m.gen.size] || ''; }
+      else { const o = naechsterOrt(s.m, s.x, s.y, Math.max(s.m.width, s.m.height) * .03); if (o) { info.ort = o.name; info.ortsgroesse = ORTSGROESSE[o.sym] || ''; } }
+    }
+    if (!info.region) info.region = reichAn(s.m, s.x, s.y);
+  }
+  if (!info.region && !(doc.gen && /stadt|gebaeude|dungeon/.test(doc.gen.kind || ''))) info.region = reichAn(doc, x, y);
+  return info;
+}
+function raumAn(x, y) {
+  const here = terrainStack(x, y);
+  if (!here.top || here.top.terrain !== 'boden') return '';
+  const t = doc.objects.filter(o => o.kind === 'text' && onFloor(o) && !o.along && !/^\d+$/.test(o.text) && inShape(here.top, o.x, o.y));
+  return t.length ? t.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0].text.replace(/\s+\d+$/, '') : '';
+}
+
+/* ---------- Was lässt sich mit einem Objekt anfangen? ---------- */
+function hausAn(o) { if (o.kind === 'area' && o.terrain === 'gebaeude' && o.btype) return o; if (o.kind === 'stamp' && o.sym === 'gewerbe') return o; return null; }
+function shopArt(o) { return o.btype && SHOP_HAENDLER[o.btype] ? SHOP_HAENDLER[o.btype] : (!o.btype && o.icon && ICON_HAENDLER[o.icon]) || ''; }
+function tavernAktionen(o) {
+  const a = [];
+  const mitte = () => { if (o.kind === 'stamp') return [o.x, o.y]; const b = bbox(o); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+  if (o.kind === 'stamp' && ['truhe', 'schatz', 'drache'].includes(o.sym)) a.push(['beute', '💰', o.sym === 'drache' ? 'Drachenhort würfeln' : 'Beute würfeln', () => beuteDaten(o)]);
+  if ((o.kind === 'stamp' && o.sym === 'gasthaus') || (hausAn(o) && o.btype === 'taverne')) a.push(['taverne', '🍺', 'Taverne erzeugen', () => taverneDaten(o, mitte())]);
+  if (hausAn(o) && shopArt(o)) a.push(['beute', '🛒', 'Händler würfeln', () => haendlerDaten(o, mitte())]);
+  if (o.kind === 'line' && o.ltype === 'route') a.push(['reise', '🌦', 'Reise planen (Kalender)', () => reiseAusLinie(o)]);
+  return a;
+}
+function tavernSel(o) {
+  const box = $('#sTavern'); if (!box) return;
+  box.replaceChildren();
+  if (!TB || !o) return;
+  for (const [an, ic, txt, fn] of tavernAktionen(o)) {
+    if (!TAV.ok[an]) continue;
+    const b = document.createElement('button'); b.textContent = ic + ' ' + txt; b.title = TB.ZIELE[an].name + ' öffnen und die Angaben von der Karte mitnehmen';
+    b.onclick = () => TB.senden(an, fn).catch(e => { console.error(e); toast('Das hat nicht geklappt'); });
+    box.append(b);
+  }
+  if (o.kind === 'stamp' && o.sym === 'schatz' && o.raetsel) {
+    const r = o.raetsel, p = document.createElement('p'); p.className = 'small';
+    p.textContent = '🧩 Rätsel: ' + (r.titel || r.name || 'Schatzkarte') + (r.loesung ? ' – Lösung: ' + (typeof r.loesung === 'string' ? r.loesung : JSON.stringify(r.loesung)) : '');
+    const b = document.createElement('button'); b.textContent = '💾 Rätsel-Datei'; b.onclick = () => download(new Blob([JSON.stringify(r)], { type: 'application/json' }), safeName(r.titel || 'Schatzkarte') + '.raetsel.json');
+    box.append(p, b);
+  }
+}
+
+/* ---------- Pakete ---------- */
+function fundortAn(o) {
+  const k = doc.gen && doc.gen.kind, t = doc.gen && doc.gen.type;
+  if (o.sym === 'drache') return 'hort';
+  if (k === 'dungeon') return t === 'gruft' ? 'grab' : t === 'hoehle' ? 'ork' : 'raeuber';
+  if (k === 'gebaeude') return { tempel: 'tempel', turm: 'magier', alchemist: 'magier', herrenhaus: 'adel', rathaus: 'adel', kontor: 'karawane', lagerhaus: 'karawane', gildenhaus: 'adel' }[t] || '';
+  const D = Math.max(doc.width, doc.height);
+  const nah = sym => doc.objects.some(s => s.kind === 'stamp' && s.sym === sym && Math.hypot(s.x - o.x, s.y - o.y) < D * .02);
+  if (nah('drache')) return 'hort';
+  if (!terrainStack(o.x, o.y).land || nah('schiff')) return 'wrack';
+  if (nah('ruine') || nah('friedhof')) return 'grab';
+  if (nah('lager')) return 'raeuber';
+  if (nah('tempel') || nah('kloster')) return 'tempel';
+  if (nah('turm')) return 'magier';
+  return '';
+}
+function beuteDaten(o) {
+  const i = ortsInfo(o.x, o.y), raum = raumAn(o.x, o.y);
+  const v = { fundort: fundortAn(o), behaelter: o.sym === 'drache' ? 'haufen' : 'truhe', region: i.region, ort: i.ort, ortsgroesse: i.ortsgroesse, name: o.name || (raum ? raum + ' – ' + doc.title : i.ort || doc.title || '') };
+  for (const k of Object.keys(v)) if (!v[k]) delete v[k];
+  return { system: tavSys(), ziel: 'beute', vorgaben: v };
+}
+function taverneDaten(o, [x, y]) {
+  const i = ortsInfo(x, y), D = Math.max(doc.width, doc.height);
+  let name = o.name || o.bname || '';
+  if (!name && o.kind === 'area') { const st = doc.objects.find(q => q.kind === 'stamp' && q.name && /gasthaus|gewerbe/.test(q.sym) && inShape(o, q.x, q.y)); if (st) name = st.name; }
+  if (!name) { const t = doc.objects.find(q => q.kind === 'text' && !q.along && /^(Zu[mr]|Gasthaus|Taverne|Schenke)\b/.test(q.text || '') && Math.hypot(q.x - x, q.y - y) < Math.max(doc.width, doc.height) * .03); if (t) name = t.text; }
+  const v = { name, ort: i.ort, ortsgroesse: i.ortsgroesse, region: i.region };
+  const nahHafen = doc.objects.some(s => s.kind === 'stamp' && s.sym === 'hafen' && Math.hypot(s.x - x, s.y - y) < D * (doc.gen && doc.gen.kind === 'stadt' ? .12 : .02));
+  if (nahHafen) v.art = 'hafen'; else if (!i.ort) v.art = 'rasthaus';
+  for (const k of Object.keys(v)) if (!v[k]) delete v[k];
+  return { system: tavSys(), vorgaben: v };
+}
+function haendlerDaten(o, [x, y]) {
+  const i = ortsInfo(x, y);
+  let name = o.bname || o.name || '';
+  if (o.kind === 'stamp' && !name) { const h = doc.objects.find(a => a.kind === 'area' && a.terrain === 'gebaeude' && inShape(a, o.x, o.y)); if (h) name = h.bname || ''; }
+  const v = { haendlerart: shopArt(o), ort: i.ort, ortsgroesse: i.ortsgroesse, region: i.region, name };
+  for (const k of Object.keys(v)) if (!v[k]) delete v[k];
+  return { system: tavSys(), ziel: 'haendler', vorgaben: v };
+}
+
+/* ---------- Reise planen: Abschnitte nach Gelände ---------- */
+function abschnitteAus(mode, zellen, per) { // zellen: [[code, länge in Kartenpunkten]]
+  const roh = [];
+  for (const [c, d] of zellen) { let g = NC_GELAENDE[c] || 'offenes Land'; const l = roh[roh.length - 1]; if (g === 'Fluss' && mode !== 'boot') g = l ? l.gelaende : 'offenes Land'; if (l && l.gelaende === g) l.d += d; else roh.push({ gelaende: g, d }); }
+  const tot = roh.reduce((a, b) => a + b.d, 0) || 1;
+  // ganz kurze Stücke (unter 3 %) dem Nachbarn zuschlagen
+  let geaendert = true;
+  while (geaendert && roh.length > 1) {
+    geaendert = false;
+    for (let i = 0; i < roh.length; i++) if (roh[i].d / tot < .03) { const n = i > 0 ? i - 1 : i + 1; roh[n].d += roh[i].d; roh.splice(i, 1); geaendert = true; break; }
+    for (let i = 1; i < roh.length; i++) if (roh[i].gelaende === roh[i - 1].gelaende) { roh[i - 1].d += roh[i].d; roh.splice(i, 1); geaendert = true; break; }
+  }
+  return roh.map(r => ({ gelaende: r.gelaende, strecke: Math.round(r.d * per * 10) / 10 }));
+}
+function reisePaket(m, pts, zellen, mode, start, ziel) {
+  const per = m.scale.per100 / 100, unit = m.scale.unit;
+  const abschnitte = mode === 'flug' ? [] : abschnitteAus(mode, zellen, per);
+  const strecke = Math.round((zellen.reduce((a, b) => a + b[1], 0) || (() => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; })()) * per * 10) / 10;
+  const p = { system: tavSys(), start: start || '', ziel: ziel || '', strecke, einheit: unit, abschnitte, reiseart: REISEART[mode] || 'zu Fuß' };
+  const reg = (() => { const sd = doc; doc = m; try { return ortsInfo(pts[0][0], pts[0][1]).region; } finally { doc = sd; } })();
+  if (reg) p.region = reg;
+  if (!abschnitte.length) delete p.abschnitte;
+  return p;
+}
+function zellenAusPfad(R, path) {
+  const out = [];
+  for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], d = Math.hypot(a % R.gw - b % R.gw, ((a / R.gw) | 0) - ((b / R.gw) | 0)) * R.cs; out.push([R.code[b], d]); }
+  return out;
+}
+function ortNameAn(m, x, y) {
+  const D = Math.max(m.width, m.height);
+  const t = m.objects.filter(o => o.kind === 'stamp' && o.name).map(o => [o, Math.hypot(o.x - x, o.y - y)]).filter(a => a[1] < D * .03).sort((a, b) => a[1] - b[1])[0];
+  return t ? t[0].name : '';
+}
+function reiseAusLinie(o) {
+  const R = navRaster(doc), pts = smoothed(o), zellen = [];
+  let last = null;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / R.cs));
+    for (let k = 1; k <= n; k++) {
+      const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n;
+      const gx = clamp(Math.floor(x / R.cs), 0, R.gw - 1), gy = clamp(Math.floor(y / R.cs), 0, R.gh - 1);
+      zellen.push([R.code[gy * R.gw + gx], L / n]); last = [x, y];
+    }
+  }
+  const mode = Object.entries(NAV_SPEED[tavSys()]).find(([, v]) => doc.travel && Math.abs(v - (doc.travel.speed || 0)) < .6);
+  return reisePaket(doc, pts, zellen, mode ? mode[0] : 'fuss', ortNameAn(doc, pts[0][0], pts[0][1]), ortNameAn(doc, pts[pts.length - 1][0], pts[pts.length - 1][1]));
+}
+function tavernNavi(r, N) {
+  const b = $('#nReise'); if (!b) return;
+  b.hidden = !(TB && TAV.ok.reise);
+  b.onclick = () => {
+    const rt = r.routes[N.sel || 0], m = proj.maps[r.mapId]; if (!rt || !m) return;
+    let zellen = [];
+    if (rt.path) { const sd = doc; doc = m; try { zellen = zellenAusPfad(navRaster(m), rt.path); } finally { doc = sd; } }
+    else zellen = [[1, Math.hypot(rt.pts[1][0] - rt.pts[0][0], rt.pts[1][1] - rt.pts[0][1])]];
+    TB.senden('reise', () => reisePaket(m, rt.pts, zellen, N.mode, N.from && N.from.label, N.to && N.to.label));
+  };
+}
 
 /* ---------- v0.4: Ultimative Karte – Projekt, Unterkarten, Zoom-Tore ---------- */
 function wrapProject(d) {
