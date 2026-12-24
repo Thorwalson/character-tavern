@@ -249,12 +249,17 @@ body{margin:0;padding:clamp(8px,2.5vw,28px);background:#cdb98a;transition:backgr
           <div class="tm-row">
             <button type="button" class="tm-btn tm-primary" data-c="pickImg">🖼 Bild wählen</button>
             <button type="button" class="tm-btn" data-c="pickHero" title="Puppenmacher: _Portrait.png, .held.json oder ZIP">🧙 Held aus Puppenmacher</button>
+            <span data-c="tbHeld"></span>
             <input type="file" accept="image/*" data-c="fileImg" hidden>
             <input type="file" accept=".png,.json,.zip,image/*,application/json,application/zip" data-c="fileHero" hidden>
             <span class="tm-sub" style="font-size:.85rem">oder Bild auf die Vorschau ziehen · Strg+V zum Einfügen</span>
           </div>
           <div class="tm-herolist" data-c="heroList" hidden></div>
           <p class="tm-sub" style="font-size:.82rem;margin:0" data-c="heroInfo" hidden></p>
+          <div class="tm-row">
+            <label class="tm-check" title="Bild, Rahmen, Zustand und Einstellungen bleiben beim nächsten Öffnen erhalten (nur in diesem Browser)"><input type="checkbox" data-c="remember" checked> Letzten Stand merken</label>
+            <button type="button" class="tm-btn" data-c="fresh">🆕 Neu anfangen</button>
+          </div>
           <label class="tm-field"><span class="tm-lab">Zoom <output data-o="zoom">100%</output></span>
             <input type="range" data-c="zoom" min="-120" max="160" step="1" value="0"></label>
           <label class="tm-field"><span class="tm-lab">Drehen <output data-o="rot">0°</output></span>
@@ -430,6 +435,579 @@ body{margin:0;padding:clamp(8px,2.5vw,28px);background:#cdb98a;transition:backgr
   <noscript><p>Dieses Tool benötigt JavaScript.</p></noscript>
 </div>
 
+<script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+</script>
 <script>
 (function(){
 'use strict';
@@ -704,7 +1282,7 @@ function loadPortrait(file){
     c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
     var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
     URL.revokeObjectURL(url);
-    S.raw=c;S.key={on:false,rgb:null,tol:S.key.tol};
+    S.raw=c;window.__tmRawDirty=true;S.key={on:false,rgb:null,tol:S.key.tol};
     syncKeyUI();
     if(!C.expName.dataset.touched){var nm=(file.name||'').replace(/\.[^.]+$/,'').replace(/[^\w\-äöüÄÖÜß ]+/g,'').trim();if(nm)C.expName.value=nm.slice(0,40);}
     resetTransform();rebuildPortrait();C.hint.style.opacity=.0;draw();
@@ -853,6 +1431,7 @@ function render(cv,size,o){
 }
 var drawQueued=false;
 function draw(){
+  if(window.__tmSave) window.__tmSave();
   if(drawQueued) return;drawQueued=true;
   requestAnimationFrame(function(){
     drawQueued=false;
@@ -998,7 +1577,7 @@ function loadPack(fr){
   return loadScript(FRAMES_PATH+fr.pack);
 }
 function initLibrary(){
-  loadScript(FRAMES_PATH+'index.js').then(function(){
+  return loadScript(FRAMES_PATH+'index.js').then(function(){
     LIB=window.TM_INDEX;
     if(!LIB||!LIB.categories||!LIB.categories.length){LIB=null;}
   }).catch(function(){LIB=null;}).then(function(){
@@ -1538,7 +2117,193 @@ function applyTheme(t){
 }
 var prefDark=false;try{prefDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){}
 applyTheme(store.get('theme',prefDark?'dark':'light'));
-C.theme.addEventListener('change',function(){var t=C.theme.checked?'dark':'light';applyTheme(t);store.set('theme',t);});
+C.theme.addEventListener('change',function(){var t=C.theme.checked?'dark':'light';applyTheme(t);store.set('theme',t);if(window.TavernBaustein)TavernBaustein.faerben();});
+
+/* ============================================================
+   LETZTER STAND (IndexedDB „tokenmaker-stand“)
+   ============================================================ */
+var STAND={db:null,restoring:false,off:false,timer:0,busy:false,again:false,rawBlob:null,
+  open:function(){return new Promise(function(res){
+    try{var r=indexedDB.open('tokenmaker-stand',1);
+      r.onupgradeneeded=function(){r.result.createObjectStore('stand');};
+      r.onsuccess=function(){STAND.db=r.result;res(true);};r.onerror=function(){res(false);};r.onblocked=function(){res(false);};
+    }catch(e){res(false);}});},
+  get:function(){return new Promise(function(res){
+    if(!STAND.db)return res(null);
+    try{var q=STAND.db.transaction('stand').objectStore('stand').get('letzter');q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};}catch(e){res(null);}});},
+  put:function(rec){return new Promise(function(res){
+    if(!STAND.db)return res();
+    try{var tx=STAND.db.transaction('stand','readwrite');tx.objectStore('stand').put(rec,'letzter');tx.oncomplete=function(){res();};tx.onerror=function(){res();};}catch(e){res();}});},
+  del:function(){return new Promise(function(res){
+    if(!STAND.db)return res();
+    try{var tx=STAND.db.transaction('stand','readwrite');tx.objectStore('stand').delete('letzter');tx.oncomplete=function(){res();};tx.onerror=function(){res();};}catch(e){res();}});}
+};
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function standSnapshot(){
+  var f=S.frame;
+  return {v:1,t:Date.now(),
+    x:S.x,y:S.y,zoomV:S.zoomV,rot:S.rot,flip:S.flip,bgOn:S.bgOn,bgColor:S.bgColor,
+    adj:clone(S.adj),key:clone(S.key),
+    frame:{kind:f.kind,id:f.id||null},style:clone(S.style),clip:S.clip,maskMode:S.maskMode,tint:clone(S.tint),
+    badge:clone(S.badge),state:S.state,varOn:S.varOn,varStates:clone(S.varStates),
+    exp:{size:C.expSize.value,custom:C.expCustom.value,fmt:C.expFmt.value,name:C.expName.value,touched:!!C.expName.dataset.touched,from:C.serFrom.value,to:C.serTo.value},
+    pap:{w:C.papW.value,foot:C.papFoot.value,count:C.papCount.value,paper:C.papPaper.value,back:C.papBack.value,backState:C.papBackState.value,num:C.papNum.checked,name:C.papName.checked}};
+}
+function standSave(){
+  if(STAND.busy){STAND.again=true;return;}
+  STAND.busy=true;
+  var snap=standSnapshot();
+  var done=function(){STAND.busy=false;if(STAND.again){STAND.again=false;STAND.queue();}};
+  var write=function(){
+    if(STAND.off||(!S.raw&&!STAND.rawBlob&&S.frame.kind==='shape'&&S.state==='none'&&!window.__tmTouched)){done();return;}
+    snap.raw=S.raw?STAND.rawBlob:null;
+    STAND.put(snap).then(done);
+  };
+  if(S.raw&&(window.__tmRawDirty||!STAND.rawBlob)){
+    window.__tmRawDirty=false;
+    S.raw.toBlob(function(b){STAND.rawBlob=b;write();},'image/png');
+  }else{if(!S.raw)STAND.rawBlob=null;write();}
+}
+STAND.queue=function(){
+  if(STAND.restoring||STAND.off||!STAND.db)return;
+  clearTimeout(STAND.timer);STAND.timer=setTimeout(standSave,900);
+};
+window.__tmSave=function(){window.__tmTouched=true;STAND.queue();};
+function setRange(name,v,fmt){C[name].value=v;if(O[name])O[name].textContent=fmt?fmt(v):v;}
+function standSyncUI(){
+  C.bgOn.checked=S.bgOn;C.bgColor.value=S.bgColor;
+  setRange('adjB',S.adj.b);setRange('adjC',S.adj.c);setRange('adjS',S.adj.s);
+  syncKeyUI();syncTransformUI();
+  setRange('width',S.style.width);setRange('round',S.style.round);setRange('bevel',S.style.bevel);setRange('angle',S.style.angle,function(v){return v+'°';});
+  C.c1.value=S.style.c1;C.c2.value=S.style.c2;C.lineIn.checked=S.style.lineIn;C.lineOut.checked=S.style.lineOut;C.shadow.checked=S.style.shadow;C.lineColor.value=S.style.lineColor;
+  C.clip.checked=S.clip;C.maskMode.value=S.maskMode;
+  setRange('tintH',S.tint.h,function(v){return v+'°';});setRange('tintS',S.tint.s);setRange('tintL',S.tint.l);
+  var b=S.badge;C.badgeOn.checked=b.on;C.badgeText.value=b.text;C.badgePos.value=b.pos;C.badgeShape.value=b.shape;setRange('badgeSize',b.size);C.badgeBg.value=b.bg;C.badgeFg.value=b.fg;
+  $$('[data-st]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.st===S.state?'true':'false');});
+  $$('[data-sv]').forEach(function(x){x.setAttribute('aria-pressed',S.varStates[x.dataset.sv]?'true':'false');});
+  C.varOn.checked=S.varOn;
+  if(S.raw)C.hint.style.opacity=0;
+  syncFrameUI();
+}
+function standFrame(fr){
+  if(!fr||fr.kind==='none'||(fr.kind==='shape')){S.frame={kind:fr&&fr.kind==='none'?'none':'shape'};return Promise.resolve();}
+  var id=fr.id||'';
+  if(id.indexOf('my:')===0){
+    var rid=id.slice(3);
+    return DB.all().then(function(list){
+      var rec=list.filter(function(r){return r.id===rid;})[0];
+      if(!rec)throw new Error('weg');
+      var url=mineUrls[rec.id]||(mineUrls[rec.id]=URL.createObjectURL(rec.blob));
+      return loadImageFrame(id,rec.name,url);
+    }).then(function(img){S.frame={kind:'image',id:id,img:img};});
+  }
+  if(id.indexOf('lib:')===0&&LIB){
+    var fid=id.slice(4),hit=null;
+    LIB.categories.forEach(function(c){c.frames.forEach(function(f){if(f.id===fid)hit=f;});});
+    if(!hit)return Promise.reject(new Error('weg'));
+    var p=(LIB.mode==='link')?loadImageFrame(id,hit.name,FRAMES_PATH+hit.src)
+      :loadPack(hit).then(function(){var u=window.TM_PACKS[hit.packId]&&window.TM_PACKS[hit.packId][hit.id];if(!u)throw new Error('weg');return loadImageFrame(id,hit.name,u);});
+    return p.then(function(img){S.frame={kind:'image',id:id,img:img};});
+  }
+  return Promise.reject(new Error('weg'));
+}
+function standRestore(rec){
+  STAND.restoring=true;
+  function assign(dst,src){if(!src)return;Object.keys(src).forEach(function(k){dst[k]=src[k];});}
+  S.x=+rec.x||0;S.y=+rec.y||0;S.zoomV=+rec.zoomV||0;S.rot=+rec.rot||0;S.flip=!!rec.flip;S.bgOn=!!rec.bgOn;S.bgColor=rec.bgColor||S.bgColor;
+  assign(S.adj,rec.adj);assign(S.key,rec.key);assign(S.style,rec.style);assign(S.tint,rec.tint);assign(S.badge,rec.badge);
+  if(typeof rec.clip==='boolean')S.clip=rec.clip;
+  if(rec.maskMode)S.maskMode=rec.maskMode;
+  if(rec.state&&STATE[rec.state])S.state=rec.state;
+  S.varOn=!!rec.varOn;if(rec.varStates)S.varStates=rec.varStates;
+  var e=rec.exp||{},p=rec.pap||{};
+  if(e.size&&C.expSize.querySelector('[value="'+e.size+'"]'))C.expSize.value=e.size;
+  C.customWrap.hidden=(C.expSize.value!=='custom');
+  if(e.custom)C.expCustom.value=e.custom;
+  if(e.fmt)C.expFmt.value=e.fmt;
+  if(e.name){C.expName.value=e.name;if(e.touched)C.expName.dataset.touched='1';}
+  if(e.from)C.serFrom.value=e.from;if(e.to)C.serTo.value=e.to;
+  if(p.w)C.papW.value=p.w;if(p.foot)C.papFoot.value=p.foot;if(p.count)C.papCount.value=p.count;
+  if(p.paper)C.papPaper.value=p.paper;if(p.back)C.papBack.value=p.back;if(p.backState)C.papBackState.value=p.backState;
+  if(typeof p.num==='boolean')C.papNum.checked=p.num;if(typeof p.name==='boolean')C.papName.checked=p.name;
+  var imgP=Promise.resolve();
+  if(rec.raw){
+    imgP=new Promise(function(res){
+      var url=URL.createObjectURL(rec.raw),im=new Image();
+      im.onload=function(){
+        var c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;
+        c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(url);S.raw=c;STAND.rawBlob=rec.raw;window.__tmRawDirty=false;res();
+      };
+      im.onerror=function(){URL.revokeObjectURL(url);res();};im.src=url;
+    });
+  }
+  return imgP.then(function(){return standFrame(rec.frame).catch(function(){S.frame={kind:'shape'};toast('Der letzte Rahmen ist nicht mehr da – Standardrahmen gewählt.');});})
+  .then(function(){
+    rebuildPortrait();standSyncUI();STAND.restoring=false;draw();
+    if(S.raw||S.state!=='none'||S.frame.kind!=='shape')toast('Letzter Stand wiederhergestellt.');
+  });
+}
+function standInit(libP){
+  STAND.off=store.get('standOff','0')==='1';C.remember.checked=!STAND.off;
+  C.remember.addEventListener('change',function(){
+    STAND.off=!C.remember.checked;store.set('standOff',STAND.off?'1':'0');
+    if(STAND.off){STAND.del();toast('Gemerkter Stand gelöscht, es wird nichts mehr gespeichert.');}
+    else{STAND.queue();toast('Der letzte Stand wird wieder gemerkt.');}
+  });
+  C.fresh.addEventListener('click',function(){
+    if((S.raw||S.state!=='none'||S.frame.kind!=='shape'||S.badge.on)&&!confirm('Neu anfangen? Bild, Rahmen und Einstellungen werden zurückgesetzt. Eigene Frames bleiben erhalten.'))return;
+    STAND.off=true;clearTimeout(STAND.timer);
+    STAND.del().then(function(){STAND.off=C.remember.checked===false;location.reload();});
+  });
+  root.addEventListener('input',STAND.queue);root.addEventListener('change',STAND.queue);
+  window.addEventListener('pagehide',function(){clearTimeout(STAND.timer);if(!STAND.off&&STAND.db&&!STAND.busy)standSave();});
+  if(STAND.off)return Promise.resolve();
+  STAND.restoring=true;
+  return STAND.open().then(function(ok){
+    if(!ok){STAND.restoring=false;return;}
+    return STAND.get().then(function(rec){
+      if(!rec){STAND.restoring=false;return;}
+      return Promise.resolve(libP).catch(function(){}).then(function(){return standRestore(rec);}).catch(function(err){STAND.restoring=false;if(window.console)console.warn(err);});
+    });
+  });
+}
+
+/* ============================================================
+   TAVERN-BAUSTEIN (Meine Helden: Porträt und Name nehmen)
+   ============================================================ */
+function tavernStart(){
+  var TB=window.TavernBaustein;if(!TB||!C.tbHeld)return;
+  try{
+    TB.start({tool:'token-werkstatt',hell:function(){return root.getAttribute('data-theme')!=='dark';}});
+    var nimmHeld=function(h){
+      var nm=TB.heldName(h);if(nm==='Ohne Namen')nm='';
+      if(!h.portrait||typeof h.portrait!=='string'||h.portrait.indexOf('data:image/')!==0){
+        setHeroName(nm);showHeroInfo(nm?('Name übernommen: '+nm+' (dieser Held hat noch kein Porträt)'):'');
+        TB.hinweis('Dieser Held hat noch kein Porträt. Nur der Name wurde übernommen.');return;
+      }
+      var f=dataUrlToFile(h.portrait,(nm||'held')+'.png');
+      if(!f){toast('Porträt nicht lesbar.');return;}
+      C.heroList.hidden=true;
+      useHero({name:nm,file:f});
+    };
+    TB.heldenKnopf(C.tbHeld,{text:'Meine Helden',nehmen:nimmHeld});
+    window.__tmTavern={nimm:nimmHeld};
+    /* Übergabe „Weiter mit … Token-Werkstatt“ aus anderen Tools: erst nach dem Wiederherstellen des letzten Stands */
+    var start=function(){
+      Promise.resolve(window.__tmStandReady).catch(function(){}).then(function(){
+        TB.empfangen('token',function(p){
+          var h=p&&p.held;if(!h)return;
+          if(S.raw){
+            return TB.frage('Held übernehmen?','Das aktuelle Bild wird durch das Porträt von „'+TB.heldName(h)+'“ ersetzt. Rahmen und Einstellungen bleiben.',[['ja','Übernehmen',1],[null,'Abbrechen']])
+              .then(function(a){if(a)nimmHeld(h);});
+          }
+          nimmHeld(h);
+        });
+      });
+    };
+    start();
+  }catch(e){console.error('Tavern-Baustein:',e);}
+}
 
 /* Start */
 var sv=store.get('expSize',null);if(sv&&C.expSize.querySelector('[value="'+sv+'"]'))C.expSize.value=sv;
@@ -1546,9 +2311,11 @@ var sc=store.get('expCustom',null);if(sc)C.expCustom.value=sc;
 C.customWrap.hidden=(C.expSize.value!=='custom');
 var sf=store.get('expFmt',null);if(sf)C.expFmt.value=sf;
 buildStateUI();buildShapeTiles();buildSwatches();bindStyle();syncFrameUI();syncTransformUI();
-DB.open().then(renderMine);
-initLibrary();
+var libP=initLibrary(),dbP=DB.open();
+dbP.then(renderMine);
+window.__tmStandReady=standInit(Promise.all([libP,dbP]));
 draw();
+tavernStart();
 })();
 
 </script>

@@ -14,7 +14,7 @@
   Variante B (direkt in die Seite): diese drei Teile kopieren
       1. den <style>-Block ab dem Kommentar "KOMPONENTE"
       2. das <div id="dsa-heldenausweis" ...> ... </div>
-      3. den <script>-Block am Ende
+      3. die drei <script>-Blöcke am Ende (Tavern-Baustein, Helden-Software-XML-Leser, Werkstatt)
      Danach das Attribut data-standalone am div entfernen.
   Alle Klassen beginnen mit "ha-".
   Eingebettete Schriften (77): Google Fonts unter SIL Open Font License bzw. Apache 2.0.
@@ -112,6 +112,14 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
 .ha-btn.ha-ico{min-width:44px;padding:8px 10px}
 
 .ha-panel{display:flex;flex-direction:column;gap:10px}
+/* v27: Tavern-Baustein (Meine Helden, Einfach | Profi) */
+.ha{--tb-schrift:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif}
+.ha[data-modus="einfach"] [data-profi]{display:none!important}
+.ha-modusbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.ha-modusbar>span{font-family:"Almendra SC","Palatino Linotype",serif;font-size:1.15rem;color:var(--accent)}
+.ha-modusbar>small{flex:1 1 100%;color:var(--muted);font-size:.9rem;line-height:1.35}
+.ha-regal{display:inline-flex}
+@media print{.ha-modusbar,.ha-regal{display:none!important}}
 .ha-sec{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
 .ha-sec>summary{cursor:pointer;list-style:none;padding:12px 16px;font-family:"Almendra SC","Palatino Linotype",serif;font-size:1.25rem;color:var(--accent);display:flex;align-items:center;gap:10px;min-height:48px}
 .ha-sec>summary::-webkit-details-marker{display:none}
@@ -281,6 +289,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <button class="ha-btn" data-act="new" title="Leeren Ausweis beginnen (beide Seiten)">Neu</button>
         <button class="ha-btn" data-act="load" title="Gespeicherten Ausweis (.json) laden">Laden</button>
         <button class="ha-btn" data-act="loadheld" title="Held laden: Heldendatei (.held.json) aus Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- oder Quest-Generator oder Weltenchronik – oder die XML-Datei aus der Helden-Software (DSA 4.1): Angaben, Eigenschaften, Werte und Bild">Heldendatei laden</button>
+        <span class="ha-regal" data-ref="regalknopf"></span>
         <button class="ha-btn" data-act="save" title="Ausweis als .json speichern (mit Bildern)">Speichern</button>
         <div class="ha-exmenu">
           <button class="ha-btn" data-act="exmenu" aria-haspopup="menu" aria-expanded="false" title="Beispielausweis laden (Vorder- und Rückseite)">Beispiel laden <span aria-hidden="true">▾</span></button>
@@ -306,7 +315,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
           <option value="pdf">PDF (für die Druckerei)</option>
           <option value="tray">PDF für Kartenhalter (Canon TS70x)</option>
         </select>
-        <select data-ref="dpi" aria-label="Auflösung" style="width:auto">
+        <select data-profi data-ref="dpi" aria-label="Auflösung" style="width:auto">
           <option value="600" selected>600 dpi</option>
           <option value="300">300 dpi</option>
           <option value="max">762 dpi</option>
@@ -318,6 +327,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
     </section>
 
     <section class="ha-panel" aria-label="Einstellungen">
+      <div class="ha-modusbar" data-ref="modusbar"><span>Bedienung</span><small>Einfach zeigt nur Vorlage, Angaben, Bild und Drucken. Umschalten ändert nichts an deinem Ausweis.</small></div>
       <details class="ha-sec" data-sec="tpl" open>
         <summary>Seitenvorlage</summary>
         <div class="ha-body">
@@ -491,8 +501,8 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
         <summary>Angaben</summary>
         <div class="ha-body">
           <label class="ha-chk"><input type="checkbox" data-k="fields.show"> Angaben zeigen</label>
-          <p class="ha-note">Helden und NSC aus den anderen Tools (Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- & Händler- und Quest-Generator, Weltenchronik) übernimmst du mit „Heldendatei laden“ (.held.json) oder direkt dort mit „An Heldenausweis senden“ – die Gestaltung deiner Karte bleibt dabei erhalten.</p>
-          <div class="ha-inline"><button class="ha-btn ha-sm" data-act="loadxml" title="In der Helden-Software den Helden als XML exportieren (oder die Helden-XML-Datei nehmen) und hier laden">Aus der Helden-Software laden (.xml)</button></div>
+          <p class="ha-note">Helden und NSC aus den anderen Tools (Schicksalsfeder, Puppenmacher, Heldenbuch, Tavernen-, Beute- &amp; Händler- und Quest-Generator, Weltenchronik) übernimmst du mit „🛡 Meine Helden“ (dein Heldenregal auf der Website), mit „Heldendatei laden“ (.held.json) oder direkt dort über „Weiter mit“ → 🪪 Heldenausweis – die Gestaltung deiner Karte bleibt dabei erhalten.</p>
+          <div class="ha-inline"><button class="ha-btn ha-sm" data-act="loadxml" title="In der Helden-Software den Helden als XML exportieren (oder die Helden-XML-Datei nehmen) und hier laden">Aus der Helden-Software laden (.xml)</button><button class="ha-btn ha-sm" data-act="hsregal" data-ref="hsregal" hidden title="Den Helden so, wie er aus der Helden-Software kam, in dein Heldenregal legen – dann findest du ihn auch in Heldenbuch, Puppenmacher und Token-Werkstatt">🛡 In „Meine Helden“ ablegen</button></div>
           <p class="ha-note">Helden-Software (DSA 4.1): Name, Titel, Rasse, Kultur, Profession, Geburtstag, Größe (in Finger, 1 Finger = 2 cm), Augen, Haare, Aussehen, Sprachen, Eigenschaften, LeP, AuP, AsP, KaP, MR, INI, AT, PA, Bild und Notizen. Danach ist alles wie gewohnt änderbar.</p>
           <div data-ref="fieldlist" class="ha-panel"></div>
           <div class="ha-inline">
@@ -500,22 +510,22 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
             <label class="ha-chk"><input type="checkbox" data-k="fields.dash"> Leere Angaben als „—“</label>
           </div>
           <p class="ha-note">Text in {geschweiften Klammern} wird kleiner gesetzt, z. B. <b>94{Fin}</b>.</p>
-          <div class="ha-sub2">Beschriftung (Name, Geburtsdatum …)</div>
-          <div class="ha-row"><span>Schrift</span><button class="ha-fp" data-font="fields.labelFont"></button></div>
-          <div class="ha-row"><label>Größe</label><div class="ha-rng"><input type="range" min="20" max="120" data-k="fields.labelSize"><output></output></div></div>
-          <div class="ha-row"><label>Stärke</label><div class="ha-rng"><input type="range" min="0" max="10" step="0.5" data-k="fields.labelBold"><output></output></div></div>
-          <div class="ha-row"><span>Farbe</span><div class="ha-inline"><input type="color" data-k="fields.labelColor"><label class="ha-chk"><input type="checkbox" data-k="fields.labelUpper"> Großbuchstaben</label></div></div>
-          <div class="ha-sub2">Einträge (Asgurd, Thorwaler …)</div>
-          <div class="ha-row"><span>Schrift</span><button class="ha-fp" data-font="fields.valueFont"></button></div>
-          <div class="ha-row"><label>Alle Größen</label><div class="ha-rng"><input type="range" min="40" max="160" data-k="fields.scale" data-pct><output></output></div></div>
-          <div class="ha-row"><label>Stärke</label><div class="ha-rng"><input type="range" min="0" max="10" step="0.5" data-k="fields.valueBold"><output></output></div></div>
-          <div class="ha-row"><span>Farbe</span><div class="ha-inline"><input type="color" data-k="fields.valueColor"><label class="ha-chk"><input type="checkbox" data-k="fields.valueUpper"> Großbuchstaben</label></div></div>
-          <div class="ha-sub2">Anordnung</div>
-          <div class="ha-row"><label>Feldabstand</label><div class="ha-rng"><input type="range" min="-20" max="80" data-k="fields.gap"><output></output></div></div>
-          <div class="ha-row"><label>Zeilenabstand</label><div class="ha-rng"><input type="range" min="-20" max="40" data-k="fields.lineGap"><output></output></div></div>
-          <div class="ha-row"><label>Wortabstand</label><div class="ha-rng"><input type="range" min="0" max="80" data-k="fields.wordSp" data-pct><output></output></div></div>
-          <div class="ha-row"><label>Max. Breite</label><div class="ha-rng"><input type="range" min="300" max="1800" step="10" data-k="fields.maxW"><output></output></div></div>
-          <label class="ha-chk"><input type="checkbox" data-k="fields.shrink"> Zu lange Einträge automatisch verkleinern</label>
+          <div class="ha-sub2" data-profi>Beschriftung (Name, Geburtsdatum …)</div>
+          <div class="ha-row" data-profi><span>Schrift</span><button class="ha-fp" data-font="fields.labelFont"></button></div>
+          <div class="ha-row" data-profi><label>Größe</label><div class="ha-rng"><input type="range" min="20" max="120" data-k="fields.labelSize"><output></output></div></div>
+          <div class="ha-row" data-profi><label>Stärke</label><div class="ha-rng"><input type="range" min="0" max="10" step="0.5" data-k="fields.labelBold"><output></output></div></div>
+          <div class="ha-row" data-profi><span>Farbe</span><div class="ha-inline"><input type="color" data-k="fields.labelColor"><label class="ha-chk"><input type="checkbox" data-k="fields.labelUpper"> Großbuchstaben</label></div></div>
+          <div class="ha-sub2" data-profi>Einträge (Asgurd, Thorwaler …)</div>
+          <div class="ha-row" data-profi><span>Schrift</span><button class="ha-fp" data-font="fields.valueFont"></button></div>
+          <div class="ha-row" data-profi><label>Alle Größen</label><div class="ha-rng"><input type="range" min="40" max="160" data-k="fields.scale" data-pct><output></output></div></div>
+          <div class="ha-row" data-profi><label>Stärke</label><div class="ha-rng"><input type="range" min="0" max="10" step="0.5" data-k="fields.valueBold"><output></output></div></div>
+          <div class="ha-row" data-profi><span>Farbe</span><div class="ha-inline"><input type="color" data-k="fields.valueColor"><label class="ha-chk"><input type="checkbox" data-k="fields.valueUpper"> Großbuchstaben</label></div></div>
+          <div class="ha-sub2" data-profi>Anordnung</div>
+          <div class="ha-row" data-profi><label>Feldabstand</label><div class="ha-rng"><input type="range" min="-20" max="80" data-k="fields.gap"><output></output></div></div>
+          <div class="ha-row" data-profi><label>Zeilenabstand</label><div class="ha-rng"><input type="range" min="-20" max="40" data-k="fields.lineGap"><output></output></div></div>
+          <div class="ha-row" data-profi><label>Wortabstand</label><div class="ha-rng"><input type="range" min="0" max="80" data-k="fields.wordSp" data-pct><output></output></div></div>
+          <div class="ha-row" data-profi><label>Max. Breite</label><div class="ha-rng"><input type="range" min="300" max="1800" step="10" data-k="fields.maxW"><output></output></div></div>
+          <label class="ha-chk" data-profi><input type="checkbox" data-k="fields.shrink"> Zu lange Einträge automatisch verkleinern</label>
         </div>
       </details>
 
@@ -601,9 +611,9 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
             <option value="id1">Plastikkarte (EC-Karte/Perso) 85,6 × 54 mm</option><option value="visit">Visitenkarte 85 × 55 mm</option><option value="tmpl">Wie Asgurds Vorlage (2576 × 1679 px)</option></select></div>
           <div class="ha-row"><span>Ausrichtung</span><select data-orient><option value="quer-quer">Beide Seiten quer</option><option value="hoch-hoch">Beide Seiten hoch</option><option value="quer-hoch">Vorderseite quer, Rückseite hoch</option><option value="hoch-quer">Vorderseite hoch, Rückseite quer</option></select></div>
           <p class="ha-note">Jede Seite, deren Ausrichtung sich ändert, wird passend neu angeordnet – Texte, Bilder und Gestaltung bleiben erhalten.</p>
-          <div class="ha-row"><span>Druck</span><select data-k="card.printRot" data-num><option value="0">Rückseite nicht drehen</option><option value="90">Rückseite um 90° nach rechts drehen</option><option value="-90">Rückseite um 90° nach links drehen</option></select></div>
-          <p class="ha-note">Nur bei gemischter Ausrichtung: Manche Druckereien möchten Vorder- und Rückseite im selben Seitenformat. Dann die Rückseite beim Speichern gedreht liefern – die Karte selbst bleibt unverändert.</p>
-          <div class="ha-row"><span>Anschnitt</span><select data-k="card.bleed" data-num>
+          <div class="ha-row" data-profi><span>Druck</span><select data-k="card.printRot" data-num><option value="0">Rückseite nicht drehen</option><option value="90">Rückseite um 90° nach rechts drehen</option><option value="-90">Rückseite um 90° nach links drehen</option></select></div>
+          <p class="ha-note" data-profi>Nur bei gemischter Ausrichtung: Manche Druckereien möchten Vorder- und Rückseite im selben Seitenformat. Dann die Rückseite beim Speichern gedreht liefern – die Karte selbst bleibt unverändert.</p>
+          <div class="ha-row" data-profi><span>Anschnitt</span><select data-k="card.bleed" data-num>
             <option value="0">kein Anschnitt</option><option value="1">1 mm je Seite</option><option value="2">2 mm je Seite</option><option value="3">3 mm je Seite</option></select></div>
           <label class="ha-chk"><input type="checkbox" data-k="card.guides"> Hilfslinien zeigen (nicht im Export)</label>
           <p class="ha-note" data-ref="cardinfo"></p>
@@ -675,19 +685,19 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
             <button class="ha-btn ha-sm" data-act="delimg">Bild entfernen</button>
           </div>
           <p class="ha-note">Auch per Drag &amp; Drop auf die Karte oder mit Strg+V.</p>
-          <div class="ha-row"><span>Ziehen bewegt</span><select data-k="portrait.drag"><option value="frame">den Rahmen samt Bild</option><option value="img">nur das Bild im Rahmen</option></select></div>
+          <div class="ha-row" data-profi><span>Ziehen bewegt</span><select data-k="portrait.drag"><option value="frame">den Rahmen samt Bild</option><option value="img">nur das Bild im Rahmen</option></select></div>
           <div class="ha-row"><label>Zoom</label><div class="ha-rng"><input type="range" min="50" max="400" data-k="portrait.zoom" data-pct><output></output></div></div>
           <div class="ha-row"><label>Bild X</label><div class="ha-rng"><input type="range" min="-100" max="100" data-k="portrait.ox" data-pct><output></output></div></div>
           <div class="ha-row"><label>Bild Y</label><div class="ha-rng"><input type="range" min="-100" max="100" data-k="portrait.oy" data-pct><output></output></div></div>
-          <div class="ha-sub2">Bildhintergrund</div>
-          <p class="ha-note">Liegt hinter dem Charakterbild und ist überall dort zu sehen, wo das Bild durchsichtig ist – bei freigestellten PNGs oder nach dem Zauberstab unten.</p>
-          <div class="ha-picks ha-sm" data-ref="backdroppicks"></div>
-          <div class="ha-row"><span>Farbe</span><input type="color" data-k="portrait.fill"></div>
-          <div class="ha-row"><label>Mustergröße</label><div class="ha-rng"><input type="range" min="40" max="250" data-k="portrait.bgScale" data-pct><output></output></div></div>
-          <div class="ha-sub2">Bildhintergrund entfernen</div>
-          <p class="ha-note">Zauberstab einschalten und auf der Karte in den Hintergrund deines Bildes klicken. Klappt am besten bei ruhigen, einfarbigen Hintergründen – für mehrere Stellen mehrmals klicken.</p>
-          <div class="ha-row"><label>Toleranz</label><div class="ha-rng"><input type="range" min="4" max="120" data-k="portrait.wandTol"><output></output></div></div>
-          <div class="ha-inline">
+          <div class="ha-sub2" data-profi>Bildhintergrund</div>
+          <p class="ha-note" data-profi>Liegt hinter dem Charakterbild und ist überall dort zu sehen, wo das Bild durchsichtig ist – bei freigestellten PNGs oder nach dem Zauberstab unten.</p>
+          <div class="ha-picks ha-sm" data-profi data-ref="backdroppicks"></div>
+          <div class="ha-row" data-profi><span>Farbe</span><input type="color" data-k="portrait.fill"></div>
+          <div class="ha-row" data-profi><label>Mustergröße</label><div class="ha-rng"><input type="range" min="40" max="250" data-k="portrait.bgScale" data-pct><output></output></div></div>
+          <div class="ha-sub2" data-profi>Bildhintergrund entfernen</div>
+          <p class="ha-note" data-profi>Zauberstab einschalten und auf der Karte in den Hintergrund deines Bildes klicken. Klappt am besten bei ruhigen, einfarbigen Hintergründen – für mehrere Stellen mehrmals klicken.</p>
+          <div class="ha-row" data-profi><label>Toleranz</label><div class="ha-rng"><input type="range" min="4" max="120" data-k="portrait.wandTol"><output></output></div></div>
+          <div class="ha-inline" data-profi>
             <button class="ha-btn ha-sm" data-act="wand" aria-pressed="false">Zauberstab</button>
             <button class="ha-btn ha-sm" data-act="wandreset">Original wiederherstellen</button>
           </div>
@@ -696,20 +706,20 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
           <label class="ha-chk" data-diceonly><input type="checkbox" data-k="portrait.dieEdges"> Würfelkanten über dem Bild zeigen</label>
           <p class="ha-note" data-shapefree>Das Bild wird vollständig gezeigt – ohne Zuschnitt und ohne Rahmen, z. B. für Charakter-Token mit eigenem Rahmen. Breite und Höhe legen nur fest, wie groß es höchstens wird.</p>
           <label class="ha-chk" data-shapecut><input type="checkbox" data-k="portrait.frameOn"> Rahmen zeigen</label>
-          <div class="ha-row" data-frameoff><label>Weicher Rand</label><div class="ha-rng"><input type="range" min="0" max="30" data-k="portrait.fade" data-pct><output></output></div></div>
-          <p class="ha-note" data-frameoff>Ohne Rahmen bleibt die Form erhalten und das Bild läuft am Rand weich aus. Soll gar nichts abgeschnitten werden, wähle oben „Ohne Zuschnitt“.</p>
-          <div class="ha-row"><label>Breite</label><div class="ha-rng"><input type="range" min="200" max="1400" step="5" data-k="portrait.w"><output></output></div></div>
-          <div class="ha-row"><label>Höhe</label><div class="ha-rng"><input type="range" min="200" max="1679" step="5" data-k="portrait.h"><output></output></div></div>
-          <div class="ha-row"><label>Rahmenstärke</label><div class="ha-rng"><input type="range" min="0" max="90" data-k="portrait.frameW"><output></output></div></div>
-          <div class="ha-row"><span>Rahmenfarbe</span><input type="color" data-k="portrait.frameColor"></div>
-          <div class="ha-row"><span>Ketten</span><div class="ha-inline"><label class="ha-chk"><input type="checkbox" data-k="portrait.chains"> zeigen</label><input type="color" data-k="portrait.chainColor" title="Kettenfarbe" aria-label="Kettenfarbe"><label class="ha-chk"><input type="checkbox" data-k="portrait.chainSame"> wie Rahmen</label></div></div>
-          <div class="ha-sub2">Eigener Rahmen</div>
-          <p class="ha-note">PNG mit durchsichtiger Mitte. Er wird über das Bild gelegt; die Form oben bestimmt den Bildzuschnitt.</p>
-          <div class="ha-inline">
+          <div class="ha-row" data-profi data-frameoff><label>Weicher Rand</label><div class="ha-rng"><input type="range" min="0" max="30" data-k="portrait.fade" data-pct><output></output></div></div>
+          <p class="ha-note" data-profi data-frameoff>Ohne Rahmen bleibt die Form erhalten und das Bild läuft am Rand weich aus. Soll gar nichts abgeschnitten werden, wähle oben „Ohne Zuschnitt“.</p>
+          <div class="ha-row" data-profi><label>Breite</label><div class="ha-rng"><input type="range" min="200" max="1400" step="5" data-k="portrait.w"><output></output></div></div>
+          <div class="ha-row" data-profi><label>Höhe</label><div class="ha-rng"><input type="range" min="200" max="1679" step="5" data-k="portrait.h"><output></output></div></div>
+          <div class="ha-row" data-profi><label>Rahmenstärke</label><div class="ha-rng"><input type="range" min="0" max="90" data-k="portrait.frameW"><output></output></div></div>
+          <div class="ha-row" data-profi><span>Rahmenfarbe</span><input type="color" data-k="portrait.frameColor"></div>
+          <div class="ha-row" data-profi><span>Ketten</span><div class="ha-inline"><label class="ha-chk"><input type="checkbox" data-k="portrait.chains"> zeigen</label><input type="color" data-k="portrait.chainColor" title="Kettenfarbe" aria-label="Kettenfarbe"><label class="ha-chk"><input type="checkbox" data-k="portrait.chainSame"> wie Rahmen</label></div></div>
+          <div class="ha-sub2" data-profi>Eigener Rahmen</div>
+          <p class="ha-note" data-profi>PNG mit durchsichtiger Mitte. Er wird über das Bild gelegt; die Form oben bestimmt den Bildzuschnitt.</p>
+          <div class="ha-inline" data-profi>
             <button class="ha-btn ha-sm" data-act="pickframe">Rahmen hochladen</button>
             <button class="ha-btn ha-sm" data-act="delframe">Eigenen Rahmen entfernen</button>
           </div>
-          <div class="ha-row"><label>Überstand</label><div class="ha-rng"><input type="range" min="-20" max="40" data-k="portrait.cfOver" data-pct><output></output></div></div>
+          <div class="ha-row" data-profi><label>Überstand</label><div class="ha-rng"><input type="range" min="-20" max="40" data-k="portrait.cfOver" data-pct><output></output></div></div>
         </div>
       </details>
 
@@ -860,6 +870,690 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
   <input type="file" class="ha-file" data-ref="file" tabindex="-1" aria-hidden="true">
   <div class="ha-toast" data-ref="toast" role="status" aria-live="polite"></div>
 </div>
+<script>
+/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+   Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
+(function () {
+'use strict';
+if (window.TavernBaustein) return;
+const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
+
+/* ---------- Ziele für „Weiter mit …“ ---------- */
+const held = (d) => ({ held: d });
+const ZIELE = {
+  ausweis:    { name: 'Heldenausweis', icon: '🪪', seite: 'dsa-heldenausweis.html', schluessel: '8bh-held-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  puppe:      { name: 'Puppenmacher', icon: '🧍', seite: 'puppenmacher.html', schluessel: '8bh-puppe-uebergabe', hash: 'held-uebergabe', held, alt: 1 },
+  heldenbuch: { name: 'Heldenbuch', icon: '📖', seite: 'heldenbuch.html', schluessel: '8bh-heldenbuch-uebergabe', hash: 'held-uebergabe', held },
+  token:      { name: 'Token-Werkstatt', icon: '⭕', seite: 'token-werkstatt/token-werkstatt.html', schluessel: '8bh-token-uebergabe', hash: 'held-uebergabe', held },
+  raetsel:    { name: 'Rätselmaschine', icon: '🧩', seite: 'pnp-raetselmaschine.html', schluessel: '8bh-raetsel-auftrag', hash: 'raetsel-auftrag', alt: 1 },
+  chronik:    { name: 'Weltenchronik', icon: '📚', seite: 'pnp-weltenchronik.html', schluessel: '8bh-karte-uebergabe', hash: 'karte-uebergabe', alt: 1 },
+  handout:    { name: 'Handout-Werkstatt', icon: '📜', seite: 'handout-werkstatt.html', schluessel: '8bh-handout-uebergabe', hash: 'handout-uebergabe' },
+  beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
+  quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
+  taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+};
+const MAPPE_SEITE = 'spielabend-mappe.html';
+const VON = {
+  'schicksalsfeder-dsa': 'aus der DSA-Schicksalsfeder', 'schicksalsfeder-dnd': 'aus der D&D-Schicksalsfeder', puppenmacher: 'aus dem Puppenmacher',
+  heldenausweis: 'aus der Heldenausweis-Werkstatt', heldenbuch: 'aus dem Heldenbuch', 'token-werkstatt': 'aus der Token-Werkstatt',
+  'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
+  'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
+  'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
+};
+const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
+const vonName = (v) => VON[v] || (v ? 'aus „' + v + '“' : 'aus einem anderen Tool');
+
+/* ---------- Kleine Helfer ---------- */
+const klon = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const neueId = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const istObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const leer = (v) => v == null || v === '' || (Array.isArray(v) && !v.length) || (istObj(v) && !Object.keys(v).length);
+const familie = (s) => (/^dsa/.test(s || '') ? 'dsa' : /^dnd/.test(s || '') ? 'dnd' : '');
+const imNetz = () => /^https?:$/.test(location.protocol);
+function el(tag, attr, ...kinder) {
+  const e = document.createElement(tag);
+  for (const k in attr || {}) {
+    const v = attr[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kinder.flat().forEach((c) => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+
+/* ---------- Datenbank (IndexedDB 8bh-regal, Version 1) ---------- */
+let dbP = null;
+function oeffneDb() {
+  if (dbP) return dbP;
+  dbP = new Promise((ok, nein) => {
+    if (!window.indexedDB) return nein(new Error('Kein Browser-Speicher'));
+    let r;
+    try { r = indexedDB.open(DB, 1); } catch (e) { return nein(e); }
+    const uhr = setTimeout(() => nein(new Error('Browser-Speicher antwortet nicht')), 6000);
+    r.onupgradeneeded = () => STORES.forEach((s) => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+    r.onsuccess = () => { clearTimeout(uhr); const d = r.result; d.onversionchange = () => { d.close(); dbP = null; }; d.onclose = () => { dbP = null; }; ok(d); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  dbP.catch(() => { dbP = null; });
+  return dbP;
+}
+/* fn(tx) darf Anfragen stellen; zurück kommt das Ergebnis der letzten zurückgegebenen Anfrage, sobald alles gespeichert ist */
+async function mit(stores, art, fn) {
+  const db = await oeffneDb();
+  return new Promise((ok, nein) => {
+    const tx = db.transaction(stores, art), r = fn(tx);
+    tx.oncomplete = () => ok(r && 'result' in r ? r.result : undefined);
+    tx.onerror = tx.onabort = () => nein(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+const kanal = window.BroadcastChannel ? new BroadcastChannel(DB) : null;
+const hoerer = new Set();
+const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
+function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
+if (kanal) kanal.onmessage = (e) => melde(e.data);
+
+/* ---------- Helden lesen ---------- */
+function heldName(h) {
+  const n = h && h.name;
+  if (typeof n === 'string') return n.trim() || 'Ohne Namen';
+  if (!n) return 'Ohne Namen';
+  const b = (n.beiname || '').trim();
+  return [n.titel, n.vorname, b && '„' + b.replace(/^[„"]+|[“"]+$/g, '') + '“', n.nachname].map((x) => (x || '').trim()).filter(Boolean).join(' ') || 'Ohne Namen';
+}
+function heldKurz(h) {
+  const kl = (h.klassen || []).filter((k) => k && k.klasse).map((k) => k.klasse + (k.stufe ? ' ' + k.stufe : '')).join(' / ');
+  return [h.kultur || h.volk, kl || h.profession || h.beruf].filter(Boolean).join(' · ');
+}
+function pruefeHeld(h) {
+  if (!istObj(h) || (h.format && h.format !== '8bh-held') || (!h.format && !h.name)) throw new Error('Das ist keine Heldendatei (.held.json).');
+  return h;
+}
+function vorschau(quelle, breite) {
+  return new Promise((ok) => {
+    if (!quelle || typeof quelle !== 'string') return ok('');
+    const i = new Image(), B = breite || 160;
+    i.onload = () => {
+      try {
+        const s = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = B;
+        c.getContext('2d').drawImage(i, (i.naturalWidth - s) / 2, 0, s, s, 0, 0, B, B);
+        ok(c.toDataURL('image/webp', 0.82));
+      } catch (e) { ok(''); }
+    };
+    i.onerror = () => ok('');
+    i.src = quelle;
+  });
+}
+
+/* ---------- Helden zusammenführen ---------- */
+const TEILE = ['name', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit'];
+const KERN = ['system', 'name', 'geschlecht', 'volk', 'kultur', 'profession', 'beruf', 'klassen', 'stufe', 'hintergrund', 'gesinnung', 'glaube', 'heimat', 'geburtsdatum', 'alter', 'erfahrung', 'aussehen', 'eigenschaften', 'werte', 'persoenlichkeit', 'notizen'];
+/* felder = Liste der Felder, die das Tool selbst bearbeitet („portrait“, „aussehen.haare“ …): nur sie werden ersetzt, auch wenn sie leer sind.
+   Ohne felder: alles Ausgefüllte wird übernommen, Leeres überschreibt nie etwas Ausgefülltes. */
+function mischen(alt, neu, felder, tool) {
+  const out = klon(alt), n = klon(neu);
+  if (felder) {
+    felder.forEach((p) => {
+      const w = p.split('.'), k = w.pop();
+      let a = n, b = out;
+      for (const t of w) { a = istObj(a) ? a[t] : undefined; if (!istObj(a)) return; if (!istObj(b[t])) b[t] = {}; b = b[t]; }
+      if (a[k] !== undefined) b[k] = a[k];
+    });
+  } else {
+    const gleich = !n.system || !out.system || n.system === out.system;
+    Object.keys(n).forEach((k) => {
+      if (leer(n[k])) return;
+      if (gleich && TEILE.includes(k) && istObj(n[k]) && istObj(out[k])) Object.keys(n[k]).forEach((t) => { if (!leer(n[k][t])) out[k][t] = n[k][t]; });
+      else out[k] = n[k];
+    });
+  }
+  const q = out.quelle;
+  if (istObj(q) && q.daten) {
+    const anders = KERN.some((k) => JSON.stringify(out[k]) !== JSON.stringify(alt[k]));
+    if (q.tool === tool) delete q.ueberholt; else if (anders) q.ueberholt = true;
+  }
+  return out;
+}
+
+/* ---------- Aussehen: alles in Shadow DOM, damit sich Tool und Baustein nicht stören ---------- */
+const CSS = `
+:host{all:initial;display:block;font-family:var(--tb-schrift,Georgia,"Palatino Linotype",serif);--pap:#fbf4e2;--pap2:#f1e4c6;--rand:#cdb27e;--text:#2b1d0e;--dim:#6f5a3f;--knopf:#7b3f1d;--kt:#fff8e6;--gold:#a87908;--rot:#a3271a;--gruen:#2f7a3b;color:var(--text)}
+:host([data-dunkel]){--pap:#261c14;--pap2:#33271c;--rand:#5a452f;--text:#f0e4cb;--dim:#b9a582;--knopf:#8f4d25;--kt:#fff3da;--gold:#e0b44c;--rot:#ff8a78;--gruen:#8fce8f}
+:host([hidden]){display:none!important}
+@media print{:host{display:none!important}}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.k{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:40px;padding:7px 13px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.k:hover{border-color:var(--gold)}
+.k.h{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.k.h:hover{filter:brightness(1.12)}
+.k.g{color:var(--rot)}
+.k[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 13px;border:1px solid var(--rand);border-radius:10px;background:var(--pap)}
+.leiste b{font-size:15px;margin-right:4px}
+.modus{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.modus div{display:inline-flex;border:1px solid var(--rand);border-radius:9px;overflow:hidden;background:var(--pap2)}
+.modus div button{border:0;background:none;min-height:38px;padding:6px 15px}
+.modus div button[aria-pressed=true]{background:var(--knopf);color:var(--kt);font-weight:700}
+.modus p{margin:0;font-size:14px;color:var(--dim)}
+.link{border:0;background:none;padding:4px 2px;text-decoration:underline;color:inherit}
+dialog{border:1px solid var(--rand);border-radius:14px;padding:0;background:var(--pap);color:var(--text);width:min(760px,calc(100vw - 20px));max-height:min(86vh,820px);box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.klein{width:min(480px,calc(100vw - 20px))}
+dialog::backdrop{background:rgba(15,8,3,.62)}
+.kopf{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--rand)}
+.kopf h2{margin:0;font-size:21px;flex:1;outline:0}
+.zu{min-width:40px;padding:6px}
+.inh{padding:14px 16px;overflow:auto;-webkit-overflow-scrolling:touch}
+.inh p{margin:0 0 10px;line-height:1.5;font-size:16px}
+.fuss{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rand);background:var(--pap2)}
+.fuss .luft{flex:1}
+.fuss .k{background:var(--pap)}
+.fuss .k.h{background:var(--knopf)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filter input{flex:1 1 190px;min-width:0}
+.filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;border:1px solid var(--rand);border-radius:10px;background:var(--pap2);overflow:hidden;min-width:0}
+.liste li:hover{border-color:var(--gold)}
+.nimm{flex:1;min-width:0;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px}
+.nimm[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
+.bild{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:var(--pap);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:25px}
+.tx{min-width:0;display:block}
+.tx strong,.tx span{display:block;overflow-wrap:anywhere}
+.tx strong{font-size:17px;line-height:1.25}
+.tx span{font-size:14px;color:var(--dim);line-height:1.35}
+.neben{display:flex;flex-direction:column;border-left:1px solid var(--rand)}
+.neben button{flex:1;border:0;background:none;min-width:42px;min-height:39px;font-size:16px}
+.neben button+button{border-top:1px solid var(--rand)}
+.neben button:hover{background:var(--pap)}
+.frage{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;font-size:15px}
+.frage span{flex:1 1 100%}
+.leer{text-align:center;color:var(--dim);padding:26px 8px}
+.leer .gr{font-size:42px;display:block;margin-bottom:6px}
+.achtung{border-left:4px solid var(--gold);padding:8px 12px;background:var(--pap2);font-size:15px!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 20px));padding:11px 16px;border-radius:10px;border:1px solid var(--gold);background:#2b1d0e;color:#fff3da;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.f{border-color:#ff8a78}
+.toast button{flex:none;border:1px solid #c9a227;border-radius:7px;background:none;color:#ffdf8f;min-height:36px;padding:4px 11px}
+`;
+const wirte = new Set();
+let wieHell = null;
+function istDunkel() {
+  if (wieHell) { try { return !wieHell(); } catch (e) { /* unten weiter */ } }
+  const m = (getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+  return (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 128; // helle Schrift = dunkler Hintergrund
+}
+function faerben() { const d = istDunkel(); wirte.forEach((w) => { if (w.isConnected) w.__da = 1; if (w.isConnected || !w.__da) w.toggleAttribute('data-dunkel', d); else wirte.delete(w); }); }
+const TASTEN = ['keydown', 'keyup', 'keypress'], ALLES = TASTEN.concat('paste', 'copy', 'cut', 'input', 'change', 'dragenter', 'dragover', 'dragleave', 'drop');
+function wirt(fern) { // Behälter mit Shadow DOM; die Ereignisse aus der Liste erreichen das Tool nicht (Tastenkürzel, Einfügen, Ziehen)
+  const h = el('div', { 'data-tavern-baustein': VERSION }), s = h.attachShadow({ mode: 'open' });
+  s.append(el('style', { text: CSS }));
+  (fern || []).forEach((n) => h.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'dragover' || n === 'drop') e.preventDefault(); }));
+  h.toggleAttribute('data-dunkel', istDunkel());
+  wirte.add(h);
+  return { h, s };
+}
+new MutationObserver(faerben).observe(document.documentElement, { attributes: true, subtree: false });
+const amBody = () => { new MutationObserver(faerben).observe(document.body, { attributes: true }); faerben(); };
+if (document.body) amBody(); else document.addEventListener('DOMContentLoaded', amBody);
+document.addEventListener('change', () => setTimeout(faerben, 30));
+document.addEventListener('click', () => setTimeout(faerben, 30));
+
+/* ---------- Kurze Meldung unten ---------- */
+let toastW = null, toastUhr = 0;
+function hinweis(text, o) {
+  o = o || {};
+  if (toastW) toastW.h.remove();
+  toastW = wirt(TASTEN);
+  const zu = () => { if (toastW) { toastW.h.remove(); wirte.delete(toastW.h); toastW = null; } };
+  const box = el('div', { class: 'toast' + (o.fehler ? ' f' : ''), role: o.fehler ? 'alert' : 'status' }, el('span', { text }),
+    o.knopf && el('button', { type: 'button', text: o.knopf, onclick: () => { zu(); o.aktion(); } }));
+  toastW.s.append(box);
+  (offen.length ? offen[offen.length - 1].d : document.body).append(toastW.h);
+  clearTimeout(toastUhr); toastUhr = setTimeout(zu, o.knopf ? 9000 : 4500);
+}
+
+/* ---------- Fenster ---------- */
+const offen = [];
+function fenster(titel, klein) {
+  const w = wirt(ALLES);
+  let fertig;
+  const p = new Promise((r) => { fertig = r; });
+  const h2 = el('h2', { text: titel, tabindex: '-1' });
+  const inh = el('div', { class: 'inh' }), fuss = el('div', { class: 'fuss', hidden: true });
+  const d = el('dialog', { class: klein ? 'klein' : '', 'aria-label': titel },
+    el('div', { class: 'kopf' }, h2, el('button', { type: 'button', class: 'k zu', 'aria-label': 'Schließen', text: '✕', onclick: () => zu(null) })), inh, fuss);
+  const eintrag = { d };
+  function zu(wert) { if (!fertig) return; const f = fertig; fertig = null; offen.splice(offen.indexOf(eintrag), 1); if (d.open) d.close(); w.h.remove(); wirte.delete(w.h); f(wert); }
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(null); });
+  d.addEventListener('close', () => zu(null));
+  let unten = false;
+  d.addEventListener('pointerdown', (e) => { unten = e.target === d; });
+  d.addEventListener('click', (e) => { if (unten && e.target === d) zu(null); });
+  w.s.append(d); document.body.append(w.h); offen.push(eintrag); d.showModal(); h2.focus();
+  return { d, inh, fuss, zu, p };
+}
+function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptknopf?], …] → Wert oder null
+  const f = fenster(titel, true);
+  f.inh.append(el('p', { text }));
+  f.fuss.hidden = false;
+  knoepfe.forEach(([w, t, h]) => f.fuss.append(el('button', { type: 'button', class: 'k' + (h ? ' h' : ''), text: t, onclick: () => f.zu(w) })));
+  return f.p;
+}
+const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
+
+/* ---------- 🛡 Meine Helden ---------- */
+async function heldSetzen(id, h, von) {
+  h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
+  const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
+  await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').put(karte); tx.objectStore('heldendaten').put({ id, held: h }); });
+  geaendert('helden');
+  return h;
+}
+const helden = {
+  liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
+  anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
+  holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  mischen,
+  /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
+  async ablegen(h, o) {
+    o = o || {};
+    try {
+      pruefeHeld(h);
+      const von = o.von || cfg.tool || '', name = heldName(h), alle = await helden.liste();
+      let karte = o.neu ? null : alle.find((k) => k.id === h.regalId), fragen = karte && (karte.name !== name || familie(karte.system) !== familie(h.system));
+      if (!karte && !o.neu) { karte = alle.find((k) => k.name === name && familie(k.system) === familie(h.system) && k.rolle === (h.rolle === 'nsc' ? 'nsc' : 'held')); fragen = !!karte; }
+      if (karte && fragen) {
+        const a = await frage('Schon im Regal', '„' + karte.name + '“ (' + (SYS[karte.system] || 'ohne Regelwerk') + ') liegt schon in „Meine Helden“. Soll dieser Eintrag aktualisiert werden?',
+          [['alt', 'Aktualisieren', 1], ['neu', 'Als neuen Helden ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'neu') karte = null;
+      }
+      if (!karte) {
+        const id = neueId('held'), fertig = await heldSetzen(id, h, von);
+        if (!o.leise) hinweis('„' + name + '“ liegt jetzt in „Meine Helden“.');
+        return { id, held: fertig, neu: true };
+      }
+      const alt = await helden.holen(karte.id);
+      const fertig = await heldSetzen(karte.id, alt ? mischen(alt, h, o.felder, von) : h, von);
+      if (!o.leise) hinweis('„' + heldName(fertig) + '“ ist aktualisiert.', alt && { knopf: 'Rückgängig', aktion: () => heldSetzen(karte.id, alt, karte.von).then(() => hinweis('Der vorige Stand ist wieder da.')).catch(speicherFehler) });
+      return { id: karte.id, held: fertig, neu: false };
+    } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
+  },
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
+    let karten = [], fehler = null, weg = null;
+    const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
+    const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
+    const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
+    sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
+    const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
+    f.inh.append(filter);
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox);
+    f.fuss.hidden = false;
+    f.fuss.append(datei, el('button', { type: 'button', class: 'k', text: '📂 Heldendatei hinzufügen', onclick: () => datei.click() }), el('span', { class: 'luft' }), nimm);
+    f.d.addEventListener('drop', (e) => dateien(e.dataTransfer.files));
+    async function dateien(l) {
+      let n = 0;
+      for (const d of l) { try { const r = await helden.ablegen(pruefeHeld(JSON.parse(await d.text())), { von: 'datei', leise: 1 }); if (r) n++; } catch (e) { hinweis('„' + d.name + '“ ist keine Heldendatei (.held.json).', { fehler: 1 }); } }
+      if (n) hinweis(n === 1 ? 'Ein Held ist dazugekommen.' : n + ' Helden sind dazugekommen.');
+    }
+    async function fertig(ids) {
+      try {
+        const l = [];
+        for (const id of ids) { const h = await helden.holen(id); if (h) l.push(h); }
+        if (l.length) f.zu(o.mehrere ? l : l[0]);
+      } catch (e) { speicherFehler(e); }
+    }
+    function zeile(k) {
+      const li = el('li');
+      if (weg === k.id) {
+        li.append(el('div', { class: 'frage' }, el('span', { text: '„' + k.name + '“ wirklich aus dem Regal löschen?' }),
+          el('button', { type: 'button', class: 'k g', text: 'Löschen', onclick: async () => { weg = null; gewaehlt.delete(k.id); try { await helden.loeschen(k.id); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', class: 'k', text: 'Behalten', onclick: () => { weg = null; malen(); } })));
+        return li;
+      }
+      const an = gewaehlt.has(k.id);
+      li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
+        onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
+        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
+        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        el('div', { class: 'neben' },
+          el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
+          el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
+      return li;
+    }
+    function malen() {
+      const s = suche.value.trim().toLowerCase();
+      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      liste.replaceChildren(...z.map(zeile));
+      filter.hidden = !karten.length; leerBox.hidden = !!z.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
+        fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
+          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+      nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+function dateiSpeichern(obj, name) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+function beiAenderung(f) { hoerer.add(f); return () => hoerer.delete(f); }
+
+/* Knopf „🛡 Meine Helden (3)“; nehmen(held) wird nach der Auswahl aufgerufen */
+function heldenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Meine Helden';
+  const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
+  const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+
+/* ---------- Seiten finden, senden, empfangen ---------- */
+let seitenP = null; const kopf = {};
+function gibt(seite) { // Gibt es diese Tool-Seite auf der Website? Fragt zuerst die Seitenliste der Tavern (eine Abfrage), sonst per HEAD.
+  if (!imNetz()) return Promise.resolve(false);
+  seitenP = seitenP || fetch(cfg.basis + '../data/site.json').then((r) => (r.ok ? r.text() : '')).then((t) => { const m = t.match(/pages\/[\w./-]+\.html/g); return m ? new Set(m.map((x) => x.slice(6))) : null; }).catch(() => null);
+  return seitenP.then((s) => (s ? s.has(seite) : (kopf[seite] = kopf[seite] || fetch(cfg.basis + seite, { method: 'HEAD' }).then((r) => r.ok).catch(() => false))));
+}
+const adresse = (z) => cfg.basis + z.seite + '#' + z.hash;
+function ablegenLs(z, paket) {
+  const versuch = (p) => { try { localStorage.setItem(z.schluessel, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  if (versuch(paket)) return true;
+  if (z.alt && paket.held) return versuch(Object.assign({}, paket, { held: Object.assign({}, paket.held, { portrait: '' }) }));
+  return false;
+}
+/* Daten an ein anderes Tool schicken und es öffnen. daten: Objekt, Funktion oder Promise; null = abgebrochen. → true/false */
+async function senden(an, daten) {
+  brauchtStart();
+  const z = ZIELE[an];
+  if (!z) throw new Error('Unbekanntes Ziel: ' + an);
+  let fen = null;
+  if (typeof daten === 'function') daten = daten();
+  if (daten && daten.then) { fen = window.open('', '_blank'); daten = await daten; }
+  if (!daten) { if (fen) fen.close(); return false; }
+  if (z.held && !daten.held) daten = z.held(daten);
+  const paket = Object.assign({ zeit: Date.now(), von: cfg.tool }, daten);
+  if (!ablegenLs(z, paket)) {
+    if (z.alt) { if (fen) fen.close(); hinweis('Das ist zu groß für den Browser-Speicher. Speichere es bitte als Datei und lade sie dort.', { fehler: 1 }); return false; }
+    fen = fen || window.open('', '_blank');
+    try {
+      await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').put({ id: z.schluessel, paket }));
+      localStorage.setItem(z.schluessel, JSON.stringify({ zeit: paket.zeit, von: paket.von, imRegal: true }));
+    } catch (e) { if (fen) fen.close(); speicherFehler(e); return false; }
+  }
+  if (fen) fen.location.href = new URL(adresse(z), location.href).href; else fen = window.open(adresse(z), '_blank');
+  if (!fen) hinweis('Der Browser hat das neue Fenster blockiert.', { knopf: z.name + ' öffnen', aktion: () => window.open(adresse(z), '_blank') });
+  return true;
+}
+/* Übergabe annehmen. was: Ziel-Kürzel (z. B. 'beute') oder {schluessel, hash, passt:(paket)=>bool}; fn(paket) bekommt {zeit, von, …} */
+function empfangen(was, fn) {
+  const z = typeof was === 'string' ? ZIELE[was] : was;
+  let beschaeftigt = false;
+  async function pruefen(immer) {
+    if (beschaeftigt) return;
+    let p = null;
+    try { const r = localStorage.getItem(z.schluessel); if (!r) return; p = JSON.parse(r); } catch (e) { p = null; }
+    if (p && !immer && !(Date.now() - p.zeit < FRIST)) return;
+    if (p && z.passt && !z.passt(p)) return; // für ein anderes Tool bestimmt: liegen lassen
+    beschaeftigt = true;
+    try {
+      localStorage.removeItem(z.schluessel);
+      if (p && p.imRegal) {
+        const r = await mit(['uebergabe'], 'readonly', (tx) => tx.objectStore('uebergabe').get(z.schluessel));
+        await mit(['uebergabe'], 'readwrite', (tx) => tx.objectStore('uebergabe').delete(z.schluessel));
+        p = r && r.paket;
+      }
+      if (p) await fn(p);
+    } catch (e) { console.error('Tavern-Baustein, Übergabe:', e); hinweis('Die Übergabe hat nicht geklappt. Nimm bitte den Weg über die Datei.', { fehler: 1 }); }
+    beschaeftigt = false;
+  }
+  const amHash = () => { if (location.hash !== '#' + z.hash) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } return true; };
+  const sichtbar = () => { if (document.visibilityState === 'visible') pruefen(false); };
+  pruefen(amHash());
+  window.addEventListener('hashchange', () => { if (amHash()) pruefen(true); });
+  window.addEventListener('focus', sichtbar);
+  document.addEventListener('visibilitychange', sichtbar);
+  window.addEventListener('storage', (e) => { if (e.key === z.schluessel && e.newValue) setTimeout(sichtbar, 1500); }); // erst dem neu geöffneten Tab den Vortritt lassen
+}
+
+/* ---------- 📋 Spielabend-Mappe ---------- */
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const mappe = {
+  ARTEN: MART,
+  liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
+  holen: (id) => mit(['mappedaten'], 'readonly', (tx) => tx.objectStore('mappedaten').get(id)),
+  loeschen: async (id) => { await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').delete(id); tx.objectStore('mappedaten').delete(id); }); geaendert('mappe'); },
+  /* e: {art, titel, system, datei, bild?, kurz?} → id oder null */
+  async ablegen(e) {
+    try {
+      if (!e || !MART[e.art] || !e.datei) throw new Error('Für die Mappe fehlen Art oder Datei.');
+      const titel = (e.titel || MART[e.art]).trim(), da = (await mappe.liste()).find((k) => k.art === e.art && k.titel === titel && k.von === cfg.tool);
+      let id = neueId('mappe');
+      if (da) {
+        const a = await frage('Schon in der Mappe', '„' + titel + '“ liegt schon in der Spielabend-Mappe.', [['alt', 'Ersetzen', 1], ['neu', 'Zusätzlich ablegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') id = da.id;
+      }
+      const karte = { id, art: e.art, titel, kurz: e.kurz || '', system: e.system || '', von: cfg.tool, zeit: Date.now(), bild: await vorschau(e.bild) };
+      await mit(['mappe', 'mappedaten'], 'readwrite', (tx) => { tx.objectStore('mappe').put(karte); tx.objectStore('mappedaten').put({ id, datei: klon(e.datei), bild: e.bild || '' }); });
+      geaendert('mappe'); hinweis('„' + titel + '“ liegt in der Spielabend-Mappe.');
+      return id;
+    } catch (x) { speicherFehler(x); return null; }
+  }
+};
+
+/* ---------- ➡ Leiste „Weiter mit …“ ----------
+   o: {titel, held:()=>Held|null, felder:[…], abgelegt:(erg)=>{}, ziele:['ausweis', {an:'raetsel', text, icon, hinweis, daten:()=>({…}), sonst:()=>{…}}], mappe:()=>({art,titel,system,datei,bild})}
+   sonst = Ersatz (Datei speichern), wenn es das Ziel hier nicht gibt; ohne sonst wird der Knopf dann ausgeblendet. */
+function leiste(ziel, o) {
+  brauchtStart();
+  const w = wirt(TASTEN), box = el('div', { class: 'leiste', role: 'group', 'aria-label': 'Weiter mit' }, el('b', { text: o.titel || 'Weiter mit' }));
+  const knopf = (icon, text, hin, fn, haupt) => el('button', { type: 'button', class: 'k' + (haupt ? ' h' : ''), title: hin, text: icon + ' ' + text, hidden: true, onclick: async (e) => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+    try { await fn(); } catch (x) { console.error(x); hinweis('Das hat leider nicht geklappt.', { fehler: 1 }); }
+    b.disabled = false;
+  } });
+  const keiner = () => { hinweis('Es gibt noch keinen Helden zum Weitergeben.'); return null; };
+  const zeig = () => { w.h.hidden = ![...box.querySelectorAll('button')].some((b) => !b.hidden); };
+  if (o.held) {
+    const b = knopf('🛡', 'In „Meine Helden“ ablegen', 'Danach findest du ihn in allen Tools', async () => { const h = o.held() || keiner(); if (!h) return; const r = await helden.ablegen(h, { felder: o.felder }); if (r && o.abgelegt) o.abgelegt(r); }, 1);
+    b.hidden = false; box.append(b);
+  }
+  (o.ziele || []).forEach((e) => {
+    if (typeof e === 'string') e = { an: e };
+    const z = ZIELE[e.an]; if (!z) throw new Error('Unbekanntes Ziel: ' + e.an);
+    const daten = e.daten || (() => (o.held && o.held()) || keiner());
+    const b = knopf(e.icon || z.icon, e.text || z.name, e.hinweis || z.name + ' öffnen und die Daten mitnehmen', () => senden(e.an, daten), e.haupt);
+    box.append(b);
+    gibt(z.seite).then((da) => {
+      if (da) b.hidden = false;
+      else if (e.sonst) { const n = knopf('💾', 'Für ' + z.name + ' speichern', 'Als Datei speichern und dort laden', e.sonst); n.hidden = false; b.replaceWith(n); }
+      zeig();
+    });
+  });
+  if (o.mappe) {
+    const b = knopf('📋', 'In die Spielabend-Mappe', 'Für den nächsten Spielabend bereitlegen', async () => { const m = await o.mappe(); if (m) await mappe.ablegen(m); });
+    box.append(b); gibt(MAPPE_SEITE).then((da) => { b.hidden = !da; zeig(); });
+  }
+  w.s.append(box); ziel.append(w.h); zeig();
+  return w.h;
+}
+
+/* ---------- Einfach | Profi ----------
+   Was nur Profis brauchen, bekommt im HTML das Attribut data-profi. o: {wurzel, hatStand:bool, eigenes:()=>['Siegel', …], beiWechsel:(modus)=>{}} */
+function modus(ziel, o) {
+  o = o || {}; brauchtStart();
+  const wurzel = o.wurzel || document.body, w = wirt(TASTEN);
+  if (!document.getElementById('tavern-baustein-modus')) document.head.append(el('style', { id: 'tavern-baustein-modus', text: '[data-modus="einfach"] [data-profi]{display:none!important}' }));
+  const lesen = () => { try { return JSON.parse(localStorage.getItem('8bh-modus')) || {}; } catch (e) { return {}; } };
+  let jetzt = lesen()[cfg.tool] || (o.hatStand ? 'profi' : 'einfach');
+  const kn = { einfach: 'Einfach', profi: 'Profi' }, grp = el('div', { role: 'group', 'aria-label': 'Umfang der Bedienung' });
+  for (const k in kn) grp.append(el('button', { type: 'button', 'data-m': k, text: kn[k], title: k === 'einfach' ? 'Zeigt nur das Wichtigste' : 'Zeigt alle Einstellungen', onclick: () => setze(k) }));
+  const info = el('p', { hidden: true });
+  function aktualisieren() {
+    wurzel.setAttribute('data-modus', jetzt);
+    grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === jetzt)));
+    let l = []; if (jetzt === 'einfach' && o.eigenes) try { l = o.eigenes() || []; } catch (e) { console.error(e); }
+    info.hidden = !l.length;
+    info.replaceChildren('Ausgeblendet, aber weiter aktiv: ' + l.join(', ') + '. ', el('button', { type: 'button', class: 'link', text: 'Alles zeigen', onclick: () => setze('profi') }));
+  }
+  function setze(k) {
+    const neu = k !== jetzt; jetzt = k === 'profi' ? 'profi' : 'einfach';
+    try { const s = lesen(); s[cfg.tool] = jetzt; localStorage.setItem('8bh-modus', JSON.stringify(s)); } catch (e) { /* egal */ }
+    aktualisieren(); if (neu && o.beiWechsel) o.beiWechsel(jetzt);
+  }
+  w.h.style.display = 'inline-block'; w.s.append(el('div', { class: 'modus' })); w.s.lastChild.append(grp, info);
+  ziel.append(w.h); aktualisieren();
+  return { wirt: w.h, setze, aktualisieren, get modus() { return jetzt; } };
+}
+
+/* ---------- Start: einmal je Tool aufrufen ---------- */
+const cfg = { tool: '', basis: /\/token-werkstatt\/[^/]*$/.test(location.pathname) ? '../' : '' };
+const brauchtStart = () => { if (!cfg.tool) throw new Error('Erst TavernBaustein.start({tool: …}) aufrufen.'); };
+function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional), basis:'../' (nur für Tools in Unterordnern)}
+  if (!o || !o.tool) throw new Error('TavernBaustein.start braucht den Namen des Tools.');
+  cfg.tool = o.tool; if (o.basis != null) cfg.basis = o.basis; if (o.hell) wieHell = o.hell;
+  if (document.body) faerben();
+  return window.TavernBaustein;
+}
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+})();
+/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+</script>
+<script>
+/* Helden-Software-XML-Leser (8-bit Horizon) – Stand 23.12.2026, aus der Heldenausweis-Werkstatt v26 herausgelöst.
+   Eigenständig: braucht nur DOMParser und TextDecoder (jeder aktuelle Browser). Keine Abhängigkeit vom Heldenausweis.
+   HSX.decode(arrayBuffer)  → Text (UTF-8, UTF-16 oder ISO-8859-1/Windows-1252 laut XML-Kopf)
+   HSX.isXml(text)          → true, wenn der Text mit „<“ beginnt
+   HSX.parse(text)          → {art:'held'|'daten', helden:[{name, rasse, profession, held, extras}]} – wirft Error mit deutscher Meldung
+   held   = Heldendatei nach Fahrplan B1 (system 'dsa41', quelle.tool 'helden-software', Zusatzfelder name.titel und sprachen)
+   extras = was die Heldendatei nicht kennt (Talente, Zauber, Vor-/Nachteile, Sonderfertigkeiten, Kampfwerte, Ausrüstung, AP …) */
+var HSX=(function(){
+  var MON=['Praios','Rondra','Efferd','Travia','Boron','Hesinde','Firun','Tsa','Phex','Peraine','Ingerimm','Rahja','Namenlose Tage'];
+  function txt(v){return v==null?'':String(v).replace(/\s+/g,' ').trim()}
+  function kids(el,tag){return el?Array.prototype.filter.call(el.children||[],function(c){return!tag||c.localName===tag}):[]}
+  function kid(el,tag){return kids(el,tag)[0]||null}
+  function all(el,tag){return el?Array.prototype.slice.call(el.getElementsByTagName(tag)):[]}
+  function at(el,a){return el?txt(el.getAttribute(a)):''}
+  function num(v){v=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(v)?v:0}
+  function clean(s){s=txt(s);return s==='-'||s==='–'||s==='?'?'':s}
+  /* Größe in cm aus „188“, „1,88“, „1,88 Schritt“, „188 cm“ (Helden-Software speichert cm = Halbfinger) */
+  function cm(s){s=txt(s).toLowerCase().replace(',','.');var n=parseFloat(s);if(!(n>0))return 0;return n<4?Math.round(n*100):Math.round(n)}
+  function decode(buf){var u=new Uint8Array(buf),head=String.fromCharCode.apply(null,Array.prototype.slice.call(u,0,200)),
+      m=/encoding\s*=\s*["']([\w.-]+)["']/i.exec(head),enc=m?m[1].toLowerCase():'utf-8';
+    if(/^(iso-8859-1|iso-8859-15|latin-?1|windows-1252|cp1252)$/.test(enc))enc='windows-1252';else if(!/^utf-16(le|be)?$/.test(enc))enc='utf-8';
+    if(u[0]===0xFF&&u[1]===0xFE)enc='utf-16le';else if(u[0]===0xFE&&u[1]===0xFF)enc='utf-16be';
+    try{return new TextDecoder(enc).decode(u)}catch(e){return new TextDecoder('utf-8').decode(u)}}
+  function isXml(t){return/^\s*(\ufeff)?\s*</.test(String(t||''))}
+  /* Auswahl-Kinder (z. B. <sonderfertigkeit name="Liturgiekenntnis"><auswahl name="Travia"/>) als Text */
+  /* Einträge einer Liste: direkte Kinder von <liste>, sonst (ältere Dateien) alle Elemente dieses Namens */
+  function liste(h,lst,tag){var l=kid(h,lst);return l?kids(l,tag):all(h,tag)}
+  function wahl(el){return kids(el).map(function(c){return at(c,'name')||at(c,'value')||at(c,'wert')||kids(c).map(function(g){return at(g,'name')||at(g,'value')}).filter(Boolean).join('; ')}).filter(Boolean)}
+
+  /* Format A: <held> der Helden-Software (neuere Versionen mit <basis>/<eigenschaften>, ältere wie 5.1 ohne) */
+  function heroA(h){
+    var basis=kid(h,'basis')||h,rasse=kid(basis,'rasse'),au=kid(rasse,'aussehen'),gr=kid(rasse,'groesse'),kultur=kid(basis,'kultur'),
+      aus=all(basis,'ausbildung'),hp=aus.filter(function(a){return at(a,'art')==='Hauptprofession'})[0]||aus[0],E={},ve=kid(h,'eigenschaften');
+    (ve?kids(ve,'eigenschaft'):kids(h,'eigenschaft')).forEach(function(e){E[at(e,'name')]=e});
+    var cur=function(n){var e=E[n];return e?num(e.getAttribute('value'))+num(e.getAttribute('mod')):0},has=function(n){return!!E[n]},
+      vtEl=liste(h,'vt','vorteil'),vt=vtEl.map(function(v){return at(v,'name')}),sfEl=liste(h,'sf','sonderfertigkeit'),sfn=sfEl.map(function(s){return at(s,'name')}),r=Math.round;
+    var MU=cur('Mut'),KL=cur('Klugheit'),IN=cur('Intuition'),CH=cur('Charisma'),FF=cur('Fingerfertigkeit'),GE=cur('Gewandtheit'),KO=cur('Konstitution'),KK=cur('Körperkraft'),w={};
+    /* DSA 4.1: Grundwert (kaufmännisch gerundet) + Modifikator (Rasse, Vor-/Nachteile) + Zukauf */
+    if(has('Lebensenergie'))w.LeP=r((KO+KO+KK)/2)+cur('Lebensenergie');
+    if(has('Ausdauer'))w.AuP=r((MU+KO+GE)/2)+cur('Ausdauer');
+    var AE=E.Astralenergie;
+    if(AE&&(num(AE.getAttribute('mod'))||num(AE.getAttribute('value'))||num(AE.getAttribute('grossemeditation'))))
+      w.AsP=r((MU+IN+CH+(sfn.indexOf('Gefäß der Sterne')>=0?CH:0))/2)+cur('Astralenergie')+num(AE.getAttribute('grossemeditation'));else w.AsP='–';
+    var KE=E.Karmaenergie,kp=KE?cur('Karmaenergie')+num(KE.getAttribute('karmalqueste')):0;w.KaP=kp>0?kp:'–';
+    if(has('Magieresistenz'))w.MR=r((MU+KL+KO)/5)+cur('Magieresistenz');
+    var bas=function(n,f){var e=E[n];return e&&num(e.getAttribute('value'))>0?cur(n):r(f)+cur(n)};
+    w.INI=bas('ini',(MU+MU+IN+GE)/5);w.AT=bas('at',(MU+GE+KK)/5);w.PA=bas('pa',(IN+GE+KK)/5);w.FK=bas('fk',(IN+FF+KK)/5);
+    w.WS=Math.ceil(KO/2)+(vt.indexOf('Eisern')>=0?2:0)-(vt.indexOf('Glasknochen')>=0?2:0);
+    var rs=at(rasse,'string');w.GS=(/zwerg/i.test(rs)?6:8)+(vt.indexOf('Flink')>=0?1:0)-(vt.indexOf('Behäbig')>=0?1:0);
+    /* Geburtstag: gbtag, gbmonat 1–13, gbjahr im Kalender (Hal + 993 = BF; Jahr 0 = ohne Jahr) */
+    var gt=num(at(au,'gbtag')),gm=num(at(au,'gbmonat')),gj=num(at(au,'gbjahr')),kal=at(au,'kalender'),geb='';
+    if(gt>0&&gm>=1&&gm<=13){geb=gt+'. '+MON[gm-1];if(gj)geb+=' '+(/^hal$/i.test(kal)?(gj+993)+' BF':/^bf$/i.test(kal)||!kal?gj+' BF':gj+' '+kal)}
+    var tal=liste(h,'talentliste','talent').map(function(t){return{name:at(t,'name'),wert:num(t.getAttribute('value')),probe:at(t,'probe').replace(/^\s*\(|\)\s*$/g,'').trim(),k:at(t,'k')}});
+    var spr=tal.map(function(t){var m=/^Sprachen kennen\s+(.+)$/.exec(t.name);return m&&t.wert>0?{n:m[1].trim(),v:t.wert}:null}).filter(Boolean)
+      .sort(function(a,b){return b.v-a.v}).map(function(x){return x.n});
+    var glaube='';sfEl.forEach(function(s){var n=at(s,'name');if(glaube||!/^Liturgiekenntnis/.test(n))return;var m=/\(([^)]+)\)/.exec(n);glaube=m?m[1]:at(s,'value')||wahl(s)[0]||''});
+    if(!glaube)tal.forEach(function(t){var m=/^Liturgiekenntnis\s*\(([^)]+)\)/.exec(t.name);if(!glaube&&m)glaube=m[1]});
+    var nz=kid(h,'notiz')||kid(basis,'notiz'),notes=[];if(nz)for(var i=0;i<12;i++){var t=at(nz,'notiz'+i);if(t&&!(i===0&&t==='Notizen'))notes.push(t)}
+    var pt=kid(h,'portraet')||kid(basis,'portraet'),pv=at(pt,'value').replace(/\s+/g,''),portrait='';
+    if(/^data:image\//.test(pv))portrait=pv;else if(pv.length>200&&/^[A-Za-z0-9+/=]+$/.test(pv))portrait='data:image/'+(/^\/9j\//.test(pv)?'jpeg':/^R0lGOD/.test(pv)?'gif':'png')+';base64,'+pv;
+    var name=at(h,'name'),sp=name.split(/\s+/),kz=[0,1,2,3].map(function(i){return at(au,'aussehentext'+i)}).filter(Boolean).join(', ');
+    var held={format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:at(au,'titel')},
+      geschlecht:at(kid(basis,'geschlecht'),'name'),volk:rs,kultur:at(kultur,'string'),profession:at(hp,'string'),beruf:'',klassen:[],stufe:0,
+      hintergrund:'',gesinnung:'',heimat:'',glaube:glaube,geburtsdatum:geb,alter:at(au,'alter'),erfahrung:'',
+      aussehen:{groesse:gr&&num(gr.getAttribute('value'))>0?cm(gr.getAttribute('value'))+' cm':'',augen:clean(at(au,'augenfarbe')),haare:clean(at(au,'haarfarbe')),haut:'',kennzeichen:kz,statur:''},
+      eigenschaften:{MU:MU,KL:KL,IN:IN,CH:CH,FF:FF,GE:GE,KO:KO,KK:KK},werte:w,sprachen:spr,portrait:portrait,notizen:notes.join('\n'),
+      quelle:{tool:'helden-software',version:txt(h.ownerDocument&&h.ownerDocument.documentElement&&h.ownerDocument.documentElement.getAttribute('Version'))}};
+    var extras={
+      talente:tal.map(function(t){return{name:t.name,wert:t.wert,probe:t.probe}}),
+      zauber:liste(h,'zauberliste','zauber').map(function(z){return{name:at(z,'name'),variante:at(z,'variante'),wert:num(z.getAttribute('value')),probe:at(z,'probe').replace(/^\s*\(|\)\s*$/g,'').trim(),repraesentation:at(z,'repraesentation'),hauszauber:at(z,'hauszauber')==='true'}}),
+      vorteile:vtEl.map(function(v){var wv=wahl(v);return{name:at(v,'name'),wert:at(v,'value')||(wv.length?wv.slice().reverse().join(' '):'')}}),
+      sonderfertigkeiten:sfEl.map(function(s){var n=at(s,'name'),wv=wahl(s);return wv.length&&!/\(/.test(n)?n+' ('+wv.join(', ')+')':n}),
+      kampfwerte:liste(h,'kampf','kampfwerte').map(function(k){return{name:at(k,'name'),at:num(at(kid(k,'attacke'),'value')),pa:num(at(kid(k,'parade'),'value'))}}),
+      ausruestung:liste(h,'gegenstände','gegenstand').map(function(g){var ma=kid(g,'modallgemein');return{name:at(kid(ma,'name'),'value')||at(g,'name'),anzahl:num(g.getAttribute('anzahl'))||1,gewicht:at(kid(ma,'gewicht'),'value')}}),
+      geld:kids(kid(h,'geldboerse')).map(function(m){return{name:at(m,'name')||m.localName,anzahl:num(m.getAttribute('anzahl')||m.getAttribute('value'))}}).filter(function(m){return m.anzahl}),
+      ap:{gesamt:num(at(kid(basis,'abenteuerpunkte'),'value')),frei:num(at(kid(basis,'freieabenteuerpunkte'),'value'))},
+      gewicht:gr?num(gr.getAttribute('gewicht')):0,stand:at(au,'stand'),sozialstatus:cur('Sozialstatus'),
+      professionen:aus.map(function(a){return{art:at(a,'art'),name:at(a,'string')}})};
+    return{name:name,rasse:rs,profession:held.profession,held:held,extras:extras}}
+
+  /* Format B: Daten-XML der Heldenbögen (<daten><angaben>…<eigenschaften><mut><akt>…) – fertige Werte */
+  function heroB(d){
+    var path=function(p){var el=d;p.split('/').some(function(t){el=kid(el,t);return!el});return el},
+      tx=function(p){var el=path(p);return el?txt(el.textContent)||at(el,'value'):''},
+      akt=function(n){var el=path('eigenschaften/'+n);if(!el)return null;var a=kid(el,'akt');return a?num(a.textContent||a.getAttribute('value')):num(el.getAttribute('akt'))},
+      eig={},w={},K={MU:'mut',KL:'klugheit',IN:'intuition',CH:'charisma',FF:'fingerfertigkeit',GE:'gewandtheit',KO:'konstitution',KK:'koerperkraft'},
+      W={LeP:'lebensenergie',AuP:'ausdauer',AsP:'astralenergie',KaP:'karmaenergie',MR:'magieresistenz',INI:'initiative',AT:'attacke',PA:'parade',FK:'fernkampf-basis',GS:'geschwindigkeit'};
+    Object.keys(K).forEach(function(k){var v=akt(K[k]);if(v!=null)eig[k]=v});
+    Object.keys(W).forEach(function(k){var v=akt(W[k]);if(v!=null)w[k]=(k==='AsP'||k==='KaP')&&!v?'–':v});
+    var ws=tx('angaben/wundschwelle');if(ws)w.WS=num(ws)||ws;
+    var name=tx('angaben/name'),sp=name.split(/\s+/),c=cm(tx('angaben/groesse')),
+      kz=tx('angaben/aussehen/text')||['a0','a1','a2','a3'].map(function(a){return tx('angaben/aussehen/'+a)}).filter(Boolean).join(', '),
+      nt=tx('angaben/notizen/text')||Array.apply(null,Array(12)).map(function(_,i){return tx('angaben/notizen/n'+i)}).filter(Boolean).join('\n');
+    var held={format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:tx('angaben/titel')},
+      geschlecht:tx('angaben/geschlecht'),volk:tx('angaben/rasse'),kultur:tx('angaben/kultur'),profession:tx('angaben/profession/text')||tx('angaben/profession/textkurz'),
+      beruf:'',klassen:[],stufe:0,hintergrund:'',gesinnung:'',heimat:'',glaube:'',geburtsdatum:tx('angaben/geburtstag'),alter:tx('angaben/alter'),erfahrung:'',
+      aussehen:{groesse:c?c+' cm':'',augen:clean(tx('angaben/augenfarbe')),haare:clean(tx('angaben/haarfarbe')),haut:'',kennzeichen:kz,statur:''},
+      eigenschaften:eig,werte:w,portrait:'',notizen:nt==='Notizen'?'':nt,quelle:{tool:'helden-software'}};
+    return{name:name,rasse:held.volk,profession:held.profession,held:held,extras:{}}}
+
+  function parse(text){var doc=null;try{doc=new DOMParser().parseFromString(String(text||'').replace(/^\ufeff/,''),'application/xml')}catch(e){}
+    if(!doc||doc.getElementsByTagName('parsererror').length)throw new Error('Die XML-Datei ist beschädigt oder unvollständig.');
+    var root=doc.documentElement;
+    if(root.localName==='daten'&&kid(root,'angaben'))return{art:'daten',helden:[heroB(root)]};
+    var hs=all(doc,'held').filter(function(h){return at(h,'name')||kid(h,'basis')||kids(h,'eigenschaft').length});
+    if(!hs.length)throw new Error('In dieser XML-Datei steckt kein Held aus der Helden-Software.');
+    return{art:'held',helden:hs.map(heroA)}}
+
+  return{decode:decode,isXml:isXml,parse:parse,cm:cm,monate:MON}})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -2662,7 +3356,7 @@ function openExMenu(on){var pop=ref('expop'),btn=$('[data-act="exmenu"]');if(!po
   if(exKey&&exKey!==exKeyNow())exKey='';queueExThumbs()}
 function exOutside(e){if(!e.target.closest('.ha-exmenu'))openExMenu(false)}
 function loadExample(id){var doc=exampleDoc(id,S.card.fmt);[doc.f,doc.b].forEach(function(st){var o=st.card.orient;st.card=clone(S.card);st.card.orient=o});
-  setDoc(doc.f,doc.b);resetCache();renderSealTexts(true);syncUI();orderSections();changed(true);scheduleTplPreviews();
+  setDoc(doc.f,doc.b);if(SYS==='dsa')xmlHeldSet(null);resetCache();renderSealTexts(true);syncUI();orderSections();changed(true);scheduleTplPreviews();
   var e=EXAMPLES.filter(function(x){return x.id===id})[0];toast('Beispiel „'+e.n+'“ geladen (Vorder- und Rückseite) – Rückgängig mit Strg+Z.')}
 
 /* ----- Beispielbilder: gezeichnete Silhouetten (keine Fotos nötig, frei verwendbar) ----- */
@@ -2792,7 +3486,27 @@ function drawTplPreviews(){var sec=$('[data-sec="tpl"]');if(!sec||!sec.open)retu
     var x=c.getContext('2d');x.save();x.scale(d[0]/Wd,d[1]/Hd);var keep=EXC;EXC=TPLC[t.id]||(TPLC[t.id]={});try{withDoc(f,bk,side,function(){render(x,true)})}catch(e){}EXC=keep;x.restore()},40+i*60)})}
 var SEC_BASE=['tpl','fields','card','tray','sig','portrait','title','seal','bg','stats','notes','mrz','hits','boxes','party','klasse','combat','fonts'];
 function orderSections(){var t=tplOf(S),pref=t==='treffer'?['tpl','hits','boxes','bg','card']:t==='kampf'?['tpl','combat','bg','card']:t==='klasse'?['tpl','klasse','combat','bg','card']:t==='meister'?['tpl','party','bg','card']:SIDE==='back'?(SYS==='dnd'?['tpl','fields','stats','klasse','notes','mrz']:['tpl','fields','stats','notes','mrz']):['tpl','fields'];
-  var panel=$('section.ha-panel');if(!panel)return;pref.concat(SEC_BASE.filter(function(k){return pref.indexOf(k)<0})).forEach(function(k){var s=$('[data-sec="'+k+'"]',panel);if(s)panel.appendChild(s)})}
+  var panel=$('section.ha-panel');if(!panel)return;pref.concat(SEC_BASE.filter(function(k){return pref.indexOf(k)<0})).forEach(function(k){var s=$('[data-sec="'+k+'"]',panel);if(s)panel.appendChild(s)});einfachMark(pref)}
+/* v27: Einfach | Profi – in „Einfach“ bleiben Vorlage, Angaben, Bild, Drucken und der Inhalt der gewählten Vorlage */
+var EINFACH_BASE=['tpl','fields','portrait','card','tray'],TB=null,MODUS=null,XMLHELD=null;
+function einfachMark(pref){var keep=EINFACH_BASE.concat((pref||[]).filter(function(k){return k!=='bg'&&k!=='mrz'}));
+  $$('section.ha-panel > .ha-sec').forEach(function(s){var p=keep.indexOf(s.getAttribute('data-sec'))<0;if(p)s.setAttribute('data-profi','');else s.removeAttribute('data-profi')});modusUpd()}
+function modusUpd(){if(MODUS)try{MODUS.aktualisieren()}catch(e){}}
+/* Was in „Einfach“ ausgeblendet ist, aber trotzdem wirkt */
+function einfachEigenes(){var l=[],F=frontS(),B=backS(),beide=function(f){try{return f(F)||f(B)}catch(e){return false}};
+  if(beide(function(s){return s.seal.show&&s.seal.img}))l.push('eigenes Siegelbild');
+  if(beide(function(s){return s.bg.mode==='img'&&s.bg.img}))l.push('eigenes Hintergrundbild');
+  if(beide(function(s){return s.d20.on&&s.d20.sym==='own'&&s.d20.img}))l.push('eigenes Symbol');
+  if(beide(function(s){return s.portrait.show&&s.portrait.frame}))l.push('eigener Bildrahmen');
+  var bl=+S.card.bleed,dp=ref('dpi');if(bl)l.push('Anschnitt '+bl+' mm');if(+S.card.printRot)l.push('Rückseite beim Speichern gedreht');
+  if(dp&&dp.value!=='600')l.push('Auflösung '+(dp.value==='max'?'762':dp.value)+' dpi');return l}
+/* Baustein starten: Knopf „Meine Helden“ (sofort), Umschalter Einfach | Profi (nach dem Laden des Stands) */
+function tbStart(){try{if(!window.TavernBaustein)return;TB=window.TavernBaustein.start({tool:'heldenausweis',hell:function(){return!ROOT.classList.contains('ha-dark')}});
+  TB.heldenKnopf(ref('regalknopf'),{titel:'🛡 Held aus „Meine Helden“ wählen',get system(){return SYS},nehmen:function(h){importHeld(h,'regal')}})}catch(e){console.error(e);TB=null}}
+function tbModus(hat){if(!TB||MODUS)return;try{MODUS=TB.modus(ref('modusbar'),{wurzel:ROOT,hatStand:!!hat,eigenes:einfachEigenes,beiWechsel:function(){schedulePreviews()}})}catch(e){console.error(e)}}
+/* Held aus der Helden-Software: darf in „Meine Helden“ abgelegt werden (Baustein-Regel: der Ausweis legt nur XML-Helden ab) */
+function xmlHeldSet(h){XMLHELD=h||null;idbSet('xmlheld',XMLHELD);updHsBtn()}
+function updHsBtn(){var b=ref('hsregal');if(b)b.hidden=!(TB&&XMLHELD&&SYS==='dsa')}
 
 /* Mehrseitiges PDF mit eigener Seitengröße je Seite */
 function buildPDFPages(pages,bmm){
@@ -2855,7 +3569,7 @@ function restore(h,side){var d=JSON.parse(h.s),f=prepState(d.f,false),b=prepStat
   clearC('sk');renderSealTexts(true);syncUI();orderSections();draw();schedulePreviews();scheduleTplPreviews();autosave()}
 function undo(){if(hpos>0){var sd=hist[hpos].side;hpos--;restore(hist[hpos],sd);updUndo()}}
 function redo(){if(hpos<hist.length-1){hpos++;restore(hist[hpos],hist[hpos].side);updUndo()}}
-function changed(now){linkFrom(S,OTHER);draw();schedulePreviews();if(TRAY)scheduleTrayPreview();clearTimeout(commitT);if(now)commit();else commitT=setTimeout(commit,450);autosave()}
+function changed(now){linkFrom(S,OTHER);modusUpd();draw();schedulePreviews();if(TRAY)scheduleTrayPreview();clearTimeout(commitT);if(now)commit();else commitT=setTimeout(commit,450);autosave()}
 var idb=null;
 function idbOpen(){return new Promise(function(res){try{var r=indexedDB.open('heldenausweis',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){idb=r.result;res(idb)};r.onerror=function(){res(null)}}catch(e){res(null)}})}
 function idbSet(k,v){try{if(!idb)return;idb.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
@@ -2879,7 +3593,7 @@ ref('file').addEventListener('change',function(e){var fs=Array.prototype.slice.c
   else setImage(pickTarget,fs[0])});
 
 /* ===== Export ===== */
-function loadAusweis(d){var sw=useSys(d.sys==='dnd'?'dnd':'dsa');loadData(d).then(function(){if(sw){hist=[];hpos=-1;updSideUI()}commit();autosave();toast(sw?(SYS==='dnd'?'D&D-Ausweis geladen – zum Reiter „D&D“ gewechselt.':'DSA-Ausweis geladen – zum Reiter „DSA“ gewechselt.'):'Ausweis geladen.')})}
+function loadAusweis(d){var sw=useSys(d.sys==='dnd'?'dnd':'dsa');if(SYS==='dsa')xmlHeldSet(null);loadData(d).then(function(){if(sw){hist=[];hpos=-1;updSideUI()}commit();autosave();toast(sw?(SYS==='dnd'?'D&D-Ausweis geladen – zum Reiter „D&D“ gewechselt.':'DSA-Ausweis geladen – zum Reiter „DSA“ gewechselt.'):'Ausweis geladen.')})}
 function fileBase(){var F=frontS().fields.items,it=F.filter(function(x){return x.k==='name'})[0]||F[0],n=String(it&&it.parts[0]||'Held').replace(/\{|\}/g,'').replace(/[^\wÄÖÜäöüß\- ]+/g,'').trim().replace(/\s+/g,'_');return(SYS==='dnd'?'Abenteurerausweis_':'Heldenausweis_')+(n||'Held')}
 function makeBlob(fmt,scale,q,side,rot){side=side||SIDE;var d=dimsOf(side===SIDE?S:OTHER),c=mk(d.W*scale,d.H*scale),x=c.getContext('2d');x.imageSmoothingQuality='high';x.scale(c.width/d.W,c.height/d.H);withSide(side,function(){render(x,true)});
   if(rot){var r=mk(c.height,c.width),y=r.getContext('2d');y.translate(r.width/2,r.height/2);y.rotate(rot*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);c=r}
@@ -2943,7 +3657,9 @@ function renderSel(){var bar=ref('selbar');
   if(!sel){bar.innerHTML='<span class="ha-hint">Tipp: Elemente auf der Karte anklicken und ziehen. Pfeiltasten verschieben, + und − ändern die Größe.</span>';return}
   var z=selSize(sel);bar.innerHTML='<b>'+esc(nameOf(sel))+'</b><span class="ha-note">Größe</span><input type="range" data-selsize min="'+z.min+'" max="'+z.max+'" value="'+Math.round(z.get())+'" aria-label="Größe '+esc(nameOf(sel))+'"><output>'+Math.round(z.get())+(z.pct?' %':'')+'</output>'+'<button class="ha-btn ha-sm" data-act="hidesel">Ausblenden</button>'+'<button class="ha-btn ha-sm" data-act="desel">Fertig</button>'}
 function select(id,open){sel=id;renderSel();draw();$$('.ha-sec').forEach(function(s){s.classList.toggle('ha-hl',!!id&&s.getAttribute('data-sec')===secOf(id))});
-  if(id&&open){var s=$('[data-sec="'+secOf(id)+'"]');if(s){s.open=true;if(window.innerWidth>980)s.scrollIntoView({block:'nearest',behavior:'smooth'})}}}
+  if(id&&open){var s=$('[data-sec="'+secOf(id)+'"]');if(s&&MODUS&&MODUS.modus==='einfach'&&s.hasAttribute('data-profi')){var sm=s.querySelector('summary');
+      TB.hinweis('„'+(sm?sm.textContent.trim():'Das')+'“ stellst du unter „Profi“ ein.',{knopf:'Profi zeigen',aktion:function(){MODUS.setze('profi');s.open=true;s.scrollIntoView({block:'nearest',behavior:'smooth'})}});return}
+    if(s){s.open=true;if(window.innerWidth>980)s.scrollIntoView({block:'nearest',behavior:'smooth'})}}}
 function secOf(id){return id==='corner'?'bg':/^box\d+$/.test(id)?'boxes':id}
 function toCv(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width-BL,y:(e.clientY-r.top)*H/r.height-BL}}
 function hit(p){for(var i=boxes.length-1;i>=0;i--){var b=boxes[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}return null}
@@ -3031,7 +3747,7 @@ ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-a
     case'undo':undo();break;case'redo':redo();break;
     case'exmenu':openExMenu(!exOpen);break;
     case'new':var tf=tplOf(frontS()),tb=tplOf(backS()),fg=backS().hits.fig,nf=blankState(S.card.fmt,false,frontS().card.orient),nb=blankState(S.card.fmt,true,backS().card.orient);
-      [nf,nb].forEach(function(st){var o=st.card.orient;st.card=clone(S.card);st.card.orient=o});tplShow(nf,tf,false);tplShow(nb,tb,true);nb.hits.fig=fg;setDoc(nf,nb);orderSections();scheduleTplPreviews();renderSealTexts(true);resetCache();syncUI();changed(true);toast('Neuer Ausweis (beide Seiten) – Rückgängig mit Strg+Z.');break;
+      [nf,nb].forEach(function(st){var o=st.card.orient;st.card=clone(S.card);st.card.orient=o});tplShow(nf,tf,false);tplShow(nb,tb,true);nb.hits.fig=fg;setDoc(nf,nb);if(SYS==='dsa')xmlHeldSet(null);orderSections();scheduleTplPreviews();renderSealTexts(true);resetCache();syncUI();changed(true);toast('Neuer Ausweis (beide Seiten) – Rückgängig mit Strg+Z.');break;
     case'addres':S.combat.res.push({n:'',t:'kreise',c:3,v:'',r:'LR'});S.combat.secs.res=true;renderResList();changed(true);var lr=ref('reslist').lastElementChild,lri=lr&&lr.querySelector('input');if(lri)lri.focus();break;
     case'clsredo':var kr=S.combat.kl;if(!kr.cls){toast('Wähle zuerst eine Klasse.');break}clsApply(S,kr.cls,kr.lvl,kr.ed,kr.mod);syncUI();changed(true);toast('Neu berechnet für Stufe '+S.combat.kl.lvl+'. Rückgängig mit Strg+Z.');break;
     case'clsfront':var fr2=clsFromFront();if(!fr2){toast('Auf der Vorderseite steht keine bekannte Klasse (Feld „Klasse/Unterklasse“, z. B. „Kämpfer 5“).');break}
@@ -3045,6 +3761,7 @@ ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-a
     case'trayreset':TRAY.off=[[0,0],[0,0]];traySave();trayUI();scheduleTrayPreview();toast('Verschiebung zurückgesetzt.');break;
     case'trayid1':var fs1=$('[data-k="card.fmt"]');fs1.value='id1';fs1.dispatchEvent(new Event('input',{bubbles:true}));trayUI();scheduleTrayPreview();toast('Format: Plastikkarte 85,6 × 54 mm (beide Seiten). Rückgängig mit Strg+Z.');break;
     case'loadheld':pickFile('held');break;case'loadxml':pickFile('xml');break;
+    case'hsregal':if(TB&&XMLHELD){var xh=XMLHELD;TB.helden.ablegen(xh,{von:'helden-software'}).then(function(r){if(r&&XMLHELD===xh){xh.regalId=r.id;idbSet('xmlheld',xh)}})}break;
     case'pickimg':pickFile('portrait.img');break;case'delimg':S.portrait.img=null;S.portrait.imgOrig=null;setWand(false);changed(true);break;
     case'wand':setWand(!wandOn);break;
     case'wandreset':if(S.portrait.imgOrig){S.portrait.img=S.portrait.imgOrig;S.portrait.imgOrig=null;changed(true);toast('Originalbild wiederhergestellt.')}else toast('Das Bild ist noch unverändert.');break;
@@ -3067,7 +3784,7 @@ ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-a
     case'resetlayout':applyLayout(S,defaults(S.card.fmt,SIDE==='back',S.card.orient));syncUI();changed(true);toast('Anordnung zurückgesetzt.');break;
     case'hidesel':if(sel){posOf(sel).show=false;toast(nameOf(sel)+' ausgeblendet – im Bereich rechts wieder einschalten.');select(null);syncUI();changed(true)}break;
     case'desel':select(null);break}});
-$('[data-act="theme"]').addEventListener('change',function(e){ROOT.classList.toggle('ha-dark',e.target.checked);try{localStorage.setItem('ha-theme',e.target.checked?'dark':'light')}catch(x){}});
+$('[data-act="theme"]').addEventListener('change',function(e){ROOT.classList.toggle('ha-dark',e.target.checked);if(TB)TB.faerben();try{localStorage.setItem('ha-theme',e.target.checked?'dark':'light')}catch(x){}});
 ROOT.addEventListener('keydown',function(e){if(!exOpen)return;var pop=ref('expop');if(e.key==='Escape'){openExMenu(false);$('[data-act="exmenu"]').focus();e.preventDefault();return}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){var it=$$('[data-example]',pop),i=it.indexOf(document.activeElement);i=e.key==='ArrowDown'?Math.min(it.length-1,i+1):Math.max(0,i-1);if(it[i])it[i].focus();e.preventDefault()}});
 document.addEventListener('keydown',function(e){var tg=e.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type==='text'||tg.tagName==='TEXTAREA');
@@ -3285,7 +4002,7 @@ function exampleDocDnd(id,fmt){var f,b;
 var MEM={};
 function stateKey(){return SYS==='dnd'?'state_dnd':'state'}
 function curDoc(){return{state:frontS(),back:backS(),side:SIDE,assets:usedAssets()}}
-function sysChanged(){ROOT.setAttribute('data-cur-sys',SYS);EXAMPLES=SYS==='dnd'?EX_DND:EX_DSA;TPL=SYS==='dnd'?TPL_DND:TPL_DSA;
+function sysChanged(){ROOT.setAttribute('data-cur-sys',SYS);updHsBtn();EXAMPLES=SYS==='dnd'?EX_DND:EX_DSA;TPL=SYS==='dnd'?TPL_DND:TPL_DSA;
   ['sealpicks','emblempicks','tplpicks','expop'].forEach(function(k){var e=ref(k);if(e)e.innerHTML=''});TPLC={};EXC={};exKey='';renderPicks.lastEmb=null;
   $$('[data-systab]').forEach(function(t){var on=t.getAttribute('data-systab')===SYS;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1});
   if(ROOT.hasAttribute('data-standalone'))try{document.title='Heldenausweis-Werkstatt – '+(SYS==='dnd'?'D&D':'DSA')}catch(e){}}
@@ -3374,7 +4091,7 @@ function renderResList(){var box=ref('reslist');if(!box)return;var L=S.combat.re
 
 /* ===== v23/v24: Heldendatei (.held.json, Format „8bh-held“) laden und Übergabe aus den anderen Tools ===== */
 /* v24: Absender der Übergabe (von) lesbar benennen; unbekannte Absender werden trotzdem angenommen */
-var VON_TXT={'schicksalsfeder-dsa':'der DSA-Schicksalsfeder','schicksalsfeder-dnd':'der D&D-Schicksalsfeder',schicksalsfeder:'der Schicksalsfeder',puppenmacher:'dem Puppenmacher','tavernen-generator':'dem Tavernen-Generator','beute-haendler-generator':'dem Beute- & Händler-Generator',heldenbuch:'dem Heldenbuch','quest-generator':'dem Quest-Generator','pnp-weltenchronik':'der PnP Weltenchronik','pnp-kartograph':'dem PnP Kartographen','token-werkstatt':'der Token-Werkstatt','handout-werkstatt':'der Handout-Werkstatt','pnp-raetselmaschine':'der PnP Rätselmaschine','pnp-buehne':'der PnP Bühne','kalender-wetter':'Kalender & Wetter','helden-software':'der Helden-Software'};
+var VON_TXT={'schicksalsfeder-dsa':'der DSA-Schicksalsfeder','schicksalsfeder-dnd':'der D&D-Schicksalsfeder',schicksalsfeder:'der Schicksalsfeder',puppenmacher:'dem Puppenmacher','tavernen-generator':'dem Tavernen-Generator','beute-haendler-generator':'dem Beute- & Händler-Generator',heldenbuch:'dem Heldenbuch','quest-generator':'dem Quest-Generator','pnp-weltenchronik':'der PnP Weltenchronik','pnp-kartograph':'dem PnP Kartographen','token-werkstatt':'der Token-Werkstatt','handout-werkstatt':'der Handout-Werkstatt','pnp-raetselmaschine':'der PnP Rätselmaschine','pnp-buehne':'der PnP Bühne','kalender-wetter':'Kalender & Wetter','helden-software':'der Helden-Software',regal:'„Meine Helden“'};
 function vonTxt(v){var k=hTxt(v).toLowerCase(),t=VON_TXT[k];if(t)return t;if(!k)return'';
   if(/schicksalsfeder/.test(k))return/dnd|d&d/.test(k)?VON_TXT['schicksalsfeder-dnd']:/dsa/.test(k)?VON_TXT['schicksalsfeder-dsa']:VON_TXT.schicksalsfeder;
   var F=[[/puppen/,'puppenmacher'],[/tavern/,'tavernen-generator'],[/beute|h(ae|ä)ndler/,'beute-haendler-generator'],[/heldenbuch/,'heldenbuch'],[/quest|auftrag/,'quest-generator'],[/chronik|lore/,'pnp-weltenchronik'],[/kartograph/,'pnp-kartograph'],[/token/,'token-werkstatt'],[/handout/,'handout-werkstatt'],[/r(ae|ä)tsel/,'pnp-raetselmaschine'],[/b(ue|ü)hne/,'pnp-buehne']];
@@ -3421,6 +4138,7 @@ function importHeld(h,von,ueb){
     F.sig.text=hTxt(nm.vorname)||full;
     if(/^data:image\//.test(String(h.portrait||''))){var P=F.portrait;P.img=addAsset(h.portrait);P.imgOrig=null;P.zoom=1;P.ox=0;P.oy=0;if(tplOf(F)==='ausweis')P.show=true}
     resetCache();select(null);syncUI();renderFields();orderSections();scheduleTplPreviews();changed(true);
+    if(!dnd)xmlHeldSet(von==='helden-software'?h:null);
     var rv={dsa41:'DSA 4.1',dsa5:'DSA 5',dnd2014:'D&D 5e (2014)',dnd2024:'D&D 2024'}[sy]||(dnd?'D&D':'DSA');
     var wer=String(h.rolle||'').toLowerCase()==='nsc'?'NSC':/^w/i.test(hTxt(h.geschlecht))?'Heldin':'Held',vt=vonTxt(von),
       quelle=vt?'aus '+vt+' ':ueb?'aus einem anderen Tool ':'';
@@ -3549,99 +4267,27 @@ function trayInit(){trayLoad();var sec=$('[data-sec="tray"]');if(!sec)return;
     traySave();trayUI();scheduleTrayPreview()});
   trayUI()}
 
-/* ===== v26: Held aus der Helden-Software (DSA 4.1) als XML laden ===== */
+/* ===== v26/v27: Held aus der Helden-Software (DSA 4.1) als XML laden ===== */
 /* Zwei Formate: (A) die Heldendatei/der Export der Helden-Software (<helden><held>…, ab 5.2 mit <basis> und <eigenschaften>),
    (B) die Daten-XML der Heldenbögen (<daten><angaben>…<eigenschaften><mut><akt>…). Aus A werden die Basiswerte nach DSA 4.1 berechnet,
    aus B die fertigen Werte („akt“) genommen. Das Ergebnis läuft wie eine Heldendatei durch importHeld – alles bleibt danach bearbeitbar. */
-var HS_MON=['Praios','Rondra','Efferd','Travia','Boron','Hesinde','Firun','Tsa','Phex','Peraine','Ingerimm','Rahja','Namenlose Tage'];
-function hsKids(el,tag){return el?Array.prototype.filter.call(el.children||[],function(c){return c.localName===tag}):[]}
-function hsKid(el,tag){return hsKids(el,tag)[0]||null}
-function hsAll(el,tag){return el?Array.prototype.slice.call(el.getElementsByTagName(tag)):[]}
-function hsA(el,a){return el?hTxt(el.getAttribute(a)):''}
-function hsNum(v){v=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(v)?v:0}
-function hsClean(s){s=hTxt(s);return s==='-'||s==='–'||s==='?'?'':s}
-/* Größe in cm: „188“, „1,88“, „1,88 Schritt“, „188 cm“ */
-function hsCm(s){s=hTxt(s).toLowerCase().replace(',','.');var n=parseFloat(s);if(!(n>0))return 0;return n<4?Math.round(n*100):Math.round(n)}
-/* Text einer XML-Datei mit der angegebenen Kodierung lesen (UTF-8 oder ISO-8859-1/Windows-1252) */
-function decodeXmlBytes(buf){var u=new Uint8Array(buf),head=String.fromCharCode.apply(null,Array.prototype.slice.call(u,0,200)),m=/encoding\s*=\s*["']([\w.-]+)["']/i.exec(head),enc=m?m[1].toLowerCase():'utf-8';
-  if(/^(iso-8859-1|latin-?1|windows-1252|cp1252)$/.test(enc))enc='windows-1252';else if(enc!=='utf-16'&&enc!=='utf-16le'&&enc!=='utf-16be')enc='utf-8';
-  if(u[0]===0xFF&&u[1]===0xFE)enc='utf-16le';else if(u[0]===0xFE&&u[1]===0xFF)enc='utf-16be';
-  try{return new TextDecoder(enc).decode(u)}catch(e){return new TextDecoder('utf-8').decode(u)}}
-function isXmlText(t){return/^\s*(\ufeff)?\s*</.test(t)}
+/* v27: Die Helden-Software-Dateien liest jetzt der gemeinsame Leser HSX (eigener <script>-Block, Doc claude/helden-software-xml-leser.md) –
+   derselbe Code wie im Heldenbuch. Er liefert je Held eine Heldendatei (B1) und Extras (Talente usw.), die der Ausweis nicht braucht. */
+function decodeXmlBytes(buf){return HSX.decode(buf)}
+function isXmlText(t){return HSX.isXml(t)}
 /* Datei (als ArrayBuffer) einlesen: XML → Helden-Software, sonst JSON wie bisher */
 function readHeldFile(f){var fr=new FileReader();fr.onload=function(){var buf=fr.result,txt=decodeXmlBytes(buf);
     if(isXmlText(txt))readHeldenSoftwareXml(txt,f.name);else readHeldText(txt.replace(/^\ufeff/,''))};
   fr.onerror=function(){toast('Die Datei „'+f.name+'“ ließ sich nicht lesen.')};fr.readAsArrayBuffer(f)}
-
-/* Format A: <held> der Helden-Software */
-function hsHeroA(held){
-  var basis=hsKid(held,'basis')||held,rasse=hsKid(basis,'rasse'),au=hsKid(rasse,'aussehen'),gr=hsKid(rasse,'groesse'),kultur=hsKid(basis,'kultur'),
-    aus=hsAll(basis,'ausbildung'),hp=aus.filter(function(a){return hsA(a,'art')==='Hauptprofession'})[0]||aus[0],E={},ve=hsKid(held,'eigenschaften');
-  (ve?hsKids(ve,'eigenschaft'):hsKids(held,'eigenschaft')).forEach(function(e){E[hsA(e,'name')]=e});
-  var cur=function(n){var e=E[n];return e?hsNum(e.getAttribute('value'))+hsNum(e.getAttribute('mod')):0},
-    has=function(n){return!!E[n]},vt=hsAll(held,'vorteil').map(function(v){return hsA(v,'name')}),
-    sf=hsAll(held,'sonderfertigkeit'),sfn=sf.map(function(s){return hsA(s,'name')});
-  var MU=cur('Mut'),KL=cur('Klugheit'),IN=cur('Intuition'),CH=cur('Charisma'),FF=cur('Fingerfertigkeit'),GE=cur('Gewandtheit'),KO=cur('Konstitution'),KK=cur('Körperkraft'),
-    eig={MU:MU,KL:KL,IN:IN,CH:CH,FF:FF,GE:GE,KO:KO,KK:KK},w={},r=Math.round;
-  /* DSA 4.1: Grundwerte (kaufmännisch gerundet) + Modifikator (Rasse, Vor-/Nachteile) + Zukauf */
-  if(has('Lebensenergie'))w.LeP=r((KO+KO+KK)/2)+cur('Lebensenergie');
-  if(has('Ausdauer'))w.AuP=r((MU+KO+GE)/2)+cur('Ausdauer');
-  var AE=E.Astralenergie;
-  if(AE&&(hsNum(AE.getAttribute('mod'))||hsNum(AE.getAttribute('value'))||hsNum(AE.getAttribute('grossemeditation'))))
-    w.AsP=r((MU+IN+CH+(sfn.indexOf('Gefäß der Sterne')>=0?CH:0))/2)+cur('Astralenergie')+hsNum(AE.getAttribute('grossemeditation'));else w.AsP='–';
-  var KE=E.Karmaenergie,kp=KE?cur('Karmaenergie')+hsNum(KE.getAttribute('karmalqueste')):0;w.KaP=kp>0?kp:'–';
-  if(has('Magieresistenz'))w.MR=r((MU+KL+KO)/5)+cur('Magieresistenz');
-  var bas=function(n,f){var e=E[n];return e&&e.getAttribute('value')!=null&&hsNum(e.getAttribute('value'))>0?cur(n):r(f)+cur(n)};
-  w.INI=bas('ini',(MU+MU+IN+GE)/5);w.AT=bas('at',(MU+GE+KK)/5);w.PA=bas('pa',(IN+GE+KK)/5);w.FK=bas('fk',(IN+FF+KK)/5);
-  w.WS=Math.ceil(KO/2)+(vt.indexOf('Eisern')>=0?2:0)-(vt.indexOf('Glasknochen')>=0?2:0);
-  var rs=hsA(rasse,'string');w.GS=(/zwerg/i.test(rs)?6:8)+(vt.indexOf('Flink')>=0?1:0)-(vt.indexOf('Behäbig')>=0?1:0);
-  /* Geburtstag: Tag, Monat (1–13), Jahr im gewählten Kalender (Hal wird in BF umgerechnet: Hal + 993) */
-  var gt=hsNum(hsA(au,'gbtag')),gm=hsNum(hsA(au,'gbmonat')),gj=hsNum(hsA(au,'gbjahr')),kal=hsA(au,'kalender'),geb='';
-  if(gt>0&&gm>=1&&gm<=13){geb=gt+'. '+HS_MON[gm-1];if(gj){geb+=' '+(/^hal$/i.test(kal)?(gj+993)+' BF':/^bf$/i.test(kal)||!kal?gj+' BF':gj+' '+kal)}}
-  var spr=hsAll(held,'talent').map(function(t){var m=/^Sprachen kennen\s+(.+)$/.exec(hsA(t,'name'));return m?{n:m[1].trim(),v:hsNum(t.getAttribute('value'))}:null})
-    .filter(function(x){return x&&x.v>0}).sort(function(a,b){return b.v-a.v}).map(function(x){return x.n});
-  var glaube='';sf.forEach(function(s){var n=hsA(s,'name');if(glaube||!/^Liturgiekenntnis/.test(n))return;var m=/\(([^)]+)\)/.exec(n);
-    glaube=m?m[1]:hsA(s,'value')||hsA(hsKid(s,'auswahl')||hsKid(s,'gottheit'),'wert')||hsA(hsKid(s,'auswahl'),'name')});
-  var nz=hsKid(held,'notiz')||hsKid(basis,'notiz'),notes=[];if(nz)for(var i=0;i<12;i++){var t=hsA(nz,'notiz'+i);if(t&&!(i===0&&t==='Notizen'))notes.push(t)}
-  var pt=hsKid(held,'portraet')||hsKid(basis,'portraet'),pv=hsA(pt,'value').replace(/\s+/g,''),portrait='';
-  if(/^data:image\//.test(pv))portrait=pv;else if(pv.length>200&&/^[A-Za-z0-9+/=]+$/.test(pv))portrait='data:image/'+(/^\/9j\//.test(pv)?'jpeg':/^R0lGOD/.test(pv)?'gif':'png')+';base64,'+pv;
-  var name=hsA(held,'name'),sp=name.split(/\s+/),kz=[0,1,2,3].map(function(i){return hsA(au,'aussehentext'+i)}).filter(Boolean).join(', ');
-  return{format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:hsA(au,'titel')},
-    geschlecht:hsA(hsKid(basis,'geschlecht'),'name'),volk:rs,kultur:hsA(kultur,'string'),profession:hsA(hp,'string'),beruf:'',klassen:[],heimat:'',glaube:glaube,
-    geburtsdatum:geb,alter:hsA(au,'alter'),aussehen:{groesse:gr&&hsNum(gr.getAttribute('value'))>0?hsCm(gr.getAttribute('value'))+' cm':'',augen:hsClean(hsA(au,'augenfarbe')),
-    haare:hsClean(hsA(au,'haarfarbe')),kennzeichen:kz},eigenschaften:eig,werte:w,sprachen:spr,portrait:portrait,notizen:notes.join('\n'),quelle:{tool:'helden-software'}}}
-
-/* Format B: Daten-XML der Heldenbögen (<daten>) */
-function hsHeroB(d){
-  var path=function(p){var el=d;p.split('/').some(function(t){el=hsKid(el,t);return!el});return el},
-    txt=function(p){var el=path(p);return el?hTxt(el.textContent)||hsA(el,'value'):''},
-    akt=function(n){var el=path('eigenschaften/'+n);if(!el)return null;var a=hsKid(el,'akt');return a?hsNum(a.textContent||a.getAttribute('value')):hsNum(el.getAttribute('akt'))},
-    eig={},w={},K={MU:'mut',KL:'klugheit',IN:'intuition',CH:'charisma',FF:'fingerfertigkeit',GE:'gewandtheit',KO:'konstitution',KK:'koerperkraft'},
-    W={LeP:'lebensenergie',AuP:'ausdauer',AsP:'astralenergie',KaP:'karmaenergie',MR:'magieresistenz',INI:'initiative',AT:'attacke',PA:'parade',FK:'fernkampf-basis',GS:'geschwindigkeit'};
-  Object.keys(K).forEach(function(k){var v=akt(K[k]);if(v!=null)eig[k]=v});
-  Object.keys(W).forEach(function(k){var v=akt(W[k]);if(v!=null)w[k]=(k==='AsP'||k==='KaP')&&!v?'–':v});
-  var ws=txt('angaben/wundschwelle');if(ws)w.WS=ws;
-  var name=txt('angaben/name'),sp=name.split(/\s+/),cm=hsCm(txt('angaben/groesse')),
-    kz=txt('angaben/aussehen/text')||['a0','a1','a2','a3'].map(function(a){return txt('angaben/aussehen/'+a)}).filter(Boolean).join(', '),
-    nt=txt('angaben/notizen/text')||Array.apply(null,Array(12)).map(function(_,i){return txt('angaben/notizen/n'+i)}).filter(Boolean).join('\n');
-  return{format:'8bh-held',version:1,system:'dsa41',rolle:'held',name:{vorname:sp[0]||'',nachname:sp.slice(1).join(' '),beiname:'',titel:txt('angaben/titel')},
-    geschlecht:txt('angaben/geschlecht'),volk:txt('angaben/rasse'),kultur:txt('angaben/kultur'),profession:txt('angaben/profession/text')||txt('angaben/profession/textkurz'),
-    beruf:'',klassen:[],heimat:'',glaube:'',geburtsdatum:txt('angaben/geburtstag'),aussehen:{groesse:cm?cm+' cm':'',augen:hsClean(txt('angaben/augenfarbe')),haare:hsClean(txt('angaben/haarfarbe')),kennzeichen:kz},
-    eigenschaften:eig,werte:w,portrait:'',notizen:nt==='Notizen'?'':nt,quelle:{tool:'helden-software'}}}
-
-function readHeldenSoftwareXml(txt,fname){var doc;try{doc=new DOMParser().parseFromString(txt.replace(/^\ufeff/,''),'application/xml')}catch(e){doc=null}
-  if(!doc||doc.getElementsByTagName('parsererror').length){toast('Die XML-Datei „'+(fname||'')+'“ ist beschädigt oder unvollständig.');return}
-  var root=doc.documentElement,helden=hsAll(doc,'held').filter(function(h){return hsA(h,'name')||hsKid(h,'basis')||hsKids(h,'eigenschaft').length});
-  if(root.localName==='daten'&&hsKid(root,'angaben')){importHeld(hsHeroB(root),'helden-software');return}
-  if(!helden.length){toast('In dieser XML-Datei steckt kein Held aus der Helden-Software.');return}
-  if(helden.length===1){importHeld(hsHeroA(helden[0]),'helden-software');return}
-  hsChoose(helden)}
+function readHeldenSoftwareXml(txt,fname){var r;try{r=HSX.parse(txt)}catch(e){toast(String(e&&e.message||'Die XML-Datei lässt sich nicht lesen.').replace(/^Die XML-Datei /,fname?'Die XML-Datei „'+fname+'“ ':'Die XML-Datei '));return}
+  if(r.helden.length===1){importHeld(r.helden[0].held,'helden-software');return}
+  hsChoose(r.helden)}
 /* Mehrere Helden in einer Datei: Auswahl */
 function hsChoose(helden){var dl=document.createElement('dialog');dl.className='ha-hsdlg';
   dl.innerHTML='<form method="dialog"><h3>Welchen Helden übernehmen?</h3><p class="ha-note">Die Datei enthält '+helden.length+' Helden.</p><div class="ha-hslist"></div><div class="ha-inline"><button class="ha-btn" value="">Abbrechen</button></div></form>';
   var list=dl.querySelector('.ha-hslist');helden.forEach(function(h,i){var b=document.createElement('button');b.className='ha-btn';b.value=String(i);
-    var rs=hsA(hsKid(hsKid(h,'basis')||h,'rasse'),'string'),pr=hsA(hsAll(h,'ausbildung')[0],'string');b.textContent=(hsA(h,'name')||'Held '+(i+1))+(rs||pr?' – '+[rs,pr].filter(Boolean).join(', '):'');list.appendChild(b)});
-  dl.addEventListener('close',function(){var v=dl.returnValue;dl.remove();if(v!==''&&helden[+v])importHeld(hsHeroA(helden[+v]),'helden-software')});
+    b.textContent=(h.name||'Held '+(i+1))+(h.rasse||h.profession?' – '+[h.rasse,h.profession].filter(Boolean).join(', '):'');list.appendChild(b)});
+  dl.addEventListener('close',function(){var v=dl.returnValue;dl.remove();if(v!==''&&helden[+v])importHeld(helden[+v].held,'helden-software')});
   ROOT.appendChild(dl);dl.showModal()}
 
 /* ===== Start ===== */
@@ -3649,6 +4295,8 @@ function hsChoose(helden){var dl=document.createElement('dialog');dl.className='
   var th=document.documentElement.getAttribute('data-theme'),saved=null;try{saved=localStorage.getItem('ha-theme')}catch(x){}
   var dark=th?th==='dark':saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   ROOT.classList.toggle('ha-dark',!!dark);$('[data-act="theme"]').checked=!!dark;
+  try{var mm=(JSON.parse(localStorage.getItem('8bh-modus')||'{}')||{}).heldenausweis;if(mm==='einfach'||mm==='profi')ROOT.setAttribute('data-modus',mm)}catch(x){}
+  tbStart();
   var dlb=document.createElement('div');dlb.hidden=true;dlb.innerHTML=Object.keys(LISTS).map(function(k){return'<datalist id="ha-dl-'+k+'">'+LISTS[k].map(function(v){return'<option value="'+esc(v)+'">'}).join('')+'</datalist>'}).join('');ROOT.appendChild(dlb);
   sysChanged();addAsset(DEMO_IMG,'demo');try{addAsset(silMagier().toDataURL('image/png'),'ex_magier');addAsset(silStreuner().toDataURL('image/png'),'ex_streuner')}catch(x){}renderFontList();orderSections();syncUI();draw();commit();
   ['title','seal','bg','portrait'].forEach(function(n){$('[data-sec="'+n+'"]').addEventListener('toggle',schedulePreviews)});
@@ -3659,11 +4307,14 @@ function hsChoose(helden){var dl=document.createElement('dialog');dl.className='
   Object.keys(PAPER_IMG).forEach(function(k){var im=new Image();im.onload=function(){clearC('bgk');draw();schedulePreviews()};im.src=PAPER_IMG[k];PIMG[k]=im});
   var loads=FONTS.map(function(f){return addFace(f.n,b64ToBuf(f.d)).catch(function(){})});
   Promise.all(loads).then(function(){resetCache();exKey='';syncFontButtons();draw()});
-  idbOpen().then(function(){return Promise.all([idbGet('fonts'),idbGet('sysfonts'),idbGet('sys')])}).then(function(r){
+  var hatStand=false;
+  idbOpen().then(function(){return Promise.all([idbGet('fonts'),idbGet('sysfonts'),idbGet('sys'),idbGet('state'),idbGet('state_dnd'),idbGet('xmlheld')])}).then(function(r){
+    hatStand=!!((r[3]&&r[3].state)||(r[4]&&r[4].state));if(r[5]&&r[5].format==='8bh-held'){XMLHELD=r[5];updHsBtn()}
     var jobs=(r[0]||[]).map(function(f){return addFace(f.name,f.buf.slice(0)).then(function(){CUSTOM.push(f)}).catch(function(){})});
     SYSF=(r[1]||[]).slice();var sw=(r[2]==='dsa'||r[2]==='dnd')&&r[2]!==SYS;if(sw){SYS=r[2];try{localStorage.setItem('ha-sys',SYS)}catch(x){}sysChanged()}
     return Promise.all(jobs).then(function(){return idbGet(stateKey())}).then(function(st){renderFontList();
-      if(st&&st.state){Object.keys(st.assets||{}).forEach(function(id){addAsset(st.assets[id],id)});loadDoc(st.state,st.back,st.side);afterDoc()}else if(sw){freshDoc();afterDoc()}draw()})}).catch(function(){}).then(function(){try{trayInit()}catch(e){}heldReady=true;checkHandoff()});
+      if(st&&st.state){Object.keys(st.assets||{}).forEach(function(id){addAsset(st.assets[id],id)});loadDoc(st.state,st.back,st.side);afterDoc()}else if(sw){freshDoc();afterDoc()}draw()})}).catch(function(){}).then(function(){try{trayInit()}catch(e){}tbModus(hatStand);heldReady=true;checkHandoff()});
+  try{ref('dpi').addEventListener('change',modusUpd)}catch(x){}
   try{new MutationObserver(function(){var t=document.documentElement.getAttribute('data-theme');if(t){ROOT.classList.toggle('ha-dark',t==='dark');$('[data-act="theme"]').checked=t==='dark'}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(x){}
   try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(function(d){DL=d||null}).catch(function(){})}catch(x){}
 })();

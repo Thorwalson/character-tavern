@@ -81,7 +81,7 @@
               "logo": "assets/logo-dnd-schicksalsfeder.png",
               "desc": "Charaktere & NSC für D&D (2014 oder 2024) – würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dnd-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024"
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024 meine helden regal weiter mit ablegen einfach profi"
             }
           ],
           "keywords": "dungeons dragons dungeons & dragons 5e dnd"
@@ -106,7 +106,7 @@
               "logo": "assets/logo-dsa-schicksalsfeder.png",
               "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dsa-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1"
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1 meine helden regal weiter mit ablegen einfach profi"
             }
           ],
           "keywords": "das schwarze auge aventurien schwarze auge"
@@ -124,7 +124,7 @@
               "logo": "assets/logo-token-werkstatt.png",
               "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
               "file": "pages/token-werkstatt/token-werkstatt.html",
-              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck"
+              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck meine helden regal letzter stand merken neu anfangen"
             },
             {
               "id": "heldenausweis-werkstatt",
@@ -133,7 +133,7 @@
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
               "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief"
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi"
             },
             {
               "id": "puppenmacher",
@@ -142,7 +142,7 @@
               "logo": "assets/logo-puppenmacher.png",
               "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis. Mit Bild-KI-Prompt für ChatGPT, Midjourney & Co. in 14 Zeichenstilen.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster"
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster meine helden regal einfach profi brennend versteinert geist nass laute flöte barde würfel landkarte"
             },
             {
               "id": "tavernen-generator",
@@ -195,7 +195,7 @@
               "icon": "📖",
               "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
               "file": "pages/heldenbuch.html",
-              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis",
+              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml",
               "logo": "assets/logo-heldenbuch.png"
             },
             {
@@ -391,6 +391,41 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Schicksalsfedern (DSA v0.3, D&D v0.5)",
+      "text": "Gewürfelte Helden lassen sich in „Meine Helden“ ablegen und von dort an Puppenmacher, Heldenausweis und Heldenbuch weitergeben. Dazu „Einfach | Profi“.",
+      "link": "dsa-schicksalsfeder"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Heldenausweis-Werkstatt (v27)",
+      "text": "Helden aus „Meine Helden“ wählen, Helden aus der Helden-Software dort ablegen und mit „Einfach | Profi“ nur zeigen, was du gerade brauchst.",
+      "link": "heldenausweis-werkstatt"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Puppenmacher (v0.37)",
+      "text": "„Meine Helden“, „Weiter mit …“, Einfach | Profi, neue Zustände (brennend, versteinert, Geist, nass, verwandelt), Laute, Flöte und Co., Röcke beim Sitzen.",
+      "link": "puppenmacher"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Heldenbuch (v0.4)",
+      "text": "Spielmodus fürs Handy mit Leisten, Proben und Würfeln, dazu „Meine Helden“ und Helden aus der Helden-Software (XML).",
+      "link": "heldenbuch"
+    },
+    {
+      "date": "2026-12-24",
+      "kind": "update",
+      "title": "Update: Token-Werkstatt",
+      "text": "Merkt sich den letzten Stand („Neu anfangen“ startet frisch) und nimmt Porträt und Name aus „Meine Helden“.",
+      "link": "token-werkstatt"
+    },
     {
       "date": "2026-12-23",
       "kind": "update",
