@@ -118,6 +118,14 @@
           "desc": "Hilfsmittel für jedes Spielsystem – egal ob D&D, DSA oder etwas ganz anderes.",
           "children": [
             {
+              "id": "spielabend-mappe",
+              "title": "Spielabend-Mappe",
+              "icon": "📋",
+              "desc": "Alles für den Spielabend an einem Ort: Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden vorbereiten, am Abend zeigen und danach das Protokoll schreiben – mit Spielerfenster und Discord-Texten.",
+              "file": "pages/spielabend-mappe.html",
+              "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal"
+            },
+            {
               "id": "token-werkstatt",
               "title": "Token-Werkstatt",
               "icon": "🪙",
@@ -312,6 +320,11 @@
         "title": "PnP Tools",
         "items": [
           {
+            "title": "Spielabend-Mappe",
+            "desc": "Alles für den Spielabend an einem Ort: vorbereiten, spielen, Protokoll.",
+            "file": "pages/spielabend-mappe.html"
+          },
+          {
             "title": "Heldenausweis-Werkstatt (DSA & D&D)",
             "desc": "Ausweise für Helden gestalten und als PNG/PDF exportieren – eine Datei, offline nutzbar per Doppelklick (ca. 8 MB).",
             "file": "pages/dsa-heldenausweis.html"
@@ -391,6 +404,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-24",
+      "kind": "neu",
+      "title": "Neu: Die Spielabend-Mappe – alles für den Abend an einem Ort",
+      "text": "Sammle Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden in einer Mappe, zeige den Spielern ausgewählte Stücke im eigenen Fenster und schreibe danach das Protokoll. In allen Werkzeugen gibt es jetzt den Knopf „In die Spielabend-Mappe“.",
+      "link": "spielabend-mappe"
+    },
     {
       "date": "2026-12-24",
       "kind": "update",
