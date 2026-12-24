@@ -1,6 +1,6 @@
 /* Character Tavern – Service Worker: macht die ganze Seite offline nutzbar. */
 'use strict';
-const CACHE = 'character-tavern-v2';
+const CACHE = 'character-tavern-v3';
 const CORE = [
   './', 'index.html', 'admin.html', 'css/tavern.css', 'css/admin.css',
   'js/app.js', 'js/admin.js', 'js/zip.js', 'data/site.json',

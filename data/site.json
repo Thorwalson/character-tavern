@@ -7,7 +7,7 @@
     "blocks": [
       {
         "heading": "Worum geht es hier?",
-        "text": "Die Character Tavern ist eine Sammlung von Namensgeneratoren und Charakter-Randomizern für Rollenspiele und Online-Welten. Jede Seite ist ein eigenes kleines Werkzeug – du kannst sie direkt im Browser benutzen oder dir herunterladen und offline verwenden."
+        "text": "Die Character Tavern ist eine Sammlung von Namensgeneratoren und Charakter-Randomizern für Pen-&-Paper-Rollenspiele. Jede Seite ist ein eigenes kleines Werkzeug – du kannst sie direkt im Browser benutzen oder dir herunterladen und offline verwenden."
       },
       {
         "heading": "Was kann ich hier alles machen?",
@@ -239,54 +239,10 @@
         }
       ],
       "keywords": "pen and paper rollenspiel tabletop spielleiter meister"
-    },
-    {
-      "id": "gametools",
-      "title": "Game Tools",
-      "icon": "🎮",
-      "desc": "Tools für deine Lieblingsspiele am Bildschirm.",
-      "children": [
-        {
-          "id": "wow",
-          "title": "World of Warcraft",
-          "icon": "⚔️",
-          "logo": "assets/logo-wow.png",
-          "desc": "Zufallscharaktere und Namen für Azeroth.",
-          "children": [
-            {
-              "id": "wow-charakter-randomizer-forever-retail",
-              "title": "WoW Charakter-Randomizer – Forever & Retail",
-              "desc": "Für Tage, an denen das Schicksal dich lenken soll.",
-              "file": "pages/wow-charakter-randomizer-3-0.html",
-              "keywords": "würfeln zufall zufällig charakter klasse volk rasse fraktion classic wotlk"
-            },
-            {
-              "id": "wow-namensgenerator",
-              "title": "Namensgenerator",
-              "desc": "Namensvorschläge nach Volk – ohne Apostroph, höchstens 12 Buchstaben.",
-              "file": "pages/wow-namensgenerator.html",
-              "keywords": "namen name namensgenerator zufall würfeln"
-            }
-          ],
-          "keywords": "warcraft azeroth horde allianz mmo"
-        }
-      ],
-      "logo": "assets/logo-game-tools.png",
-      "keywords": "computerspiel videospiel spiele"
     }
   ],
   "downloads": {
     "categories": [
-      {
-        "title": "World of Warcraft",
-        "items": [
-          {
-            "title": "WoW Charakter-Randomizer – Forever & Retail",
-            "desc": "Für Tage an denen das Schicksal dich lenken soll",
-            "file": "downloads/wow-charakter-randomizer-3-0.html"
-          }
-        ]
-      },
       {
         "title": "D&D",
         "items": [
@@ -773,7 +729,7 @@
       "date": "2026-11-30",
       "kind": "update",
       "title": "Neue Menüstruktur",
-      "text": "Das Menü ist jetzt gegliedert: Game Tools (World of Warcraft) und Pen & Paper mit D&D, DSA und PnP Tools. Alle Einträge haben eigene Logos.",
+      "text": "Das Menü ist jetzt gegliedert: Pen & Paper mit D&D, DSA und PnP Tools. Alle Einträge haben eigene Logos.",
       "link": "pnp"
     }
   ]
