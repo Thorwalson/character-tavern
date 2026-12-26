@@ -112,6 +112,8 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
 .ha-btn.ha-ico{min-width:44px;padding:8px 10px}
 
 .ha-panel{display:flex;flex-direction:column;gap:10px}
+.ha-rollepicks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ha-rollepicks canvas{width:100%;height:auto}
 /* v27: Tavern-Baustein (Meine Helden, Einfach | Profi) */
 .ha{--tb-schrift:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif}
 .ha[data-modus="einfach"] [data-profi]{display:none!important}
@@ -744,6 +746,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
           <div class="ha-row"><span>Farbe</span><div class="ha-inline"><input type="color" data-k="title.color"><label class="ha-chk"><input type="checkbox" data-k="title.upper"> Großbuchstaben</label></div></div>
           <div class="ha-sub2">Banner</div>
           <div class="ha-picks" data-ref="bannerpicks"></div>
+          <div data-ref="rollewahl" hidden><div class="ha-sub2">Schriftrolle: Form und Enden</div><div class="ha-picks ha-rollepicks" data-ref="rollepicks"></div></div>
           <p class="ha-note">Beim Wechsel übernimmt das Banner passende Farben – du kannst sie danach frei ändern.</p>
           <div class="ha-row"><span>Bannerfarben</span><div class="ha-inline"><input type="color" data-k="title.bannerFill" title="Füllung" aria-label="Bannerfarbe"><input type="color" data-k="title.bannerLine" title="Rand" aria-label="Randfarbe"><span class="ha-note">Füllung · Rand</span></div></div>
           <div class="ha-row"><label>Bannerbreite</label><div class="ha-rng"><input type="range" min="-300" max="900" step="10" data-k="title.scrollExtra"><output></output></div></div>
@@ -1589,7 +1592,7 @@ function dsaBase(){return{
   v:2,card:{fmt:'tmpl',bleed:0,guides:true,linkBg:true,orient:'quer',printRot:0,tplO:'hoch'},
   bg:{mode:'gen',img:null,seed:7,paper:'klassisch',color:'#e2c99b',stains:0.55,vignette:0.6,age:0,foxing:0,wear:0,burn:0,cracks:0,fibers:0,pattern:'flecht',border:0.75,borderW:210,borderColor:'#3d2914',patScale:1},
   d20:{on:true,sym:'w1',img:null,tint:true,alpha:0.1,r:640,x:1288,y:840,rot:0,color:'#3a2a1a'},
-  title:{show:true,text:'Heldenausweis',font:'Almendra SC',size:132,bold:3,color:'#17120d',upper:false,style:'rolle',bannerFill:'#ead7b0',bannerLine:'#17120d',bannerH:1.42,scrollExtra:120,x:1290,y:156},
+  title:{show:true,text:'Heldenausweis',font:'Almendra SC',size:132,bold:3,color:'#17120d',upper:false,style:'rolle',rolleForm:'gerade',rolleEnden:'vorn',bannerFill:'#ead7b0',bannerLine:'#17120d',bannerH:1.42,scrollExtra:120,x:1290,y:156},
   portrait:{show:true,img:'demo',x:75,y:237,w:667,h:1185,shape:'laterne',frameW:36,frameColor:'#2c2c2f',chains:true,chainSame:true,chainColor:'#8a8f96',zoom:1,ox:0,oy:0,fill:'#d6bf95',bgStyle:'keins',bgScale:1,wandTol:32,imgOrig:null,drag:'frame',frame:null,cfOver:0.06,frameOn:true,fade:0.1,dieEdges:false},
   fields:{show:true,x:785,y:340,labelFont:'Almendra SC',labelSize:56,labelBold:1,labelColor:'#17120d',labelUpper:false,
     valueFont:'Almendra SC',valueBold:3.5,valueColor:'#17120d',valueUpper:false,scale:1,gap:18,lineGap:2,wordSp:0.16,maxW:1000,shrink:true,dash:true,
@@ -1935,22 +1938,80 @@ function drawBg(ctx){
 function drawD20(ctx){
   var d=S.d20;if(!d.on)return;ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.rot*Math.PI/180);ctx.globalAlpha=d.alpha;drawWmSymbol(ctx,d,d.r,d.color);ctx.restore()}
 
-/* ===== Titel mit Schriftrolle ===== */
-function drawScroll(ctx,cx,cy,w,h,fill,ink){
-  var L=cx-w/2,Rr=cx+w/2,T=cy-h/2,B=cy+h/2,a=h*0.1,rw=h*0.36,lw=Math.max(3,h*0.035),k;
+/* ===== v29: Schriftrolle als ein Blatt Papier – gerade oder im Bogen, Enden nach vorn oder nach hinten gerollt ===== */
+var ROLLE_VAR=[['gerade','vorn','Gerade, beide Enden vorn'],['gerade','gemischt','Gerade, vorn und hinten'],['gerade','hinten','Gerade, beide Enden hinten'],
+  ['bogen','vorn','Bogen, beide Enden vorn'],['bogen','gemischt','Bogen, vorn und hinten'],['bogen','hinten','Bogen, beide Enden hinten']];
+/* Abbildung längs/quer (u, v) → Punkt auf der Karte; im Bogen liegt der Kreismittelpunkt unter der Rolle */
+function rolleGeo(cx,cy,w,h,form){
+  if(form==='bogen'){var Rb=w*2.4,sag=Rb*(1-Math.cos(w/(2*Rb))),ox=cx,oy=cy+Rb-sag*0.5;
+    return{bogen:true,Rb:Rb,sag:sag,ox:ox,oy:oy,P:function(u,v){var th=-Math.PI/2+u/Rb,r=Rb-v;return[ox+r*Math.cos(th),oy+r*Math.sin(th)]}}}
+  return{bogen:false,sag:0,P:function(u,v){return[cx+u,cy+v]}}}
+function rbz(a,b,c,d,n){var o=[];for(var i=0;i<=n;i++){var t=i/n,m=1-t;o.push([m*m*m*a[0]+3*m*m*t*b[0]+3*m*t*t*c[0]+t*t*t*d[0],m*m*m*a[1]+3*m*m*t*b[1]+3*m*t*t*c[1]+t*t*t*d[1]])}return o}
+function rqb(a,b,c,n){var o=[];for(var i=0;i<=n;i++){var t=i/n,m=1-t;o.push([m*m*a[0]+2*m*t*b[0]+t*t*c[0],m*m*a[1]+2*m*t*b[1]+t*t*c[1]])}return o}
+function rel(cx,cy,rx,ry,a0,a1,n){var o=[];for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry])}return o}
+function rspir(cx,cy,rx,ry,a0,turns,k0,k1,n){var o=[];for(var i=0;i<=n;i++){var t=i/n,a=a0+t*turns*Math.PI*2,k=k0+(k1-k0)*Math.pow(t,0.85);o.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}return o}
+/* Ende einer Rolle in eigenen Koordinaten: x zeigt vom Ende zur Mitte, y nach unten, alles in Bandhöhen H */
+function rolleEnde(typ,H){
+  if(typ==='hinten'){var e={cx:-0.01*H,cy:-0.47*H,rx:0.22*H,ry:0.115*H},xo=-0.22*H;
+    var con=[].concat(rbz([0.6*H,0.5*H],[0.38*H,0.5*H],[0.3*H,0.535*H],[0.2*H,0.535*H],10),
+      rqb([0.2*H,0.535*H],[e.cx-0.02*H,0.665*H],[xo+0.02*H,0.5*H],14),
+      rqb([xo+0.02*H,0.5*H],[xo-0.035*H,0.05*H],[e.cx-e.rx,e.cy],18),
+      rel(e.cx,e.cy,e.rx,e.ry,Math.PI,0,24),
+      rbz([e.cx+e.rx,e.cy],[0.3*H,-0.5*H],[0.38*H,-0.5*H],[0.55*H,-0.5*H],10));
+    var walze=[].concat(rqb([0.24*H,0.53*H],[e.cx-0.02*H,0.665*H],[xo+0.02*H,0.5*H],14),rqb([xo+0.02*H,0.5*H],[xo-0.035*H,0.05*H],[e.cx-e.rx,e.cy],18),rel(e.cx,e.cy,e.rx,e.ry,Math.PI,0,24),[[0.24*H,-0.47*H]]);
+    return{typ:typ,xb:0.6*H,xt:0.55*H,con:con,walze:walze,xo:xo,xi:0.36*H,e:e,
+      linien:[rqb([0.17*H,-0.37*H],[0.2*H,0.05*H],[0.15*H,0.47*H],14),rqb([xo+0.07*H,-0.34*H],[xo+0.035*H,0.05*H],[xo+0.08*H,0.42*H],14)],
+      spirale:rspir(e.cx,e.cy,e.rx,e.ry,Math.PI*0.95,1.55,0.84,0.16,70)}}
+  var xs=0.21*H,xo2=-0.21*H,E={cx:0,cy:0.45*H,rx:0.235*H,ry:0.12*H},ja=1.1,jp=[E.cx+Math.cos(ja)*E.rx,E.cy+Math.sin(ja)*E.ry];
+  var korper=[].concat(rqb([xs,-0.54*H],[(xs+xo2)/2+0.02*H,-0.68*H],[xo2,-0.555*H],18),rqb([xo2,-0.555*H],[xo2+0.045*H,-0.02*H],[E.cx-E.rx,E.cy],18),rel(E.cx,E.cy,E.rx,E.ry,Math.PI,0,26),rqb([E.cx+E.rx,E.cy],[xs+0.03*H,0.05*H],[xs,-0.54*H],18));
+  return{typ:'vorn',xb:0.75*H,xt:xs-0.01*H,con:[].concat(rbz([0.75*H,0.5*H],[0.45*H,0.5*H],[0.3*H,0.565*H],jp,12),[[xs-0.03*H,0.3*H],[xs-0.01*H,-0.5*H]]),
+    join:rbz([0.75*H,0.5*H],[0.45*H,0.5*H],[0.3*H,0.565*H],jp,12),korper:korper,xo:xo2,xi:xs,e:E,
+    linien:[rqb([xo2+0.075*H,-0.42*H],[xo2+0.115*H,0],[xo2+0.095*H,0.26*H],14)],
+    schraffur:[[xs+0.05*H,-0.41*H,0.2*H],[xs+0.05*H,-0.35*H,0.15*H],[xs+0.05*H,-0.29*H,0.1*H]],
+    spirale:rspir(E.cx,E.cy,E.rx,E.ry,-Math.PI*0.8,1.6,0.86,0.14,70)}}
+/* Zeichnen: o = {cx, cy, w, h, fill, ink, form, enden} → Geometrie (für Text und Auswahlrahmen) */
+function drawRolle(ctx,o){
+  var w=o.w,H=o.h,G=rolleGeo(o.cx,o.cy,w,H,o.form),lw=Math.max(3,H*0.035),e0=0.12*H,fill=o.fill,ink=o.ink;
+  var typ={'-1':o.enden==='hinten'?'hinten':'vorn','1':o.enden==='vorn'?'vorn':'hinten'},E={'-1':rolleEnde(typ[-1],H),'1':rolleEnde(typ[1],H)};
+  function uE(s){return s*(w/2-e0)}
+  function L2P(s,p){return G.P(uE(s)-s*p[0],p[1])}
+  function wave(u){var t=(u+w/2)/w,a=(G.bogen?0.06:0.12)*H;return 3*a*t*(1-t)*(1-2*t)}
+  function kerbe(u,top){var d=0,ks=top?[w/2-0.95*H]:[w/2-1.3*H];ks.forEach(function(k){[-k,k].forEach(function(c){var q=1-Math.abs(u-c)/(0.045*H);if(q>0)d+=0.055*H*q})});return top?d:-d}
+  function kante(u0,u1,v,top){var us=[],n=Math.max(24,Math.round(Math.abs(u1-u0)/(H*0.08))),i;for(i=0;i<=n;i++)us.push(u0+(u1-u0)*i/n);
+    [w/2-0.95*H,w/2-1.3*H].forEach(function(k){[-k,k,-k-0.045*H,-k+0.045*H,k-0.045*H,k+0.045*H].forEach(function(c){if((c-u0)*(c-u1)<0)us.push(c)})});
+    us.sort(function(a,b){return(a-b)*(u1>u0?1:-1)});return us.map(function(u){return G.P(u,v+wave(u)+kerbe(u,top))})}
+  var L=E[-1],R=E[1];
+  /* Umriss: linkes Ende (von der Unterkante nach oben), Oberkante, rechtes Ende (von oben nach unten), Unterkante */
+  var pts=[].concat(L.con.map(function(p){return L2P(-1,p)}),kante(uE(-1)+L.xt,uE(1)-R.xt,-H/2,true),R.con.slice().reverse().map(function(p){return L2P(1,p)}),kante(uE(1)-R.xb,uE(-1)+L.xb,H/2,false));
+  function pfad(arr,zu){ctx.beginPath();arr.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});if(zu)ctx.closePath()}
+  var yT=o.cy-H*0.7-G.sag*0.5,yB=o.cy+H*0.7+G.sag*0.5;
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=ink;ctx.lineWidth=lw;
-  [[-1,L],[1,Rr]].forEach(function(e){
-    var s=e[0],ex=e[1],rx=ex+s*rw*0.05,top=T-h*0.16,bot=B+h*0.1;
-    ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(rx-rw/2,top+rw*0.3);ctx.lineTo(rx-rw/2,bot-rw*0.5);ctx.arc(rx,bot-rw*0.5,rw/2,Math.PI,0,true);ctx.lineTo(rx+rw/2,top+rw*0.3);ctx.ellipse(rx,top+rw*0.3,rw/2,rw*0.28,0,0,Math.PI,true);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.ellipse(rx,top+rw*0.3,rw/2,rw*0.28,0,0,Math.PI*2);ctx.fillStyle=shade(fill,0.82);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.ellipse(rx,top+rw*0.3,rw*0.22,rw*0.12,0,0,Math.PI*2);ctx.stroke();
-    ctx.beginPath();var scx=rx-s*rw*0.02,scy=bot-rw*0.5;for(k=0;k<=220;k++){var t=k/220,ang=-Math.PI/2+s*t*Math.PI*3.2,rr=rw*0.44*(1-t*0.78);var px=scx+Math.cos(ang)*rr*s,py=scy+Math.sin(ang)*rr;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
-  });
-  ctx.beginPath();ctx.moveTo(L,T);ctx.bezierCurveTo(L+w*0.33,T+a,L+w*0.66,T-a,Rr,T);ctx.lineTo(Rr,B);ctx.bezierCurveTo(L+w*0.66,B-a,L+w*0.33,B+a,L,B);ctx.closePath();
-  var g=ctx.createLinearGradient(0,T,0,B);g.addColorStop(0,shade(fill,1.06));g.addColorStop(0.5,fill);g.addColorStop(1,shade(fill,0.86));ctx.fillStyle=g;ctx.globalAlpha=0.92;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
-  ctx.lineWidth=lw*0.6;ctx.globalAlpha=0.55;
-  for(k=0;k<2;k++){var ox=k?Rr-rw*0.9:L+rw*0.9;ctx.beginPath();ctx.moveTo(ox,T+h*0.14);ctx.quadraticCurveTo(ox+(k?-1:1)*rw*0.25,cy,ox,B-h*0.1);ctx.stroke()}
-  ctx.restore()}
+  /* Blatt */
+  pfad(pts,true);var g=ctx.createLinearGradient(0,o.cy-H/2-G.sag*0.5,0,o.cy+H/2+G.sag*0.5);g.addColorStop(0,shade(fill,1.06));g.addColorStop(0.5,fill);g.addColorStop(1,shade(fill,0.88));
+  ctx.fillStyle=g;ctx.globalAlpha=0.93;ctx.fill();ctx.globalAlpha=1;
+  /* nach hinten gerollte Enden: Walzen-Schattierung auf dem Blatt */
+  [-1,1].forEach(function(s){var d=E[s];if(d.typ!=='hinten')return;ctx.save();pfad(pts,true);ctx.clip();
+    var a=L2P(s,[d.xo,0]),b=L2P(s,[d.xi,0]),gg=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);gg.addColorStop(0,rgba(hex2rgb(ink),0.30));gg.addColorStop(0.3,rgba(hex2rgb(ink),0.06));gg.addColorStop(0.55,rgba([255,255,255],0.10));gg.addColorStop(1,rgba([255,255,255],0));
+    pfad(d.walze.map(function(p){return L2P(s,p)}),true);ctx.fillStyle=gg;ctx.fill();ctx.restore()});
+  pfad(pts,true);ctx.stroke();
+  /* feine Linien: Schraffur am Übergang, Schattenlinien auf den Walzen */
+  ctx.lineWidth=lw*0.55;ctx.globalAlpha=0.75;
+  [-1,1].forEach(function(s){var d=E[s];(d.schraffur||[]).forEach(function(q){var a=L2P(s,[q[0],q[1]]),b=L2P(s,[q[0]+q[2],q[1]]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()});
+    if(d.typ==='hinten')d.linien.forEach(function(l,i){ctx.globalAlpha=i?0.6:0.4;pfad(l.map(function(p){return L2P(s,p)}));ctx.stroke()});ctx.globalAlpha=0.75});
+  ctx.globalAlpha=1;ctx.lineWidth=lw;
+  /* nach vorn gerollte Enden: Walze vor dem Blatt, Spirale unten */
+  [-1,1].forEach(function(s){var d=E[s];if(d.typ!=='vorn')return;
+    var a=L2P(s,[d.xo,0]),b=L2P(s,[d.xi,0]),gg=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);gg.addColorStop(0,shade(fill,0.8));gg.addColorStop(0.42,shade(fill,1.05));gg.addColorStop(1,shade(fill,0.9));
+    pfad(d.korper.map(function(p){return L2P(s,p)}),true);ctx.fillStyle=gg;ctx.globalAlpha=0.96;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
+    pfad(rel(d.e.cx,d.e.cy,d.e.rx,d.e.ry,0,Math.PI*2,48).map(function(p){return L2P(s,p)}),true);ctx.fillStyle=shade(fill,0.86);ctx.fill();ctx.stroke();
+    ctx.lineWidth=lw*0.8;pfad(d.spirale.map(function(p){return L2P(s,p)}));ctx.stroke();
+    ctx.lineWidth=lw*0.55;ctx.globalAlpha=0.7;d.linien.forEach(function(l){pfad(l.map(function(p){return L2P(s,p)}));ctx.stroke()});ctx.globalAlpha=1;ctx.lineWidth=lw});
+  /* nach hinten gerollte Enden: Spirale oben */
+  [-1,1].forEach(function(s){var d=E[s];if(d.typ!=='hinten')return;
+    pfad(rel(d.e.cx,d.e.cy,d.e.rx,d.e.ry,0,Math.PI*2,48).map(function(p){return L2P(s,p)}),true);ctx.fillStyle=shade(fill,0.84);ctx.fill();ctx.stroke();
+    ctx.lineWidth=lw*0.8;pfad(d.spirale.map(function(p){return L2P(s,p)}));ctx.stroke();ctx.lineWidth=lw});
+  ctx.restore();
+  return G}
 /* ===== Titelbanner ===== */
 var BANNERS=[
  {id:'rolle',n:'Schriftrolle',fill:'#ead7b0',line:'#17120d',text:'#17120d'},
@@ -1972,7 +2033,7 @@ function notchRect(ctx,x0,y0,x1,y1,r){ctx.beginPath();ctx.moveTo(x0+r,y0);ctx.li
 function bannerOf(id){return BANNERS.filter(function(b){return b.id===id})[0]||BANNERS[0]}
 function vgrad(ctx,a,b,stops){var g=ctx.createLinearGradient(0,a,0,b);stops.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
 function drawBannerShape(ctx,st,cx,cy,w,h,fill,line){
-  if(st==='keins')return;if(st==='rolle'){drawScroll(ctx,cx,cy,w,h,fill,line);return}
+  if(st==='keins')return;if(st==='rolle'){drawRolle(ctx,{cx:cx,cy:cy,w:w,h:h,fill:fill,ink:line,form:'gerade',enden:'vorn'});return}
   var L=cx-w/2,Rr=cx+w/2,T=cy-h/2,B=cy+h/2,lw=Math.max(3,h*0.035),i,k,Rg;
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=line;ctx.lineWidth=lw;
   if(st==='band'){var d=h*0.32,e=h*1.0;
@@ -2106,7 +2167,7 @@ function arcTextFx(x,text,r,center,size,font,color,bold,sp){
   ch.forEach(function(c,i){var th=center-ang/2+(cum+ws[i]/2)/r;x.save();x.translate(r*Math.cos(th),r*Math.sin(th));x.rotate(th+Math.PI/2);
     if(bold>0){x.lineWidth=bold*size/50;x.strokeText(c,0,0)}x.fillText(c,0,0);x.restore();cum+=ws[i]+gap})}
 function titleGeom(ctx,t){var txt=t.upper?String(t.text).toUpperCase():t.text,tw=richW(ctx,txt,t.size,t.font),h=t.size*(t.bannerH||1.42),w=Math.max(tw+t.size*0.9+t.scrollExtra,t.size*2);
-  return{txt:txt,tw:tw,w:w,h:h,sag:w*1.7*(1-Math.cos(1/3.4))}}
+  return{txt:txt,tw:tw,w:w,h:h,sag:w*1.7*(1-Math.cos(1/3.4)),rsag:(t.style||'rolle')==='rolle'&&t.rolleForm==='bogen'?w*2.4*(1-Math.cos(1/4.8)):0}}
 function drawTitleObj(ctx,t,bx){
   var g=titleGeom(ctx,t),w=g.w,h=g.h,st=t.style||'rolle';
   if(st==='bogen'){var Rb=w*1.7,ox=t.x,oy=t.y+Rb-g.sag*0.45,phi=w/Rb,a1=-Math.PI/2-phi/2,a2=-Math.PI/2+phi/2,fill=t.bannerFill,d=h*0.32,e=h*1.0;
@@ -2120,6 +2181,10 @@ function drawTitleObj(ctx,t,bx){
     [Rb+h*0.37,Rb-h*0.37].forEach(function(r){ctx.beginPath();ctx.arc(ox,oy,r,a1+0.01,a2-0.01);ctx.stroke()});ctx.restore();
     ctx.translate(ox,oy);arcTextFx(ctx,String(g.txt).replace(/[{}]/g,''),Rb-t.size*0.33,-Math.PI/2,t.size,t.font,t.color,t.bold,0.02);ctx.restore();
     if(bx)bx.push({id:'title',x:t.x-w/2-e,y:t.y-h*0.75-g.sag*0.45,w:w+2*e,h:h*1.6+g.sag});return}
+  if(st==='rolle'){var RG=drawRolle(ctx,{cx:t.x,cy:t.y,w:w,h:h,fill:t.bannerFill,ink:t.bannerLine,form:t.rolleForm||'gerade',enden:t.rolleEnden||'vorn'});
+    if(RG.bogen){ctx.save();ctx.translate(RG.ox,RG.oy);arcTextFx(ctx,String(g.txt).replace(/[{}]/g,''),RG.Rb-t.size*0.33,-Math.PI/2,t.size,t.font,t.color,t.bold,0);ctx.restore()}
+    else drawRich(ctx,g.txt,t.x,t.y+t.size*0.33,t.size,t.font,t.color,t.bold,'center');
+    if(bx)bx.push({id:'title',x:t.x-w/2-h*0.16,y:t.y-h*0.74-RG.sag*0.5,w:w+h*0.32,h:h*1.48+RG.sag});return}
   drawBannerShape(ctx,st,t.x,t.y,w,h,t.bannerFill,t.bannerLine);
   drawRich(ctx,g.txt,t.x,t.y+t.size*0.33,t.size,t.font,t.color,t.bold,'center');
   var bw=st==='keins'?g.tw:w+h*(st==='band'?2.1:st==='runenband'?1.0:0.9);if(bx)bx.push({id:'title',x:t.x-bw/2,y:t.y-h*0.75,w:bw,h:h*(st==='behang'?1.9:1.55)})}
@@ -2953,6 +3018,8 @@ function renderPicks(){
   $$('[data-paper]').forEach(function(b){b.setAttribute('aria-pressed',String(S.bg.mode==='gen'&&b.getAttribute('data-paper')===S.bg.paper))});
   $$('[data-pattern]').forEach(function(b){var on=S.bg.border>0?S.bg.pattern:'keins';b.setAttribute('aria-pressed',String(b.getAttribute('data-pattern')===on))});
   $$('[data-banner]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-banner')===S.title.style))});
+  var rw=ref('rollewahl'),rp=ref('rollepicks');if(rw){rw.hidden=S.title.style!=='rolle';if(!rp.children.length)rp.innerHTML=ROLLE_VAR.map(function(v){return'<button type="button" class="ha-pick" data-rolle="'+v[0]+'|'+v[1]+'" aria-pressed="false" title="'+esc(v[2])+'"><canvas width="240" height="96" aria-hidden="true"></canvas><span>'+esc(v[2])+'</span></button>'}).join('');
+    $$('[data-rolle]',rp).forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-rolle')===(S.title.rolleForm||'gerade')+'|'+(S.title.rolleEnden||'vorn')))})}
   $$('[data-seal]').forEach(function(b){b.setAttribute('aria-pressed',String(!S.seal.img&&b.getAttribute('data-seal')===S.seal.style))});
   var aid=layerId(motifAct);$$('[data-emblem]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-emblem')===aid))});
   if(renderPicks.lastEmb!==aid){renderPicks.lastEmb=aid;var peb=$('[data-emblem="'+aid+'"]'),pdg=peb&&peb.closest('details');if(pdg)pdg.open=true}
@@ -2972,8 +3039,10 @@ function drawPreviews(){
   drawShapePreviews();drawBgPreviews();drawWmPreviews();drawBackdropPreviews();
   if($('[data-sec="title"]').open)$$('[data-banner]').forEach(function(btn){var c=btn.querySelector('canvas'),x=c.getContext('2d'),id=btn.getAttribute('data-banner'),pre=bannerOf(id);
     var t=Object.assign({},S.title,{style:id,x:0,y:0});if(id!==S.title.style){t.bannerFill=pre.fill;t.bannerLine=pre.line;t.color=pre.text}
-    var g=titleGeom(x,t),tot=g.w+g.h*2.3,th=g.h*(id==='behang'?2.05:1.75)+(id==='bogen'?g.sag:0),k=Math.min(c.width*0.94/tot,c.height*0.9/th);
+    var g=titleGeom(x,t),tot=g.w+g.h*2.3,th=g.h*(id==='behang'?2.05:1.75)+(id==='bogen'?g.sag:0)+g.rsag,k=Math.min(c.width*0.94/tot,c.height*0.9/th);
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.translate(c.width/2,c.height/2-(id==='bogen'?g.sag*k*0.05:id==='behang'?g.h*k*0.22:0));x.scale(k,k);drawTitleObj(x,t,null)});
+  if($('[data-sec="title"]').open&&S.title.style==='rolle')$$('[data-rolle]').forEach(function(btn){var c=btn.querySelector('canvas'),x=c.getContext('2d'),v=btn.getAttribute('data-rolle').split('|');
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);drawRolle(x,{cx:c.width/2,cy:c.height/2+(v[0]==='bogen'?-2:0),w:c.width*0.78,h:c.height*0.46,fill:S.title.bannerFill,ink:S.title.bannerLine,form:v[0],enden:v[1]})});
   if($('[data-sec="seal"]').open){
     $$('[data-seal]').forEach(function(btn){var c=btn.querySelector('canvas'),x=c.getContext('2d'),id=btn.getAttribute('data-seal'),pre=sealOf(id),s=Object.assign({},S.seal,{style:id,r:80});
       if(id!==S.seal.style){s.color=pre.color;s.emblem=pre.emblem}var sc=makeSeal(s),k=Math.min(c.width/sc.width,c.height/sc.height)*(id==='wachs'?1.12:1);
@@ -3888,6 +3957,7 @@ ROOT.addEventListener('input',function(e){var t=e.target;
   if(t.hasAttribute('data-selsize')&&sel){selSize(sel).set(+t.value);t.nextElementSibling.textContent=t.value+(selSize(sel).pct?' %':'');syncUIRanges();changed()}});
 ROOT.addEventListener('click',function(e){var b=e.target.closest('button,[data-act]');if(!b)return;var a=b.getAttribute('data-act'),i;
   if(b.classList.contains('ha-fp')){pop&&pop.getAttribute('data-for')===b.getAttribute('data-font')?closePop():openPop(b);return}
+  if(b.hasAttribute('data-rolle')){var rv=b.getAttribute('data-rolle').split('|');S.title.rolleForm=rv[0];S.title.rolleEnden=rv[1];S.title.show=true;syncUI();changed(true);return}
   if(b.hasAttribute('data-banner')){var pb=bannerOf(b.getAttribute('data-banner'));S.title.style=pb.id;S.title.bannerFill=pb.fill;S.title.bannerLine=pb.line;S.title.color=pb.text;S.title.show=true;syncUI();changed(true);return}
   if(b.hasAttribute('data-seal')){var ps=sealOf(b.getAttribute('data-seal'));if(ps.font)S.seal.font=ps.font;else if(S.seal.font==='MedievalSharp'&&S.seal.style==='original')S.seal.font='Cinzel';S.seal.style=ps.id;S.seal.color=ps.color;S.seal.emblem=ps.emblem;S.seal.img=null;S.seal.show=true;syncUI();changed(true);return}
   if(b.hasAttribute('data-paper')){var pa=paperOf(b.getAttribute('data-paper'));Object.assign(S.bg,pa.v);S.bg.paper=pa.id;S.bg.mode='gen';syncUI();changed(true);return}
