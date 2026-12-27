@@ -55,7 +55,7 @@ select.dd{font-size:14px;padding:7px 8px;cursor:pointer}select.dd:focus{outline:
 #posebar[hidden]{display:none!important}#posebar select{width:auto}
 #posebar b{color:var(--acc2)}
 .jh:hover{r:7}
-#svgview{touch-action:none}
+body.editing #svgview{touch-action:none}
 #view{flex:1;min-height:300px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;
  background-color:#d9d2c5;background-image:linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%),linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%);background-size:24px 24px;background-position:0 0,12px 12px}
 #svgview,#pixview{height:100%;max-height:100%;aspect-ratio:1}
@@ -70,7 +70,7 @@ main>section{min-width:0}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px}
 footer a{color:var(--acc2);text-decoration:none}
 footer .bhl{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin:0 2px}footer .bhl img{width:34px;height:34px;display:block;filter:drop-shadow(0 1px 2px #0008)}footer .bhl:hover{text-decoration:underline}
-@media (max-width:900px){main{grid-template-columns:1fr;height:auto}#view{min-height:60vh}}
+
 button:disabled{opacity:.4;cursor:not-allowed}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .box{background:var(--wood);border:1px solid var(--acc);border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px #000}
@@ -81,6 +81,72 @@ body{--tb-schrift:"Segoe UI",system-ui,sans-serif}.tbModus{margin:0 0 10px}.tbLe
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.kgrid .lbl{margin-top:4px}#kiSec textarea{width:100%;box-sizing:border-box;background:#120c08;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:12px/1.45 ui-monospace,Consolas,monospace;resize:vertical}#kiSec input[type=text]{margin-top:4px}#kNegW[hidden],#kBgText[hidden]{display:none}
 .pwrap{display:flex;gap:10px;align-items:flex-start}.pctl{flex:1;min-width:0}.pctl .lbl{margin-top:4px}
 #pPrev{width:150px;height:150px;flex:0 0 150px;border:1px solid var(--line);border-radius:8px;background-color:#d9d2c5;background-image:linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%),linear-gradient(45deg,#c8c0b2 25%,transparent 25%,transparent 75%,#c8c0b2 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+
+/* ---------- v0.38: Handy & Tablet ---------- */
+.mfig,.mplus{display:none}
+#view{position:relative}
+/* Große Tippflächen bei Touch oder schmalem Fenster (Knöpfe ab 40 px, Abstand ab 6 px, Felder mit 16 px Schrift) */
+@media (max-width:979px),(pointer:coarse){
+ .opt,.b,.tb{min-height:40px;padding:8px 12px;font-size:14px}
+ .b.sm{min-height:40px;padding:8px 10px;font-size:13px}
+ .opt,.b,.tb{min-width:40px}
+ #kiSec input[type=text]{margin-top:6px}
+ .b.big{min-height:48px}
+ .seg,.sw,.btns{gap:6px}
+ .swb{width:40px;height:40px}
+ input[type=color]{width:52px;height:40px}
+ input[type=text],input[type=number],select,select.dd,textarea,#kiSec textarea{font-size:16px}
+ input[type=text],input[type=number],select,select.dd{min-height:44px}
+ input[type=number]{width:100px}
+ .chk{display:flex;align-items:center;gap:8px;min-height:40px;margin:6px 0}
+ .chk input{width:20px;height:20px;flex:0 0 auto}
+ .chk.inl{display:inline-flex;min-height:40px;margin:0}
+ .emogrid{gap:6px 10px}.emogrid .chk{margin:0}
+ input[type=range]{height:40px}
+ .crow{gap:6px;margin:6px 0}
+ .sec>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+ .sec>summary::after{float:none;flex:0 0 auto}
+ .sec>summary::-webkit-details-marker{display:none}
+ #tb,#posebar{gap:6px}
+ #tb .sep{height:32px}
+ .thumb{min-height:44px}
+ footer a,footer .bhl{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+ .modal .btns{gap:6px}
+}
+/* Hochkant und schmal: Figur oben festgehalten (höchstens 45 % der Bildschirmhöhe), Einstellungen darunter */
+@media (max-width:979px) and (min-height:521px),(max-width:979px) and (orientation:portrait){
+ body{--strip:92px;--fig:calc(45vh - var(--strip));--fig:calc(45dvh - var(--strip))}
+ body.figKlein{--fig:max(120px,calc(24vh - var(--strip)));--fig:max(120px,calc(24dvh - var(--strip)))}
+ html,body{height:auto}
+ header{padding:6px 12px;gap:10px}header .logo{width:44px;height:44px;margin:-4px 0}header h1{font-size:18px}header .sub{font-size:12px}
+}
+@media (max-width:520px){header .sub{display:none}}
+@media (max-width:979px) and (min-height:521px),(max-width:979px) and (orientation:portrait){
+ main{display:flex;flex-direction:column;height:auto;padding:0 8px 10px;gap:8px}
+ #stage{display:contents}
+ #view{order:1;position:sticky;top:0;z-index:31;flex:none;height:var(--fig);min-height:0;border-radius:0 0 10px 10px;margin:0 -8px;border-left:0;border-right:0;transition:height .2s}
+ #gallery{order:2;position:sticky;top:var(--fig);z-index:30;height:var(--strip);margin:0 -8px;padding:5px 8px;gap:6px;align-items:flex-start;background:#140d09;border-bottom:1px solid var(--line);box-shadow:0 8px 12px -8px #000;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+ #gallery .thumb{width:68px;scroll-snap-align:start}#gallery .thumb svg{width:64px;height:58px}#gallery .thumb span{font-size:10.5px;padding:2px}
+ #tb{order:3;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}#tb>*{flex:0 0 auto}
+ #posebar{order:4}
+ #panel{order:5;overflow:visible;padding-right:0}
+ .sec{scroll-margin-top:calc(var(--fig) + var(--strip) + 8px)}
+ .mfig{display:flex;gap:6px;position:absolute;right:8px;bottom:8px;z-index:2}
+ .mfb{min-height:40px;min-width:40px;padding:6px 10px;border-radius:20px;border:1px solid #0006;background:#2a1d15d9;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:0 2px 6px #0007}
+ .mplus{display:block;flex:0 0 auto;width:68px;background:var(--wood2);border:2px dashed var(--line);border-radius:9px;color:var(--acc2);cursor:pointer;padding:0}
+ .mplus b{display:block;font-size:26px;line-height:56px}.mplus span{display:block;font-size:10.5px;color:var(--ink)}
+}
+/* Handy quer (niedrig): Einstellungen links, Figur rechts festgehalten */
+@media (max-width:979px) and (max-height:520px) and (orientation:landscape){
+ html,body{height:auto}
+ header{padding:4px 12px}header .logo{width:36px;height:36px;margin:0}header h1{font-size:16px}header .sub{display:none}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,46%);height:auto;padding:8px;gap:8px}
+ #panel{overflow:visible}
+ #stage{position:sticky;top:0;height:calc(100vh - 52px);height:calc(100dvh - 52px);gap:6px;padding:4px 0}
+ #view{min-height:0}
+ #tb{flex-wrap:nowrap;overflow-x:auto}#tb>*{flex:0 0 auto}
+ #gallery .thumb{width:64px}#gallery .thumb svg{width:60px;height:54px}
+}
 </style>
 </head>
 <body data-standalone>
@@ -102,13 +168,13 @@ body{--tb-schrift:"Segoe UI",system-ui,sans-serif}.tbModus{margin:0 0 10px}.tbLe
 </main>
 <footer>made by <a class="bhl" href="https://8bithorizon.de" target="_blank" rel="noopener" title="8-Bit Horizon – 8bithorizon.de"><img src="data:image/png;base64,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" alt="8-Bit Horizon" width="34" height="34">8bithorizon.de</a> · inoffizielles Fanprojekt für DSA &amp; D&amp;D</footer>
 <script>
-/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
-   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+/* ===== TAVERN-BAUSTEIN v1.1 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Meine Gruppe“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
    Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
 (function () {
 'use strict';
 if (window.TavernBaustein) return;
-const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const VERSION = '1.1', DB = '8bh-regal', GRUPPEN = '8bh-gruppen', FRIST = 10 * 60 * 1000;
 const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
 
 /* ---------- Ziele für „Weiter mit …“ ---------- */
@@ -124,7 +190,10 @@ const ZIELE = {
   beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
   quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
   taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
-  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' },
+  schicksalDsa: { name: 'DSA-Schicksalsfeder', icon: '🎲', seite: 'dsa-schicksalsfeder.html', schluessel: '8bh-name-dsa-uebergabe', hash: 'name-uebergabe' },
+  schicksalDnd: { name: 'DnD-Schicksalsfeder', icon: '🎲', seite: 'dnd-schicksalsfeder.html', schluessel: '8bh-name-dnd-uebergabe', hash: 'name-uebergabe' },
+  bestiarium: { name: 'Bestiarium', icon: '🐉', seite: 'bestiarium.html', schluessel: '8bh-bestiarium-uebergabe', hash: 'bestiarium-uebergabe' }
 };
 const MAPPE_SEITE = 'spielabend-mappe.html';
 const VON = {
@@ -133,6 +202,7 @@ const VON = {
   'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
   'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
   'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'namensschmiede-dsa': 'aus der Aventurischen Namensschmiede', 'namensschmiede-dnd': 'aus der Namensschmiede', bestiarium: 'aus dem Bestiarium',
   'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
 };
 const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
@@ -188,6 +258,7 @@ const hoerer = new Set();
 const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
 function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
 if (kanal) kanal.onmessage = (e) => melde(e.data);
+window.addEventListener('storage', (e) => { if (e.key === GRUPPEN || e.key === null) melde('gruppen'); });
 
 /* ---------- Helden lesen ---------- */
 function heldName(h) {
@@ -290,6 +361,20 @@ dialog::backdrop{background:rgba(15,8,3,.62)}
 .fuss .luft{flex:1}
 .fuss .k{background:var(--pap)}
 .fuss .k.h{background:var(--knopf)}
+.gruppen{display:flex;gap:7px;margin:0 0 11px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{flex:none;display:inline-flex;align-items:center;gap:.35em;min-height:40px;max-width:260px;padding:6px 14px;border:1px solid var(--rand);border-radius:21px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.chip.neu{border-style:dashed;background:none}
+.gbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:var(--pap2)}
+.gbox .tx{flex:1 1 170px}
+.gbox .k{background:var(--pap)}
+.gbox .k.h{background:var(--knopf)}
+.feld{display:block;margin:0 0 12px;font-size:15px;color:var(--dim)}
+.feld input{display:block;width:100%;margin-top:4px;min-height:42px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);padding:6px 10px;font-size:16px}
+.stapel{flex:none;display:flex;align-items:center;padding-left:14px;min-width:60px}
+.stapel .bild{width:46px;height:46px;font-size:20px;margin-left:-14px}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filter input{flex:1 1 190px;min-width:0}
 .filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
@@ -383,6 +468,9 @@ function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptkn
 const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
 
 /* ---------- 🛡 Meine Helden ---------- */
+const kachelBild = (k) => (k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }));
+const kachel = (k, an) => [kachelBild(k), el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+  el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))];
 async function heldSetzen(id, h, von) {
   h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
   const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
@@ -394,7 +482,7 @@ const helden = {
   liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
   anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
   holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
-  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); gruppenOhne(id); geaendert('helden'); },
   mischen,
   /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
   async ablegen(h, o) {
@@ -421,19 +509,20 @@ const helden = {
       return { id: karte.id, held: fertig, neu: false };
     } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
   },
-  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true, gruppe:id (vorgewählt)} → Held (mehrere: Liste) oder null */
   async waehlen(o) {
     o = o || {};
     const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
-    let karten = [], fehler = null, weg = null;
+    let karten = [], fehler = null, weg = null, grp = [], gAn = o.gruppe || '';
     const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
     const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
     const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
     sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const chips = el('div', { class: 'gruppen', role: 'group', 'aria-label': 'Meine Gruppen' }), gBox = el('div', { class: 'gbox', hidden: true });
     const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
     const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
     const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
-    f.inh.append(filter);
+    f.inh.append(chips, gBox, filter);
     if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
     f.inh.append(liste, leerBox);
     f.fuss.hidden = false;
@@ -462,31 +551,184 @@ const helden = {
       const an = gewaehlt.has(k.id);
       li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
         onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
-        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
-        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
-          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        kachel(k, an)),
         el('div', { class: 'neben' },
           el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
           el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
       return li;
     }
+    async function bearbeiten(id) {
+      const g = await gruppeFenster(id, { vorwahl: id ? null : [...gewaehlt], system: sysW.value });
+      if (g && g.id) { gAn = g.id; await laden(); }
+    }
+    function malenGruppen() {
+      const l = grp.filter((g) => g.id === gAn || !sysW.value || !g.system || g.system === sysW.value);
+      const jetzt = l.find((g) => g.id === gAn);
+      if (!jetzt) gAn = '';
+      chips.hidden = !karten.length;
+      const chip = (id, text, zahl) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(gAn === id), 'data-g': id, title: text, onclick: () => { gAn = gAn === id ? '' : id; malen(); } }, el('span', { text }), zahl == null ? null : '(' + zahl + ')');
+      const aktiv = document.activeElement && f.d.getRootNode().activeElement, merk = aktiv && aktiv.classList.contains('chip') ? aktiv.dataset.g : null, x = chips.scrollLeft;
+      chips.replaceChildren(...(l.length ? [chip('', 'Alle')] : []), ...l.map((g) => chip(g.id, '👥 ' + g.name, g.helden.length)),
+        el('button', { type: 'button', class: 'chip neu', text: '＋ Neue Gruppe', title: 'Helden zu einer Gruppe zusammenfassen', onclick: () => bearbeiten('') }));
+      chips.scrollLeft = x;
+      if (merk != null) { const b = [...chips.children].find((c) => c.dataset.g === merk); if (b) b.focus(); }
+      gBox.hidden = !jetzt;
+      if (jetzt) gBox.replaceChildren(...[el('span', { class: 'tx' }, el('strong', { text: '👥 ' + jetzt.name }), el('span', { text: heldenZahl(jetzt.helden.length) + (SYSF[jetzt.system] ? ' · ' + SYSF[jetzt.system] : '') })),
+        el('button', { type: 'button', class: 'k', text: '✏ Bearbeiten', title: 'Umbenennen, Helden zuordnen oder Gruppe löschen', onclick: () => bearbeiten(jetzt.id) }),
+        o.mehrere && jetzt.helden.length ? el('button', { type: 'button', class: 'k h', text: 'Ganze Gruppe nehmen', onclick: () => fertig(jetzt.helden) }) : null].filter(Boolean));
+      return jetzt;
+    }
     function malen() {
-      const s = suche.value.trim().toLowerCase();
-      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      const s = suche.value.trim().toLowerCase(), g = malenGruppen();
+      const z = karten.filter((k) => (!g || g.helden.includes(k.id)) && (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
       liste.replaceChildren(...z.map(zeile));
       filter.hidden = !karten.length; leerBox.hidden = !!z.length;
       leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
         fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
-          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+          : g && !g.helden.length ? 'In dieser Gruppe ist noch niemand. Mit „Bearbeiten“ nimmst du Helden auf.' : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
       nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
     }
-    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
-    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } grp = gruppenMit(karten); malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
     laden();
     const erg = await f.p; ab();
     return erg;
   }
 };
+/* ---------- 👥 Meine Gruppe ----------
+   localStorage['8bh-gruppen'] = {version:1, gruppen:[{id, name, system:'dsa'|'dnd'|'', helden:[regalId …], geaendert}]}
+   Bewusst nicht in der Datenbank: So bleibt sie Version 1, und Tools mit Baustein v1.0 laufen unverändert weiter. */
+const SYSF = { dsa: 'DSA', dnd: 'D&D' };
+const heldenZahl = (n) => (n === 1 ? '1 Held' : n + ' Helden');
+function gruppenLesen() {
+  try {
+    const d = JSON.parse(localStorage.getItem(GRUPPEN));
+    return (d && Array.isArray(d.gruppen) ? d.gruppen : []).filter((g) => istObj(g) && g.id).map((g) => Object.assign({}, g, { name: String(g.name || 'Meine Gruppe'), system: g.system || '', helden: Array.isArray(g.helden) ? g.helden.filter((x) => typeof x === 'string') : [] }));
+  } catch (e) { return []; }
+}
+function gruppenSchreiben(l) { localStorage.setItem(GRUPPEN, JSON.stringify({ version: 1, gruppen: l })); melde('gruppen'); }
+/* Gruppen passend zum Regal: Helden, die es nicht mehr gibt, werden nicht mitgezählt (gespeichert wird dabei nichts) */
+function gruppenMit(karten) {
+  const da = new Set(karten.map((k) => k.id));
+  return gruppenLesen().map((g) => Object.assign(g, { helden: g.helden.filter((x) => da.has(x)) })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+function gruppenOhne(id) {
+  const l = gruppenLesen();
+  if (!l.some((g) => g.helden.includes(id))) return;
+  l.forEach((g) => { g.helden = g.helden.filter((x) => x !== id); });
+  try { gruppenSchreiben(l); } catch (e) { /* beim Lesen fällt der Held ohnehin heraus */ }
+}
+async function gruppeHolen(id) {
+  const g = gruppenLesen().find((x) => x.id === id);
+  if (!g) return null;
+  const l = [], da = [];
+  for (const x of g.helden) { const h = await helden.holen(x); if (h) { l.push(h); da.push(x); } }
+  g.helden = da;
+  return { gruppe: g, helden: l };
+}
+const gruppen = {
+  /* Alle Gruppen, nach Namen sortiert: [{id, name, system, helden:[regalId …], geaendert}] */
+  liste: async () => gruppenMit(await helden.liste()),
+  /* → {gruppe, helden:[Held …]} oder null */
+  holen: gruppeHolen,
+  /* g: {id? (fehlt = neue Gruppe), name, helden:[regalId oder Held …]} → {gruppe, helden} oder null (abgebrochen).
+     Helden, die noch nicht im Regal liegen, werden dabei abgelegt. o: {leise:true} */
+  async speichern(g, o) {
+    o = o || {};
+    try {
+      const karten = await helden.liste(), da = new Set(karten.map((k) => k.id)), ids = [];
+      const name = String(g.name || '').trim() || 'Meine Gruppe';
+      let id = g.id || '';
+      const gleich = gruppenLesen().find((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase());
+      if (gleich) {
+        const a = await frage('Gruppe gibt es schon', 'Eine Gruppe „' + gleich.name + '“ hast du schon. Soll sie ersetzt werden?', [['alt', 'Ersetzen', 1], ['neu', 'Zweite Gruppe anlegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') { if (id) gruppenSchreiben(gruppenLesen().filter((x) => x.id !== gleich.id)); else id = gleich.id; }
+      }
+      for (const h of g.helden || []) {
+        let x = typeof h === 'string' ? h : h && h.regalId;
+        if (!da.has(x)) { if (!istObj(h)) continue; const r = await helden.ablegen(h, { leise: 1 }); if (!r) continue; x = r.id; }
+        if (!ids.includes(x)) ids.push(x);
+      }
+      const fam = new Set((await helden.liste()).filter((k) => ids.includes(k.id)).map((k) => familie(k.system)));
+      const l = gruppenLesen(), alt = l.find((x) => x.id === id);
+      const neu = Object.assign({}, alt, { id: id || neueId('gruppe'), name, system: fam.size === 1 ? [...fam][0] : '', helden: ids, geaendert: Date.now() });
+      if (alt) l[l.indexOf(alt)] = neu; else l.push(neu);
+      gruppenSchreiben(l);
+      if (!o.leise) hinweis('Gruppe „' + name + '“ ist gespeichert (' + heldenZahl(ids.length) + ').');
+      return await gruppeHolen(neu.id);
+    } catch (e) { speicherFehler(e); return null; }
+  },
+  /* Löscht nur die Gruppe, nie die Helden */
+  loeschen: async (id) => { try { gruppenSchreiben(gruppenLesen().filter((g) => g.id !== id)); } catch (e) { speicherFehler(e); } },
+  /* Auswahlfenster für eine ganze Gruppe. o: {titel, system:'dsa'|'dnd'} → {gruppe, helden:[Held …]} oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '👥 Gruppe laden');
+    let karten = [], fehler = null;
+    const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const neu = el('button', { type: 'button', class: 'k', text: '＋ Neue Gruppe', onclick: async () => { const g = await gruppeFenster('', { system: o.system }); if (g && g.id && g.helden.length) nimm(g.id); } });
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Gruppen, die du auf der Website angelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox); f.fuss.hidden = false; f.fuss.append(neu);
+    async function nimm(id) { try { const r = await gruppeHolen(id); if (r && r.helden.length) f.zu(r); else hinweis('In dieser Gruppe ist noch niemand.'); } catch (e) { speicherFehler(e); } }
+    function malen() {
+      const fam = o.system ? familie(o.system) : '', alle = gruppenMit(karten), l = alle.filter((g) => !fam || !g.system || g.system === fam);
+      liste.replaceChildren(...l.map((g) => {
+        const wer = g.helden.map((x) => karten.find((k) => k.id === x));
+        return el('li', {}, el('button', { type: 'button', class: 'nimm', onclick: () => nimm(g.id) },
+          el('span', { class: 'stapel' }, wer.length ? wer.slice(0, 3).map(kachelBild) : el('span', { class: 'bild', 'aria-hidden': 'true', text: '👥' })),
+          el('span', { class: 'tx' }, el('strong', { text: g.name }), el('span', { text: wer.map((k) => k.name).join(', ') || 'Noch niemand dabei' }), el('span', { text: [heldenZahl(wer.length), SYSF[g.system]].filter(Boolean).join(' · ') }))),
+          el('div', { class: 'neben' }, el('button', { type: 'button', title: 'Bearbeiten', 'aria-label': 'Gruppe ' + g.name + ' bearbeiten', text: '✏', onclick: () => gruppeFenster(g.id) })));
+      }));
+      leerBox.hidden = !!l.length; neu.hidden = !!fehler || !karten.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '👥' }), fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deine Helden bitte einzeln über die Heldendatei.'
+        : !karten.length ? 'Dein Heldenregal ist noch leer. Lege zuerst Helden in „Meine Helden“ ab, dann kannst du sie zu einer Gruppe zusammenfassen.'
+          : alle.length ? 'Du hast noch keine ' + SYSF[fam] + '-Gruppe.' : 'Du hast noch keine Gruppe. Fasse deine Helden zusammen, dann lädst du sie überall mit einem Klick.');
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+/* Gruppe anlegen (id = '') oder bearbeiten: Name, wer dabei ist, löschen → gespeicherte Gruppe, {} nach dem Löschen oder null */
+async function gruppeFenster(id, o) {
+  o = o || {};
+  const alt = id ? gruppenLesen().find((g) => g.id === id) : null, an = new Set(alt ? alt.helden : o.vorwahl || []);
+  const f = fenster(alt ? '👥 Gruppe bearbeiten' : '👥 Neue Gruppe');
+  let karten = [];
+  const name = el('input', { type: 'text', maxlength: '60', placeholder: 'z. B. Die Nordmänner', onkeydown: (e) => { if (e.key === 'Enter') sichern(); } });
+  name.value = alt ? alt.name : '';
+  const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() }), filter = el('div', { class: 'filter' }, suche);
+  const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+  const speichern = el('button', { type: 'button', class: 'k h', onclick: () => sichern() });
+  f.inh.append(el('label', { class: 'feld' }, 'Name der Gruppe', name), el('p', { text: 'Wer gehört dazu? Tippe die Helden an.' }), filter, liste, leerBox);
+  f.fuss.hidden = false;
+  if (alt) f.fuss.append(el('button', { type: 'button', class: 'k g', text: '🗑 Löschen', title: 'Nur die Gruppe löschen, die Helden bleiben', 'aria-label': 'Gruppe löschen', onclick: async () => {
+    if (await frage('Gruppe löschen?', '„' + alt.name + '“ wird gelöscht. Die Helden bleiben in deinem Regal.', [['ja', 'Gruppe löschen', 1], [null, 'Behalten']])) { await gruppen.loeschen(alt.id); f.zu({}); hinweis('Die Gruppe ist gelöscht. Deine Helden sind noch da.'); }
+  } }));
+  f.fuss.append(el('span', { class: 'luft' }), speichern);
+  async function sichern() { if (speichern.disabled) return; speichern.disabled = true; const r = await gruppen.speichern({ id: alt ? alt.id : '', name: name.value, helden: karten.filter((k) => an.has(k.id)).map((k) => k.id) }, { leise: 1 }); speichern.disabled = false; if (r) { f.zu(r.gruppe); hinweis('Gruppe „' + r.gruppe.name + '“ ist gespeichert (' + heldenZahl(r.gruppe.helden.length) + ').'); } }
+  function malen() {
+    const s = suche.value.trim().toLowerCase(), fam = o.system ? familie(o.system) : '';
+    const z = karten.filter((k) => !s || (k.name + ' ' + k.kurz).toLowerCase().includes(s));
+    if (fam) z.sort((a, b) => (familie(b.system) === fam) - (familie(a.system) === fam));
+    const y = f.inh.scrollTop, fokus = f.d.getRootNode().activeElement, merk = fokus && fokus.dataset ? fokus.dataset.h : '';
+    liste.replaceChildren(...z.map((k) => el('li', {}, el('button', { type: 'button', class: 'nimm', 'data-h': k.id, 'aria-pressed': String(an.has(k.id)), onclick: () => { if (an.has(k.id)) an.delete(k.id); else an.add(k.id); malen(); } }, kachel(k, an.has(k.id))))));
+    f.inh.scrollTop = y; if (merk) { const b = [...liste.querySelectorAll('.nimm')].find((c) => c.dataset.h === merk); if (b) b.focus({ preventScroll: true }); }
+    filter.hidden = karten.length < 7; leerBox.hidden = !!z.length;
+    leerBox.replaceChildren(el('span', { class: 'gr', text: '🛡' }), karten.length ? 'Kein Held passt zu dieser Suche.' : 'Dein Regal ist noch leer. Lege zuerst einen Helden aus einem Tool ab.');
+    const n = karten.filter((k) => an.has(k.id)).length;
+    speichern.textContent = 'Gruppe speichern' + (n ? ' (' + n + ')' : '');
+  }
+  const laden = async () => { try { karten = await helden.liste(); } catch (e) { speicherFehler(e); } malen(); };
+  const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+  await laden();
+  if (!alt) name.focus();
+  const erg = await f.p; ab();
+  return erg;
+}
 function dateiSpeichern(obj, name) {
   const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
@@ -499,6 +741,14 @@ function heldenKnopf(ziel, o) {
   const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
   const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
   w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+/* Knopf „👥 Gruppe laden (2)“; nehmen({gruppe, helden}) wird nach der Auswahl aufgerufen. o: {text, titel, system, nehmen} */
+function gruppenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Gruppe laden';
+  const b = el('button', { type: 'button', class: 'k', text: '👥 ' + text, title: 'Alle Helden einer Gruppe auf einmal nehmen', onclick: async () => { const r = await gruppen.waehlen(o); if (r) o.nehmen(r); } });
+  const zahl = () => { const n = gruppenLesen().length; b.textContent = '👥 ' + text + (n ? ' (' + n + ')' : ''); };
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'gruppen') zahl(); });
   return w.h;
 }
 
@@ -571,7 +821,7 @@ function empfangen(was, fn) {
 }
 
 /* ---------- 📋 Spielabend-Mappe ---------- */
-const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held', begegnung: 'Begegnung' };
 const mappe = {
   ARTEN: MART,
   liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
@@ -670,9 +920,9 @@ function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional
   if (document.body) faerben();
   return window.TavernBaustein;
 }
-window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, gruppen, gruppenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
 })();
-/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+/* ===== TAVERN-BAUSTEIN v1.1 – ENDE ===== */
 
 </script>
 <script>
@@ -6835,7 +7085,7 @@ function buildPanel() {
   // Emotionen
   function emoCheck() { C.emotions = Object.keys(EMO).filter(e => { const q = document.querySelector(`[data-emo="${e}"]`); return e !== 'normal' && q && q.checked; }); changed(); }
   window.emoCheck = emoCheck;
-  const em = el('details', { class: 'sec' }); em.append(el('summary', {}, '🎭 Emotionen & Körperhaltung'));
+  const em = el('details', { class: 'sec', id: 'emoSec' }); em.append(el('summary', {}, '🎭 Emotionen & Körperhaltung'));
   const eb = el('div', { class: 'body' });
   eb.append(el('p', { class: 'hint' }, '„Normal“ ist immer dabei. Jede Emotion verändert Gesicht und – wenn eingeschaltet – die Körperhaltung. Kleidung & Aussehen bleiben wie beim Basismodell.'));
   const ZUST = ['uebel', 'schwitzen', 'frieren', 'fieber', 'vergiftet', 'benommen', 'erschoepft', 'brennend', 'versteinert', 'geist', 'nass', 'verwandelt'], VERL = ['verletzt1', 'verletzt2', 'verletzt3'];
@@ -7126,10 +7376,15 @@ function svgPoint(evt) {
   const p = pt.matrixTransform(svg.getScreenCTM().inverse());
   return [p.x, p.y - (+svg.dataset.dy || 0)];
 }
+function nearHandle(e) { // Finger: Griffpunkt im Umkreis von 26 px gilt als getroffen
+  let best = null, bd = 26;
+  for (const h of $('#svgview').querySelectorAll('.jh')) { const r = h.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < bd) { bd = d; best = h; } }
+  return best;
+}
 function initDrag() {
   const sv = $('#svgview');
   let cdrag = null;
-  sv.addEventListener('pointerdown', e => { const h = e.target.closest('.jh'); if (!h || !V.edit) return; drag = h.dataset.j; if (drag.startsWith('comp.')) { const cp = C.companions[+drag.slice(5)]; cdrag = { p0: svgPoint(e), o0: ((cp.off || {})[V.emo] || [0, 0]).slice() }; } sv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  sv.addEventListener('pointerdown', e => { const h = e.target.closest('.jh') || (V.edit && e.pointerType !== 'mouse' ? nearHandle(e) : null); if (!h || !V.edit) return; drag = h.dataset.j; if (drag.startsWith('comp.')) { const cp = C.companions[+drag.slice(5)]; cdrag = { p0: svgPoint(e), o0: ((cp.off || {})[V.emo] || [0, 0]).slice() }; } sv.setPointerCapture(e.pointerId); e.preventDefault(); });
   sv.addEventListener('pointermove', e => {
     if (!drag) return; const p = svgPoint(e); if (!p) return;
     if (drag.startsWith('comp.')) { const cp = C.companions[+drag.slice(5)]; if (!cp || !cdrag) return; cp.off = cp.off || {}; cp.off[V.emo] = [Math.round(cdrag.o0[0] + p[0] - cdrag.p0[0]), Math.round(cdrag.o0[1] + p[1] - cdrag.p0[1])]; save(); vbCache = null; render(); return; }
@@ -8211,6 +8466,58 @@ function customEditor(ce) {
   w.append(fb);
   return w;
 }
+
+/* ---------- v0.38: Handy & Tablet ---------- */
+(function () {
+  const SCHMAL = matchMedia('(max-width: 979px)');
+  const KEY = '8bh-puppenmacher-ansicht';
+  let ans = {}; try { ans = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ans = {}; }
+  const merk = () => { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) { } };
+  // Knöpfe auf der Figur (nur bei schmalem Fenster sichtbar): drehen, klein/groß
+  const box = el('div', { class: 'mfig' });
+  const bSeite = el('button', { class: 'mfb', type: 'button', id: 'mSeite', title: 'Figur drehen: Vorne → Rechts → Hinten → Links' });
+  const bGr = el('button', { class: 'mfb', type: 'button', id: 'mSize' });
+  box.append(bSeite, bGr); $('#view').append(box);
+  const SEITEN = ['vorne', 'rechts', 'hinten', 'links'], SN = { vorne: 'Vorne', rechts: 'Rechts', hinten: 'Hinten', links: 'Links' };
+  bSeite.onclick = () => { V.view = SEITEN[(SEITEN.indexOf(V.view) + 1) % 4]; render(); renderGallery(); };
+  function setKlein(k, merken) {
+    document.body.classList.toggle('figKlein', !!k);
+    bGr.textContent = k ? '⤢ Groß' : '⤡ Klein';
+    bGr.title = k ? 'Figur größer zeigen' : 'Figur kleiner zeigen – mehr Platz für die Einstellungen';
+    bGr.setAttribute('aria-pressed', String(!!k));
+    if (merken) { ans.klein = !!k; merk(); }
+  }
+  bGr.onclick = () => setKlein(!document.body.classList.contains('figKlein'), true);
+  setKlein(!!ans.klein, false);
+  // nach jedem Zeichnen: Beschriftung „Seite“ und Ziehen nur im Pose-Editor (sonst darf man über die Figur wischen)
+  const render0 = render;
+  render = function () {
+    const r = render0.apply(this, arguments);
+    bSeite.textContent = '↻ ' + (SN[V.view] || 'Vorne'); bSeite.setAttribute('aria-label', 'Figur drehen, jetzt ' + (SN[V.view] || 'Vorne'));
+    document.body.classList.toggle('editing', !!V.edit);
+    return r;
+  };
+  // Emotionsleiste: Wischposition behalten, gewählte Emotion sichtbar halten, „＋ Emotionen“ am Ende
+  function oeffne(d) {
+    if (!d) return; d.open = true;
+    const unten = SCHMAL.matches ? $('#gallery').getBoundingClientRect().bottom : 0;
+    scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + scrollY - unten - 8), behavior: 'smooth' });
+  }
+  const gallery0 = renderGallery;
+  renderGallery = function () {
+    const G = $('#gallery'), sl = G.scrollLeft;
+    const r = gallery0.apply(this, arguments);
+    const plus = el('button', { class: 'mplus', type: 'button', title: 'Emotionen und Haltungen auswählen' });
+    plus.innerHTML = '<b>＋</b><span>Emotionen</span>'; plus.onclick = () => oeffne($('#emoSec'));
+    G.append(plus); G.scrollLeft = sl;
+    const on = G.querySelector('.thumb.on');
+    if (on) { const g = G.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.left < g.left) G.scrollLeft += b.left - g.left - 6; else if (b.right > g.right) G.scrollLeft += b.right - g.right + 6; }
+    return r;
+  };
+  // Am Handy anfangs alles zugeklappt bis auf „Figur & Vorlagen“
+  if (SCHMAL.matches) for (const d of document.querySelectorAll('#panel > details.sec')) { const s = d.querySelector(':scope > summary'); if (!s || !s.textContent.startsWith('📜')) d.open = false; }
+  render(); renderGallery();
+})();
 
 </script>
 </body>

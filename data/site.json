@@ -223,7 +223,7 @@
               "logo": "assets/logo-puppenmacher.png",
               "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis. Mit Bild-KI-Prompt für ChatGPT, Midjourney & Co. in 14 Zeichenstilen.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster meine helden regal einfach profi brennend versteinert geist nass laute flöte barde würfel landkarte",
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster meine helden regal einfach profi brennend versteinert geist nass laute flöte barde würfel landkarte handy tablet hochkant",
               "hilfe": {
                 "wofuer": "Der Puppenmacher baut eine Figur für deinen Helden oder NSC, mit Volk, Kleidung, Gesichtsausdruck und Haltung.",
                 "start": [
@@ -273,7 +273,7 @@
               "icon": "📜",
               "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
               "file": "pages/handout-werkstatt.html",
-              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief",
+              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief handy tablet bildgröße groß kleckse initiale",
               "logo": "assets/logo-handout-werkstatt.png",
               "hilfe": {
                 "wofuer": "Hier entstehen Steckbriefe, Briefe, Aushänge und Schatzkarten, die du deinen Spielern in die Hand geben kannst.",
@@ -307,7 +307,7 @@
               "icon": "🗺",
               "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
               "file": "pages/pnp-kartograph.html",
-              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten",
               "logo": "assets/logo-pnp-kartograph.png",
               "hilfe": {
                 "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
@@ -341,7 +341,7 @@
               "icon": "📋",
               "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
               "file": "pages/quest-generator.html",
-              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber",
+              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber handy tablet kampf vorbereiten",
               "logo": "assets/logo-quest-generator.png",
               "hilfe": {
                 "wofuer": "Das Auftragsbrett würfelt Aufträge mit Auftraggeber, Belohnung und Geheimnissen für die Spielleitung.",
@@ -513,6 +513,34 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Puppenmacher (v0.38) – jetzt auch für Handy und Tablet",
+      "text": "Die Figur bleibt oben stehen, während du darunter einstellst. Die Emotionen sind eine wischbare Leiste, alle Knöpfe sind größer und die Bereiche anfangs zugeklappt.",
+      "link": "puppenmacher"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Auftragsbrett (v0.4) – Ergebnis zuerst am Handy",
+      "text": "Am Handy steht der Auftrag oben, die Vorgaben sind zugeklappt, und „Quest würfeln“ bleibt immer erreichbar. 🔒 und 🎲 haben große Tippflächen.",
+      "link": "quest-generator"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: PnP Kartograph (v0.16) – Karten auf Handy und Tablet",
+      "text": "Die Karte füllt die Breite, die Werkzeuge sind eine wischbare Leiste, die Einstellungen fahren von unten hoch. Verschieben mit einem Finger, Zoomen mit zwei. Der Fehler beim ersten Öffnen auf Touch-Geräten ist behoben.",
+      "link": "pnp-kartograph"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Handout-Werkstatt (v1.3) – Handy, Tablet und große Rätselbilder",
+      "text": "Die Vorschau steht am Handy oben, die Knöpfe sind größer. Aushänge können das Bild groß zeigen (zum Beispiel Labyrinthe aus der Rätselmaschine), Briefe ohne Kleckse und Initiale.",
+      "link": "handout-werkstatt"
+    },
     {
       "date": "2026-12-27",
       "kind": "update",

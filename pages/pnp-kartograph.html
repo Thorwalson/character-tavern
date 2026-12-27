@@ -116,12 +116,58 @@ body.embed main{height:100vh}
 
 #modal .box.wide{max-width:min(1060px,96vw)}
 
+/* v0.16: Handy & Tablet (unter 900 px Breite) */
+.mob{display:none!important}
+#top .more{display:contents}
+@media (max-width:900px){
+ body:not(.viewer) #bSheet,body:not(.viewer) #sheetBar{display:flex!important}
+ body:not(.viewer) #bMore{display:inline-block!important}
+ body:not(.viewer) #top .grow.mob,body:not(.viewer) #zFit .mob{display:block!important}
+ body:not(.viewer) #top{flex-wrap:nowrap;gap:6px;padding:6px 8px}
+ body:not(.viewer) #top>button,body:not(.viewer) #top .more button{min-height:40px;min-width:40px}
+ body:not(.viewer) .brand{margin-right:2px}
+ body:not(.viewer) .brand>div,body:not(.viewer) #vTitle,body:not(.viewer) #bGen .lbl{display:none}
+ body:not(.viewer) #top .more{display:none}
+ body:not(.viewer).moreOpen #top{flex-wrap:wrap}
+ body:not(.viewer).moreOpen #top .more{display:contents}
+ body:not(.viewer).moreOpen #top .more .grow{flex-basis:100%;height:0}
+ body:not(.viewer) #bMore[aria-expanded=true]{background:var(--acc);color:#1a1205}
+ body:not(.viewer) main{flex-direction:column}
+ body:not(.viewer) #stage{order:1;flex:1;min-height:0}
+ body:not(.viewer) #tools{order:2;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-top:1px solid var(--line);padding:6px;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:none}
+ body:not(.viewer) #tools::-webkit-scrollbar{display:none}
+ body:not(.viewer) #tools button{flex:none;min-width:60px;min-height:52px;font-size:20px}
+ body:not(.viewer) #tools button span{display:block;font-size:11px}
+ body:not(.viewer) #tools .sep,body:not(.viewer) #zIn,body:not(.viewer) #zOut{display:none}
+ body:not(.viewer) #panel{position:fixed;left:0;right:0;bottom:0;width:auto;height:min(64vh,760px);z-index:8;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .22s ease;padding:0 12px 30px;overscroll-behavior:contain}
+ body:not(.viewer).sheetOpen #panel{transform:none}
+ body:not(.viewer) #sheetBar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg2);margin:0 -12px;padding:6px 12px 8px;border-bottom:1px solid var(--line);touch-action:none;cursor:grab}
+ body:not(.viewer) #sheetBar b{flex:1;font-size:15px}
+ body:not(.viewer) #sheetBar .grip{position:absolute;left:50%;top:4px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
+ body:not(.viewer) #sheetBar button{min-width:44px;min-height:40px;margin-top:6px}
+ body:not(.viewer) #panel button{min-height:40px}
+ body:not(.viewer) #panel button.mini{min-height:40px;min-width:40px;float:none}
+ body:not(.viewer) #hint{display:none}
+ body:not(.viewer) #panel input:not([type=range]):not([type=checkbox]):not([type=color]),body:not(.viewer) #panel select,body:not(.viewer) #panel textarea,body:not(.viewer) #modal input:not([type=range]):not([type=checkbox]):not([type=color]),body:not(.viewer) #modal select,body:not(.viewer) #modal textarea{font-size:16px;min-height:40px}
+ body:not(.viewer) #panel input[type=range]{min-height:30px}
+ body:not(.viewer) #panel .btnrow{gap:6px}
+ body:not(.viewer) #modal .box{min-width:0;width:96vw;max-height:88vh;padding:14px}
+ body:not(.viewer) #modal .choice{grid-template-columns:1fr}
+ body:not(.viewer) #modal button{min-height:40px}
+ body:not(.viewer) #status{gap:10px;font-size:11px}
+ body:not(.viewer) #stPos{display:none}
+ body:not(.viewer) #hint{max-width:calc(100% - 20px);font-size:13px}
+ body:not(.viewer) #crumbs{max-width:calc(100% - 20px);left:10px;right:auto;top:auto;bottom:40px}
+ body:not(.viewer) #crumbs button{min-height:34px}
+}
+
 </style>
 </head>
 <body class="dark">
 <header id="top">
   <div class="brand"><img class="logo" src="data:image/webp;base64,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" alt="PnP Kartograph Logo" width="40" height="40"><div><b>PnP Kartograph</b><small>v<span id="ver"></span></small></div></div>
   <div id="vTitle"></div>
+  <div class="more">
   <div class="seg" id="sysTabs"><button data-sys="dsa" class="on">DSA</button><button data-sys="dnd">D&amp;D</button></div>
   <div class="seg" id="styleTabs">
     <button data-style="pergament" title="Pergament / handgezeichnet">📜 Pergament</button>
@@ -132,10 +178,13 @@ body.embed main{height:100vh}
   </div>
   <div class="grow"></div>
   <div id="tbModus"></div>
+  </div>
+  <div class="grow mob"></div>
   <button id="bUndo" title="Rückgängig (Strg+Z)">↶</button>
   <button id="bRedo" title="Wiederholen (Strg+Y)">↷</button>
-  <button id="bNew">✨ Neu</button>
-  <button id="bGen" title="Zufallskarte würfeln">🎲 Zufallskarte</button>
+  <div class="more"><button id="bNew">✨ Neu</button></div>
+  <button id="bGen" title="Zufallskarte würfeln">🎲<span class="lbl"> Zufallskarte</span></button>
+  <div class="more">
   <button id="bOpen">📂 Öffnen</button>
   <button id="bSave">💾 Speichern</button>
   <button id="bPng">🖼 PNG</button>
@@ -144,6 +193,8 @@ body.embed main{height:100vh}
   <button id="bHtml" data-profi title="Als eigenständige HTML-Karte speichern (Zoom, Suche, Navigation)">🌐 HTML</button>
   <button id="bTheme" title="Hell/Dunkel">🌙</button>
   <button id="bHelp" title="Hilfe">❔</button>
+  </div>
+  <button id="bMore" class="mob" aria-expanded="false" title="Weitere Knöpfe: Öffnen, Speichern, Export, Stil …">⋯ Mehr</button>
   <input type="file" id="fileIn" accept=".json,.karte.json,application/json" hidden>
   <input type="file" id="imgIn" accept="image/*" hidden>
 </header>
@@ -164,10 +215,12 @@ body.embed main{height:100vh}
     <div class="sep"></div>
     <button id="zIn" title="Hineinzoomen (+)">＋</button>
     <button id="zOut" title="Herauszoomen (−)">－</button>
-    <button id="zFit" title="Ganze Karte (0)">⤢</button>
+    <button id="zFit" title="Ganze Karte (0)">⤢<span class="mob">Ganz</span></button>
+    <button id="bSheet" class="mob" title="Einstellungen und Auswahl">⚙<span>Optionen</span></button>
   </nav>
   <div id="stage"><canvas id="cv"></canvas><div id="floorBar" hidden></div><div id="crumbs" hidden></div><div id="hint"></div></div>
   <aside id="panel">
+    <div id="sheetBar" class="mob"><span class="grip"></span><b>⚙ Optionen</b><button id="sheetClose" title="Schließen">✕</button></div>
     <section id="secNavi" hidden><h3>🔎 Suchen &amp; Navigation</h3><div id="naviView"></div></section>
     <section id="secTool"><h3 id="toolTitle">Werkzeug</h3><div id="toolOpts"></div></section>
     <section id="secSel" hidden><h3>Ausgewählt</h3><div id="selOpts"></div></section>
@@ -181,13 +234,13 @@ body.embed main{height:100vh}
 <div id="modal" hidden><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
 <div id="toast"></div>
 <script>
-/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
-   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+/* ===== TAVERN-BAUSTEIN v1.1 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Meine Gruppe“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
    Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
 (function () {
 'use strict';
 if (window.TavernBaustein) return;
-const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const VERSION = '1.1', DB = '8bh-regal', GRUPPEN = '8bh-gruppen', FRIST = 10 * 60 * 1000;
 const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
 
 /* ---------- Ziele für „Weiter mit …“ ---------- */
@@ -203,7 +256,10 @@ const ZIELE = {
   beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
   quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
   taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
-  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' },
+  schicksalDsa: { name: 'DSA-Schicksalsfeder', icon: '🎲', seite: 'dsa-schicksalsfeder.html', schluessel: '8bh-name-dsa-uebergabe', hash: 'name-uebergabe' },
+  schicksalDnd: { name: 'DnD-Schicksalsfeder', icon: '🎲', seite: 'dnd-schicksalsfeder.html', schluessel: '8bh-name-dnd-uebergabe', hash: 'name-uebergabe' },
+  bestiarium: { name: 'Bestiarium', icon: '🐉', seite: 'bestiarium.html', schluessel: '8bh-bestiarium-uebergabe', hash: 'bestiarium-uebergabe' }
 };
 const MAPPE_SEITE = 'spielabend-mappe.html';
 const VON = {
@@ -212,6 +268,7 @@ const VON = {
   'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
   'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
   'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'namensschmiede-dsa': 'aus der Aventurischen Namensschmiede', 'namensschmiede-dnd': 'aus der Namensschmiede', bestiarium: 'aus dem Bestiarium',
   'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
 };
 const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
@@ -267,6 +324,7 @@ const hoerer = new Set();
 const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
 function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
 if (kanal) kanal.onmessage = (e) => melde(e.data);
+window.addEventListener('storage', (e) => { if (e.key === GRUPPEN || e.key === null) melde('gruppen'); });
 
 /* ---------- Helden lesen ---------- */
 function heldName(h) {
@@ -369,6 +427,20 @@ dialog::backdrop{background:rgba(15,8,3,.62)}
 .fuss .luft{flex:1}
 .fuss .k{background:var(--pap)}
 .fuss .k.h{background:var(--knopf)}
+.gruppen{display:flex;gap:7px;margin:0 0 11px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{flex:none;display:inline-flex;align-items:center;gap:.35em;min-height:40px;max-width:260px;padding:6px 14px;border:1px solid var(--rand);border-radius:21px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.chip.neu{border-style:dashed;background:none}
+.gbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:var(--pap2)}
+.gbox .tx{flex:1 1 170px}
+.gbox .k{background:var(--pap)}
+.gbox .k.h{background:var(--knopf)}
+.feld{display:block;margin:0 0 12px;font-size:15px;color:var(--dim)}
+.feld input{display:block;width:100%;margin-top:4px;min-height:42px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);padding:6px 10px;font-size:16px}
+.stapel{flex:none;display:flex;align-items:center;padding-left:14px;min-width:60px}
+.stapel .bild{width:46px;height:46px;font-size:20px;margin-left:-14px}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filter input{flex:1 1 190px;min-width:0}
 .filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
@@ -462,6 +534,9 @@ function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptkn
 const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
 
 /* ---------- 🛡 Meine Helden ---------- */
+const kachelBild = (k) => (k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }));
+const kachel = (k, an) => [kachelBild(k), el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+  el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))];
 async function heldSetzen(id, h, von) {
   h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
   const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
@@ -473,7 +548,7 @@ const helden = {
   liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
   anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
   holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
-  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); gruppenOhne(id); geaendert('helden'); },
   mischen,
   /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
   async ablegen(h, o) {
@@ -500,19 +575,20 @@ const helden = {
       return { id: karte.id, held: fertig, neu: false };
     } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
   },
-  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true, gruppe:id (vorgewählt)} → Held (mehrere: Liste) oder null */
   async waehlen(o) {
     o = o || {};
     const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
-    let karten = [], fehler = null, weg = null;
+    let karten = [], fehler = null, weg = null, grp = [], gAn = o.gruppe || '';
     const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
     const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
     const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
     sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const chips = el('div', { class: 'gruppen', role: 'group', 'aria-label': 'Meine Gruppen' }), gBox = el('div', { class: 'gbox', hidden: true });
     const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
     const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
     const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
-    f.inh.append(filter);
+    f.inh.append(chips, gBox, filter);
     if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
     f.inh.append(liste, leerBox);
     f.fuss.hidden = false;
@@ -541,31 +617,184 @@ const helden = {
       const an = gewaehlt.has(k.id);
       li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
         onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
-        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
-        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
-          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        kachel(k, an)),
         el('div', { class: 'neben' },
           el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
           el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
       return li;
     }
+    async function bearbeiten(id) {
+      const g = await gruppeFenster(id, { vorwahl: id ? null : [...gewaehlt], system: sysW.value });
+      if (g && g.id) { gAn = g.id; await laden(); }
+    }
+    function malenGruppen() {
+      const l = grp.filter((g) => g.id === gAn || !sysW.value || !g.system || g.system === sysW.value);
+      const jetzt = l.find((g) => g.id === gAn);
+      if (!jetzt) gAn = '';
+      chips.hidden = !karten.length;
+      const chip = (id, text, zahl) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(gAn === id), 'data-g': id, title: text, onclick: () => { gAn = gAn === id ? '' : id; malen(); } }, el('span', { text }), zahl == null ? null : '(' + zahl + ')');
+      const aktiv = document.activeElement && f.d.getRootNode().activeElement, merk = aktiv && aktiv.classList.contains('chip') ? aktiv.dataset.g : null, x = chips.scrollLeft;
+      chips.replaceChildren(...(l.length ? [chip('', 'Alle')] : []), ...l.map((g) => chip(g.id, '👥 ' + g.name, g.helden.length)),
+        el('button', { type: 'button', class: 'chip neu', text: '＋ Neue Gruppe', title: 'Helden zu einer Gruppe zusammenfassen', onclick: () => bearbeiten('') }));
+      chips.scrollLeft = x;
+      if (merk != null) { const b = [...chips.children].find((c) => c.dataset.g === merk); if (b) b.focus(); }
+      gBox.hidden = !jetzt;
+      if (jetzt) gBox.replaceChildren(...[el('span', { class: 'tx' }, el('strong', { text: '👥 ' + jetzt.name }), el('span', { text: heldenZahl(jetzt.helden.length) + (SYSF[jetzt.system] ? ' · ' + SYSF[jetzt.system] : '') })),
+        el('button', { type: 'button', class: 'k', text: '✏ Bearbeiten', title: 'Umbenennen, Helden zuordnen oder Gruppe löschen', onclick: () => bearbeiten(jetzt.id) }),
+        o.mehrere && jetzt.helden.length ? el('button', { type: 'button', class: 'k h', text: 'Ganze Gruppe nehmen', onclick: () => fertig(jetzt.helden) }) : null].filter(Boolean));
+      return jetzt;
+    }
     function malen() {
-      const s = suche.value.trim().toLowerCase();
-      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      const s = suche.value.trim().toLowerCase(), g = malenGruppen();
+      const z = karten.filter((k) => (!g || g.helden.includes(k.id)) && (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
       liste.replaceChildren(...z.map(zeile));
       filter.hidden = !karten.length; leerBox.hidden = !!z.length;
       leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
         fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
-          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+          : g && !g.helden.length ? 'In dieser Gruppe ist noch niemand. Mit „Bearbeiten“ nimmst du Helden auf.' : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
       nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
     }
-    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
-    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } grp = gruppenMit(karten); malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
     laden();
     const erg = await f.p; ab();
     return erg;
   }
 };
+/* ---------- 👥 Meine Gruppe ----------
+   localStorage['8bh-gruppen'] = {version:1, gruppen:[{id, name, system:'dsa'|'dnd'|'', helden:[regalId …], geaendert}]}
+   Bewusst nicht in der Datenbank: So bleibt sie Version 1, und Tools mit Baustein v1.0 laufen unverändert weiter. */
+const SYSF = { dsa: 'DSA', dnd: 'D&D' };
+const heldenZahl = (n) => (n === 1 ? '1 Held' : n + ' Helden');
+function gruppenLesen() {
+  try {
+    const d = JSON.parse(localStorage.getItem(GRUPPEN));
+    return (d && Array.isArray(d.gruppen) ? d.gruppen : []).filter((g) => istObj(g) && g.id).map((g) => Object.assign({}, g, { name: String(g.name || 'Meine Gruppe'), system: g.system || '', helden: Array.isArray(g.helden) ? g.helden.filter((x) => typeof x === 'string') : [] }));
+  } catch (e) { return []; }
+}
+function gruppenSchreiben(l) { localStorage.setItem(GRUPPEN, JSON.stringify({ version: 1, gruppen: l })); melde('gruppen'); }
+/* Gruppen passend zum Regal: Helden, die es nicht mehr gibt, werden nicht mitgezählt (gespeichert wird dabei nichts) */
+function gruppenMit(karten) {
+  const da = new Set(karten.map((k) => k.id));
+  return gruppenLesen().map((g) => Object.assign(g, { helden: g.helden.filter((x) => da.has(x)) })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+function gruppenOhne(id) {
+  const l = gruppenLesen();
+  if (!l.some((g) => g.helden.includes(id))) return;
+  l.forEach((g) => { g.helden = g.helden.filter((x) => x !== id); });
+  try { gruppenSchreiben(l); } catch (e) { /* beim Lesen fällt der Held ohnehin heraus */ }
+}
+async function gruppeHolen(id) {
+  const g = gruppenLesen().find((x) => x.id === id);
+  if (!g) return null;
+  const l = [], da = [];
+  for (const x of g.helden) { const h = await helden.holen(x); if (h) { l.push(h); da.push(x); } }
+  g.helden = da;
+  return { gruppe: g, helden: l };
+}
+const gruppen = {
+  /* Alle Gruppen, nach Namen sortiert: [{id, name, system, helden:[regalId …], geaendert}] */
+  liste: async () => gruppenMit(await helden.liste()),
+  /* → {gruppe, helden:[Held …]} oder null */
+  holen: gruppeHolen,
+  /* g: {id? (fehlt = neue Gruppe), name, helden:[regalId oder Held …]} → {gruppe, helden} oder null (abgebrochen).
+     Helden, die noch nicht im Regal liegen, werden dabei abgelegt. o: {leise:true} */
+  async speichern(g, o) {
+    o = o || {};
+    try {
+      const karten = await helden.liste(), da = new Set(karten.map((k) => k.id)), ids = [];
+      const name = String(g.name || '').trim() || 'Meine Gruppe';
+      let id = g.id || '';
+      const gleich = gruppenLesen().find((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase());
+      if (gleich) {
+        const a = await frage('Gruppe gibt es schon', 'Eine Gruppe „' + gleich.name + '“ hast du schon. Soll sie ersetzt werden?', [['alt', 'Ersetzen', 1], ['neu', 'Zweite Gruppe anlegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') { if (id) gruppenSchreiben(gruppenLesen().filter((x) => x.id !== gleich.id)); else id = gleich.id; }
+      }
+      for (const h of g.helden || []) {
+        let x = typeof h === 'string' ? h : h && h.regalId;
+        if (!da.has(x)) { if (!istObj(h)) continue; const r = await helden.ablegen(h, { leise: 1 }); if (!r) continue; x = r.id; }
+        if (!ids.includes(x)) ids.push(x);
+      }
+      const fam = new Set((await helden.liste()).filter((k) => ids.includes(k.id)).map((k) => familie(k.system)));
+      const l = gruppenLesen(), alt = l.find((x) => x.id === id);
+      const neu = Object.assign({}, alt, { id: id || neueId('gruppe'), name, system: fam.size === 1 ? [...fam][0] : '', helden: ids, geaendert: Date.now() });
+      if (alt) l[l.indexOf(alt)] = neu; else l.push(neu);
+      gruppenSchreiben(l);
+      if (!o.leise) hinweis('Gruppe „' + name + '“ ist gespeichert (' + heldenZahl(ids.length) + ').');
+      return await gruppeHolen(neu.id);
+    } catch (e) { speicherFehler(e); return null; }
+  },
+  /* Löscht nur die Gruppe, nie die Helden */
+  loeschen: async (id) => { try { gruppenSchreiben(gruppenLesen().filter((g) => g.id !== id)); } catch (e) { speicherFehler(e); } },
+  /* Auswahlfenster für eine ganze Gruppe. o: {titel, system:'dsa'|'dnd'} → {gruppe, helden:[Held …]} oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '👥 Gruppe laden');
+    let karten = [], fehler = null;
+    const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const neu = el('button', { type: 'button', class: 'k', text: '＋ Neue Gruppe', onclick: async () => { const g = await gruppeFenster('', { system: o.system }); if (g && g.id && g.helden.length) nimm(g.id); } });
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Gruppen, die du auf der Website angelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox); f.fuss.hidden = false; f.fuss.append(neu);
+    async function nimm(id) { try { const r = await gruppeHolen(id); if (r && r.helden.length) f.zu(r); else hinweis('In dieser Gruppe ist noch niemand.'); } catch (e) { speicherFehler(e); } }
+    function malen() {
+      const fam = o.system ? familie(o.system) : '', alle = gruppenMit(karten), l = alle.filter((g) => !fam || !g.system || g.system === fam);
+      liste.replaceChildren(...l.map((g) => {
+        const wer = g.helden.map((x) => karten.find((k) => k.id === x));
+        return el('li', {}, el('button', { type: 'button', class: 'nimm', onclick: () => nimm(g.id) },
+          el('span', { class: 'stapel' }, wer.length ? wer.slice(0, 3).map(kachelBild) : el('span', { class: 'bild', 'aria-hidden': 'true', text: '👥' })),
+          el('span', { class: 'tx' }, el('strong', { text: g.name }), el('span', { text: wer.map((k) => k.name).join(', ') || 'Noch niemand dabei' }), el('span', { text: [heldenZahl(wer.length), SYSF[g.system]].filter(Boolean).join(' · ') }))),
+          el('div', { class: 'neben' }, el('button', { type: 'button', title: 'Bearbeiten', 'aria-label': 'Gruppe ' + g.name + ' bearbeiten', text: '✏', onclick: () => gruppeFenster(g.id) })));
+      }));
+      leerBox.hidden = !!l.length; neu.hidden = !!fehler || !karten.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '👥' }), fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deine Helden bitte einzeln über die Heldendatei.'
+        : !karten.length ? 'Dein Heldenregal ist noch leer. Lege zuerst Helden in „Meine Helden“ ab, dann kannst du sie zu einer Gruppe zusammenfassen.'
+          : alle.length ? 'Du hast noch keine ' + SYSF[fam] + '-Gruppe.' : 'Du hast noch keine Gruppe. Fasse deine Helden zusammen, dann lädst du sie überall mit einem Klick.');
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+/* Gruppe anlegen (id = '') oder bearbeiten: Name, wer dabei ist, löschen → gespeicherte Gruppe, {} nach dem Löschen oder null */
+async function gruppeFenster(id, o) {
+  o = o || {};
+  const alt = id ? gruppenLesen().find((g) => g.id === id) : null, an = new Set(alt ? alt.helden : o.vorwahl || []);
+  const f = fenster(alt ? '👥 Gruppe bearbeiten' : '👥 Neue Gruppe');
+  let karten = [];
+  const name = el('input', { type: 'text', maxlength: '60', placeholder: 'z. B. Die Nordmänner', onkeydown: (e) => { if (e.key === 'Enter') sichern(); } });
+  name.value = alt ? alt.name : '';
+  const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() }), filter = el('div', { class: 'filter' }, suche);
+  const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+  const speichern = el('button', { type: 'button', class: 'k h', onclick: () => sichern() });
+  f.inh.append(el('label', { class: 'feld' }, 'Name der Gruppe', name), el('p', { text: 'Wer gehört dazu? Tippe die Helden an.' }), filter, liste, leerBox);
+  f.fuss.hidden = false;
+  if (alt) f.fuss.append(el('button', { type: 'button', class: 'k g', text: '🗑 Löschen', title: 'Nur die Gruppe löschen, die Helden bleiben', 'aria-label': 'Gruppe löschen', onclick: async () => {
+    if (await frage('Gruppe löschen?', '„' + alt.name + '“ wird gelöscht. Die Helden bleiben in deinem Regal.', [['ja', 'Gruppe löschen', 1], [null, 'Behalten']])) { await gruppen.loeschen(alt.id); f.zu({}); hinweis('Die Gruppe ist gelöscht. Deine Helden sind noch da.'); }
+  } }));
+  f.fuss.append(el('span', { class: 'luft' }), speichern);
+  async function sichern() { if (speichern.disabled) return; speichern.disabled = true; const r = await gruppen.speichern({ id: alt ? alt.id : '', name: name.value, helden: karten.filter((k) => an.has(k.id)).map((k) => k.id) }, { leise: 1 }); speichern.disabled = false; if (r) { f.zu(r.gruppe); hinweis('Gruppe „' + r.gruppe.name + '“ ist gespeichert (' + heldenZahl(r.gruppe.helden.length) + ').'); } }
+  function malen() {
+    const s = suche.value.trim().toLowerCase(), fam = o.system ? familie(o.system) : '';
+    const z = karten.filter((k) => !s || (k.name + ' ' + k.kurz).toLowerCase().includes(s));
+    if (fam) z.sort((a, b) => (familie(b.system) === fam) - (familie(a.system) === fam));
+    const y = f.inh.scrollTop, fokus = f.d.getRootNode().activeElement, merk = fokus && fokus.dataset ? fokus.dataset.h : '';
+    liste.replaceChildren(...z.map((k) => el('li', {}, el('button', { type: 'button', class: 'nimm', 'data-h': k.id, 'aria-pressed': String(an.has(k.id)), onclick: () => { if (an.has(k.id)) an.delete(k.id); else an.add(k.id); malen(); } }, kachel(k, an.has(k.id))))));
+    f.inh.scrollTop = y; if (merk) { const b = [...liste.querySelectorAll('.nimm')].find((c) => c.dataset.h === merk); if (b) b.focus({ preventScroll: true }); }
+    filter.hidden = karten.length < 7; leerBox.hidden = !!z.length;
+    leerBox.replaceChildren(el('span', { class: 'gr', text: '🛡' }), karten.length ? 'Kein Held passt zu dieser Suche.' : 'Dein Regal ist noch leer. Lege zuerst einen Helden aus einem Tool ab.');
+    const n = karten.filter((k) => an.has(k.id)).length;
+    speichern.textContent = 'Gruppe speichern' + (n ? ' (' + n + ')' : '');
+  }
+  const laden = async () => { try { karten = await helden.liste(); } catch (e) { speicherFehler(e); } malen(); };
+  const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+  await laden();
+  if (!alt) name.focus();
+  const erg = await f.p; ab();
+  return erg;
+}
 function dateiSpeichern(obj, name) {
   const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
@@ -578,6 +807,14 @@ function heldenKnopf(ziel, o) {
   const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
   const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
   w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+/* Knopf „👥 Gruppe laden (2)“; nehmen({gruppe, helden}) wird nach der Auswahl aufgerufen. o: {text, titel, system, nehmen} */
+function gruppenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Gruppe laden';
+  const b = el('button', { type: 'button', class: 'k', text: '👥 ' + text, title: 'Alle Helden einer Gruppe auf einmal nehmen', onclick: async () => { const r = await gruppen.waehlen(o); if (r) o.nehmen(r); } });
+  const zahl = () => { const n = gruppenLesen().length; b.textContent = '👥 ' + text + (n ? ' (' + n + ')' : ''); };
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'gruppen') zahl(); });
   return w.h;
 }
 
@@ -650,7 +887,7 @@ function empfangen(was, fn) {
 }
 
 /* ---------- 📋 Spielabend-Mappe ---------- */
-const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held', begegnung: 'Begegnung' };
 const mappe = {
   ARTEN: MART,
   liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
@@ -749,16 +986,16 @@ function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional
   if (document.body) faerben();
   return window.TavernBaustein;
 }
-window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, gruppen, gruppenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
 })();
-/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+/* ===== TAVERN-BAUSTEIN v1.1 – ENDE ===== */
 </script>
 <script>
 'use strict';
 const BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const KG_DATA = (() => { const e = document.getElementById('kgData'); if (!e) return null; try { return JSON.parse(e.textContent); } catch (x) { return null; } })();
 const VIEWER = !!KG_DATA;
-const VERSION = '0.15';
+const VERSION = '0.16';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -3798,6 +4035,7 @@ const scene = { c: document.createElement('canvas'), key: '', base: '', v: null 
 let settleT = 0;
 function draw() {
   drawQueued = false;
+  if (!doc) return; // v0.16: noch keine Karte geladen (Handy: Größenänderung vor dem Start)
   const W = cv.width, H = cv.height;
   const base = rev + '|' + W + 'x' + H + '|' + doc.style, key = base + '|' + view.x + ',' + view.y + ',' + view.s;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -3955,8 +4193,9 @@ cv.addEventListener('pointerdown', e => {
     ui.measure = [w, w];
   } else if (t === 'select') {
     const o = hitTest(...w);
-    ui.sel = o ? o.id : null; buildSel();
-    if (o) ui.drag = { o, start: w, moved: false }; else startPan(p);
+    // v0.16: mit dem Finger verschiebt man nur, was schon ausgewählt ist – sonst wischt man die Karte; Antippen wählt aus
+    if (e.pointerType === 'touch' && !(o && ui.sel === o.id)) { startPan(p); ui.pan.tap = o ? o.id : ''; }
+    else { ui.sel = o ? o.id : null; buildSel(); if (o) ui.drag = { o, start: w, moved: false }; else startPan(p); }
   }
   requestDraw();
 });
@@ -3984,7 +4223,7 @@ cv.addEventListener('pointermove', e => {
   requestDraw();
 });
 function endPointer(e) {
-  if (ui.pan) { ui.pan = null; cv.style.cursor = ''; requestDraw(); return; }
+  if (ui.pan) { const tap = ui.pan.tap, still = Math.hypot(ui.pan.vx - view.x, ui.pan.vy - view.y) * view.s < 6; ui.pan = null; cv.style.cursor = ''; requestDraw(); if (tap != null && still) { ui.sel = tap || null; buildSel(); if (tap && isMob()) openSheet('secSel'); } return; }
   const d = ui.drawing; ui.drawing = null;
   if (d && d.obj) {
     const o = d.obj;
@@ -4002,7 +4241,7 @@ function endPointer(e) {
     const path = rdp(d.path, 1.5 / view.s);
     if (path.length >= 2) textDialog(null, path);
   }
-  if (ui.drag) { if (ui.drag.moved) changed(); ui.drag = null; }
+  if (ui.drag) { if (ui.drag.moved) changed(); else if (isMob()) openSheet('secSel'); ui.drag = null; }
   if (ui.measure && ui.tool !== 'measure') ui.measure = null;
   requestDraw();
 }
@@ -4066,6 +4305,7 @@ function setTool(t) {
   ui.tool = t; ui.measure = null;
   $$('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   buildToolOpts(); requestDraw();
+  if (typeof mobTool === 'function' && ui.started) mobTool(t);
   const hints = {
     select: 'Klicken = auswählen, ziehen = verschieben · Entf = löschen · Strg+D = verdoppeln',
     hand: 'Ziehen = Karte verschieben · Mausrad = zoomen',
@@ -4756,7 +4996,7 @@ $('#bHelp').onclick = () => modal('PnP Kartograph – Hilfe', `<table class="hel
 <p>🎲 <b>Zufallskarte</b>: Kontinent, Inselwelt, Insel, Küste oder Binnenland mit Gebirgen, Wäldern, Flüssen, Städten, Reichen, Straßen und Namen. Mit dem Seed bekommt man dieselbe Karte wieder.</p>
 <p>🏘 <b>Stadt & Dorf</b>, 🕳 <b>Dungeon & Höhle</b> und 🏠 <b>Gebäude</b> findest du als Reiter im Zufallskarten-Fenster. Gebäude und mehrstöckige Dungeons bekommen <b>Stockwerke</b> – umschalten oben links auf der Karte oder mit <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>. Unter „Karte → Stockwerke“ kann man auch eigene Karten mehrstöckig machen.</p>
 <p>🔍 <b>Ultimative Karte</b>: Mit dem Werkzeug <b>Zoom-Tor</b> (<kbd>G</kbd>) oder „Innenkarte erzeugen“ an einem Stadt-, Gasthaus-, Tempel-, Turm-, Höhlen- oder Ruinen-Symbol (oder einem Haus im Stadtplan) entsteht eine Unterkarte. Hineinzoomen blendet sie ein und wechselt automatisch hinein, Herauszoomen zurück. Doppelklick ins Tor fliegt hinein. Oben rechts: Brotkrumen, rechts: Kartenbaum. Alles wird zusammen in einer .karte.json gespeichert.</p>
-<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>🔗 <b>Character Tavern</b>: Oben schaltest du zwischen <b>Einfach</b> (nur das Wichtigste) und <b>Profi</b> (alle Werkzeuge, Ebenen, Raster, Stockwerke …) um. Liegt der Kartograph auf der Website, gibt es: unter „Karte“ <b>🧩 Schatzkarte</b> (Rätsel in der Rätselmaschine, danach kommt der Schatz auf die Karte) und <b>📋 Spielabend-Mappe</b>; in der Auswahl an Truhe, Schatz oder Drache <b>💰 Beute würfeln</b>, an Gasthaus oder Taverne <b>🍺 Taverne erzeugen</b>, an Läden <b>🛒 Händler würfeln</b>, an Reiserouten und in der Navi <b>🌦 Reise planen</b> (Kalender & Wetter). Name, Ort, Ortsgröße und Reich kommen aus der Karte.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
+<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>📱 <b>Handy & Tablet</b>: Werkzeuge unten zum Wischen, ⚙ Optionen fährt von unten hoch (nach unten wischen oder ✕ schließt), „⋯ Mehr“ zeigt Öffnen, Speichern, Export und Stil. Ein Finger verschiebt die Karte, zwei Finger zoomen; Antippen wählt einen Ort aus, ein ausgewähltes Symbol lässt sich mit dem Finger verschieben.</p><p>🐉 <b>Kampf vorbereiten</b> an Höhle, Ruine, Drache und Dungeon-Räumen öffnet das Bestiarium mit Ort und Gelände (sobald es auf der Website liegt).</p><p>🔗 <b>Character Tavern</b>: Oben schaltest du zwischen <b>Einfach</b> (nur das Wichtigste) und <b>Profi</b> (alle Werkzeuge, Ebenen, Raster, Stockwerke …) um. Liegt der Kartograph auf der Website, gibt es: unter „Karte“ <b>🧩 Schatzkarte</b> (Rätsel in der Rätselmaschine, danach kommt der Schatz auf die Karte) und <b>📋 Spielabend-Mappe</b>; in der Auswahl an Truhe, Schatz oder Drache <b>💰 Beute würfeln</b>, an Gasthaus oder Taverne <b>🍺 Taverne erzeugen</b>, an Läden <b>🛒 Händler würfeln</b>, an Reiserouten und in der Navi <b>🌦 Reise planen</b> (Kalender & Wetter). Name, Ort, Ortsgröße und Reich kommen aus der Karte.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
 
 /* ---------- Start ---------- */
 async function start() {
@@ -4770,6 +5010,7 @@ async function start() {
   if (d && d.format === '8bh-karte') setProject(d); else setProject(sampleMap('dsa', 'pergament'));
   setTool(d ? 'terrain' : 'select');
   tavernStart(!!d);
+  mobSetup(); ui.started = true;
 }
 
 /* v0.9: Küstenstile & „nur auf Land“ */
@@ -7279,7 +7520,7 @@ function onApi(ev) {
 function setupPinch() {
   const pts = new Map(); let pin = null;
   const cap = { capture: true };
-  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { ui.pan = null; const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; e.stopImmediatePropagation(); } }, cap);
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { ui.pan = null; ui.drawing = null; ui.drag = null; if (ui.tool === 'measure') ui.measure = null; const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; e.stopImmediatePropagation(); } }, cap);
   cv.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2 && pin) {
@@ -7299,7 +7540,7 @@ $('#bHtml').onclick = htmlExportDialog;
    Einfach | Profi · 🧩 Schatzkarte mit Rückweg · 💰 Beute würfeln · 🍺 Taverne erzeugen · 🛒 Händler · 🌦 Reise planen · 📋 Spielabend-Mappe */
 let TB = null;
 const TAV = { ok: {} };
-const TAV_SEITEN = { beute: 'beute-haendler-generator.html', taverne: 'tavernen-generator.html', reise: 'aventurischer-kalender.html', raetsel: 'pnp-raetselmaschine.html' };
+const TAV_SEITEN = { beute: 'beute-haendler-generator.html', taverne: 'tavernen-generator.html', reise: 'aventurischer-kalender.html', raetsel: 'pnp-raetselmaschine.html', bestiarium: 'bestiarium.html' };
 const SHOP_HAENDLER = { gemischtwaren: 'kraemer', waffen: 'waffen', schmiede: 'waffen', juwelier: 'juwelier', kraeuter: 'alchimist', alchemist: 'alchimist', stoff: 'schneider', sattler: 'ausruester', stall: 'stall', buecherei: 'buch', kontor: 'kraemer' };
 const ICON_HAENDLER = { buch: 'buch', edelstein: 'juwelier', trank: 'alchimist', hufeisen: 'stall', waage: 'kraemer', wappen: 'waffen' };
 const REISEART = { fuss: 'zu Fuß', pferd: 'Pferd', kutsche: 'Kutsche', schiff: 'Schiff', boot: 'Flussboot', flug: 'fliegend' };
@@ -7457,8 +7698,10 @@ function ortsInfo(x, y) {
 function raumAn(x, y) {
   const here = terrainStack(x, y);
   if (!here.top || here.top.terrain !== 'boden') return '';
-  const t = doc.objects.filter(o => o.kind === 'text' && onFloor(o) && !o.along && !/^\d+$/.test(o.text) && inShape(here.top, o.x, o.y));
-  return t.length ? t.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0].text.replace(/\s+\d+$/, '') : '';
+  const alle = doc.objects.filter(o => o.kind === 'text' && onFloor(o) && !o.along && inShape(here.top, o.x, o.y));
+  const t = alle.filter(o => !/^\d+$/.test(o.text));
+  if (!t.length) { const n = alle.find(o => /^\d+$/.test(o.text)); return n ? 'Raum ' + n.text : ''; }
+  return t.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0].text.replace(/\s+\d+$/, '');
 }
 
 /* ---------- Was lässt sich mit einem Objekt anfangen? ---------- */
@@ -7470,6 +7713,7 @@ function tavernAktionen(o) {
   if (o.kind === 'stamp' && ['truhe', 'schatz', 'drache'].includes(o.sym)) a.push(['beute', '💰', o.sym === 'drache' ? 'Drachenhort würfeln' : 'Beute würfeln', () => beuteDaten(o)]);
   if ((o.kind === 'stamp' && o.sym === 'gasthaus') || (hausAn(o) && o.btype === 'taverne')) a.push(['taverne', '🍺', 'Taverne erzeugen', () => taverneDaten(o, mitte())]);
   if (hausAn(o) && shopArt(o)) a.push(['beute', '🛒', 'Händler würfeln', () => haendlerDaten(o, mitte())]);
+  if ((o.kind === 'stamp' && ['hoehle', 'ruine', 'drache'].includes(o.sym)) || istDungeonRaum(o)) a.push(['bestiarium', '🐉', 'Kampf vorbereiten', () => kampfDaten(o, mitte())]);
   if (o.kind === 'line' && o.ltype === 'route') a.push(['reise', '🌦', 'Reise planen (Kalender)', () => reiseAusLinie(o)]);
   return a;
 }
@@ -7533,6 +7777,28 @@ function haendlerDaten(o, [x, y]) {
   return { system: tavSys(), ziel: 'haendler', vorgaben: v };
 }
 
+/* ---------- 🐉 Kampf vorbereiten (Bestiarium, Fahrplan 2) ---------- */
+function istDungeonRaum(o) { return o.kind === 'area' && o.terrain === 'boden' && doc.base === 'fels' && (!doc.gen || doc.gen.kind === 'dungeon'); }
+const GELAENDE_WORT = { wald_nadel: 'Wald', wald_laub: 'Wald', wald_misch: 'Wald', dschungel: 'Dschungel', gebirge: 'Gebirge', huegel: 'Hügel', heide: 'Hügel', sumpf: 'Sumpf', sumpfland: 'Sumpf', wueste: 'Wüste', eis: 'Eis', steppe: 'offenes Land', savanne: 'offenes Land', felder: 'offenes Land', oedland: 'Ödland', lavafeld: 'Ödland' };
+function gelaendeWort(x, y) { const t = terrainStack(x, y); if (!t.land) return 'Meer'; return (t.top && GELAENDE_WORT[t.top.terrain]) || 'offenes Land'; }
+function kampfDaten(o, [x, y]) {
+  const i = ortsInfo(x, y), p = { system: tavSys() };
+  if (istDungeonRaum(o)) {
+    const t = doc.gen && doc.gen.type, raum = raumAn(x, y) || o.name || '';
+    p.gelaende = t === 'hoehle' ? 'Höhle' : t === 'gruft' ? 'Gruft' : 'Dungeon';
+    p.anlass = [raum, doc.title].filter(Boolean).join(' – ') || 'Kampf im Dungeon';
+    p.ort = i.ort || doc.title || '';
+  } else {
+    const art = (STAMPS.find(s => s[0] === o.sym) || [0, o.sym])[1];
+    p.gelaende = o.sym === 'hoehle' ? 'Höhle' : o.sym === 'ruine' ? 'Ruine' : gelaendeWort(x, y);
+    p.anlass = o.name || (i.ort ? art + ' bei ' + i.ort : art);
+    p.ort = i.ort || o.name || '';
+    if (o.sym === 'drache') { p.gegner = [{ name: 'Drache', anzahl: 1 }]; p.schwierigkeit = 'toedlich'; }
+  }
+  for (const k of Object.keys(p)) if (!p[k]) delete p[k];
+  return p;
+}
+
 /* ---------- Reise planen: Abschnitte nach Gelände ---------- */
 function abschnitteAus(mode, zellen, per) { // zellen: [[code, länge in Kartenpunkten]]
   const roh = [];
@@ -7592,6 +7858,39 @@ function tavernNavi(r, N) {
     TB.senden('reise', () => reisePaket(m, rt.pts, zellen, N.mode, N.from && N.from.label, N.to && N.to.label));
   };
 }
+
+/* v0.16: Handy & Tablet – Kopfzeile „⋯ Mehr“, Werkzeuge unten, Optionen als Fenster von unten */
+const MOB_MQ = window.matchMedia('(max-width:900px)');
+function isMob() { return !VIEWER && MOB_MQ.matches; }
+const SHEET_TOOLS = ['terrain', 'line', 'stamp', 'text', 'eraser', 'navi', 'reise', 'gate', 'measure'];
+function openSheet(secId) {
+  if (!isMob()) return;
+  document.body.classList.add('sheetOpen');
+  const p = $('#panel'), s = secId && $('#' + secId);
+  if (s && !s.hidden) requestAnimationFrame(() => { p.scrollTop = Math.max(0, s.offsetTop - $('#sheetBar').offsetHeight - 4); });
+  else p.scrollTop = 0;
+}
+function closeSheet() { document.body.classList.remove('sheetOpen'); $('#panel').style.transform = ''; }
+function mobSetup() {
+  if (VIEWER) return;
+  const more = $('#bMore');
+  more.onclick = () => { const an = !document.body.classList.contains('moreOpen'); document.body.classList.toggle('moreOpen', an); more.setAttribute('aria-expanded', String(an)); setTimeout(resize, 30); };
+  // nach einem Knopf aus „Mehr“ wieder zuklappen
+  $$('#top .more button').forEach(b => b.addEventListener('click', () => { if (isMob() && !b.closest('.seg')) { document.body.classList.remove('moreOpen'); more.setAttribute('aria-expanded', 'false'); setTimeout(resize, 30); } }));
+  $('#bSheet').onclick = () => { if (document.body.classList.contains('sheetOpen')) closeSheet(); else openSheet(ui.sel ? 'secSel' : 'secTool'); };
+  $('#sheetClose').onclick = closeSheet;
+  // Wegwischen nach unten
+  const bar = $('#sheetBar'), panel = $('#panel');
+  let y0 = null, dy = 0;
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; bar.setPointerCapture(e.pointerId); panel.style.transition = 'none'; });
+  bar.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+  const ende = () => { if (y0 == null) return; y0 = null; panel.style.transition = ''; panel.style.transform = ''; if (dy > 70) closeSheet(); };
+  bar.addEventListener('pointerup', ende); bar.addEventListener('pointercancel', ende);
+  // Tippen auf die Karte bei offenem Fenster ohne Auswahl: Fenster bleibt, Karte reagiert normal
+  MOB_MQ.addEventListener('change', () => { if (!MOB_MQ.matches) { document.body.classList.remove('sheetOpen', 'moreOpen'); panel.style.transform = ''; } setTimeout(resize, 30); });
+  setupPinch();
+}
+function mobTool(t) { if (isMob() && SHEET_TOOLS.includes(t)) openSheet(t === 'navi' ? 'secNavi' : 'secTool'); }
 
 /* ---------- v0.4: Ultimative Karte – Projekt, Unterkarten, Zoom-Tore ---------- */
 function wrapProject(d) {
