@@ -78,88 +78,6 @@
           }
         },
         {
-          "id": "dnd",
-          "title": "D&D",
-          "icon": "🐉",
-          "desc": "Dungeons & Dragons – Namen, Helden und NSC.",
-          "children": [
-            {
-              "id": "die-namensschmiede-dnd-namensgenerator",
-              "title": "Die Namensschmiede",
-              "desc": "Namen für alle D&D-Klassen und Völker – mit Beinamen, Favoriten und Verlauf.",
-              "file": "pages/dnd-namensgenerator.html",
-              "logo": "assets/logo-dnd-namensschmiede.png",
-              "keywords": "namen name namensgenerator vorname nachname völker klassen zufall würfeln fantasy held daraus machen",
-              "hilfe": {
-                "wofuer": "Die Namensschmiede erfindet Namen für alle D&D-Völker und Klassen.",
-                "start": [
-                  "Wähle Volk, Klasse und Geschlecht oder lass alles offen und drücke „Namen würfeln“.",
-                  "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
-                ],
-                "weiter": "Mit „🎲 Held daraus machen“ geht der Name in die DnD-Schicksalsfeder, dort entsteht der ganze Charakter."
-              }
-            },
-            {
-              "id": "dnd-schicksalsfeder",
-              "title": "DnD-Schicksalsfeder",
-              "logo": "assets/logo-dnd-schicksalsfeder.png",
-              "desc": "Charaktere & NSC für D&D (2014 oder 2024) – würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
-              "file": "pages/dnd-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024 meine helden regal weiter mit ablegen einfach profi name übernehmen gruppe",
-              "hilfe": {
-                "wofuer": "Die DnD-Schicksalsfeder würfelt fertige Charaktere und NSC oder hilft dir, deinen eigenen festzulegen.",
-                "start": [
-                  "Wähle „Held erschaffen“ oder „NSC für den Spielleiter“ und drücke „🎲 Alles würfeln“.",
-                  "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
-                ],
-                "weiter": "Lege den Charakter in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
-              }
-            }
-          ],
-          "keywords": "dungeons dragons dungeons & dragons 5e dnd"
-        },
-        {
-          "id": "dsa",
-          "title": "DSA",
-          "icon": "🏰",
-          "desc": "Das Schwarze Auge – Helden und Namen für Aventurien.",
-          "children": [
-            {
-              "id": "aventurische-namensschmiede-dsa-namensgenerator",
-              "title": "Aventurische Namensschmiede",
-              "desc": "Namen für alle Professionen, Spezies und Kulturen Aventuriens.",
-              "file": "pages/dsa-namensgenerator.html",
-              "logo": "assets/logo-dsa-namensschmiede.png",
-              "keywords": "namen name namensgenerator vorname nachname spezies kulturen zufall würfeln aventurien held daraus machen",
-              "hilfe": {
-                "wofuer": "Die Aventurische Namensschmiede erfindet Namen für alle Spezies, Kulturen und Berufe in DSA.",
-                "start": [
-                  "Wähle Spezies, Kultur und Geschlecht oder lass alles offen und drücke „Namen würfeln“.",
-                  "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
-                ],
-                "weiter": "Mit „🎲 Held daraus machen“ geht der Name in die DSA-Schicksalsfeder, dort entsteht der ganze Held."
-              }
-            },
-            {
-              "id": "dsa-schicksalsfeder",
-              "title": "DSA-Schicksalsfeder",
-              "logo": "assets/logo-dsa-schicksalsfeder.png",
-              "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
-              "file": "pages/dsa-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1 meine helden regal weiter mit ablegen einfach profi name übernehmen gruppe",
-              "hilfe": {
-                "wofuer": "Die DSA-Schicksalsfeder würfelt fertige Helden und NSC oder hilft dir, deinen eigenen festzulegen.",
-                "start": [
-                  "Wähle die Regeln (DSA 5 oder 4.1), dann „Held erschaffen“ oder „NSC für den Spielleiter“ und drücke „🎲 Alles würfeln“.",
-                  "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
-                ],
-                "weiter": "Lege den Helden in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
-              }
-            }
-          ],
-          "keywords": "das schwarze auge aventurien schwarze auge"
-        },
-        {
           "id": "pnp-tools",
           "title": "PnP Tools",
           "icon": "🧰",
@@ -180,6 +98,67 @@
                   "In die Ablage kommen sie aus den anderen Werkzeugen, mit dem Knopf „📋 In die Spielabend-Mappe“."
                 ],
                 "weiter": "Am Abend drückst du „🎲 Spielen“. Dort findest du auch die Kampfliste mit Runden und Zuständen. Das „🖥 Spielerfenster“ zeigt der Runde nur, was du freigibst."
+              }
+            },
+            {
+              "id": "namensschmiede",
+              "title": "Namensschmiede",
+              "icon": "🔨",
+              "desc": "Namen für DSA und D&D in einem Tool: Reiter DSA | D&D, mit Beinamen, Favoriten, Verlauf und „Held daraus machen“.",
+              "file": "pages/namensschmiede.html",
+              "keywords": "namen name namensgenerator vorname nachname völker klassen zufall würfeln fantasy held daraus machen spezies kulturen aventurien dsa dnd d&d reiter namensschmiede",
+              "alias": [
+                {
+                  "file": "pages/dsa-namensgenerator.html",
+                  "anchor": "dsa"
+                },
+                {
+                  "file": "pages/dnd-namensgenerator.html",
+                  "anchor": "dnd"
+                },
+                {
+                  "id": "die-namensschmiede-dnd-namensgenerator",
+                  "anchor": "dnd"
+                },
+                {
+                  "id": "aventurische-namensschmiede-dsa-namensgenerator",
+                  "anchor": "dsa"
+                }
+              ],
+              "hilfe": {
+                "wofuer": "Die Namensschmiede erfindet Namen für DSA und D&D: für alle Spezies, Kulturen und Berufe Aventuriens und alle Völker und Klassen in D&D.",
+                "start": [
+                  "Wähle oben den Reiter DSA oder D&D und dann Herkunft und Geschlecht, oder lass alles offen und drücke „Namen würfeln“.",
+                  "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
+                ],
+                "weiter": "Mit „🎲 Held daraus machen“ geht der Name in die Schicksalsfeder, im passenden Reiter, dort entsteht der ganze Held."
+              }
+            },
+            {
+              "id": "dsa-schicksalsfeder",
+              "title": "Schicksalsfeder",
+              "icon": "🎲",
+              "desc": "Helden & NSC für DSA (5 oder 4.1) und D&D (2014 oder 2024) in einem Tool: Reiter DSA | D&D, würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei, „Meine Helden“ und Namen aus der Namensschmiede.",
+              "file": "pages/dsa-schicksalsfeder.html",
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1 meine helden regal weiter mit ablegen einfach profi name übernehmen gruppe klasse volk hintergrund stufe homebrew 2014 2024 dnd d&d reiter namensschmiede",
+              "alias": [
+                {
+                  "file": "pages/dnd-schicksalsfeder.html",
+                  "anchor": "dnd",
+                  "real": true
+                },
+                {
+                  "id": "dnd-schicksalsfeder",
+                  "anchor": "dnd"
+                }
+              ],
+              "hilfe": {
+                "wofuer": "Die Schicksalsfeder würfelt fertige Helden und NSC für DSA und D&D oder hilft dir, deinen eigenen festzulegen.",
+                "start": [
+                  "Wähle oben den Reiter DSA oder D&D, dann „Held erschaffen“ oder „NSC für den Spielleiter“ und drücke „🎲 Alles würfeln“.",
+                  "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
+                ],
+                "weiter": "Lege den Helden in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
               }
             },
             {
@@ -353,6 +332,23 @@
               }
             },
             {
+              "id": "bestiarium",
+              "title": "Bestiarium",
+              "icon": "🐉",
+              "logo": "assets/logo-bestiarium.png",
+              "desc": "Gegner für DSA und D&D: nachschlagen, anpassen, Kämpfe zusammenstellen, Schwierigkeit für die eigene Gruppe einschätzen und in die Spielabend-Mappe geben.",
+              "file": "pages/bestiarium.html",
+              "keywords": "bestiarium monster gegner kampf begegnung kreaturen schwierigkeit zufallsbegegnung dsa dnd d&d srd drache ork goblin lebenspunkte gruppe kampf vorbereiten spielabend-mappe",
+              "hilfe": {
+                "wofuer": "Im Bestiarium findest du Gegner für DSA und D&D, stellst Kämpfe zusammen und siehst, wie schwer sie für deine Gruppe werden.",
+                "start": [
+                  "Such dir einen Gegner aus und drücke „⚔ In den Kampf“. Oder lass dir bei „Passenden Kampf würfeln“ einen vorschlagen.",
+                  "Stell ein, wie viele Helden ihr seid. Mit „👥 Gruppe laden“ geht das von selbst."
+                ],
+                "weiter": "„📋 In die Spielabend-Mappe“ legt den Kampf für den Abend bereit. Dort kommen alle Gegner mit einem Klick in die Kampfliste."
+              }
+            },
+            {
               "id": "pnp-weltenchronik",
               "title": "PnP Weltenchronik",
               "icon": "📜",
@@ -396,42 +392,22 @@
   "downloads": {
     "categories": [
       {
-        "title": "D&D",
-        "items": [
-          {
-            "title": "D&D Die Namensschmiede",
-            "desc": "Namen für alle D&D Klassen und Völker",
-            "file": "downloads/dnd-namensgenerator.html"
-          },
-          {
-            "title": "DnD-Schicksalsfeder",
-            "desc": "Charaktere & NSC für D&D (2014 oder 2024) – zufällig oder nach deinen Vorgaben",
-            "file": "downloads/dnd-schicksalsfeder.html"
-          }
-        ]
-      },
-      {
-        "title": "DSA",
-        "items": [
-          {
-            "title": "DSA - Aventurische Namensschmiede",
-            "desc": "Namen für alle Professionen und Völker",
-            "file": "downloads/dsa-namensgenerator.html"
-          },
-          {
-            "title": "DSA-Schicksalsfeder",
-            "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben",
-            "file": "downloads/dsa-schicksalsfeder.html"
-          }
-        ]
-      },
-      {
         "title": "PnP Tools",
         "items": [
           {
             "title": "Spielabend-Mappe",
             "desc": "Alles für den Spielabend an einem Ort: vorbereiten, spielen, Protokoll.",
             "file": "pages/spielabend-mappe.html"
+          },
+          {
+            "title": "Namensschmiede (DSA & D&D)",
+            "desc": "Namen für DSA und D&D in einem Tool (Reiter DSA | D&D)",
+            "file": "downloads/namensschmiede.html"
+          },
+          {
+            "title": "Schicksalsfeder (DSA & D&D)",
+            "desc": "Helden & NSC für DSA und D&D in einem Tool (Reiter DSA | D&D)",
+            "file": "downloads/schicksalsfeder.html"
           },
           {
             "title": "Heldenausweis-Werkstatt (DSA & D&D)",
@@ -489,6 +465,11 @@
             "file": "pages/quest-generator.html"
           },
           {
+            "title": "Bestiarium",
+            "desc": "Gegner für DSA und D&D, Kämpfe zusammenstellen und Schwierigkeit einschätzen",
+            "file": "downloads/bestiarium.html"
+          },
+          {
             "title": "Weltenbaum",
             "desc": "Übersicht aller Werkzeuge als Baum – wer mit wem zusammenarbeitet (läuft im Browser, ohne Internet).",
             "file": "pages/weltenbaum.html"
@@ -515,6 +496,27 @@
   "news": [
     {
       "date": "2026-12-27",
+      "kind": "neu",
+      "title": "Neu: Bestiarium – Gegner für DSA und D&D, Kämpfe planen und in die Spielabend-Mappe geben",
+      "text": "176 Gegner für D&D (SRD 5.1 und 5.2.1) und 95 für DSA mit eigenen Richtwerten. Du passt sie an, siehst, wie schwer der Kampf für deine Gruppe wird, und legst ihn in die Spielabend-Mappe. Die Knöpfe „🐉 Kampf vorbereiten“ im Auftragsbrett und im Kartographen führen jetzt hierher.",
+      "link": "bestiarium"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Schicksalsfeder – DSA und D&D in einem Tool",
+      "text": "Die beiden Schicksalsfedern sind jetzt ein Tool mit den Reitern DSA und D&D. Namen aus der Namensschmiede landen im passenden Reiter, ganze NSC-Stapel lassen sich mit einem Klick in „Meine Helden“ ablegen.",
+      "link": "dsa-schicksalsfeder"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Namensschmiede – DSA und D&D in einem Tool",
+      "text": "Die beiden Namensschmieden sind jetzt ein Tool mit den Reitern DSA und D&D. Mit „🎲 Held daraus machen“ geht ein Name direkt in die Schicksalsfeder.",
+      "link": "namensschmiede"
+    },
+    {
+      "date": "2026-12-27",
       "kind": "update",
       "title": "Update: Spielabend-Mappe (v0.2) – ganze Gruppe laden, Zustände mit Rundenzähler",
       "text": "Beim neuen Abend wählst du deine Gruppe, in der Kampfliste hängst du Zustände an, die mit jeder Runde herunterzählen. Begegnungen aus dem Bestiarium lassen sich in die Kampfliste setzen.",
@@ -539,7 +541,7 @@
       "kind": "update",
       "title": "Update: Namensschmieden – „🎲 Held daraus machen“",
       "text": "Beide Namensschmieden (v1.1) schicken einen Namen mit einem Klick an die passende Schicksalsfeder, auch aus den Favoriten.",
-      "link": "die-namensschmiede-dnd-namensgenerator"
+      "link": "namensschmiede"
     },
     {
       "date": "2026-12-27",

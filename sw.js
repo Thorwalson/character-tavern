@@ -13,6 +13,7 @@ function filesFromSite(site) {
   const walk = (list) => (list || []).forEach((n) => {
     if (n.file) out.push(n.file);
     if (n.logo) out.push(n.logo);
+    (n.alias || []).forEach((a) => { if (a.file && a.real) out.push(a.file); });
     walk(n.children); // beliebig tief verschachtelt
   });
   walk(site.nav);

@@ -30,11 +30,17 @@
   function isPage(n) { return !!n.file; }
   function href(n) { return (isPage(n) ? '#/p/' : '#/g/') + n.id; }
   function buildIndex() {
-    IDX = { map: {}, leaves: [] };
+    IDX = { map: {}, leaves: [], alias: {}, aliasFiles: [] };
     (function walk(list, path) {
       list.forEach(function (n) {
         IDX.map[n.id] = { node: n, path: path };
-        if (isPage(n)) IDX.leaves.push({ item: n, path: path });
+        if (isPage(n)) {
+          IDX.leaves.push({ item: n, path: path });
+          (Array.isArray(n.alias) ? n.alias : []).forEach(function (al) {
+            if (al.id) IDX.alias[al.id] = { id: n.id, anchor: al.anchor || '' };
+            if (al.file) IDX.aliasFiles.push({ file: al.file, id: n.id, anchor: al.anchor || '' });
+          });
+        }
         else walk(kids(n), path.concat([n]));
       });
     })(site.nav || [], []);
@@ -376,13 +382,24 @@
      bleiben im Tavern-Rahmen (#/p/<id>) – der iframe darf das Fenster nicht selbst wechseln, und die nackte Seite wäre
      ohne Menü. Nur einfache Links ohne Ankerteil/Suchteil, ohne Sondertasten und ohne neues Fenster. */
   function idForUrl(url) {
-    var u = String(url);
-    if (u.indexOf('#') >= 0 || u.indexOf('?') >= 0) return '';
-    for (var i = 0; i < IDX.leaves.length; i++) {
-      var f = IDX.leaves[i].item.file;
-      if (new URL(f, document.baseURI).href === u) return IDX.leaves[i].item.id;
+    var u = String(url), hashPart = '';
+    var q = u.indexOf('?');
+    if (q >= 0) return '';
+    var h = u.indexOf('#');
+    if (h >= 0) { hashPart = u.slice(h + 1); u = u.slice(0, h); }
+    var i, hit = null;
+    for (i = 0; i < IDX.leaves.length; i++) {
+      if (new URL(IDX.leaves[i].item.file, document.baseURI).href === u) { hit = { id: IDX.leaves[i].item.id, anchor: '' }; break; }
     }
-    return '';
+    if (!hit) {
+      for (i = 0; i < IDX.aliasFiles.length; i++) {
+        if (new URL(IDX.aliasFiles[i].file, document.baseURI).href === u) { hit = IDX.aliasFiles[i]; break; }
+      }
+    }
+    if (!hit) return '';
+    // Mit Sprungmarke (z. B. #dnd) nur dann umleiten, wenn die Adresse ein Alias mit eigener Marke ist.
+    if (hashPart && !hit.anchor) return '';
+    return encodeURIComponent(hit.id) + (hit.anchor ? '/' + encodeURIComponent(hit.anchor) : '');
   }
   function hookFrame(frame) {
     var doc;
@@ -398,7 +415,7 @@
       var id = idForUrl(a.href);
       if (!id || a.href === doc.location.href) return;
       e.preventDefault();
-      location.hash = '#/p/' + encodeURIComponent(id);
+      location.hash = '#/p/' + id;
     }, true);
   }
 
@@ -515,6 +532,7 @@
     if (m) {
       var rest = m[2].split('/'), anchor = rest.length > 1 ? rest.slice(1).join('/') : '';
       var id = decodeURIComponent(rest[0]), entry = lookup(id);
+      if (!entry && IDX.alias[id]) { var al = IDX.alias[id]; entry = lookup(al.id); if (entry && !anchor) anchor = al.anchor; id = al.id; }
       if (entry) {
         if (isPage(entry.node)) { viewPage(entry, anchor); markActive('/p/' + id, null); }
         else { viewGroup(entry); markActive('/g/' + id, id); }
@@ -555,6 +573,16 @@
         seen[name] = 1;
         files.push({ path: name, data: new Uint8Array(b) });
       });
+    });
+    IDX.aliasFiles.forEach(function (al) {
+      var src = lookup(al.id);
+      if (!src) return;
+      jobs.push(fetch(src.node.file).then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+        var name = base(al.file);
+        if (seen[name]) return;
+        seen[name] = 1;
+        files.push({ path: name, data: new Uint8Array(b) });
+      }));
     });
     Promise.all(jobs).then(function () {
       var a = el('a', { href: URL.createObjectURL(window.CTZip.make(files)), download: 'character-tavern.zip' });

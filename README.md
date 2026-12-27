@@ -67,3 +67,4 @@ downloads/                 Dateien des Download-Bereichs
 assets/                    Logos, Icons
 css/ js/ sw.js             Design, Logik, Offline-Modus
 ```
+- **Alias (zusammengelegte Tools):** Ein Menüknoten kann `alias` haben: `[{"file": "pages/alt.html", "anchor": "dnd"}, {"id": "alte-id", "anchor": "dnd"}]`. Alte Seiten-Adressen und alte `#/p/<id>`-Links öffnen dann die neue Seite mit dieser Sprungmarke (z. B. den Reiter D&D). Mit `"real": true` gibt es die alte Datei wirklich (Kopie), und sie wird mit zwischengespeichert. Genutzt für Namensschmiede und Schicksalsfeder (Reiter DSA | D&D).
