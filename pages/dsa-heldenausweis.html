@@ -697,6 +697,7 @@ body:has(#dsa-heldenausweis[data-standalone].ha-dark){background:#17110c}
             <button class="ha-btn ha-sm" data-act="delimg">Bild entfernen</button>
           </div>
           <p class="ha-note">Auch per Drag &amp; Drop auf die Karte oder mit Strg+V.</p>
+          <p class="ha-note">Zoomen mit dem Mausrad: Charakterbild auf der Karte anklicken, dann über dem Bild scrollen – gezoomt wird dorthin, wo die Maus steht. Mit gedrückter Alt-Taste ziehen verschiebt nur das Bild im Rahmen.</p>
           <div class="ha-row" data-profi><span>Ziehen bewegt</span><select data-k="portrait.drag"><option value="frame">den Rahmen samt Bild</option><option value="img">nur das Bild im Rahmen</option></select></div>
           <div class="ha-row"><label>Zoom</label><div class="ha-rng"><input type="range" min="50" max="400" data-k="portrait.zoom" data-pct><output></output></div></div>
           <div class="ha-row"><label>Bild X</label><div class="ha-rng"><input type="range" min="-100" max="100" data-k="portrait.ox" data-pct><output></output></div></div>
@@ -3905,8 +3906,8 @@ function selSize(id){if(/^box\d+$/.test(String(id))){var bi=S.boxes.items[+Strin
   case'party':return{min:80,max:420,get:function(){return S.party.rowH},set:function(v){S.party.rowH=Math.round(v)}};
   case'combat':return{min:300,max:2600,get:function(){return S.combat.h},set:function(v){var C=S.combat,k=v/C.h,cxx=C.x+C.w/2,cyy=C.y+C.h/2;C.h=Math.round(v);C.w=Math.round(C.w*k);C.x=Math.round(cxx-C.w/2);C.y=Math.round(cyy-C.h/2)}}}}
 function renderSel(){var bar=ref('selbar');
-  if(!sel){bar.innerHTML='<span class="ha-hint">Tipp: Elemente auf der Karte anklicken und ziehen. Pfeiltasten verschieben, + und − ändern die Größe.</span>';return}
-  var z=selSize(sel);bar.innerHTML='<b>'+esc(nameOf(sel))+'</b><span class="ha-note">Größe</span><input type="range" data-selsize min="'+z.min+'" max="'+z.max+'" value="'+Math.round(z.get())+'" aria-label="Größe '+esc(nameOf(sel))+'"><output>'+Math.round(z.get())+(z.pct?' %':'')+'</output>'+'<button class="ha-btn ha-sm" data-act="hidesel">Ausblenden</button>'+'<button class="ha-btn ha-sm" data-act="desel">Fertig</button>'}
+  if(!sel){bar.innerHTML='<span class="ha-hint">Tipp: Elemente auf der Karte anklicken und ziehen. Pfeiltasten verschieben, + und − ändern die Größe. Beim Charakterbild zoomt das Mausrad das Bild.</span>';return}
+  var z=selSize(sel);bar.innerHTML='<b>'+esc(nameOf(sel))+'</b><span class="ha-note">Größe</span><input type="range" data-selsize min="'+z.min+'" max="'+z.max+'" value="'+Math.round(z.get())+'" aria-label="Größe '+esc(nameOf(sel))+'"><output>'+Math.round(z.get())+(z.pct?' %':'')+'</output>'+(sel==='portrait'&&asset(S.portrait.img)?'<span class="ha-note">Mausrad über dem Bild: Bild zoomen</span>':'')+'<button class="ha-btn ha-sm" data-act="hidesel">Ausblenden</button>'+'<button class="ha-btn ha-sm" data-act="desel">Fertig</button>'}
 function select(id,open){sel=id;renderSel();draw();$$('.ha-sec').forEach(function(s){s.classList.toggle('ha-hl',!!id&&s.getAttribute('data-sec')===secOf(id))});
   if(id&&open){var s=$('[data-sec="'+secOf(id)+'"]');if(s&&MODUS&&MODUS.modus==='einfach'&&s.hasAttribute('data-profi')){var sm=s.querySelector('summary');
       TB.hinweis('„'+(sm?sm.textContent.trim():'Das')+'“ stellst du unter „Profi“ ein.',{knopf:'Profi zeigen',aktion:function(){MODUS.setze('profi');s.open=true;s.scrollIntoView({block:'nearest',behavior:'smooth'})}});return}
@@ -3928,6 +3929,15 @@ cv.addEventListener('pointermove',function(e){var p=toCv(e);
 function endDrag(){if(zoneDrag){var zm=zoneDrag.moved;zoneDrag=null;cv.style.cursor='move';if(zm)changed(true);draw();return}if(drag){if(drag.moved){changed(true);syncUI()}select(drag.id,true);drag=null;cv.style.cursor='grab'}}
 document.addEventListener('keydown',function(e){if(zoneEdit&&e.key==='Escape'&&e.target!==cv&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!(e.target.closest&&e.target.closest('dialog')))setZoneEdit(false)});
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+/* v30: Mausrad über dem Charakterbild zoomt das Bild im Rahmen – zur Mausposition hin. Aktiv, wenn das Charakterbild
+   ausgewählt ist oder „Ziehen bewegt: nur das Bild im Rahmen“ eingestellt ist; sonst scrollt die Seite wie gewohnt. */
+cv.addEventListener('wheel',function(e){if(wandOn||zoneEdit||zoneDrag||drag)return;var P=S.portrait;if(!P||!P.show)return;var img=asset(P.img);if(!img)return;
+  var pt=toCv(e),b=hit(pt);if(!b||b.id!=='portrait'||(sel!=='portrait'&&P.drag!=='img'))return;
+  e.preventDefault();var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);if(!dy)return;
+  var z0=+P.zoom||1,z1=Math.round(Math.max(0.5,Math.min(4,z0*Math.exp(-dy*(e.ctrlKey?0.01:0.0015))))*1000)/1000;if(z1===z0)return;
+  var r=imgRect(P,img),cx=r.x+r.w/2,cy=r.y+r.h/2,k=z1/z0;
+  P.zoom=z1;P.ox=(pt.x-(pt.x-cx)*k-P.x-P.w/2)/P.w;P.oy=(pt.y-(pt.y-cy)*k-P.y-P.h/2)/P.h;
+  if(sel!=='portrait')select('portrait',false);changed();syncUIRanges()},{passive:false});
 cv.addEventListener('keydown',function(e){if(wandOn&&e.key==='Escape'){setWand(false);return}if(zoneEdit&&e.key==='Escape'){setZoneEdit(false);return}if(!sel)return;var o=posOf(sel),st=e.shiftKey?20:3,z=selSize(sel),hit=true;
   if(e.key==='ArrowLeft')o.x-=st;else if(e.key==='ArrowRight')o.x+=st;else if(e.key==='ArrowUp')o.y-=st;else if(e.key==='ArrowDown')o.y+=st;
   else if(e.key==='+'||e.key==='=')z.set(Math.min(z.max,z.get()*1.04));else if(e.key==='-')z.set(Math.max(z.min,z.get()/1.04));

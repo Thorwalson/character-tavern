@@ -142,7 +142,7 @@
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
               "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle"
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle zoom mausrad"
             },
             {
               "id": "puppenmacher",
@@ -361,6 +361,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Heldenausweis-Werkstatt – Charakterbild mit dem Mausrad zoomen",
+      "text": "Mit dem Mausrad zoomst du das ausgewählte Charakterbild direkt zur Mausposition hin. Auch das Touchpad-Zoomen (Strg + Mausrad) funktioniert.",
+      "link": "heldenausweis-werkstatt"
+    },
     {
       "date": "2026-12-26",
       "kind": "update",
