@@ -13,7 +13,7 @@
   Variante B (direkt in die Seite): diese drei Teile kopieren
       1. den <style>-Block ab dem Kommentar "KOMPONENTE"
       2. das <div id="dsa-heldengen" ...> ... </div>
-      3. die beiden <script>-Blöcke am Ende (Tavern-Baustein v1.0 und das Tool)
+      3. die beiden <script>-Blöcke am Ende (Tavern-Baustein v1.1 und das Tool)
      Danach das Attribut data-standalone am div entfernen.
   Alle Klassen beginnen mit "sf-". Keine externen Dateien oder Schriften nötig.
   Inoffizielles Fanprojekt. "Das Schwarze Auge" und Aventurien sind Marken der jeweiligen Rechteinhaber.
@@ -76,7 +76,8 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
 .sf-sheet{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:14px;align-items:start}
 .sf-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
 .sf-card h2{margin:0 0 10px;font-size:1.12rem;color:var(--accent);display:flex;align-items:center;gap:8px;letter-spacing:.02em}
-.sf-card h2 .sf-r{margin-left:auto;display:flex;gap:4px}
+.sf-card h2 .sf-r{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+@media (max-width:600px){.sf-card h2{flex-wrap:wrap}.sf-card h2 .sf-r{margin-left:0;justify-content:flex-start;width:100%}}
 .sf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 12px}
 .sf-f{display:flex;flex-direction:column;gap:3px;min-width:0}
 .sf-f>label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -245,7 +246,7 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
   </section>
 
   <section class="sf-card" data-sf="batchbox" hidden>
-    <h2>📜 NSC-Stapel <span class="sf-r"><button class="sf-btn" data-sf="batchcopy">📋 Alle kopieren</button><button class="sf-btn" data-sf="batch2">🎲 Neu würfeln</button></span></h2>
+    <h2>📜 NSC-Stapel <span class="sf-r"><button class="sf-btn" data-sf="batchkeep" title="Alle sechs NSC in „Meine Helden“ ablegen">🛡 Alle ablegen</button><button class="sf-btn" data-sf="batchcopy">📋 Alle kopieren</button><button class="sf-btn" data-sf="batch2">🎲 Neu würfeln</button></span></h2>
     <div class="sf-list" data-sf="batchlist"></div>
   </section>
 
@@ -264,13 +265,13 @@ body:has(#dsa-heldengen[data-standalone].sf-dark){background:#17110c}
   <div class="sf-toast" data-sf="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-/* ===== TAVERN-BAUSTEIN v1.0 – ANFANG =====
-   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
+/* ===== TAVERN-BAUSTEIN v1.1 – ANFANG =====
+   Gemeinsamer Code der 8-Bit-Horizon-Tools: „Meine Helden“, „Meine Gruppe“, „Weiter mit …“, „In die Spielabend-Mappe“, „Einfach | Profi“.
    Unverändert übernehmen (Anleitung: claude/tavern-baustein.md). Keine Fremdbibliotheken, läuft offline. */
 (function () {
 'use strict';
 if (window.TavernBaustein) return;
-const VERSION = '1.0', DB = '8bh-regal', FRIST = 10 * 60 * 1000;
+const VERSION = '1.1', DB = '8bh-regal', GRUPPEN = '8bh-gruppen', FRIST = 10 * 60 * 1000;
 const STORES = ['helden', 'heldendaten', 'mappe', 'mappedaten', 'uebergabe'];
 
 /* ---------- Ziele für „Weiter mit …“ ---------- */
@@ -286,7 +287,10 @@ const ZIELE = {
   beute:      { name: 'Beute & Händler', icon: '💰', seite: 'beute-haendler-generator.html', schluessel: '8bh-beute-uebergabe', hash: 'beute-uebergabe' },
   quest:      { name: 'Auftragsbrett', icon: '📋', seite: 'quest-generator.html', schluessel: '8bh-quest-uebergabe', hash: 'quest-uebergabe' },
   taverne:    { name: 'Tavernen-Generator', icon: '🍺', seite: 'tavernen-generator.html', schluessel: '8bh-taverne-uebergabe', hash: 'taverne-uebergabe' },
-  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' }
+  reise:      { name: 'Kalender & Wetter', icon: '🌦', seite: 'aventurischer-kalender.html', schluessel: '8bh-reise-uebergabe', hash: 'reise-uebergabe' },
+  schicksalDsa: { name: 'DSA-Schicksalsfeder', icon: '🎲', seite: 'dsa-schicksalsfeder.html', schluessel: '8bh-name-dsa-uebergabe', hash: 'name-uebergabe' },
+  schicksalDnd: { name: 'DnD-Schicksalsfeder', icon: '🎲', seite: 'dnd-schicksalsfeder.html', schluessel: '8bh-name-dnd-uebergabe', hash: 'name-uebergabe' },
+  bestiarium: { name: 'Bestiarium', icon: '🐉', seite: 'bestiarium.html', schluessel: '8bh-bestiarium-uebergabe', hash: 'bestiarium-uebergabe' }
 };
 const MAPPE_SEITE = 'spielabend-mappe.html';
 const VON = {
@@ -295,6 +299,7 @@ const VON = {
   'tavernen-generator': 'aus dem Tavernen-Generator', 'beute-haendler-generator': 'aus dem Beute- & Händler-Generator', 'quest-generator': 'aus dem Quest-Generator',
   'pnp-weltenchronik': 'aus der Weltenchronik', 'pnp-kartograph': 'aus dem PnP Kartographen', 'handout-werkstatt': 'aus der Handout-Werkstatt',
   'pnp-raetselmaschine': 'aus der Rätselmaschine', 'kalender-wetter': 'aus Kalender & Wetter', 'spielabend-mappe': 'aus der Spielabend-Mappe',
+  'namensschmiede-dsa': 'aus der Aventurischen Namensschmiede', 'namensschmiede-dnd': 'aus der Namensschmiede', bestiarium: 'aus dem Bestiarium',
   'helden-software': 'aus der Helden-Software', datei: 'aus einer Datei'
 };
 const SYS = { dsa41: 'DSA 4.1', dsa5: 'DSA 5', dnd2014: 'D&D 2014', dnd2024: 'D&D 2024' };
@@ -350,6 +355,7 @@ const hoerer = new Set();
 const melde = (was) => { hoerer.forEach((f) => { try { f(was); } catch (e) { console.error(e); } }); };
 function geaendert(was) { melde(was); if (kanal) try { kanal.postMessage(was); } catch (e) { /* egal */ } }
 if (kanal) kanal.onmessage = (e) => melde(e.data);
+window.addEventListener('storage', (e) => { if (e.key === GRUPPEN || e.key === null) melde('gruppen'); });
 
 /* ---------- Helden lesen ---------- */
 function heldName(h) {
@@ -452,6 +458,20 @@ dialog::backdrop{background:rgba(15,8,3,.62)}
 .fuss .luft{flex:1}
 .fuss .k{background:var(--pap)}
 .fuss .k.h{background:var(--knopf)}
+.gruppen{display:flex;gap:7px;margin:0 0 11px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{flex:none;display:inline-flex;align-items:center;gap:.35em;min-height:40px;max-width:260px;padding:6px 14px;border:1px solid var(--rand);border-radius:21px;background:var(--pap2);color:var(--text);font-size:15px;line-height:1.2}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--knopf);border-color:var(--knopf);color:var(--kt);font-weight:700}
+.chip.neu{border-style:dashed;background:none}
+.gbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:var(--pap2)}
+.gbox .tx{flex:1 1 170px}
+.gbox .k{background:var(--pap)}
+.gbox .k.h{background:var(--knopf)}
+.feld{display:block;margin:0 0 12px;font-size:15px;color:var(--dim)}
+.feld input{display:block;width:100%;margin-top:4px;min-height:42px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);color:var(--text);padding:6px 10px;font-size:16px}
+.stapel{flex:none;display:flex;align-items:center;padding-left:14px;min-width:60px}
+.stapel .bild{width:46px;height:46px;font-size:20px;margin-left:-14px}
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filter input{flex:1 1 190px;min-width:0}
 .filter input,.filter select{min-height:40px;border:1px solid var(--rand);border-radius:8px;background:var(--pap2);padding:6px 10px;font-size:16px}
@@ -545,6 +565,9 @@ function frage(titel, text, knoepfe) { // knoepfe: [[Wert, Beschriftung, Hauptkn
 const speicherFehler = (e) => { console.error('Tavern-Baustein:', e); hinweis(e && e.name === 'QuotaExceededError' ? 'Der Browser-Speicher ist voll. Speichere bitte als Datei.' : 'Der Browser-Speicher ist hier nicht verfügbar. Speichere bitte als Datei.', { fehler: 1 }); };
 
 /* ---------- 🛡 Meine Helden ---------- */
+const kachelBild = (k) => (k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }));
+const kachel = (k, an) => [kachelBild(k), el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
+  el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))];
 async function heldSetzen(id, h, von) {
   h = klon(h); h.format = '8bh-held'; if (!h.version) h.version = 1; h.regalId = id;
   const karte = { id, name: heldName(h), kurz: heldKurz(h), system: h.system || '', rolle: h.rolle === 'nsc' ? 'nsc' : 'held', von: von || '', geaendert: Date.now(), bild: await vorschau(h.portrait) };
@@ -556,7 +579,7 @@ const helden = {
   liste: async () => (await mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').getAll())).sort((a, b) => b.geaendert - a.geaendert),
   anzahl: () => mit(['helden'], 'readonly', (tx) => tx.objectStore('helden').count()),
   holen: async (id) => { const r = await mit(['heldendaten'], 'readonly', (tx) => tx.objectStore('heldendaten').get(id)); return r ? r.held : null; },
-  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); geaendert('helden'); },
+  loeschen: async (id) => { await mit(['helden', 'heldendaten'], 'readwrite', (tx) => { tx.objectStore('helden').delete(id); tx.objectStore('heldendaten').delete(id); }); gruppenOhne(id); geaendert('helden'); },
   mischen,
   /* Held ablegen. o: {felder, von, neu:true (immer als neuer Held), leise:true (keine Meldung)} → {id, held, neu} oder null */
   async ablegen(h, o) {
@@ -583,19 +606,20 @@ const helden = {
       return { id: karte.id, held: fertig, neu: false };
     } catch (e) { if (/Heldendatei/.test(e.message)) hinweis(e.message, { fehler: 1 }); else speicherFehler(e); return null; }
   },
-  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true} → Held (mehrere: Liste) oder null */
+  /* Auswahlfenster. o: {titel, system:'dsa'|'dnd', rolle:'held'|'nsc', mehrere:true, gruppe:id (vorgewählt)} → Held (mehrere: Liste) oder null */
   async waehlen(o) {
     o = o || {};
     const f = fenster(o.titel || '🛡 Meine Helden'), gewaehlt = new Set();
-    let karten = [], fehler = null, weg = null;
+    let karten = [], fehler = null, weg = null, grp = [], gAn = o.gruppe || '';
     const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() });
     const sysW = el('select', { 'aria-label': 'Regelwerk', onchange: () => malen() }, [['', 'Alle Regeln'], ['dsa', 'DSA'], ['dnd', 'D&D']].map(([v, t]) => el('option', { value: v, text: t })));
     const rolW = el('select', { 'aria-label': 'Helden oder NSC', onchange: () => malen() }, [['', 'Helden & NSC'], ['held', 'Nur Helden'], ['nsc', 'Nur NSC']].map(([v, t]) => el('option', { value: v, text: t })));
     sysW.value = o.system ? familie(o.system) : ''; rolW.value = o.rolle || '';
+    const chips = el('div', { class: 'gruppen', role: 'group', 'aria-label': 'Meine Gruppen' }), gBox = el('div', { class: 'gbox', hidden: true });
     const filter = el('div', { class: 'filter' }, suche, sysW, rolW), liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
     const datei = el('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { dateien(datei.files); datei.value = ''; } });
     const nimm = el('button', { type: 'button', class: 'k h', hidden: !o.mehrere, onclick: () => fertig([...gewaehlt]) });
-    f.inh.append(filter);
+    f.inh.append(chips, gBox, filter);
     if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Die Helden, die du auf der Website abgelegt hast, siehst du hier nicht.' }));
     f.inh.append(liste, leerBox);
     f.fuss.hidden = false;
@@ -624,31 +648,184 @@ const helden = {
       const an = gewaehlt.has(k.id);
       li.append(el('button', { type: 'button', class: 'nimm', 'aria-pressed': o.mehrere ? String(an) : null,
         onclick: () => { if (!o.mehrere) return fertig([k.id]); if (an) gewaehlt.delete(k.id); else gewaehlt.add(k.id); malen(); } },
-        k.bild ? el('img', { class: 'bild', src: k.bild, alt: '' }) : el('span', { class: 'bild', 'aria-hidden': 'true', text: k.rolle === 'nsc' ? '🎭' : '🛡' }),
-        el('span', { class: 'tx' }, el('strong', { text: (an ? '✓ ' : '') + k.name }), el('span', { text: k.kurz || (k.rolle === 'nsc' ? 'NSC' : 'Held') }),
-          el('span', { text: [SYS[k.system], k.rolle === 'nsc' && 'NSC', new Date(k.geaendert).toLocaleDateString('de-DE')].filter(Boolean).join(' · ') }))),
+        kachel(k, an)),
         el('div', { class: 'neben' },
           el('button', { type: 'button', title: 'Als Datei speichern', 'aria-label': k.name + ' als Datei speichern', text: '💾', onclick: async () => { try { dateiSpeichern(await helden.holen(k.id), k.name + '.held.json'); } catch (e) { speicherFehler(e); } } }),
           el('button', { type: 'button', title: 'Löschen', 'aria-label': k.name + ' löschen', text: '🗑', onclick: () => { weg = k.id; malen(); } })));
       return li;
     }
+    async function bearbeiten(id) {
+      const g = await gruppeFenster(id, { vorwahl: id ? null : [...gewaehlt], system: sysW.value });
+      if (g && g.id) { gAn = g.id; await laden(); }
+    }
+    function malenGruppen() {
+      const l = grp.filter((g) => g.id === gAn || !sysW.value || !g.system || g.system === sysW.value);
+      const jetzt = l.find((g) => g.id === gAn);
+      if (!jetzt) gAn = '';
+      chips.hidden = !karten.length;
+      const chip = (id, text, zahl) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(gAn === id), 'data-g': id, title: text, onclick: () => { gAn = gAn === id ? '' : id; malen(); } }, el('span', { text }), zahl == null ? null : '(' + zahl + ')');
+      const aktiv = document.activeElement && f.d.getRootNode().activeElement, merk = aktiv && aktiv.classList.contains('chip') ? aktiv.dataset.g : null, x = chips.scrollLeft;
+      chips.replaceChildren(...(l.length ? [chip('', 'Alle')] : []), ...l.map((g) => chip(g.id, '👥 ' + g.name, g.helden.length)),
+        el('button', { type: 'button', class: 'chip neu', text: '＋ Neue Gruppe', title: 'Helden zu einer Gruppe zusammenfassen', onclick: () => bearbeiten('') }));
+      chips.scrollLeft = x;
+      if (merk != null) { const b = [...chips.children].find((c) => c.dataset.g === merk); if (b) b.focus(); }
+      gBox.hidden = !jetzt;
+      if (jetzt) gBox.replaceChildren(...[el('span', { class: 'tx' }, el('strong', { text: '👥 ' + jetzt.name }), el('span', { text: heldenZahl(jetzt.helden.length) + (SYSF[jetzt.system] ? ' · ' + SYSF[jetzt.system] : '') })),
+        el('button', { type: 'button', class: 'k', text: '✏ Bearbeiten', title: 'Umbenennen, Helden zuordnen oder Gruppe löschen', onclick: () => bearbeiten(jetzt.id) }),
+        o.mehrere && jetzt.helden.length ? el('button', { type: 'button', class: 'k h', text: 'Ganze Gruppe nehmen', onclick: () => fertig(jetzt.helden) }) : null].filter(Boolean));
+      return jetzt;
+    }
     function malen() {
-      const s = suche.value.trim().toLowerCase();
-      const z = karten.filter((k) => (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
+      const s = suche.value.trim().toLowerCase(), g = malenGruppen();
+      const z = karten.filter((k) => (!g || g.helden.includes(k.id)) && (!sysW.value || familie(k.system) === sysW.value) && (!rolW.value || k.rolle === rolW.value) && (!s || (k.name + ' ' + k.kurz).toLowerCase().includes(s)));
       liste.replaceChildren(...z.map(zeile));
       filter.hidden = !karten.length; leerBox.hidden = !!z.length;
       leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '🛡' }),
         fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deinen Helden bitte über die Heldendatei.'
-          : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
+          : g && !g.helden.length ? 'In dieser Gruppe ist noch niemand. Mit „Bearbeiten“ nimmst du Helden auf.' : karten.length ? 'Kein Held passt zu dieser Auswahl.' : 'Dein Regal ist noch leer. Lege einen Helden aus einem Tool ab oder füge eine Heldendatei hinzu.');
       nimm.textContent = gewaehlt.size === 1 ? '1 Held übernehmen' : gewaehlt.size + ' Helden übernehmen'; nimm.disabled = !gewaehlt.size;
     }
-    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
-    const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } grp = gruppenMit(karten); malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
     laden();
     const erg = await f.p; ab();
     return erg;
   }
 };
+/* ---------- 👥 Meine Gruppe ----------
+   localStorage['8bh-gruppen'] = {version:1, gruppen:[{id, name, system:'dsa'|'dnd'|'', helden:[regalId …], geaendert}]}
+   Bewusst nicht in der Datenbank: So bleibt sie Version 1, und Tools mit Baustein v1.0 laufen unverändert weiter. */
+const SYSF = { dsa: 'DSA', dnd: 'D&D' };
+const heldenZahl = (n) => (n === 1 ? '1 Held' : n + ' Helden');
+function gruppenLesen() {
+  try {
+    const d = JSON.parse(localStorage.getItem(GRUPPEN));
+    return (d && Array.isArray(d.gruppen) ? d.gruppen : []).filter((g) => istObj(g) && g.id).map((g) => Object.assign({}, g, { name: String(g.name || 'Meine Gruppe'), system: g.system || '', helden: Array.isArray(g.helden) ? g.helden.filter((x) => typeof x === 'string') : [] }));
+  } catch (e) { return []; }
+}
+function gruppenSchreiben(l) { localStorage.setItem(GRUPPEN, JSON.stringify({ version: 1, gruppen: l })); melde('gruppen'); }
+/* Gruppen passend zum Regal: Helden, die es nicht mehr gibt, werden nicht mitgezählt (gespeichert wird dabei nichts) */
+function gruppenMit(karten) {
+  const da = new Set(karten.map((k) => k.id));
+  return gruppenLesen().map((g) => Object.assign(g, { helden: g.helden.filter((x) => da.has(x)) })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+function gruppenOhne(id) {
+  const l = gruppenLesen();
+  if (!l.some((g) => g.helden.includes(id))) return;
+  l.forEach((g) => { g.helden = g.helden.filter((x) => x !== id); });
+  try { gruppenSchreiben(l); } catch (e) { /* beim Lesen fällt der Held ohnehin heraus */ }
+}
+async function gruppeHolen(id) {
+  const g = gruppenLesen().find((x) => x.id === id);
+  if (!g) return null;
+  const l = [], da = [];
+  for (const x of g.helden) { const h = await helden.holen(x); if (h) { l.push(h); da.push(x); } }
+  g.helden = da;
+  return { gruppe: g, helden: l };
+}
+const gruppen = {
+  /* Alle Gruppen, nach Namen sortiert: [{id, name, system, helden:[regalId …], geaendert}] */
+  liste: async () => gruppenMit(await helden.liste()),
+  /* → {gruppe, helden:[Held …]} oder null */
+  holen: gruppeHolen,
+  /* g: {id? (fehlt = neue Gruppe), name, helden:[regalId oder Held …]} → {gruppe, helden} oder null (abgebrochen).
+     Helden, die noch nicht im Regal liegen, werden dabei abgelegt. o: {leise:true} */
+  async speichern(g, o) {
+    o = o || {};
+    try {
+      const karten = await helden.liste(), da = new Set(karten.map((k) => k.id)), ids = [];
+      const name = String(g.name || '').trim() || 'Meine Gruppe';
+      let id = g.id || '';
+      const gleich = gruppenLesen().find((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase());
+      if (gleich) {
+        const a = await frage('Gruppe gibt es schon', 'Eine Gruppe „' + gleich.name + '“ hast du schon. Soll sie ersetzt werden?', [['alt', 'Ersetzen', 1], ['neu', 'Zweite Gruppe anlegen'], [null, 'Abbrechen']]);
+        if (!a) return null;
+        if (a === 'alt') { if (id) gruppenSchreiben(gruppenLesen().filter((x) => x.id !== gleich.id)); else id = gleich.id; }
+      }
+      for (const h of g.helden || []) {
+        let x = typeof h === 'string' ? h : h && h.regalId;
+        if (!da.has(x)) { if (!istObj(h)) continue; const r = await helden.ablegen(h, { leise: 1 }); if (!r) continue; x = r.id; }
+        if (!ids.includes(x)) ids.push(x);
+      }
+      const fam = new Set((await helden.liste()).filter((k) => ids.includes(k.id)).map((k) => familie(k.system)));
+      const l = gruppenLesen(), alt = l.find((x) => x.id === id);
+      const neu = Object.assign({}, alt, { id: id || neueId('gruppe'), name, system: fam.size === 1 ? [...fam][0] : '', helden: ids, geaendert: Date.now() });
+      if (alt) l[l.indexOf(alt)] = neu; else l.push(neu);
+      gruppenSchreiben(l);
+      if (!o.leise) hinweis('Gruppe „' + name + '“ ist gespeichert (' + heldenZahl(ids.length) + ').');
+      return await gruppeHolen(neu.id);
+    } catch (e) { speicherFehler(e); return null; }
+  },
+  /* Löscht nur die Gruppe, nie die Helden */
+  loeschen: async (id) => { try { gruppenSchreiben(gruppenLesen().filter((g) => g.id !== id)); } catch (e) { speicherFehler(e); } },
+  /* Auswahlfenster für eine ganze Gruppe. o: {titel, system:'dsa'|'dnd'} → {gruppe, helden:[Held …]} oder null */
+  async waehlen(o) {
+    o = o || {};
+    const f = fenster(o.titel || '👥 Gruppe laden');
+    let karten = [], fehler = null;
+    const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+    const neu = el('button', { type: 'button', class: 'k', text: '＋ Neue Gruppe', onclick: async () => { const g = await gruppeFenster('', { system: o.system }); if (g && g.id && g.helden.length) nimm(g.id); } });
+    if (!imNetz()) f.inh.append(el('p', { class: 'achtung', text: 'Diese Seite läuft als einzelne Datei. Gruppen, die du auf der Website angelegt hast, siehst du hier nicht.' }));
+    f.inh.append(liste, leerBox); f.fuss.hidden = false; f.fuss.append(neu);
+    async function nimm(id) { try { const r = await gruppeHolen(id); if (r && r.helden.length) f.zu(r); else hinweis('In dieser Gruppe ist noch niemand.'); } catch (e) { speicherFehler(e); } }
+    function malen() {
+      const fam = o.system ? familie(o.system) : '', alle = gruppenMit(karten), l = alle.filter((g) => !fam || !g.system || g.system === fam);
+      liste.replaceChildren(...l.map((g) => {
+        const wer = g.helden.map((x) => karten.find((k) => k.id === x));
+        return el('li', {}, el('button', { type: 'button', class: 'nimm', onclick: () => nimm(g.id) },
+          el('span', { class: 'stapel' }, wer.length ? wer.slice(0, 3).map(kachelBild) : el('span', { class: 'bild', 'aria-hidden': 'true', text: '👥' })),
+          el('span', { class: 'tx' }, el('strong', { text: g.name }), el('span', { text: wer.map((k) => k.name).join(', ') || 'Noch niemand dabei' }), el('span', { text: [heldenZahl(wer.length), SYSF[g.system]].filter(Boolean).join(' · ') }))),
+          el('div', { class: 'neben' }, el('button', { type: 'button', title: 'Bearbeiten', 'aria-label': 'Gruppe ' + g.name + ' bearbeiten', text: '✏', onclick: () => gruppeFenster(g.id) })));
+      }));
+      leerBox.hidden = !!l.length; neu.hidden = !!fehler || !karten.length;
+      leerBox.replaceChildren(el('span', { class: 'gr', text: fehler ? '🔒' : '👥' }), fehler ? 'Der Browser-Speicher ist hier nicht verfügbar. Lade deine Helden bitte einzeln über die Heldendatei.'
+        : !karten.length ? 'Dein Heldenregal ist noch leer. Lege zuerst Helden in „Meine Helden“ ab, dann kannst du sie zu einer Gruppe zusammenfassen.'
+          : alle.length ? 'Du hast noch keine ' + SYSF[fam] + '-Gruppe.' : 'Du hast noch keine Gruppe. Fasse deine Helden zusammen, dann lädst du sie überall mit einem Klick.');
+    }
+    const laden = async () => { try { karten = await helden.liste(); fehler = null; } catch (e) { fehler = e; } malen(); };
+    const ab = beiAenderung((w) => { if (w === 'helden' || w === 'gruppen') laden(); });
+    laden();
+    const erg = await f.p; ab();
+    return erg;
+  }
+};
+/* Gruppe anlegen (id = '') oder bearbeiten: Name, wer dabei ist, löschen → gespeicherte Gruppe, {} nach dem Löschen oder null */
+async function gruppeFenster(id, o) {
+  o = o || {};
+  const alt = id ? gruppenLesen().find((g) => g.id === id) : null, an = new Set(alt ? alt.helden : o.vorwahl || []);
+  const f = fenster(alt ? '👥 Gruppe bearbeiten' : '👥 Neue Gruppe');
+  let karten = [];
+  const name = el('input', { type: 'text', maxlength: '60', placeholder: 'z. B. Die Nordmänner', onkeydown: (e) => { if (e.key === 'Enter') sichern(); } });
+  name.value = alt ? alt.name : '';
+  const suche = el('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Helden suchen', oninput: () => malen() }), filter = el('div', { class: 'filter' }, suche);
+  const liste = el('ul', { class: 'liste' }), leerBox = el('div', { class: 'leer', hidden: true });
+  const speichern = el('button', { type: 'button', class: 'k h', onclick: () => sichern() });
+  f.inh.append(el('label', { class: 'feld' }, 'Name der Gruppe', name), el('p', { text: 'Wer gehört dazu? Tippe die Helden an.' }), filter, liste, leerBox);
+  f.fuss.hidden = false;
+  if (alt) f.fuss.append(el('button', { type: 'button', class: 'k g', text: '🗑 Löschen', title: 'Nur die Gruppe löschen, die Helden bleiben', 'aria-label': 'Gruppe löschen', onclick: async () => {
+    if (await frage('Gruppe löschen?', '„' + alt.name + '“ wird gelöscht. Die Helden bleiben in deinem Regal.', [['ja', 'Gruppe löschen', 1], [null, 'Behalten']])) { await gruppen.loeschen(alt.id); f.zu({}); hinweis('Die Gruppe ist gelöscht. Deine Helden sind noch da.'); }
+  } }));
+  f.fuss.append(el('span', { class: 'luft' }), speichern);
+  async function sichern() { if (speichern.disabled) return; speichern.disabled = true; const r = await gruppen.speichern({ id: alt ? alt.id : '', name: name.value, helden: karten.filter((k) => an.has(k.id)).map((k) => k.id) }, { leise: 1 }); speichern.disabled = false; if (r) { f.zu(r.gruppe); hinweis('Gruppe „' + r.gruppe.name + '“ ist gespeichert (' + heldenZahl(r.gruppe.helden.length) + ').'); } }
+  function malen() {
+    const s = suche.value.trim().toLowerCase(), fam = o.system ? familie(o.system) : '';
+    const z = karten.filter((k) => !s || (k.name + ' ' + k.kurz).toLowerCase().includes(s));
+    if (fam) z.sort((a, b) => (familie(b.system) === fam) - (familie(a.system) === fam));
+    const y = f.inh.scrollTop, fokus = f.d.getRootNode().activeElement, merk = fokus && fokus.dataset ? fokus.dataset.h : '';
+    liste.replaceChildren(...z.map((k) => el('li', {}, el('button', { type: 'button', class: 'nimm', 'data-h': k.id, 'aria-pressed': String(an.has(k.id)), onclick: () => { if (an.has(k.id)) an.delete(k.id); else an.add(k.id); malen(); } }, kachel(k, an.has(k.id))))));
+    f.inh.scrollTop = y; if (merk) { const b = [...liste.querySelectorAll('.nimm')].find((c) => c.dataset.h === merk); if (b) b.focus({ preventScroll: true }); }
+    filter.hidden = karten.length < 7; leerBox.hidden = !!z.length;
+    leerBox.replaceChildren(el('span', { class: 'gr', text: '🛡' }), karten.length ? 'Kein Held passt zu dieser Suche.' : 'Dein Regal ist noch leer. Lege zuerst einen Helden aus einem Tool ab.');
+    const n = karten.filter((k) => an.has(k.id)).length;
+    speichern.textContent = 'Gruppe speichern' + (n ? ' (' + n + ')' : '');
+  }
+  const laden = async () => { try { karten = await helden.liste(); } catch (e) { speicherFehler(e); } malen(); };
+  const ab = beiAenderung((w) => { if (w === 'helden') laden(); });
+  await laden();
+  if (!alt) name.focus();
+  const erg = await f.p; ab();
+  return erg;
+}
 function dateiSpeichern(obj, name) {
   const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name.replace(/[\\/:*?"<>|„“]+/g, '').replace(/\s+/g, ' ').trim() });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
@@ -661,6 +838,14 @@ function heldenKnopf(ziel, o) {
   const b = el('button', { type: 'button', class: 'k', text: '🛡 ' + text, title: 'Einen Helden aus deinem Regal nehmen', onclick: async () => { const h = await helden.waehlen(o); if (h) o.nehmen(h); } });
   const zahl = () => helden.anzahl().then((n) => { b.textContent = '🛡 ' + text + (n ? ' (' + n + ')' : ''); }).catch(() => {});
   w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'helden') zahl(); });
+  return w.h;
+}
+/* Knopf „👥 Gruppe laden (2)“; nehmen({gruppe, helden}) wird nach der Auswahl aufgerufen. o: {text, titel, system, nehmen} */
+function gruppenKnopf(ziel, o) {
+  const w = wirt(TASTEN), text = o.text || 'Gruppe laden';
+  const b = el('button', { type: 'button', class: 'k', text: '👥 ' + text, title: 'Alle Helden einer Gruppe auf einmal nehmen', onclick: async () => { const r = await gruppen.waehlen(o); if (r) o.nehmen(r); } });
+  const zahl = () => { const n = gruppenLesen().length; b.textContent = '👥 ' + text + (n ? ' (' + n + ')' : ''); };
+  w.h.style.display = 'inline-block'; w.s.append(b); ziel.append(w.h); zahl(); beiAenderung((x) => { if (x === 'gruppen') zahl(); });
   return w.h;
 }
 
@@ -733,7 +918,7 @@ function empfangen(was, fn) {
 }
 
 /* ---------- 📋 Spielabend-Mappe ---------- */
-const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held' };
+const MART = { quest: 'Auftrag', taverne: 'Taverne', raetsel: 'Rätsel', beute: 'Beute', haendler: 'Händler', handout: 'Handout', karte: 'Karte', chronik: 'Chronik', wetter: 'Wetter', held: 'Held', begegnung: 'Begegnung' };
 const mappe = {
   ARTEN: MART,
   liste: async () => (await mit(['mappe'], 'readonly', (tx) => tx.objectStore('mappe').getAll())).sort((a, b) => b.zeit - a.zeit),
@@ -832,9 +1017,9 @@ function start(o) { // o: {tool:'quest-generator', hell:()=>true/false (optional
   if (document.body) faerben();
   return window.TavernBaustein;
 }
-window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
+window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName, heldName, heldKurz, helden, heldenKnopf, gruppen, gruppenKnopf, mappe, leiste, modus, senden, empfangen, gibt, hinweis, frage, dateiSpeichern, beiAenderung, faerben };
 })();
-/* ===== TAVERN-BAUSTEIN v1.0 – ENDE ===== */
+/* ===== TAVERN-BAUSTEIN v1.1 – ENDE ===== */
 </script>
 <script>
 (function(){
@@ -1636,9 +1821,10 @@ root.addEventListener('click',function(e){
   if(lock){if(S.locks[lock])delete S.locks[lock];else S.locks[lock]=1;
     if(lock==='culture'&&S.locks.culture)S.locks.species=1;render();return;}
   switch(act){
-    case 'roll': if(!S.locks.first)S.regalId='';rollAll(S);render(true);break;
+    case 'roll': if(!S.locks.first)S.regalId='';S.dirty=0;rollAll(S);render(true);break;
     case 'unlock': S.locks={};render();toast('Alle Sperren gelöst.');break;
     case 'batch':case 'batch2': batch();break;
+    case 'batchkeep': batchAblegen();break;
     case 'batchcopy': copyText(lastBatch.map(textOf).join('\n\n———\n\n'),'Alle NSC kopiert.');break;
     case 'story': story();break;
     case 'upload': $('file').click();break;
@@ -1656,7 +1842,7 @@ root.addEventListener('click',function(e){
 });
 root.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute('data-v'),sf=t.getAttribute('data-sf');
-  if(k&&t.tagName==='SELECT'){S[k]=t.value;S.locks[k]=1;if(k==='culture')S.locks.species=1;after(k,S);render();return;}
+  if(k&&t.tagName==='SELECT'){S.dirty=1;S[k]=t.value;S.locks[k]=1;if(k==='culture')S.locks.species=1;after(k,S);render();return;}
   if(sf==='ed'){S.ed=t.value;try{localStorage.setItem('sf-dsa-ed',S.ed);}catch(x){}render();toast('Regeln: '+edName(S.ed));}
   else if(sf==='level'){S.level=t.value;after('level',S);render();}
   else if(sf==='pfilter'){S.pfilter=t.value;delete S.locks.prof;R.prof(S,!!t.value||S.mode==='held');after('prof',S);render();}
@@ -1667,6 +1853,7 @@ root.addEventListener('change',function(e){
 });
 root.addEventListener('input',function(e){
   var t=e.target,k=t.getAttribute('data-v'),a=t.getAttribute('data-attr-in');
+  if(k||a)S.dirty=1;
   if(k&&t.tagName!=='SELECT'){S[k]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(k!=='notes')S.locks[k]=1;
     var lb=Q('[data-lock="'+k+'"]');if(lb){lb.classList.add('on');lb.textContent='🔒';lb.closest('.sf-f').classList.add('locked');}
     $('fullname').textContent=fullName(S);$('summary').textContent=summary(S);}
@@ -1841,7 +2028,7 @@ function copyText(t,msg){
     try{document.execCommand('copy');done();}catch(e){prompt('Zum Kopieren:',t);}ta.remove();}
 }
 function clone(o){return JSON.parse(JSON.stringify(o));}
-function fix(o){if(!o.ed)o.ed='5';var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!SPX[o.species])o.species='mensch';if(!CU[o.culture])o.culture=CUKEYS.filter(function(k){return CU[k].sp===o.species;})[0];
+function fix(o){o.dirty=0;if(!o.ed)o.ed='5';var b=blank();for(var k in b)if(o[k]==null)o[k]=b[k];if(!SPX[o.species])o.species='mensch';if(!CU[o.culture])o.culture=CUKEYS.filter(function(k){return CU[k].sp===o.species;})[0];
   if(!CU[o.nameCu]||CU[o.nameCu].mix)o.nameCu=CU[o.culture].mix?CU[o.culture].mix[0]:o.culture;if(o.prof&&!PROF[o.prof])o.prof='';if(o.beruf&&!BER[o.beruf])o.beruf='';return o;}
 function saveFile(){var d=clone(S);d.app='schicksalsfeder-dsa';d.v=1;download(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),fileName()+'.json');toast('Datei gespeichert.');}
 function loadFile(f){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.format==='8bh-held'){fromHeld(d);return;}if(d.app!=='schicksalsfeder-dsa')throw 0;S=fix(d);IMG=null;loadImg();render(true);toast('Charakter geladen.');}
@@ -1892,6 +2079,7 @@ function applyHeld(s,h,L){
   var g=norm(h.geschlecht);if(g){s.gender=/^(m|mann|männlich|male)/.test(g)?'m':(/^(w|f|frau|weiblich|female)/.test(g)?'f':'n');L('gender');}
   var sp=findKey(SPX,h.volk,function(o,k){return [SPN[k]];});
   var cu=findKey(CU,h.kultur,function(o){return [o.n];});
+  if(cu&&sp&&CU[cu].sp!==sp){var cu2=CUKEYS.filter(function(k){return CU[k].sp===sp&&cuN(k).some(function(x){return gleichName(p.kultur,x);});})[0];cu=cu2||'';if(!cu)un.push('Kultur „'+p.kultur+'“ (passt nicht zu '+SPN[sp]+')');}
   if(cu){s.culture=cu;s.species=CU[cu].sp;s.nameCu=CU[cu].mix?CU[cu].mix[0]:cu;L('culture');L('species');}
   else if(sp){if(s.species!==sp){s.species=sp;var ck=CUKEYS.filter(function(k){return CU[k].sp===sp;});if(!CU[s.culture]||CU[s.culture].sp!==sp){s.culture=ck[0];s.nameCu=CU[ck[0]].mix?CU[ck[0]].mix[0]:ck[0];}}L('species');}
   var pk=findKey(PROF,h.profession,function(o){return [o.m,o.f,neut(o.m,o.f)];});if(pk){s.prof=pk;L('prof');}
@@ -1958,10 +2146,59 @@ if(TB){
     });
   }catch(e){console.error(e);}
 }
+
+/* ---------- Name aus der Namensschmiede empfangen (Fahrplan 2, Schritt 8) ---------- */
+function nameZuStand(p){
+  var s=blank();s.mode=S.mode;s.ed=S.ed;s.level=S.level;s.locks={};var L=function(k){s.locks[k]=1;},un=[];
+  var nm=p.name||{};if(typeof nm==='string')nm={vorname:nm};
+  if(nm.vorname){s.first=String(nm.vorname);L('first');}
+  if(nm.nachname){s.last=String(nm.nachname);L('last');}
+  if(nm.beiname){s.nick=String(nm.beiname).replace(/^[„"]+|[“"]+$/g,'');L('nick');}
+  var g=norm(p.geschlecht);if(g){s.gender=/^(m|mann|männlich|male)/.test(g)?'m':(/^(w|f|frau|weiblich|female)/.test(g)?'f':'n');L('gender');}
+  var cuN=function(k){var n=CU[k].n,m=n.match(/^(.*?)\s*\((.*)\)\s*$/);return m?[n,m[2],m[1]]:[n];};
+  var cu=sucheName(CUKEYS,p.kultur,cuN);
+  var sp=sucheName(Object.keys(SPX),p.volk,function(k){return [SPN[k],k];});
+  if(p.kultur&&!cu&&!gleichName(p.kultur,p.volk))un.push('Kultur „'+p.kultur+'“');
+  if(p.volk&&!sp)un.push('Volk „'+p.volk+'“');
+  if(cu&&sp&&CU[cu].sp!==sp){var cu2=CUKEYS.filter(function(k){return CU[k].sp===sp&&cuN(k).some(function(x){return gleichName(p.kultur,x);});})[0];cu=cu2||'';if(!cu)un.push('Kultur „'+p.kultur+'“ (passt nicht zu '+SPN[sp]+')');}
+  if(cu){s.culture=cu;s.species=CU[cu].sp;s.nameCu=CU[cu].mix?P(CU[cu].mix):cu;L('culture');L('species');}
+  else if(sp){s.species=sp;L('species');}
+  if(p.beruf){
+    var pk=sucheName(Object.keys(PROF),p.beruf,function(k){var o=PROF[k];return [o.m,o.f,neut(o.m,o.f)];});
+    var bk=pk?'':sucheName(Object.keys(BER),p.beruf,function(k){var o=BER[k];return [o.m,o.f,neut(o.m,o.f)];});
+    if(pk){s.prof=pk;L('prof');}else if(bk){s.beruf=bk;L('beruf');}else un.push('Beruf „'+p.beruf+'“');
+  }
+  if(p.klasse)un.push('Klasse „'+p.klasse+'“ (gibt es nur bei D&D)');
+  s=fix(s);var keepL=s.locks;rollAll(s);s.locks=keepL;
+  s.regalId='';s.dirty=0;
+  return {s:s,un:un};
+}
+function gleichName(a,b){var st=function(x){return norm(x).replace(/(en|n|e|s)$/,'');};a=st(a);return !!a&&a===st(b);}
+function sucheName(keys,name,fn){if(!norm(name))return '';for(var r=0;r<2;r++)for(var i=0;i<keys.length;i++){var v=fn(keys[i]);for(var j=0;j<v.length;j++)if(v[j]&&(r?gleichName(name,v[j]):norm(v[j])===norm(name)))return keys[i];}return '';}
+async function nameEmpfangen(p){
+  var nn=[(p.name||{}).vorname,(p.name||{}).nachname].filter(Boolean).join(' ')||'den neuen Namen';
+  var bearbeitet=S.dirty||S.regalId||(S.notes&&String(S.notes).trim())||S.img;
+  if(bearbeitet){
+    var a=await TB.frage('Neuer Name '+TB.vonName(p.von),'Dein aktueller Held „'+fullName(S)+'“ ist bearbeitet'+(S.regalId?' und liegt in „Meine Helden“':'')+'. Soll ein neuer Held mit dem Namen „'+nn+'“ an seine Stelle treten?',
+      [['ja','Ersetzen',1],['merk','Erst ⭐ merken, dann ersetzen'],[null,'Abbrechen']]);
+    if(!a){TB.hinweis('Der Name wurde nicht übernommen.');return;}
+    if(a==='merk')keep();
+  }
+  var r=nameZuStand(p);
+  S=r.s;IMG=null;loadImg();render(true);
+  var gs=['Name'];['gender','species','culture','prof','cls','beruf'].forEach(function(k){if(S.locks[k])gs.push({gender:'Geschlecht',species:'Volk',culture:'Kultur',prof:'Profession',cls:'Klasse',beruf:'Beruf'}[k]);});
+  TB.hinweis('„'+fullName(S)+'“ '+TB.vonName(p.von)+' übernommen. Gesperrt 🔒: '+gs.join(', ')+'; der Rest ist gewürfelt.'+(r.un.length?' Nicht erkannt: '+r.un.join(', ')+'.':''));
+}
+async function batchAblegen(){
+  if(!TB||!lastBatch.length)return;
+  var n=0;
+  for(var i=0;i<lastBatch.length;i++){var r=await TB.helden.ablegen(toHeld(lastBatch[i]),{leise:1});if(r){lastBatch[i].regalId=r.id;n++;}}
+  TB.hinweis(n===1?'Ein NSC liegt jetzt in „Meine Helden“.':n+' NSC liegen jetzt in „Meine Helden“.');
+}
 /* ---------- NSC-Stapel ---------- */
 function batch(){
   lastBatch=[];
-  for(var i=0;i<6;i++){var b=clone(S);b.img='';b.notes='';b.mode='nsc';b.regalId='';
+  for(var i=0;i<6;i++){var b=clone(S);b.img='';b.notes='';b.mode='nsc';b.regalId='';b.dirty=0;
     var keepL={};for(var k in S.locks)if(['first','last','nick'].indexOf(k)<0)keepL[k]=1;b.locks=keepL;rollAll(b);b.locks={};lastBatch.push(b);}
   $('batchbox').hidden=false;
   $('batchlist').innerHTML=lastBatch.map(function(s,i){return '<div class="sf-item"><b>'+esc(fullName(s))+'</b><span>'+esc(summary(s))+'</span><span>'+esc(s.traits)+' · '+esc(s.attitude)+'</span><span><i>'+esc(s.quirk)+'</i></span><div class="sf-actions"><button class="sf-btn" data-take="'+i+'">Übernehmen</button></div></div>';}).join('');
@@ -1977,6 +2214,8 @@ var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show'
   var dark=th?th==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   root.classList.toggle('sf-dark',dark);$('theme').checked=dark;
   rollAll(S);render();renderKeep();
+  if(TB&&TB.empfangen&&TB.ZIELE&&TB.ZIELE.schicksalDsa)TB.empfangen('schicksalDsa',nameEmpfangen);
+  var bk=$('batchkeep');if(bk&&!TB)bk.hidden=true;
 })();
 
 })();
