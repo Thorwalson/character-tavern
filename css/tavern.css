@@ -316,3 +316,15 @@ main.wide { max-width: none; padding: 0; display: flex; flex-direction: column; 
   .signboard::before, .signboard::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Hilfe-Fenster */
+.help-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(10,5,2,.7); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.help-box { position: relative; max-width: 34rem; width: 100%; max-height: 90vh; overflow: auto; margin: 0; padding: 1.4rem 1.6rem; font-size: 1.05rem; line-height: 1.5; }
+.help-box h2 { margin: 0 2.5rem .5rem 0; }
+.help-box h3 { margin: 1rem 0 .3rem; font-size: 1.05rem; }
+.help-box p { margin: .3rem 0; }
+.help-box ol { margin: .2rem 0 0 1.3rem; padding: 0; }
+.help-box li { margin: .25rem 0; }
+.help-close { position: absolute; top: .5rem; right: .5rem; min-width: 44px; min-height: 44px; font-size: 1.2rem; cursor: pointer; background: none; border: 0; color: inherit; }
+.help-btn { cursor: pointer; font-family: inherit; }
+@media (max-width: 700px) { .help-btn { min-height: 40px; } .help-box { max-width: none; } }

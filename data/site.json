@@ -50,7 +50,15 @@
           "file": "pages/weltenbaum.html",
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
           "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser meine helden spielabend helden-software weiter mit verbindungen",
-          "logo": "assets/logo-weltenbaum.png"
+          "logo": "assets/logo-weltenbaum.png",
+          "hilfe": {
+            "wofuer": "Der Weltenbaum zeigt dir alle Werkzeuge auf einen Blick und welche davon Daten austauschen.",
+            "start": [
+              "Tippe ein Werkzeug an. Dann siehst du, was es kann und womit es verbunden ist.",
+              "Unter „Fertige Wege durch den Baum“ zeigt dir „Weg zeigen“ eine ganze Reihenfolge."
+            ],
+            "weiter": "Lieber eins nach dem anderen? Dann nimm den Kreationsraum."
+          }
         },
         {
           "id": "kreationsraum",
@@ -59,7 +67,15 @@
           "logo": "assets/logo-kreationsraum.png",
           "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird. Auf der Website schaut er (nur lesend) in den Browser-Speicher der anderen Werkzeuge und schlägt vor, was du vermutlich schon erledigt hast.",
           "file": "pages/kreationsraum.html",
-          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde"
+          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde",
+          "hilfe": {
+            "wofuer": "Der Kreationsraum führt dich Schritt für Schritt durch alle Werkzeuge, vom ersten Helden bis zum fertigen Spielabend.",
+            "start": [
+              "Such dir einen Weg aus und drücke „Weg beginnen“.",
+              "Erledigte Schritte hakst du ab. Du kannst jederzeit aufhören und später weitermachen."
+            ],
+            "weiter": "Mit „💾 Alles sichern“ speicherst du die Stände aller Werkzeuge in einer Datei."
+          }
         },
         {
           "id": "dnd",
@@ -73,7 +89,15 @@
               "desc": "Namen für alle D&D-Klassen und Völker – mit Beinamen, Favoriten und Verlauf.",
               "file": "pages/dnd-namensgenerator.html",
               "logo": "assets/logo-dnd-namensschmiede.png",
-              "keywords": "namen name namensgenerator vorname nachname völker klassen zufall würfeln fantasy"
+              "keywords": "namen name namensgenerator vorname nachname völker klassen zufall würfeln fantasy",
+              "hilfe": {
+                "wofuer": "Die Namensschmiede erfindet Namen für alle D&D-Völker und Klassen.",
+                "start": [
+                  "Wähle Volk, Klasse und Geschlecht oder lass alles offen und drücke „Namen würfeln“.",
+                  "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
+                ],
+                "weiter": "Mit dem Namen geht es in der DnD-Schicksalsfeder weiter, dort entsteht der ganze Charakter."
+              }
             },
             {
               "id": "dnd-schicksalsfeder",
@@ -81,7 +105,15 @@
               "logo": "assets/logo-dnd-schicksalsfeder.png",
               "desc": "Charaktere & NSC für D&D (2014 oder 2024) – würfeln oder selbst festlegen, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dnd-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024 meine helden regal weiter mit ablegen einfach profi"
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen klasse volk hintergrund stufe heldendatei charakterbogen homebrew 2014 2024 meine helden regal weiter mit ablegen einfach profi",
+              "hilfe": {
+                "wofuer": "Die DnD-Schicksalsfeder würfelt fertige Charaktere und NSC oder hilft dir, deinen eigenen festzulegen.",
+                "start": [
+                  "Wähle „Held erschaffen“ oder „NSC für den Spielleiter“ und drücke „🎲 Alles würfeln“.",
+                  "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
+                ],
+                "weiter": "Lege den Charakter in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
+              }
             }
           ],
           "keywords": "dungeons dragons dungeons & dragons 5e dnd"
@@ -98,7 +130,15 @@
               "desc": "Namen für alle Professionen, Spezies und Kulturen Aventuriens.",
               "file": "pages/dsa-namensgenerator.html",
               "logo": "assets/logo-dsa-namensschmiede.png",
-              "keywords": "namen name namensgenerator vorname nachname spezies kulturen zufall würfeln aventurien"
+              "keywords": "namen name namensgenerator vorname nachname spezies kulturen zufall würfeln aventurien",
+              "hilfe": {
+                "wofuer": "Die Aventurische Namensschmiede erfindet Namen für alle Spezies, Kulturen und Berufe in DSA.",
+                "start": [
+                  "Wähle Spezies, Kultur und Geschlecht oder lass alles offen und drücke „Namen würfeln“.",
+                  "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
+                ],
+                "weiter": "Mit dem Namen geht es in der DSA-Schicksalsfeder weiter, dort entsteht der ganze Held."
+              }
             },
             {
               "id": "dsa-schicksalsfeder",
@@ -106,7 +146,15 @@
               "logo": "assets/logo-dsa-schicksalsfeder.png",
               "desc": "Helden & NSC für Aventurien (DSA 5 oder 4.1) – zufällig oder nach deinen Vorgaben, mit Charakterbogen als Bild, Heldendatei und direkter Übergabe an den Heldenausweis.",
               "file": "pages/dsa-schicksalsfeder.html",
-              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1 meine helden regal weiter mit ablegen einfach profi"
+              "keywords": "charakter held npc nsc randomizer zufall würfeln erstellen profession kultur spezies heldendatei charakterbogen dsa5 dsa 4.1 meine helden regal weiter mit ablegen einfach profi",
+              "hilfe": {
+                "wofuer": "Die DSA-Schicksalsfeder würfelt fertige Helden und NSC oder hilft dir, deinen eigenen festzulegen.",
+                "start": [
+                  "Wähle die Regeln (DSA 5 oder 4.1), dann „Held erschaffen“ oder „NSC für den Spielleiter“ und drücke „🎲 Alles würfeln“.",
+                  "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
+                ],
+                "weiter": "Lege den Helden in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
+              }
             }
           ],
           "keywords": "das schwarze auge aventurien schwarze auge"
@@ -124,7 +172,15 @@
               "desc": "Alles für den Spielabend an einem Ort: Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden vorbereiten, am Abend zeigen und danach das Protokoll schreiben – mit Spielerfenster und Discord-Texten.",
               "file": "pages/spielabend-mappe.html",
               "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal",
-              "logo": "assets/logo-spielabend-mappe.png"
+              "logo": "assets/logo-spielabend-mappe.png",
+              "hilfe": {
+                "wofuer": "Die Spielabend-Mappe sammelt alles für deinen Abend: Aufträge, Rätsel, Beute, Handouts und die Helden deiner Gruppe.",
+                "start": [
+                  "Leg mit „Neuer Abend“ los und sortiere die Karten aus der „Ablage“ in die Fächer.",
+                  "In die Ablage kommen sie aus den anderen Werkzeugen, mit dem Knopf „📋 In die Spielabend-Mappe“."
+                ],
+                "weiter": "Am Abend drückst du „🎲 Spielen“. Das „🖥 Spielerfenster“ zeigt der Runde nur, was du freigibst."
+              }
             },
             {
               "id": "token-werkstatt",
@@ -133,7 +189,15 @@
               "logo": "assets/logo-token-werkstatt.png",
               "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
               "file": "pages/token-werkstatt/token-werkstatt.html",
-              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck meine helden regal letzter stand merken neu anfangen"
+              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck meine helden regal letzter stand merken neu anfangen",
+              "hilfe": {
+                "wofuer": "Die Token-Werkstatt macht aus einem Bild eine Spielfigur, für den virtuellen und den echten Spieltisch.",
+                "start": [
+                  "Drücke „🖼 Bild wählen“ oder „🛡 Meine Helden“ und schieb das Bild zurecht.",
+                  "Such dir einen Rahmen aus, wenn du magst auch einen Zustand wie „Vergiftet“."
+                ],
+                "weiter": "„⬇ Token speichern“ gibt dir das fertige Bild. Unter „Pappaufsteller“ bekommst du Figuren zum Ausschneiden."
+              }
             },
             {
               "id": "heldenausweis-werkstatt",
@@ -142,7 +206,15 @@
               "logo": "assets/logo-heldenausweis.png",
               "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
               "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle zoom mausrad"
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle zoom mausrad",
+              "hilfe": {
+                "wofuer": "Hier gestaltest du einen Ausweis für deinen Helden, mit Vorder- und Rückseite, für DSA und D&D.",
+                "start": [
+                  "Hole deinen Helden mit „🛡 Meine Helden“ oder probiere erst einmal „Beispiel laden“.",
+                  "Alles auf der Karte lässt sich anklicken und verschieben. „Einfach“ zeigt dir nur das Wichtigste."
+                ],
+                "weiter": "Fertig? Dann „Als Bild speichern“ oder „Druckvorlage speichern (PDF)“."
+              }
             },
             {
               "id": "puppenmacher",
@@ -151,7 +223,15 @@
               "logo": "assets/logo-puppenmacher.png",
               "desc": "Helden und NSC als PNGTuber-Figur bauen: Aussehen, Emotionen und Posen wählen, viele Berufs- und Klassen-Vorlagen, und als Bildset für Veadotube, die PnP Bühne und Emotes speichern – mit Porträt für Token und Ausweis. Mit Bild-KI-Prompt für ChatGPT, Midjourney & Co. in 14 Zeichenstilen.",
               "file": "pages/puppenmacher.html",
-              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster meine helden regal einfach profi brennend versteinert geist nass laute flöte barde würfel landkarte"
+              "keywords": "pngtuber avatar figur held puppe emotionen posen veadotube twitch emotes streaming portrait porträt bühne vorlage vorlagen beruf klasse kleidung nsc golem krone gaukler mönch zauberer zauberlehrling erfinder bettler pilger feenfürst händler wirt stadtwache nekromant alchimistin prompt ki bild-ki midjourney stable-diffusion chatgpt zeichenstil liegen schlafen lesen essen lagerfeuer dark fantasy kinderbuch glasfenster meine helden regal einfach profi brennend versteinert geist nass laute flöte barde würfel landkarte",
+              "hilfe": {
+                "wofuer": "Der Puppenmacher baut eine Figur für deinen Helden oder NSC, mit Volk, Kleidung, Gesichtsausdruck und Haltung.",
+                "start": [
+                  "Hole deinen Helden mit „🛡 Meine Helden“ oder fang mit „🎲 Zufall“ an und ändere, was dir nicht gefällt.",
+                  "„Einfach“ zeigt nur das Wichtigste, „Profi“ alle Einstellungen."
+                ],
+                "weiter": "Leg die Figur in „Meine Helden“ ab. Von dort holen sich Heldenausweis, Token-Werkstatt und Heldenbuch das neue Bild."
+              }
             },
             {
               "id": "tavernen-generator",
@@ -160,7 +240,15 @@
               "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
               "file": "pages/tavernen-generator.html",
               "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc meine helden regal auftraggeber weiter mit stammgast ablegen",
-              "logo": "assets/logo-tavernen-generator.png"
+              "logo": "assets/logo-tavernen-generator.png",
+              "hilfe": {
+                "wofuer": "Der Tavernen-Generator würfelt ein ganzes Wirtshaus mit Schild, Wirt, Stammgästen, Speisekarte und Gerüchten.",
+                "start": [
+                  "Drücke „🎲 Taverne würfeln“. Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf.",
+                  "Jeden Text kannst du anklicken und ändern."
+                ],
+                "weiter": "Für die Spieler gibt es das „📜 Handout (PNG)“, für dich das „🗒 Meisterblatt (PNG)“. „📜 Als Auftraggeber“ schickt den Wirt ans Auftragsbrett."
+              }
             },
             {
               "id": "aventurischer-kalender",
@@ -169,7 +257,15 @@
               "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, Faerûn nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
               "file": "pages/aventurischer-kalender.html",
               "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn meine helden regal geburtstag route reise",
-              "logo": "assets/logo-aventurischer-kalender.png"
+              "logo": "assets/logo-aventurischer-kalender.png",
+              "hilfe": {
+                "wofuer": "Der Kalender kennt Datum, Mond, Feiertage und Wetter deiner Kampagne, für Aventurien und Faerûn.",
+                "start": [
+                  "Stell das Datum eurer Kampagne ein, drücke „Springen“ und wähle beim Wetter eure Gegend.",
+                  "„⏩ Ein Tag vergeht“ bringt euch zum nächsten Tag. „🧭 Reisezeit“ rechnet aus, wie lange ihr unterwegs seid."
+                ],
+                "weiter": "Was ihr erlebt habt, schreibst du ins „📜 Tagebuch“."
+              }
             },
             {
               "id": "handout-werkstatt",
@@ -178,7 +274,15 @@
               "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
               "file": "pages/handout-werkstatt.html",
               "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief",
-              "logo": "assets/logo-handout-werkstatt.png"
+              "logo": "assets/logo-handout-werkstatt.png",
+              "hilfe": {
+                "wofuer": "Hier entstehen Steckbriefe, Briefe, Aushänge und Schatzkarten, die du deinen Spielern in die Hand geben kannst.",
+                "start": [
+                  "Wähle oben, was es werden soll. Dann schreib deinen Text oder drücke „🎲 Würfeln“.",
+                  "Schrift, Siegel und Papier stellst du bei den Einstellungen ein."
+                ],
+                "weiter": "„🖨 Drucken“ ist für den Tisch, „🖼 PNG“ für die Online-Runde."
+              }
             },
             {
               "id": "beute-haendler-generator",
@@ -187,7 +291,15 @@
               "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
               "file": "pages/beute-haendler-generator.html",
               "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc rätselschloss rätsel meine helden regal weiter mit",
-              "logo": "assets/logo-beute-haendler-generator.png"
+              "logo": "assets/logo-beute-haendler-generator.png",
+              "hilfe": {
+                "wofuer": "Hier würfelst du Beute und Schätze oder einen Händler samt Preisliste. Ein Münzumrechner ist auch dabei.",
+                "start": [
+                  "Wähle „💰 Beute“ und einen Fundort oder „🏪 Händler“ und eine Händlerart. Dann würfeln.",
+                  "Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf."
+                ],
+                "weiter": "„🧩 Rätsel dazu“ versieht die Truhe mit einem Rätsel. „🏪 Beim Händler verkaufen →“ macht die Beute zu Geld."
+              }
             },
             {
               "id": "pnp-kartograph",
@@ -196,7 +308,15 @@
               "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
               "file": "pages/pnp-kartograph.html",
               "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden",
-              "logo": "assets/logo-pnp-kartograph.png"
+              "logo": "assets/logo-pnp-kartograph.png",
+              "hilfe": {
+                "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
+                "start": [
+                  "Am schnellsten geht es mit „🎲 Zufallskarte“.",
+                  "Selbst zeichnest du mit „Gelände“, „Linien“ und „Symbole“. Mehr dazu steht im Kartographen hinter dem ❔."
+                ],
+                "weiter": "„📜 Chronik“ macht aus der Karte eine Welt mit Geschichte. „🖼 PNG“ und „📄 PDF“ sind zum Zeigen und Drucken."
+              }
             },
             {
               "id": "heldenbuch",
@@ -205,7 +325,15 @@
               "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
               "file": "pages/heldenbuch.html",
               "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml",
-              "logo": "assets/logo-heldenbuch.png"
+              "logo": "assets/logo-heldenbuch.png",
+              "hilfe": {
+                "wofuer": "Das Heldenbuch ist das Zuhause deines Helden, mit Bogen, Vorgeschichte, Inventar, Aufgaben und Tagebuch.",
+                "start": [
+                  "Hole deinen Helden mit „🛡 Meine Helden“ oder „📂 Laden“, oder leg ihn mit „＋ Neu“ an.",
+                  "Links wechselst du zwischen den Seiten. Am Spieltisch nimmst du den „Spielmodus“."
+                ],
+                "weiter": "Unter „💾 Teilen“ speicherst du das Buch als Datei oder druckst es aus."
+              }
             },
             {
               "id": "quest-generator",
@@ -214,7 +342,15 @@
               "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
               "file": "pages/quest-generator.html",
               "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber",
-              "logo": "assets/logo-quest-generator.png"
+              "logo": "assets/logo-quest-generator.png",
+              "hilfe": {
+                "wofuer": "Das Auftragsbrett würfelt Aufträge mit Auftraggeber, Belohnung und Geheimnissen für die Spielleitung.",
+                "start": [
+                  "Drücke „🎲 Quest würfeln“. Willst du etwas festlegen, wähle es vorher bei den „Vorgaben“.",
+                  "Was dir gefällt, sperrst du mit 🔓. „📋 Questbrett (6)“ würfelt gleich sechs Aufträge zur Auswahl."
+                ],
+                "weiter": "„📜 Aushang gestalten“ macht ein Handout daraus. „📋 In die Spielabend-Mappe“ legt den Auftrag für den Abend bereit."
+              }
             },
             {
               "id": "pnp-weltenchronik",
@@ -223,7 +359,15 @@
               "logo": "assets/logo-pnp-weltenchronik.png",
               "file": "pages/pnp-weltenchronik.html",
               "desc": "Aus einer Karte des PnP Kartographen wird eine Welt mit Geschichte: Weltgeschichte, Hauptstory (One-Shot oder 3 bis 10 Akte), Nebenstorys und Figuren – auch als Solo-Abenteuerbuch für 1–2 Spieler. Figuren gehen als Heldendatei an Puppenmacher und Heldenausweis.",
-              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz, Filler, Ausbeute des Abends, Belohnung, Erfahrung rätsel auftrag nebenstory questbuch meine helden weiter mit"
+              "keywords": "Weltenchronik, Lore, Weltgeschichte, Geschichte, Story, Kampagne, Hauptstory, Nebenstory, Solo, Abenteuerbuch, Abenteuer, One-Shot, Welt, Weltenbau, NSC, Figuren, Schauplatz, Filler, Ausbeute des Abends, Belohnung, Erfahrung rätsel auftrag nebenstory questbuch meine helden weiter mit",
+              "hilfe": {
+                "wofuer": "Die Weltenchronik macht aus einer Karte eine Welt mit Geschichte, Hauptstory und Nebenstorys.",
+                "start": [
+                  "Lade eine Karte aus dem Kartographen mit „📂 Karte laden“ oder nimm die „🎲 Beispielwelt“.",
+                  "Wähle Umfang und Ton und drücke „📜 Chronik schreiben“. Jeden Text kannst du anklicken und ändern."
+                ],
+                "weiter": "„📋 Nebenstorys ans Auftragsbrett“ macht Aufträge daraus. Unter „📦 Export“ druckst du alles als Kampagnenbuch."
+              }
             },
             {
               "id": "pnp-raetselmaschine",
@@ -232,7 +376,15 @@
               "logo": "assets/logo-pnp-raetselmaschine.png",
               "desc": "Rätsel und Geheimschriften für DSA und D&D: 23 Rätselarten von Cäsar und Runen über Logikgitter, Labyrinth und Schatzkarte bis zur Rätselkammer – mit Spieler-Handout, Spielleiter-Lösung und PDF; verknüpfbar mit Weltenchronik, Kartograph, Auftragsbrett und Beute-Generator.",
               "file": "pages/pnp-raetselmaschine.html",
-              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft meine helden regal weiter mit handout rückgabe"
+              "keywords": "rätsel rätselmaschine geheimschrift geheimbotschaft code chiffre cäsar atbasch zahlencode runen runenschrift anagramm was bin ich reim puzzle decodieren verschlüsselt tipps lösung handout schatzkarte logikrätsel logikgitter puzzle labyrinth magisches quadrat symbolschloss rätselkammer escape room solo buchcode rätselheft meine helden regal weiter mit handout rückgabe",
+              "hilfe": {
+                "wofuer": "Die Rätselmaschine erstellt Rätsel und Geheimschriften, mit einer Fassung für die Spieler und einer mit Lösung für dich.",
+                "start": [
+                  "Wähle Rätselart und Schwierigkeit und drücke „🎲 Neues Rätsel“.",
+                  "„🎭 Leitung“ zeigt Lösung und Tipps, „👁 Spieler“ nur das Rätsel. „🧙 Solo“ ist zum Alleinspielen."
+                ],
+                "weiter": "„🖼 Handout als PNG“ und „🖨 Drucken“ bringen das Rätsel an den Tisch."
+              }
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"

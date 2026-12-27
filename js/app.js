@@ -402,10 +402,41 @@
     }, true);
   }
 
+  // Hilfe-Fenster (Texte aus data/site.json, Feld "hilfe")
+  function openHelp(it, opener) {
+    var h = it.hilfe;
+    if (!h || document.getElementById('helpOverlay')) return;
+    var close = el('button', { class: 'help-close', type: 'button', 'aria-label': 'Hilfe schließen' }, '✕');
+    var steps = el('ol', {});
+    (h.start || []).forEach(function (s) { steps.append(el('li', { text: s })); });
+    var box = el('div', { class: 'help-box parchment', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'helpTitle', tabindex: '-1' },
+      close,
+      el('h2', { id: 'helpTitle', text: it.title }),
+      el('p', { text: h.wofuer || '' }),
+      el('h3', { text: 'So fängst du an' }), steps,
+      h.weiter ? el('h3', { text: 'So geht es weiter' }) : null,
+      h.weiter ? el('p', { text: h.weiter }) : null);
+    var ov = el('div', { id: 'helpOverlay', class: 'help-overlay' }, box);
+    function shut() {
+      document.removeEventListener('keydown', onKey, true);
+      ov.remove();
+      if (opener && opener.focus) opener.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); shut(); } }
+    close.addEventListener('click', shut);
+    ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(ov);
+    close.focus();
+  }
+
   function viewPage(entry, anchor) {
     var it = entry.node;
+    var helpBtn = it.hilfe ? el('button', { class: 'btn small help-btn', type: 'button', title: 'Hilfe zu diesem Werkzeug' }, '❔ Hilfe') : null;
+    if (helpBtn) helpBtn.addEventListener('click', function () { openHelp(it, helpBtn); });
     var bar = el('div', { class: 'pagebar' },
       crumbs(entry.path, it.title),
+      helpBtn,
       el('a', { class: 'btn small', href: it.file, target: '_blank', rel: 'noopener' }, 'In neuem Tab'),
       el('a', { class: 'btn small gold', href: it.file, download: base(it.file) }, '⬇ Herunterladen'));
     var frame = el('iframe', { class: 'frame', src: it.file + (anchor ? '#' + anchor : ''), title: it.title, allow: 'clipboard-write',
