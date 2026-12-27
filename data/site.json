@@ -132,7 +132,8 @@
                   "Mit ☆ merkst du dir einen Namen. „↻ Vor“ und „↻ Nach“ würfeln nur den Vornamen oder den Nachnamen neu."
                 ],
                 "weiter": "Mit „🎲 Held daraus machen“ geht der Name in die Schicksalsfeder, im passenden Reiter, dort entsteht der ganze Held."
-              }
+              },
+              "logo": "assets/logo-namensschmiede.png"
             },
             {
               "id": "dsa-schicksalsfeder",
@@ -159,7 +160,8 @@
                   "Was du selbst einträgst, wird mit 🔒 gesperrt und bleibt beim nächsten Würfeln stehen."
                 ],
                 "weiter": "Lege den Helden in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
-              }
+              },
+              "logo": "assets/logo-schicksalsfeder.png"
             },
             {
               "id": "token-werkstatt",
