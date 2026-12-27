@@ -49,7 +49,7 @@
           "icon": "🌳",
           "file": "pages/weltenbaum.html",
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
-          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser meine helden spielabend helden-software weiter mit verbindungen",
+          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser meine helden spielabend helden-software weiter mit verbindungen bestiarium gruppe meine-gruppe kampf namensschmiede schicksalsfeder begegnung",
           "logo": "assets/logo-weltenbaum.png",
           "hilfe": {
             "wofuer": "Der Weltenbaum zeigt dir alle Werkzeuge auf einen Blick und welche davon Daten austauschen.",
@@ -67,7 +67,7 @@
           "logo": "assets/logo-kreationsraum.png",
           "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird. Auf der Website schaut er (nur lesend) in den Browser-Speicher der anderen Werkzeuge und schlägt vor, was du vermutlich schon erledigt hast.",
           "file": "pages/kreationsraum.html",
-          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde",
+          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde bestiarium gruppe kampf begegnung gegner namensschmiede schicksalsfeder alles-sichern",
           "hilfe": {
             "wofuer": "Der Kreationsraum führt dich Schritt für Schritt durch alle Werkzeuge, vom ersten Helden bis zum fertigen Spielabend.",
             "start": [
@@ -494,6 +494,20 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Weltenbaum v0.9 – mit Bestiarium und „Meine Gruppe“",
+      "text": "Das Bestiarium hängt mit sieben Verbindungen im Baum, Namensschmiede → Schicksalsfeder ist ein eigener Weg, „Meine Gruppe“ steht am Stamm, und der neue Weg „Ein Kampf für heute Abend“ führt vom Auftrag bis in die Kampfliste. Insgesamt 78 Verbindungen.",
+      "link": "weltenbaum"
+    },
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Der Kreationsraum v0.7 – Bestiarium, Gruppe und Namen in den Schritten",
+      "text": "Neue freiwillige Schritte fürs Bestiarium (Kampagne, Spontan, Werkzeugkasten), Tipps zu Gruppe und Namen, Dateien .begegnung.json und .gegner.json werden erkannt, und „Alles sichern“ nennt Bestiarium und Gruppen.",
+      "link": "kreationsraum"
+    },
     {
       "date": "2026-12-27",
       "kind": "neu",

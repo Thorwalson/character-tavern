@@ -121,8 +121,8 @@ html,body{margin:0;background:#1b120b}
    LINKS: Pfade zu den Werkzeugen. In der Character Tavern liegen alle Seiten in pages/,
    diese Übersicht also im selben Ordner. Bei Bedarf auf Tavern-Adressen wie "../#/p/<id>" ändern. */
 const LINKS={
-  namen:[["D&D-Namensschmiede","dnd-namensgenerator.html"],["Aventurische Namensschmiede","dsa-namensgenerator.html"]],
-  schicksal:[["DSA-Schicksalsfeder","dsa-schicksalsfeder.html"],["DnD-Schicksalsfeder","dnd-schicksalsfeder.html"]],
+  namen:[["Namensschmiede öffnen","namensschmiede.html"]],
+  schicksal:[["Schicksalsfeder öffnen","dsa-schicksalsfeder.html"]],
   ausweis:[["Heldenausweis-Werkstatt öffnen","dsa-heldenausweis.html"]],
   puppe:[["Puppenmacher öffnen","puppenmacher.html"]],
   token:[["Token-Werkstatt öffnen","token-werkstatt/token-werkstatt.html"]],
@@ -135,6 +135,7 @@ const LINKS={
   karto:[["PnP Kartograph öffnen","pnp-kartograph.html"]],
   chronik:[["PnP Weltenchronik öffnen","pnp-weltenchronik.html"]],
   raetsel:[["PnP Rätselmaschine öffnen","pnp-raetselmaschine.html"]],
+  bestiarium:[["Bestiarium öffnen","bestiarium.html"]],
   mappe:[["Spielabend-Mappe öffnen","spielabend-mappe.html"]],
   kreation:[["Kreationsraum öffnen","kreationsraum.html"]]
 };
@@ -154,14 +155,14 @@ const GR={
 };
 
 const T=[
- {id:"namen",g:"wurzel",x:640,y:890,name:"Namensschmieden",sub:"DSA & D&D",i:"✒",
-  d:"Namen für jedes Volk, jede Kultur und jeden Beruf – einzeln oder zu Dutzenden. Die Namenslisten stecken auch in den Schicksalsfedern."},
- {id:"schicksal",g:"wurzel",x:640,y:760,name:"Schicksalsfedern",sub:"Charakter-Randomizer",i:"🎲",
-  d:"Würfelt komplette Helden oder NSCs (DSA 4.1/5, D&D 2014/2024) – ganz zufällig oder mit festgelegten Angaben. Hier beginnt meist die Reise eines Helden: ablegen in „Meine Helden“ und von dort überall weiterverwenden."},
+ {id:"namen",g:"wurzel",x:640,y:890,name:"Namensschmiede",sub:"DSA & D&D",i:"✒",
+  d:"Namen für jedes Volk, jede Kultur und jeden Beruf – mit Favoriten und Verlauf, in zwei Reitern für DSA und D&D. „🎲 Held daraus machen“ nimmt einen Namen gleich mit in die Schicksalsfeder."},
+ {id:"schicksal",g:"wurzel",x:640,y:760,name:"Schicksalsfeder",sub:"Charakter-Randomizer",i:"🎲",
+  d:"Würfelt komplette Helden oder NSCs (DSA 4.1/5, D&D 2014/2024) – ganz zufällig oder mit festgelegten Angaben, in zwei Reitern für DSA und D&D. Hier beginnt meist die Reise eines Helden: ablegen in „Meine Helden“ und von dort überall weiterverwenden."},
  {id:"xml",g:"wurzel",x:340,y:800,name:"Helden-Software",sub:"fremdes Programm · DSA 4.1",i:"💾",extern:1,
   d:"Du führst deinen DSA-Helden schon in der Helden-Software? Speichere ihn dort als XML-Datei. Heldenausweis und Heldenbuch lesen sie ein, mit Werten, Aussehen und Bild; das Heldenbuch übernimmt auch Talente, Zauber und Ausrüstung."},
- {id:"hub",g:"hub",x:640,y:600,name:"Meine Helden",sub:"Heldenregal & Heldendatei",i:"🛡",
-  d:"Kein eigenes Werkzeug, sondern der Stamm des Baums. Ein Held wird einmal angelegt und in „🛡 Meine Helden“ abgelegt – danach steht er in den anderen Werkzeugen zur Auswahl. Das Regal liegt in deinem Browser auf dieser Website. Für andere Geräte, zum Verschicken und für die PnP Bühne gibt es denselben Helden als Heldendatei (.held.json)."},
+ {id:"hub",g:"hub",x:640,y:600,name:"Meine Helden",sub:"Heldenregal & Meine Gruppe",i:"🛡",
+  d:"Kein eigenes Werkzeug, sondern der Stamm des Baums. Ein Held wird einmal angelegt und in „🛡 Meine Helden“ abgelegt – danach steht er in den anderen Werkzeugen zur Auswahl. Mit „👥 Meine Gruppe“ fasst du deine Helden zusammen und lädst alle auf einmal, zum Beispiel in Spielabend-Mappe, Kalender und Bestiarium. Das Regal liegt in deinem Browser auf dieser Website. Für andere Geräte, zum Verschicken und für die PnP Bühne gibt es denselben Helden als Heldendatei (.held.json)."},
  {id:"ausweis",g:"held",x:350,y:215,name:"Heldenausweis",sub:"Ausweis-Werkstatt",i:"🪪",
   d:"Ein Personalausweis für den Helden im Plastikkarten-Format, mit Siegeln, Pergamenten und Rückseiten wie Kampf-, Klassen- und Trefferzonenkarte. Druckfertig als PDF, auch für den eigenen Kartendrucker. Wahlweise in einfacher Ansicht oder mit allen Einstellungen."},
  {id:"puppe",g:"held",x:350,y:440,name:"Puppenmacher",sub:"Figuren & Avatare",i:"🧍",
@@ -171,11 +172,11 @@ const T=[
  {id:"buch",g:"tisch",x:640,y:85,name:"Heldenbuch",sub:"Charakterprofil & Spielmodus",i:"📖",
   d:"Das Zuhause eines Helden: Charakterbogen, Talente, Inventar, Aufgaben, Tagebuch, Weltkarte, Token, Avatar und Ausweis an einem Ort. Im Spielmodus würfelst du am Handy Proben per Antippen und führst deine Lebenspunkte. Auch als PDF, ausgefüllt oder blanko."},
  {id:"buehne",g:"tisch",x:640,y:300,name:"PnP Bühne",sub:"Windows-App für Discord",i:"🎭",
-  d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker, Würfel, Weltkarte und Reisekarte. Blendet Handouts und Rätsel ein (nie die Lösung), mit Sanduhr und Nebel des Krieges auf Karten. Eigenständiges Windows-Programm, nicht im Browser."},
+  d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker mit Gegnern aus dem Bestiarium, Würfel, Weltkarte und Reisekarte. Blendet Handouts und Rätsel ein (nie die Lösung), mit Sanduhr und Nebel des Krieges auf Karten. Eigenständiges Windows-Programm, nicht im Browser."},
  {id:"mappe",g:"tisch",x:915,y:430,name:"Spielabend-Mappe",sub:"alles für den Abend",i:"🗂",
-  d:"Auftrag, Taverne, Rätsel, Beute, Karten, Handouts, Wetter und Gruppe eines Abends auf einer Seite. Vorbereiten, am Tablet hinter dem Schirm spielen, Freigegebenes den Spielern zeigen, drucken und danach ein Protokoll mitnehmen. Meisterinfos bleiben bei der Spielleitung."},
+  d:"Auftrag, Taverne, Rätsel, Beute, Karten, Handouts, Wetter und Gruppe eines Abends auf einer Seite. Vorbereiten, am Tablet hinter dem Schirm spielen, Freigegebenes den Spielern zeigen, drucken und danach ein Protokoll mitnehmen. Die Kampfliste führt Reihenfolge, Lebenspunkte und Zustände. Meisterinfos bleiben bei der Spielleitung."},
  {id:"karto",g:"welt",x:915,y:150,name:"PnP Kartograph",sub:"Welt bis Stockwerk",i:"🗺",
-  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten und Ansichten vor Ort als Bühnen-Hintergrund. Tippe eine Truhe, ein Gasthaus, einen Laden oder eine Route an, und das passende Werkzeug macht damit weiter."},
+  d:"Karten selbst zeichnen oder würfeln – von der Weltkarte über Städte und Dungeons bis ins Stockwerk, mit stufenlosem Zoom, Reiserouten und Ansichten vor Ort als Bühnen-Hintergrund. Tippe eine Truhe, ein Gasthaus, einen Laden, eine Höhle oder eine Route an, und das passende Werkzeug macht damit weiter."},
  {id:"kalender",g:"welt",x:1190,y:200,name:"Kalender & Wetter",sub:"Aventurien & Faerûn",i:"🌦",
   d:"Kampagnenkalender mit Mondphasen, Feiertagen, Helden-Geburtstagen, Reisezeit-Rechner und Wetter für jede Region – das Wetter kann direkt auf die Bühne."},
  {id:"taverne",g:"welt",x:915,y:290,name:"Tavernen-Generator",sub:"Wirtshäuser",i:"🍺",
@@ -190,7 +191,9 @@ const T=[
   d:"Würfelt eindeutig lösbare Rätsel in 23 Arten und fünf Stufen – Geheimschriften, Runen, Logikgitter, Mechanik, Labyrinth, Schatzkarte und mehr –, auch als Rätselkammer, mit Spieler-Handout, Spielleiter-Blatt und Solo-Modus mit Tipps. Baut Rätsel passend zu Akt, Auftrag, Truhe oder Karte und gibt sie direkt dorthin zurück."},
  {id:"handout",g:"welt",x:915,y:710,name:"Handout-Werkstatt",sub:"Steckbriefe, Briefe, Karten",i:"📜",
   d:"Steckbriefe, versiegelte Briefe, Aushänge und Schatzkarten in Fetzen – zum Ausdrucken oder Zeigen am Bildschirm. Nimmt Aushänge vom Auftragsbrett und Rätsel aus der Rätselmaschine an."},
- {id:"kreation",g:"weg",x:1130,y:860,name:"Kreationsraum",sub:"Schritt für Schritt & sichern",i:"🧭",
+ {id:"bestiarium",g:"welt",x:1190,y:750,name:"Bestiarium",sub:"Gegner & Kampfplaner",i:"🐉",
+  d:"Gegner für DSA und D&D aussuchen, anpassen, selbst anlegen oder passend würfeln und zu einem Kampf zusammenstellen. Schätzt ein, wie schwer der Kampf für deine Gruppe wird, und gibt ihn in die Kampfliste der Spielabend-Mappe oder als Datei an die PnP Bühne."},
+ {id:"kreation",g:"weg",x:1130,y:870,name:"Kreationsraum",sub:"Schritt für Schritt & sichern",i:"🧭",
   d:"Die Anleitung zum Mitmachen: Wähle einen Weg (Mein Held, Meine Kampagne, Online-Runde, Spontaner Abend, Solo) und lass dich Schritt für Schritt durch die Werkzeuge führen – mit grünen Haken, EP-Leiste, Rängen und Abzeichen. Hier gibt es auch „💾 Alles sichern“: Es packt die Stände aller Werkzeuge in eine Datei."}
 ];
 
@@ -198,10 +201,10 @@ const T=[
    Art:   regal = über „Meine Helden“ oder Heldendatei · senden = Knopf im Werkzeug, öffnet das andere und nimmt die Daten mit ·
           datei = speichern und laden · eingebaut · geplant (zurzeit keine)
    zur:   Text der Gegenrichtung (dann laufen Daten in beide Richtungen)
-   kurz:  Beschriftung im Baum ("" = keine) · haupt:1 = auch ohne Auswahl sichtbar · ueber:[x,y] bzw. Zahl = Umweg der Linie */
+   kurz:  Beschriftung im Baum ("" = keine) · haupt:1 = auch ohne Auswahl sichtbar · ueber:[x,y], [[x,y],[x,y] …] oder Zahl = Umweg der Linie */
 const V=[];
 const v=(a,b,art,text,o={})=>V.push({a,b,art,text,...o});
-v("namen","schicksal","eingebaut","Namen & Völker",{haupt:1});
+v("namen","schicksal","senden","„🎲 Held daraus machen“: Name, Geschlecht, Volk und Beruf oder Klasse mitnehmen",{kurz:"Held daraus machen",haupt:1});
 /* Stamm */
 v("schicksal","hub","regal","gewürfelten Helden oder NSC ablegen",{zur:"abgelegten Helden wieder laden und weiterwürfeln",kurz:"Held ablegen ⇄ laden",haupt:1});
 v("hub","ausweis","regal","Held wählen, der Ausweis füllt sich selbst",{zur:"Held aus der Helden-Software ablegen",kurz:"Ausweis füllen",haupt:1});
@@ -209,15 +212,16 @@ v("hub","puppe","regal","Volk, Haare, Augen … als Vorlage",{zur:"Held mit Port
 v("hub","token","regal","Porträt & Name",{haupt:1});
 v("hub","buch","regal","neues Profil aus dem Helden",{zur:"Held mit allen Änderungen ablegen",kurz:"Profil ⇄ Held",ueber:[785,400],haupt:1});
 v("hub","buehne","datei","Heldendatei: Werte für den Kampf-Tracker, NSCs",{kurz:"Heldendatei",haupt:1});
-v("hub","mappe","regal","Wer sitzt am Tisch? Gruppe mit Bild und Lebenspunkten",{kurz:"die Gruppe",haupt:1});
+v("hub","mappe","regal","Wer sitzt am Tisch? Einzelne Helden oder die ganze Gruppe",{zur:"die Runde als Gruppe merken",kurz:"die Gruppe",haupt:1});
 v("hub","taverne","regal","eine Figur wird zum Wirt",{zur:"Wirt, Personal und Stammgäste als NSC ablegen",kurz:"Wirt ⇄ NSC",ueber:[790,390],haupt:1});
 v("hub","beute","regal","eine Figur wird zum Händler",{zur:"Händler als NSC ablegen",kurz:"Händler ⇄ NSC",ueber:[915,360],haupt:1});
 v("hub","quest","regal","eine Figur wird zum Auftraggeber",{zur:"Auftraggeber als NSC ablegen",kurz:"Auftraggeber ⇄ NSC",ueber:[915,500],haupt:1});
 v("chronik","hub","regal","Figuren der Geschichte als NSC ablegen",{kurz:"Figuren",haupt:1});
 v("hub","raetsel","regal","ein Rätsel eigens für diesen Helden",{kurz:"Rätsel für …",ueber:[915,640],haupt:1});
 v("hub","handout","regal","Held auf den Steckbrief oder als Absender",{kurz:"Steckbrief",haupt:1});
-v("hub","kalender","regal","Helden-Geburtstage",{kurz:"Geburtstage",ueber:[915,220],haupt:1});
-v("hub","kreation","datei","erkennt Heldendateien – und die Dateien aller anderen Werkzeuge – und hakt die passenden Schritte ab",{kurz:"Dateien erkennen",ueber:[800,800],haupt:1});
+v("hub","kalender","regal","Geburtstage einzelner Helden oder der ganzen Gruppe",{kurz:"Geburtstage",ueber:[915,220],haupt:1});
+v("hub","kreation","datei","erkennt Heldendateien – und die Dateien aller anderen Werkzeuge – und hakt die passenden Schritte ab",{kurz:"Dateien erkennen",ueber:[830,770],haupt:1});
+v("hub","bestiarium","regal","die Gruppe für die Einschätzung, NSC als Gegner",{kurz:"Gruppe & NSC",ueber:[970,650],haupt:1});
 /* Helden-Software */
 v("xml","ausweis","datei","Held als XML laden",{ueber:[237,520],haupt:1});
 v("xml","buch","datei","Held als XML laden, samt Talenten, Zaubern und Ausrüstung",{kurz:"Held als XML",ueber:[490,440],haupt:1});
@@ -257,7 +261,13 @@ v("beute","raetsel","senden","Rätsel als Schloss für die Truhe",{zur:"Truhe mi
 v("quest","beute","senden","Belohnung als Beute ausarbeiten",{kurz:"Belohnung",haupt:1});
 v("quest","handout","senden","Aushang oder Steckbrief gestalten",{kurz:"Aushang",ueber:[1052,600]});
 v("raetsel","handout","senden","Rätsel als Brief oder Aushang für die Spieler",{kurz:"Rätsel-Handout",haupt:1});
+/* Bestiarium */
+v("quest","bestiarium","senden","„🐉 Kampf vorbereiten“: Gegner, Ort und Schwierigkeit des Auftrags",{kurz:"🐉 Kampf",ueber:[1050,620],haupt:1});
+v("karto","bestiarium","senden","Höhle, Ruine, Drache oder Dungeon-Raum anklicken: „🐉 Kampf vorbereiten“",{kurz:"🐉 Höhle & Drache",ueber:[[1052,215],[1052,715]]});
+v("bestiarium","beute","senden","Beute passend zum stärksten Gegner",{kurz:"Beute dazu",ueber:[[1315,680],[1315,410]]});
+v("bestiarium","token","senden","Gegner als Spielmarke",{kurz:"Gegner als Token",ueber:[530,800]});
 /* Bühne */
+v("bestiarium","buehne","datei","Kampf als Datei: Gegner mit Bild und Werten im Kampf-Tracker",{kurz:"Kampf-Datei",ueber:[[1052,690],[1052,361],[790,361]]});
 v("kalender","buehne","datei","Tageswetter, Mond & Jahreszeit",{kurz:"Wetter",ueber:[915,217],haupt:1});
 v("handout","buehne","datei","Handout-Bilder zum Einblenden",{kurz:"Handout-Bild",ueber:[790,520]});
 v("raetsel","buehne","datei","Rätsel für die Spieler einblenden, ohne Lösung",{kurz:"Rätsel",ueber:[915,500]});
@@ -266,6 +276,7 @@ v("taverne","buehne","datei","Tavernen-Handout als Bild zum Einblenden",{kurz:"B
 /* Spielabend-Mappe */
 const MAPPE="Knopf „📋 In die Spielabend-Mappe“";
 v("quest","mappe","senden",MAPPE,{kurz:"",haupt:1});
+v("bestiarium","mappe","senden","Kampf in die Mappe legen, dort „⚔ In die Kampfliste“",{kurz:"⚔ Kampfliste",ueber:[[1052,700],[1052,500]],haupt:1});
 v("taverne","mappe","senden",MAPPE,{kurz:"",haupt:1});
 v("raetsel","mappe","senden",MAPPE,{kurz:"",ueber:[1052,530],haupt:1});
 v("beute","mappe","senden",MAPPE,{kurz:"",haupt:1});
@@ -285,15 +296,17 @@ const WEGE=[
  {n:"Der eigene Held, komplett",s:["schicksal","hub","puppe","token","buch"],t:["Held würfeln oder Werte festlegen","„In „Meine Helden“ ablegen“","Im Puppenmacher den Helden wählen, die Figur bauen und wieder ablegen – jetzt mit Porträt","In der Token-Werkstatt den Helden wählen: Token und Pappaufsteller","Im Heldenbuch alles zusammenführen und im Spielmodus am Handy losspielen"]},
  {n:"Held aus der Helden-Software",s:["xml","ausweis","hub","buch"],t:["Held in der Helden-Software als XML speichern","Im Heldenausweis die XML-Datei laden und den Ausweis gestalten","Den Helden in „Meine Helden“ ablegen","Im Heldenbuch dieselbe XML-Datei laden – so kommen auch Talente, Zauber und Ausrüstung mit"]},
  {n:"Spielabend vorbereiten",s:["karto","taverne","quest","raetsel","beute","mappe"],t:["Stadt würfeln oder zeichnen und ein Gasthaus anklicken","Die Taverne entsteht mit Name und Ort von der Karte – der Wirt wird Auftraggeber","Am Auftragsbrett den Auftrag des Abends würfeln, dann „🧩 Rätsel dazu“","Rätsel aussuchen und direkt in den Auftrag zurückgeben","Belohnung und Händler für danach bereitlegen","Alles per „📋 In die Spielabend-Mappe“ sammeln – fertig für den Tisch"]},
- {n:"Online-Runde über Discord",s:["puppe","kalender","karto","handout","buehne"],t:["Avatar-Pakete der Helden im Puppenmacher speichern","Tageswetter im Kalender als Wetterdatei speichern","Weltkarte, Reisekarte oder Bühnen-Hintergrund im Kartographen speichern","Briefe und Aushänge als Bild speichern","Alles in der PnP Bühne laden – Nebel des Krieges, Kampf-Tracker und Sanduhr inklusive"]},
+ {n:"Ein Kampf für heute Abend",s:["quest","bestiarium","beute","mappe"],t:["Auftrag würfeln und bei den Gefahren auf „🐉 Kampf vorbereiten“","Das Bestiarium übernimmt die Gegner. Mit „👥 Gruppe laden“ siehst du, wie schwer der Kampf für deine Helden wird","Mit „Beute dazu“ steht auch fest, was die Gegner bei sich haben","Kampf und Beute „📋 In die Spielabend-Mappe“ legen. Am Tisch genügt „⚔ In die Kampfliste“"]},
+ {n:"Online-Runde über Discord",s:["puppe","kalender","karto","handout","bestiarium","buehne"],t:["Avatar-Pakete der Helden im Puppenmacher speichern","Tageswetter im Kalender als Wetterdatei speichern","Weltkarte, Reisekarte oder Bühnen-Hintergrund im Kartographen speichern","Briefe und Aushänge als Bild speichern","Den Kampf des Abends im Bestiarium als Datei speichern","Alles in der PnP Bühne laden – Nebel des Krieges, Kampf-Tracker und Sanduhr inklusive"]},
  {n:"Eine Welt mit Geschichte",s:["karto","chronik","raetsel","quest","mappe"],t:["Weltkarte im Kartographen würfeln oder zeichnen","Per „📜 Chronik“ an die Weltenchronik senden – sie schreibt Geschichte, Hauptstory und Nebenstorys","Zu einzelnen Akten „🧩 Rätsel dazu“ – das Rätsel kommt zurück in den Akt","Nebenstorys als Aufträge ans Auftragsbrett schicken","Akt und Auftrag des Abends in die Spielabend-Mappe legen"]},
  {n:"Ein NSC mit Gesicht",s:["quest","puppe","hub","ausweis"],t:["Auftraggeber am Auftragsbrett würfeln, „Weiter mit“ 🧍 Puppenmacher","Eine passende Figur bauen","In „Meine Helden“ ablegen – der NSC hat jetzt ein Porträt","Im Heldenausweis wählen und einen Ausweis gestalten"]}
 ];
 
 const DATEIEN=[
  ["🛡 Meine Helden","Dein Heldenregal im Browser. Einmal ablegen, in fast allen Werkzeugen auswählen. Gilt für diesen Browser auf dieser Website."],
+ ["👥 Meine Gruppe","Helden im Regal zu einer Gruppe zusammenfassen und mit einem Klick alle laden – in Spielabend-Mappe, Kalender und Bestiarium."],
  ["➡ Weiter mit …","Knöpfe in den Werkzeugen: öffnen das nächste Werkzeug und nehmen die Daten gleich mit, ganz ohne Datei."],
- ["📋 In die Spielabend-Mappe","Legt Auftrag, Taverne, Rätsel, Beute, Karte, Handout oder Wetter für den nächsten Abend bereit."],
+ ["📋 In die Spielabend-Mappe","Legt Auftrag, Taverne, Rätsel, Beute, Karte, Handout, Wetter oder Kampf für den nächsten Abend bereit."],
  ["💾 Alles sichern","Im Kreationsraum: packt die Stände aller Werkzeuge in eine Datei – zum Aufheben oder für ein anderes Gerät."],
  ["Heldendatei (.held.json)","Der Held mit Name, Werten, Aussehen und Porträt als Datei. Verstehen fast alle Werkzeuge und die PnP Bühne."],
  ["Helden-Software (.xml)","Export aus der DSA-Helden-Software für Heldenausweis und Heldenbuch."],
@@ -301,6 +314,7 @@ const DATEIEN=[
  ["Wetterdatei (.wetter.json)","Tageswetter, Mondphase und Jahreszeit aus dem Kalender für die PnP Bühne."],
  ["Weltkarte (HTML) & Reisekarte (.reise.json)","Zoombare Karte und Reiseroute aus dem Kartographen für Bühne und Heldenbuch."],
  ["Karte (.karte.json)","Das ganze Kartenprojekt mit allen Unterkarten."],
+ ["Kampf (.begegnung.json)","Gegner mit Werten, Bildern und Taktik aus dem Bestiarium – für Spielabend-Mappe und PnP Bühne."],
  ["Spielabend (.abend.json)","Ein vorbereiteter Abend aus der Spielabend-Mappe, zum Sichern oder Weitergeben."],
  ["Bilder & PDF","Token, Ausweise, Handouts und Karten als PNG oder PDF – zum Drucken, fürs Heldenbuch oder zum Einblenden in der Bühne."]
 ];
@@ -319,6 +333,12 @@ function rand(a,b){/* Austrittspunkt am Kasten Richtung b */
   return[a.x+dx/s,a.y+dy/s];
 }
 function pfad(a,b,bog){
+  if(Array.isArray(bog)&&Array.isArray(bog[0])){/* Umweg über mehrere Punkte, Ecken abgerundet */
+    const o=([x,y])=>({x,y}),n=bog.length,P=[rand(a,o(bog[0])),...bog,rand(b,o(bog[n-1]))],f=q=>q.map(z=>z.toFixed(1)).join(",");
+    const zu=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,k=Math.min(45,l/2)/l;return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]};
+    let d="M"+f(P[0]);for(let i=1;i<=n;i++)d+=` L${f(zu(P[i],P[i-1]))} Q${f(P[i])} ${f(zu(P[i],P[i+1]))}`;
+    return d+" L"+f(P[n+1]);
+  }
   if(Array.isArray(bog)){/* Umweg über einen Punkt */
     const m={x:bog[0],y:bog[1]},[x1,y1]=rand(a,m),[x2,y2]=rand(b,m),cx=2*m.x-(x1+x2)/2,cy=2*m.y-(y1+y2)/2;
     return`M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
@@ -338,7 +358,7 @@ const deko=`
 <g opacity=".55">
  <path d="M600,950 C605,865 610,780 608,700 C606,650 600,620 580,600 L700,600 C680,620 674,650 672,700 C670,780 675,865 680,950 Z" fill="url(#wzbRinde)"/>
  <path d="M600,935 C560,930 510,940 460,953 M680,935 C720,930 770,940 820,953 M612,900 C540,880 440,850 340,820 M625,940 C610,945 585,950 560,955 M655,940 C670,945 695,950 720,955" stroke="#4a2f17" stroke-width="10" fill="none" stroke-linecap="round"/>
- <path d="M600,600 C560,530 460,470 350,440 M610,570 C520,430 440,290 350,215 M430,470 C330,430 220,390 125,350 M630,580 C625,480 640,380 640,300 M640,300 C640,220 640,150 640,85 M660,570 C740,420 840,250 915,150 M690,590 C780,520 850,470 915,430 M915,430 C1010,430 1100,360 1190,340 M800,300 C860,250 1050,230 1190,200 M700,610 C780,610 860,590 915,570 M915,570 C1010,560 1100,510 1190,480 M915,570 C1010,590 1100,610 1190,620 M700,620 C790,650 860,690 915,710" stroke="#4a2f17" stroke-width="14" fill="none" stroke-linecap="round" opacity=".55"/>
+ <path d="M600,600 C560,530 460,470 350,440 M610,570 C520,430 440,290 350,215 M430,470 C330,430 220,390 125,350 M630,580 C625,480 640,380 640,300 M640,300 C640,220 640,150 640,85 M660,570 C740,420 840,250 915,150 M690,590 C780,520 850,470 915,430 M915,430 C1010,430 1100,360 1190,340 M800,300 C860,250 1050,230 1190,200 M700,610 C780,610 860,590 915,570 M915,570 C1010,560 1100,510 1190,480 M915,570 C1010,590 1100,610 1190,620 M915,570 C1020,600 1090,700 1190,750 M700,620 C790,650 860,690 915,710" stroke="#4a2f17" stroke-width="14" fill="none" stroke-linecap="round" opacity=".55"/>
 </g>
 <text x="640" y="948" text-anchor="middle" fill="#b08d5e" font-size="15" font-style="italic">Wurzeln · Held erschaffen</text>
 <text x="640" y="30" text-anchor="middle" fill="#b08d5e" font-size="15" font-style="italic">Krone · mit dem Helden weiterarbeiten</text>`;
