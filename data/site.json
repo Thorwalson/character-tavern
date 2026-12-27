@@ -305,7 +305,7 @@
               "icon": "📖",
               "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
               "file": "pages/heldenbuch.html",
-              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml",
+              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml persönlichkeit ängste vorlieben abneigungen marotten sprüche eigenheiten",
               "logo": "assets/logo-heldenbuch.png",
               "hilfe": {
                 "wofuer": "Das Heldenbuch ist das Zuhause deines Helden, mit Bogen, Vorgeschichte, Inventar, Aufgaben und Tagebuch.",
@@ -496,6 +496,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-27",
+      "kind": "update",
+      "title": "Update: Heldenbuch v0.5 – Persönlichkeit und Eigenheiten",
+      "text": "Neben Charakterzügen und Ideal gibt es jetzt Ängste, Vorlieben, Abneigungen, Marotten, typische Sprüche und einen eigenen Punkt mit selbst gewählter Überschrift. Dazu eine neue Druckseite „Persönlichkeit & Eigenheiten“, ausgefüllt oder blanko. Alte Helden laden unverändert.",
+      "link": "heldenbuch"
+    },
     {
       "date": "2026-12-27",
       "kind": "update",
