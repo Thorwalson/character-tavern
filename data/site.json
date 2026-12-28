@@ -49,7 +49,7 @@
           "icon": "🌳",
           "file": "pages/weltenbaum.html",
           "desc": "Der Überblick über alle Werkzeuge als Baum: Welches Tool gibt seine Dateien an welches weiter? Mit fertigen Wegen wie „Vom Würfelwurf zum Ausweis“ oder „Spielabend vorbereiten“.",
-          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser meine helden spielabend helden-software weiter mit verbindungen bestiarium gruppe meine-gruppe kampf namensschmiede schicksalsfeder begegnung",
+          "keywords": "Weltenbaum, Übersicht, Überblick, Baum, Stammbaum, Zusammenarbeit, Zusammenspiel, Verbindungen, Heldendatei, Wege, Ablauf, Workflow, Werkzeuge, Tools, Kreationsraum, Wegweiser meine helden spielabend helden-software weiter mit verbindungen bestiarium gruppe meine-gruppe kampf namensschmiede schicksalsfeder begegnung grimoire zauber rune",
           "logo": "assets/logo-weltenbaum.png",
           "hilfe": {
             "wofuer": "Der Weltenbaum zeigt dir alle Werkzeuge auf einen Blick und welche davon Daten austauschen.",
@@ -67,7 +67,7 @@
           "logo": "assets/logo-kreationsraum.png",
           "desc": "Die geführte Anleitung durch alle Werkzeuge: Such dir einen Weg aus (Mein Held, Meine Kampagne, Online-Runde, Spontaner Spielabend, Solo-Abenteuer), hake Schritt für Schritt ab, sammle EP, Ränge und Abzeichen – und ziehe fertige Dateien einfach hinein, damit der passende Schritt abgehakt wird. Auf der Website schaut er (nur lesend) in den Browser-Speicher der anderen Werkzeuge und schlägt vor, was du vermutlich schon erledigt hast.",
           "file": "pages/kreationsraum.html",
-          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde bestiarium gruppe kampf begegnung gegner namensschmiede schicksalsfeder alles-sichern",
+          "keywords": "Kreationsraum, Anleitung, Schritt für Schritt, Wo anfangen, Wo fange ich an, Reihenfolge, Fortschritt, EP, Checkliste, Abzeichen, Rang, Einstieg, Anfänger, Tutorial, Weg, Mappe, Abhaken, vermutlich erledigt, Vorschläge, Fortschritt erkennen meine helden spielabend-mappe online-runde bestiarium gruppe kampf begegnung gegner namensschmiede schicksalsfeder alles-sichern grimoire zauber rune siegel",
           "hilfe": {
             "wofuer": "Der Kreationsraum führt dich Schritt für Schritt durch alle Werkzeuge, vom ersten Helden bis zum fertigen Spielabend.",
             "start": [
@@ -89,7 +89,7 @@
               "icon": "📋",
               "desc": "Alles für den Spielabend an einem Ort: Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden vorbereiten, am Abend zeigen und danach das Protokoll schreiben – mit Spielerfenster und Discord-Texten.",
               "file": "pages/spielabend-mappe.html",
-              "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal gruppe zustand zustände runden begegnung",
+              "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal gruppe zustand zustände runden begegnung zauber zauberkarte grimoire",
               "logo": "assets/logo-spielabend-mappe.png",
               "hilfe": {
                 "wofuer": "Die Spielabend-Mappe sammelt alles für deinen Abend: Aufträge, Rätsel, Beute, Handouts und die Helden deiner Gruppe.",
@@ -305,7 +305,7 @@
               "icon": "📖",
               "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
               "file": "pages/heldenbuch.html",
-              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml persönlichkeit ängste vorlieben abneigungen marotten sprüche eigenheiten",
+              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml persönlichkeit ängste vorlieben abneigungen marotten sprüche eigenheiten grimoire zauberbuch rune siegel ritual zauber-übernehmen",
               "logo": "assets/logo-heldenbuch.png",
               "hilfe": {
                 "wofuer": "Das Heldenbuch ist das Zuhause deines Helden, mit Bogen, Vorgeschichte, Inventar, Aufgaben und Tagebuch.",
@@ -348,6 +348,23 @@
                   "Stell ein, wie viele Helden ihr seid. Mit „👥 Gruppe laden“ geht das von selbst."
                 ],
                 "weiter": "„📋 In die Spielabend-Mappe“ legt den Kampf für den Abend bereit. Dort kommen alle Gegner mit einem Klick in die Kampfliste."
+              }
+            },
+            {
+              "id": "grimoire",
+              "title": "Das Grimoire",
+              "icon": "🔮",
+              "logo": "assets/logo-grimoire.png",
+              "desc": "Dein Buch für eigene Zauber, Runen, Siegel und Rituale: Zeichen zeichnen oder würfeln, Werte für DSA und D&D festlegen, ins Heldenbuch, in die Spielabend-Mappe oder als Schriftrolle ins Handout geben und als Zauberkarte drucken.",
+              "file": "pages/grimoire.html",
+              "keywords": "grimoire zauberbuch zauber rune runen siegel ritual homebrew zauberkarte zeichen futhark schriftrolle magie zauber erfinden zeichensprache kraftwaage srd dsa dnd d&d heldenbuch spielabend-mappe handout schablone",
+              "hilfe": {
+                "wofuer": "Das Grimoire ist dein Buch für eigene Zauber, Runen, Siegel und Rituale, mit selbst gezeichneten Zeichen und passenden Werten.",
+                "start": [
+                  "Drücke „＋ Neuer Eintrag“ und schreib selbst, nimm eine Vorlage oder lass dir mit „🎲 Würfeln“ etwas vorschlagen.",
+                  "Unter „✏ Beschreiben“ legst du Wirkung und Werte fest, unter „✒ Zeichnen“ gestaltest du das Zeichen."
+                ],
+                "weiter": "Unter „⋯ Mehr“ gibst du den Eintrag an andere Werkzeuge weiter oder druckst ihn als Buchseite, Zauberkarte oder Schablone."
               }
             },
             {
@@ -472,6 +489,11 @@
             "file": "downloads/bestiarium.html"
           },
           {
+            "title": "Das Grimoire",
+            "desc": "Eigene Zauber, Runen, Siegel und Rituale mit Zeichen-Werkstatt, Vorlagen und Zauberkarten – eine Datei, offline nutzbar (ca. 0,6 MB).",
+            "file": "downloads/grimoire.html"
+          },
+          {
             "title": "Weltenbaum",
             "desc": "Übersicht aller Werkzeuge als Baum – wer mit wem zusammenarbeitet (läuft im Browser, ohne Internet).",
             "file": "pages/weltenbaum.html"
@@ -496,6 +518,41 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-28",
+      "kind": "neu",
+      "title": "Neu: Das Grimoire – eigene Zauber, Runen, Siegel und Rituale",
+      "text": "Ein Buch für alles Magische deiner Runde: Zeichen zeichnen oder aus Teilen zusammensetzen, Werte für DSA und D&D festlegen oder würfeln, 88 Zauber aus der freien SRD als Vorlage. Du gibst Einträge ans Heldenbuch, in die Spielabend-Mappe oder als Schriftrolle an die Handout-Werkstatt und druckst sie als Zauberkarte oder Schablone.",
+      "link": "grimoire"
+    },
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Heldenbuch v0.6 – Zauber aus dem Grimoire, Handy",
+      "text": "Zauber, Runen, Siegel und Rituale aus dem Grimoire kommen ins Heldenbuch (auch mehrere auf einmal, auch als Datei), mit Buchseite samt Zeichen und der Druckseite „Mein Grimoire“. Dazu sind alle Seiten am Handy gut bedienbar.",
+      "link": "heldenbuch"
+    },
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Spielabend-Mappe v0.3 – Zauberkarten",
+      "text": "Neue Kartenart „Zauber“ aus dem Grimoire. Spieler sehen nach Freigabe nur das Zeichen, nie Werte oder Notizen.",
+      "link": "spielabend-mappe"
+    },
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Weltenbaum v0.10 – mit dem Grimoire",
+      "text": "Das Grimoire hängt im Baum, mit Wegen zu Heldenbuch, Handout-Werkstatt, Spielabend-Mappe und PnP Bühne. 83 Verbindungen.",
+      "link": "weltenbaum"
+    },
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Der Kreationsraum v0.8 – mit dem Grimoire",
+      "text": "Neuer freiwilliger Schritt „Eigene Zauber und Runen“, Tipp für magische Schriftrollen, und „Alles sichern“ nennt das Grimoire. Dazu die neuen Logos von Namensschmiede und Schicksalsfeder.",
+      "link": "kreationsraum"
+    },
     {
       "date": "2026-12-27",
       "kind": "update",

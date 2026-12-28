@@ -127,6 +127,7 @@ const LINKS={
   puppe:[["Puppenmacher öffnen","puppenmacher.html"]],
   token:[["Token-Werkstatt öffnen","token-werkstatt/token-werkstatt.html"]],
   buch:[["Heldenbuch öffnen","heldenbuch.html"]],
+  grimoire:[["Grimoire öffnen","grimoire.html"]],
   taverne:[["Tavernen-Generator öffnen","tavernen-generator.html"]],
   beute:[["Beute- & Händler-Generator öffnen","beute-haendler-generator.html"]],
   quest:[["Auftragsbrett öffnen","quest-generator.html"]],
@@ -169,8 +170,10 @@ const T=[
   d:"Baukasten für Figuren aller Völker mit Emotionen, Posen und Zuständen – als Avatar für die PnP Bühne und Veadotube Mini, als Porträt oder Twitch-Emote. Beschreibt die Figur auf Wunsch auch als Text für Bild-KIs."},
  {id:"token",g:"held",x:125,y:350,name:"Token-Werkstatt",sub:"Spielfiguren",i:"⭕",
   d:"Macht aus Bildern runde Spielmarken mit Rahmen, Nummern und Zustandsringen – und druckbare Pappaufsteller. Merkt sich den letzten Stand."},
+ {id:"grimoire",g:"held",x:125,y:610,name:"Das Grimoire",sub:"Zauber, Runen & Rituale",i:"🔮",
+  d:"Dein eigenes Zauberbuch: Zauber, Runen, Siegel und Rituale erfinden oder würfeln – frei, für D&D oder für DSA. Das Zeichen dazu malst du selbst oder setzt es aus Formen und Runen zusammen. Die Kraftwaage zeigt, ob die Werte passen. Drucken geht auch, sogar als Zauberkarten."},
  {id:"buch",g:"tisch",x:640,y:85,name:"Heldenbuch",sub:"Charakterprofil & Spielmodus",i:"📖",
-  d:"Das Zuhause eines Helden: Charakterbogen, Talente, Inventar, Aufgaben, Tagebuch, Weltkarte, Token, Avatar und Ausweis an einem Ort. Im Spielmodus würfelst du am Handy Proben per Antippen und führst deine Lebenspunkte. Auch als PDF, ausgefüllt oder blanko."},
+  d:"Das Zuhause eines Helden: Charakterbogen, Talente, Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token, Avatar und Ausweis an einem Ort. Im Spielmodus würfelst du am Handy Proben per Antippen und führst deine Lebenspunkte. Auch als PDF, ausgefüllt oder blanko."},
  {id:"buehne",g:"tisch",x:640,y:300,name:"PnP Bühne",sub:"Windows-App für Discord",i:"🎭",
   d:"Bühne für Online-Runden über Discord: Avatare reagieren auf Sprache, dazu Orte, Wetter, Kampf-Tracker mit Gegnern aus dem Bestiarium, Würfel, Weltkarte und Reisekarte. Blendet Handouts und Rätsel ein (nie die Lösung), mit Sanduhr und Nebel des Krieges auf Karten. Eigenständiges Windows-Programm, nicht im Browser."},
  {id:"mappe",g:"tisch",x:915,y:430,name:"Spielabend-Mappe",sub:"alles für den Abend",i:"🗂",
@@ -202,7 +205,7 @@ const T=[
           datei = speichern und laden · eingebaut · geplant (zurzeit keine)
    zur:   Text der Gegenrichtung (dann laufen Daten in beide Richtungen)
    kurz:  Beschriftung im Baum ("" = keine) · haupt:1 = auch ohne Auswahl sichtbar · ueber:[x,y], [[x,y],[x,y] …] oder Zahl = Umweg der Linie */
-const V=[];
+const V=[],MAPPE="Knopf „📋 In die Spielabend-Mappe“";
 const v=(a,b,art,text,o={})=>V.push({a,b,art,text,...o});
 v("namen","schicksal","senden","„🎲 Held daraus machen“: Name, Geschlecht, Volk und Beruf oder Klasse mitnehmen",{kurz:"Held daraus machen",haupt:1});
 /* Stamm */
@@ -245,6 +248,12 @@ v("quest","ausweis","senden","Auftraggeber mitnehmen",{ueber:[780,362]});
 v("quest","puppe","senden","Auftraggeber mitnehmen",{ueber:[780,505]});
 v("chronik","ausweis","senden","Figur der Geschichte mitnehmen",{kurz:"Figur mitnehmen",ueber:[640,372]});
 v("chronik","puppe","senden","Figur der Geschichte mitnehmen",{kurz:"Figur mitnehmen",ueber:[640,505]});
+/* Grimoire */
+v("hub","grimoire","regal","Held als Besitzer eines Zauberbuchs",{kurz:"Besitzer",haupt:1});
+v("grimoire","buch","senden","Zauber, Runen, Siegel und Rituale ins Heldenbuch übernehmen",{kurz:"📖 eigene Zauber",ueber:[[250,525],[487,525],[487,140]],haupt:1});
+v("grimoire","handout","senden","Zeichen und Text als gefundene Schriftrolle",{kurz:"Schriftrolle",ueber:[[480,684],[785,684]]});
+v("grimoire","mappe","senden",MAPPE,{kurz:"",ueber:[[480,522],[770,522]]});
+v("grimoire","buehne","datei","Zeichen als Bild zum Einblenden",{kurz:"Zeichen-Bild",ueber:[[470,515],[560,390]]});
 /* Welt */
 v("karto","chronik","senden","ganze Karte per „📜 Chronik“ – daraus wird Geschichte",{kurz:"ganze Karte",ueber:[782,360],haupt:1});
 v("karto","taverne","senden","Gasthaus anklicken: Taverne mit Name und Ort",{kurz:"Gasthaus",haupt:1});
@@ -274,7 +283,6 @@ v("raetsel","buehne","datei","Rätsel für die Spieler einblenden, ohne Lösung"
 v("quest","buehne","datei","Aushang als Bild zum Einblenden",{kurz:"Aushang-Bild",ueber:[915,362]});
 v("taverne","buehne","datei","Tavernen-Handout als Bild zum Einblenden",{kurz:"Bild"});
 /* Spielabend-Mappe */
-const MAPPE="Knopf „📋 In die Spielabend-Mappe“";
 v("quest","mappe","senden",MAPPE,{kurz:"",haupt:1});
 v("bestiarium","mappe","senden","Kampf in die Mappe legen, dort „⚔ In die Kampfliste“",{kurz:"⚔ Kampfliste",ueber:[[1052,700],[1052,500]],haupt:1});
 v("taverne","mappe","senden",MAPPE,{kurz:"",haupt:1});
@@ -293,12 +301,13 @@ v("mappe","buehne","datei","freigegebene Bilder für den Handout-Ordner",{kurz:"
 
 const WEGE=[
  {n:"Vom Würfelwurf zum Ausweis",s:["schicksal","ausweis"],t:["Held würfeln – Werte, Name und Aussehen stehen sofort","Unter „Weiter mit“ auf 🪪 Heldenausweis – der Ausweis füllt sich selbst. Gestalten und als PDF speichern"]},
- {n:"Der eigene Held, komplett",s:["schicksal","hub","puppe","token","buch"],t:["Held würfeln oder Werte festlegen","„In „Meine Helden“ ablegen“","Im Puppenmacher den Helden wählen, die Figur bauen und wieder ablegen – jetzt mit Porträt","In der Token-Werkstatt den Helden wählen: Token und Pappaufsteller","Im Heldenbuch alles zusammenführen und im Spielmodus am Handy losspielen"]},
+ {n:"Der eigene Held, komplett",s:["schicksal","hub","puppe","token","buch"],t:["Held würfeln oder Werte festlegen","„In „Meine Helden“ ablegen“","Im Puppenmacher den Helden wählen, die Figur bauen und wieder ablegen – jetzt mit Porträt","In der Token-Werkstatt den Helden wählen: Token und Pappaufsteller","Im Heldenbuch alles zusammenführen, eigene Zauber aus dem Grimoire dazunehmen und im Spielmodus am Handy losspielen"]},
  {n:"Held aus der Helden-Software",s:["xml","ausweis","hub","buch"],t:["Held in der Helden-Software als XML speichern","Im Heldenausweis die XML-Datei laden und den Ausweis gestalten","Den Helden in „Meine Helden“ ablegen","Im Heldenbuch dieselbe XML-Datei laden – so kommen auch Talente, Zauber und Ausrüstung mit"]},
  {n:"Spielabend vorbereiten",s:["karto","taverne","quest","raetsel","beute","mappe"],t:["Stadt würfeln oder zeichnen und ein Gasthaus anklicken","Die Taverne entsteht mit Name und Ort von der Karte – der Wirt wird Auftraggeber","Am Auftragsbrett den Auftrag des Abends würfeln, dann „🧩 Rätsel dazu“","Rätsel aussuchen und direkt in den Auftrag zurückgeben","Belohnung und Händler für danach bereitlegen","Alles per „📋 In die Spielabend-Mappe“ sammeln – fertig für den Tisch"]},
  {n:"Ein Kampf für heute Abend",s:["quest","bestiarium","beute","mappe"],t:["Auftrag würfeln und bei den Gefahren auf „🐉 Kampf vorbereiten“","Das Bestiarium übernimmt die Gegner. Mit „👥 Gruppe laden“ siehst du, wie schwer der Kampf für deine Helden wird","Mit „Beute dazu“ steht auch fest, was die Gegner bei sich haben","Kampf und Beute „📋 In die Spielabend-Mappe“ legen. Am Tisch genügt „⚔ In die Kampfliste“"]},
  {n:"Online-Runde über Discord",s:["puppe","kalender","karto","handout","bestiarium","buehne"],t:["Avatar-Pakete der Helden im Puppenmacher speichern","Tageswetter im Kalender als Wetterdatei speichern","Weltkarte, Reisekarte oder Bühnen-Hintergrund im Kartographen speichern","Briefe und Aushänge als Bild speichern","Den Kampf des Abends im Bestiarium als Datei speichern","Alles in der PnP Bühne laden – Nebel des Krieges, Kampf-Tracker und Sanduhr inklusive"]},
  {n:"Eine Welt mit Geschichte",s:["karto","chronik","raetsel","quest","mappe"],t:["Weltkarte im Kartographen würfeln oder zeichnen","Per „📜 Chronik“ an die Weltenchronik senden – sie schreibt Geschichte, Hauptstory und Nebenstorys","Zu einzelnen Akten „🧩 Rätsel dazu“ – das Rätsel kommt zurück in den Akt","Nebenstorys als Aufträge ans Auftragsbrett schicken","Akt und Auftrag des Abends in die Spielabend-Mappe legen"]},
+ {n:"Ein eigener Zauber",s:["grimoire","buch"],t:["Im Grimoire einen Zauber, eine Rune oder ein Ritual erfinden oder würfeln und das Zeichen dazu gestalten","Mit einem Klick ins Heldenbuch übernehmen – dort steht er bei deinen Zaubern, samt Buchseite mit Zeichen"]},
  {n:"Ein NSC mit Gesicht",s:["quest","puppe","hub","ausweis"],t:["Auftraggeber am Auftragsbrett würfeln, „Weiter mit“ 🧍 Puppenmacher","Eine passende Figur bauen","In „Meine Helden“ ablegen – der NSC hat jetzt ein Porträt","Im Heldenausweis wählen und einen Ausweis gestalten"]}
 ];
 
@@ -306,7 +315,7 @@ const DATEIEN=[
  ["🛡 Meine Helden","Dein Heldenregal im Browser. Einmal ablegen, in fast allen Werkzeugen auswählen. Gilt für diesen Browser auf dieser Website."],
  ["👥 Meine Gruppe","Helden im Regal zu einer Gruppe zusammenfassen und mit einem Klick alle laden – in Spielabend-Mappe, Kalender und Bestiarium."],
  ["➡ Weiter mit …","Knöpfe in den Werkzeugen: öffnen das nächste Werkzeug und nehmen die Daten gleich mit, ganz ohne Datei."],
- ["📋 In die Spielabend-Mappe","Legt Auftrag, Taverne, Rätsel, Beute, Karte, Handout, Wetter oder Kampf für den nächsten Abend bereit."],
+ ["📋 In die Spielabend-Mappe","Legt Auftrag, Taverne, Rätsel, Beute, Karte, Handout, Wetter, Kampf oder Zauber für den nächsten Abend bereit."],
  ["💾 Alles sichern","Im Kreationsraum: packt die Stände aller Werkzeuge in eine Datei – zum Aufheben oder für ein anderes Gerät."],
  ["Heldendatei (.held.json)","Der Held mit Name, Werten, Aussehen und Porträt als Datei. Verstehen fast alle Werkzeuge und die PnP Bühne."],
  ["Helden-Software (.xml)","Export aus der DSA-Helden-Software für Heldenausweis und Heldenbuch."],
@@ -315,6 +324,7 @@ const DATEIEN=[
  ["Weltkarte (HTML) & Reisekarte (.reise.json)","Zoombare Karte und Reiseroute aus dem Kartographen für Bühne und Heldenbuch."],
  ["Karte (.karte.json)","Das ganze Kartenprojekt mit allen Unterkarten."],
  ["Kampf (.begegnung.json)","Gegner mit Werten, Bildern und Taktik aus dem Bestiarium – für Spielabend-Mappe und PnP Bühne."],
+ ["Zauber (.zauber.json) & Buch (.grimoire.json)","Ein einzelner Zauber oder ein ganzes Zauberbuch aus dem Grimoire – zum Weitergeben und fürs Heldenbuch."],
  ["Spielabend (.abend.json)","Ein vorbereiteter Abend aus der Spielabend-Mappe, zum Sichern oder Weitergeben."],
  ["Bilder & PDF","Token, Ausweise, Handouts und Karten als PNG oder PDF – zum Drucken, fürs Heldenbuch oder zum Einblenden in der Bühne."]
 ];
