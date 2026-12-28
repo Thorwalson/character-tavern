@@ -190,7 +190,7 @@
               "icon": "📖",
               "desc": "Das Charakterprofil für Spieler (DSA 4.1/5, D&D 2014/2024): Bogen, Vorgeschichte, Talente und Zauber, Inventar, Aufgaben, Tagebuch, Weltkarte, Token und Ausweis. Mehrere Helden im Browser, alles als PDF zum Drucken, Heldendatei und Übergabe an den Heldenausweis.",
               "file": "pages/heldenbuch.html",
-              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml persönlichkeit ängste vorlieben abneigungen marotten sprüche eigenheiten grimoire zauberbuch rune siegel ritual zauber-übernehmen",
+              "keywords": "heldenbuch charakterbogen heldenbogen charakterprofil charakterblatt held spieler profil inventar tagebuch notizen talente zauber fertigkeiten vorgeschichte aufgaben personen orte pdf drucken blanko journal avatar emotionen token ausweis spielmodus würfeln proben meine helden regal handy helden-software xml persönlichkeit ängste vorlieben abneigungen marotten sprüche eigenheiten grimoire zauberbuch rune siegel ritual zauber-übernehmen dein-grimoire grimoire-buch blättern",
               "logo": "assets/logo-heldenbuch.png",
               "hilfe": {
                 "wofuer": "Das Heldenbuch ist das Zuhause deines Helden, mit Bogen, Vorgeschichte, Inventar, Aufgaben und Tagebuch.",
@@ -225,16 +225,16 @@
               "title": "Das Grimoire",
               "icon": "🔮",
               "logo": "assets/logo-grimoire.png",
-              "desc": "Dein Buch für eigene Zauber, Runen, Siegel und Rituale: Zeichen zeichnen oder würfeln, Werte für DSA und D&D festlegen, ins Heldenbuch, in die Spielabend-Mappe oder als Schriftrolle ins Handout geben und als Zauberkarte drucken.",
+              "desc": "Dein Buch für eigene Zauber, Runen, Siegel und Rituale: Zeichen zeichnen oder würfeln, Werte für DSA und D&D festlegen, als Buch zum Blättern lesen (auch als PDF in A4, A5 und A6), ins Heldenbuch, in die Spielabend-Mappe oder als Schriftrolle ins Handout geben und als Zauberkarte drucken.",
               "file": "pages/grimoire.html",
-              "keywords": "grimoire zauberbuch zauber rune runen siegel ritual homebrew zauberkarte zeichen futhark schriftrolle magie zauber erfinden zeichensprache kraftwaage srd dsa dnd d&d heldenbuch spielabend-mappe handout schablone",
+              "keywords": "grimoire zauberbuch zauber rune runen siegel ritual homebrew zauberkarte zeichen futhark schriftrolle magie zauber erfinden zeichensprache kraftwaage srd dsa dnd d&d heldenbuch spielabend-mappe handout schablone buch blättern pdf a6 lesebuch inhaltsverzeichnis",
               "hilfe": {
                 "wofuer": "Das Grimoire ist dein Buch für eigene Zauber, Runen, Siegel und Rituale, mit selbst gezeichneten Zeichen und passenden Werten.",
                 "start": [
                   "Drücke „＋ Neuer Eintrag“ und schreib selbst, nimm eine Vorlage oder lass dir mit „🎲 Würfeln“ etwas vorschlagen.",
                   "Unter „✏ Beschreiben“ legst du Wirkung und Werte fest, unter „✒ Zeichnen“ gestaltest du das Zeichen."
                 ],
-                "weiter": "Unter „⋯ Mehr“ gibst du den Eintrag an andere Werkzeuge weiter oder druckst ihn als Buchseite, Zauberkarte oder Schablone."
+                "weiter": "„📖 Im Buch blättern“ zeigt dein ganzes Grimoire mit Inhaltsverzeichnis, dort speicherst du es auch als PDF. Unter „⋯ Mehr“ gibst du einzelne Einträge weiter oder druckst sie als Zauberkarte."
               },
               "kat": "Helden & Magie"
             },
@@ -507,7 +507,7 @@
           },
           {
             "title": "Das Grimoire",
-            "desc": "Eigene Zauber, Runen, Siegel und Rituale mit Zeichen-Werkstatt, Vorlagen und Zauberkarten – eine Datei, offline nutzbar (ca. 0,6 MB).",
+            "desc": "Eigene Zauber, Runen, Siegel und Rituale mit Zeichen-Werkstatt, Vorlagen, Buch zum Blättern und Zauberkarten – eine Datei, offline nutzbar (ca. 0,6 MB).",
             "file": "downloads/grimoire.html"
           },
           {
@@ -535,6 +535,20 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Das Grimoire v0.4.1 – als Buch blättern, PDF in A4, A5 und A6",
+      "text": "Das ganze Grimoire lässt sich wie ein aufgeschlagenes Buch lesen: Titelseite, Inhaltsverzeichnis, links das Zeichen, rechts der Text. Aussehen (Papier, Farben) einstellbar, dazu PDF und Druck als A4, A5, A6, Doppelseite oder Faltheft.",
+      "link": "grimoire"
+    },
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Heldenbuch v0.7.1 – „Dein Grimoire“ als Buch im Heldenbuch",
+      "text": "Aus dem Grimoire lässt sich das ganze Buch ins Heldenbuch schicken: neue Seite „📕 Dein Grimoire“ zum Blättern, Sprung zum Zauber aus der Zauberliste, Buch als PDF, und beim Export für die Spielleitung auf Wunsch mit dabei.",
+      "link": "heldenbuch"
+    },
     {
       "date": "2026-12-28",
       "kind": "neu",
