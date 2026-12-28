@@ -227,7 +227,7 @@
               "logo": "assets/logo-grimoire.png",
               "desc": "Dein Buch für eigene Zauber, Runen, Siegel und Rituale: Zeichen zeichnen oder würfeln, Werte für DSA und D&D festlegen, als Buch zum Blättern lesen (auch als PDF in A4, A5 und A6), ins Heldenbuch, in die Spielabend-Mappe oder als Schriftrolle ins Handout geben und als Zauberkarte drucken.",
               "file": "pages/grimoire.html",
-              "keywords": "grimoire zauberbuch zauber rune runen siegel ritual homebrew zauberkarte zeichen futhark schriftrolle magie zauber erfinden zeichensprache kraftwaage srd dsa dnd d&d heldenbuch spielabend-mappe handout schablone buch blättern pdf a6 lesebuch inhaltsverzeichnis",
+              "keywords": "grimoire zauberbuch zauber rune runen siegel ritual homebrew zauberkarte zeichen futhark schriftrolle magie zauber erfinden zeichensprache kraftwaage srd dsa dnd d&d heldenbuch spielabend-mappe handout schablone buch blättern pdf a6 lesebuch inhaltsverzeichnis radierer radieren",
               "hilfe": {
                 "wofuer": "Das Grimoire ist dein Buch für eigene Zauber, Runen, Siegel und Rituale, mit selbst gezeichneten Zeichen und passenden Werten.",
                 "start": [
@@ -535,6 +535,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2026-12-28",
+      "kind": "update",
+      "title": "Update: Das Grimoire v0.4.2 – Radierer für Formen und Zeichen",
+      "text": "Beim Zeichnen lassen sich jetzt auch Stellen von Formen, Buchstaben und Zeichen wegradieren. Die radierten Stellen bleiben beim Verschieben, Drehen und Vergrößern an ihrem Platz. Dazu eine Korrektur: Die Teile-Leiste dehnt einzelne Kästen nicht mehr in die Höhe.",
+      "link": "grimoire"
+    },
     {
       "date": "2026-12-28",
       "kind": "update",
