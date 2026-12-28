@@ -84,23 +84,6 @@
           "desc": "Hilfsmittel für jedes Spielsystem – egal ob D&D, DSA oder etwas ganz anderes.",
           "children": [
             {
-              "id": "spielabend-mappe",
-              "title": "Spielabend-Mappe",
-              "icon": "📋",
-              "desc": "Alles für den Spielabend an einem Ort: Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden vorbereiten, am Abend zeigen und danach das Protokoll schreiben – mit Spielerfenster und Discord-Texten.",
-              "file": "pages/spielabend-mappe.html",
-              "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal gruppe zustand zustände runden begegnung zauber zauberkarte grimoire",
-              "logo": "assets/logo-spielabend-mappe.png",
-              "hilfe": {
-                "wofuer": "Die Spielabend-Mappe sammelt alles für deinen Abend: Aufträge, Rätsel, Beute, Handouts und die Helden deiner Gruppe.",
-                "start": [
-                  "Leg mit „Neuer Abend“ los und wähle gleich deine Gruppe. Dann sortierst du die Karten aus der „Ablage“ in die Fächer.",
-                  "In die Ablage kommen sie aus den anderen Werkzeugen, mit dem Knopf „📋 In die Spielabend-Mappe“."
-                ],
-                "weiter": "Am Abend drückst du „🎲 Spielen“. Dort findest du auch die Kampfliste mit Runden und Zuständen. Das „🖥 Spielerfenster“ zeigt der Runde nur, was du freigibst."
-              }
-            },
-            {
               "id": "namensschmiede",
               "title": "Namensschmiede",
               "icon": "🔨",
@@ -133,7 +116,8 @@
                 ],
                 "weiter": "Mit „🎲 Held daraus machen“ geht der Name in die Schicksalsfeder, im passenden Reiter, dort entsteht der ganze Held."
               },
-              "logo": "assets/logo-namensschmiede.png"
+              "logo": "assets/logo-namensschmiede.png",
+              "kat": "Helden & Magie"
             },
             {
               "id": "dsa-schicksalsfeder",
@@ -161,41 +145,8 @@
                 ],
                 "weiter": "Lege den Helden in „Meine Helden“ ab, dann findest du ihn in den anderen Werkzeugen wieder."
               },
-              "logo": "assets/logo-schicksalsfeder.png"
-            },
-            {
-              "id": "token-werkstatt",
-              "title": "Token-Werkstatt",
-              "icon": "🪙",
-              "logo": "assets/logo-token-werkstatt.png",
-              "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
-              "file": "pages/token-werkstatt/token-werkstatt.html",
-              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck meine helden regal letzter stand merken neu anfangen",
-              "hilfe": {
-                "wofuer": "Die Token-Werkstatt macht aus einem Bild eine Spielfigur, für den virtuellen und den echten Spieltisch.",
-                "start": [
-                  "Drücke „🖼 Bild wählen“ oder „🛡 Meine Helden“ und schieb das Bild zurecht.",
-                  "Such dir einen Rahmen aus, wenn du magst auch einen Zustand wie „Vergiftet“."
-                ],
-                "weiter": "„⬇ Token speichern“ gibt dir das fertige Bild. Unter „Pappaufsteller“ bekommst du Figuren zum Ausschneiden."
-              }
-            },
-            {
-              "id": "heldenausweis-werkstatt",
-              "title": "Heldenausweis-Werkstatt",
-              "icon": "🪪",
-              "logo": "assets/logo-heldenausweis.png",
-              "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
-              "file": "pages/dsa-heldenausweis.html",
-              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle zoom mausrad",
-              "hilfe": {
-                "wofuer": "Hier gestaltest du einen Ausweis für deinen Helden, mit Vorder- und Rückseite, für DSA und D&D.",
-                "start": [
-                  "Hole deinen Helden mit „🛡 Meine Helden“ oder probiere erst einmal „Beispiel laden“.",
-                  "Alles auf der Karte lässt sich anklicken und verschieben. „Einfach“ zeigt dir nur das Wichtigste."
-                ],
-                "weiter": "Fertig? Dann „Als Bild speichern“ oder „Druckvorlage speichern (PDF)“."
-              }
+              "logo": "assets/logo-schicksalsfeder.png",
+              "kat": "Helden & Magie"
             },
             {
               "id": "puppenmacher",
@@ -212,92 +163,26 @@
                   "„Einfach“ zeigt nur das Wichtigste, „Profi“ alle Einstellungen."
                 ],
                 "weiter": "Leg die Figur in „Meine Helden“ ab. Von dort holen sich Heldenausweis, Token-Werkstatt und Heldenbuch das neue Bild."
-              }
+              },
+              "kat": "Helden & Magie"
             },
             {
-              "id": "tavernen-generator",
-              "title": "Tavernen-Generator",
-              "icon": "🍺",
-              "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
-              "file": "pages/tavernen-generator.html",
-              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc meine helden regal auftraggeber weiter mit stammgast ablegen",
-              "logo": "assets/logo-tavernen-generator.png",
+              "id": "heldenausweis-werkstatt",
+              "title": "Heldenausweis-Werkstatt",
+              "icon": "🪪",
+              "logo": "assets/logo-heldenausweis.png",
+              "desc": "Personalausweise für deine Helden – für DSA und D&D, mit Vorder- und Rückseite, zum Ausdrucken oder als Plastikkarte. Nimmt Helden aus den Schicksalsfedern direkt entgegen. Lädt auch Helden aus der DSA-Helden-Software (XML).",
+              "file": "pages/dsa-heldenausweis.html",
+              "keywords": "ausweis personalausweis karte plastikkarte steckbrief charakterbogen kampfkarte klassenkarte trefferzonen spielleiterkarte druck pdf held pvc plastikkarte kartenhalter drucken canon druckvorlage helden-software xml import heldenbrief meine helden regal einfach profi silhouette trefferzonen schatten eigenes bild schriftrolle banner rolle zoom mausrad",
               "hilfe": {
-                "wofuer": "Der Tavernen-Generator würfelt ein ganzes Wirtshaus mit Schild, Wirt, Stammgästen, Speisekarte und Gerüchten.",
+                "wofuer": "Hier gestaltest du einen Ausweis für deinen Helden, mit Vorder- und Rückseite, für DSA und D&D.",
                 "start": [
-                  "Drücke „🎲 Taverne würfeln“. Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf.",
-                  "Jeden Text kannst du anklicken und ändern."
+                  "Hole deinen Helden mit „🛡 Meine Helden“ oder probiere erst einmal „Beispiel laden“.",
+                  "Alles auf der Karte lässt sich anklicken und verschieben. „Einfach“ zeigt dir nur das Wichtigste."
                 ],
-                "weiter": "Für die Spieler gibt es das „📜 Handout (PNG)“, für dich das „🗒 Meisterblatt (PNG)“. „📜 Als Auftraggeber“ schickt den Wirt ans Auftragsbrett."
-              }
-            },
-            {
-              "id": "aventurischer-kalender",
-              "title": "Kalender & Wetter",
-              "icon": "📅",
-              "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, Faerûn nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
-              "file": "pages/aventurischer-kalender.html",
-              "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn meine helden regal geburtstag route reise gruppe geburtstage",
-              "logo": "assets/logo-aventurischer-kalender.png",
-              "hilfe": {
-                "wofuer": "Der Kalender kennt Datum, Mond, Feiertage und Wetter deiner Kampagne, für Aventurien und Faerûn.",
-                "start": [
-                  "Stell das Datum eurer Kampagne ein, drücke „Springen“ und wähle beim Wetter eure Gegend.",
-                  "„⏩ Ein Tag vergeht“ bringt euch zum nächsten Tag. „🧭 Reisezeit“ rechnet aus, wie lange ihr unterwegs seid."
-                ],
-                "weiter": "Was ihr erlebt habt, schreibst du ins „📜 Tagebuch“."
-              }
-            },
-            {
-              "id": "handout-werkstatt",
-              "title": "Handout-Werkstatt",
-              "icon": "📜",
-              "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
-              "file": "pages/handout-werkstatt.html",
-              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief handy tablet bildgröße groß kleckse initiale",
-              "logo": "assets/logo-handout-werkstatt.png",
-              "hilfe": {
-                "wofuer": "Hier entstehen Steckbriefe, Briefe, Aushänge und Schatzkarten, die du deinen Spielern in die Hand geben kannst.",
-                "start": [
-                  "Wähle oben, was es werden soll. Dann schreib deinen Text oder drücke „🎲 Würfeln“.",
-                  "Schrift, Siegel und Papier stellst du bei den Einstellungen ein."
-                ],
-                "weiter": "„🖨 Drucken“ ist für den Tisch, „🖼 PNG“ für die Online-Runde."
-              }
-            },
-            {
-              "id": "beute-haendler-generator",
-              "title": "Beute- & Händler-Generator",
-              "icon": "💰",
-              "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
-              "file": "pages/beute-haendler-generator.html",
-              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc rätselschloss rätsel meine helden regal weiter mit",
-              "logo": "assets/logo-beute-haendler-generator.png",
-              "hilfe": {
-                "wofuer": "Hier würfelst du Beute und Schätze oder einen Händler samt Preisliste. Ein Münzumrechner ist auch dabei.",
-                "start": [
-                  "Wähle „💰 Beute“ und einen Fundort oder „🏪 Händler“ und eine Händlerart. Dann würfeln.",
-                  "Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf."
-                ],
-                "weiter": "„🧩 Rätsel dazu“ versieht die Truhe mit einem Rätsel. „🏪 Beim Händler verkaufen →“ macht die Beute zu Geld."
-              }
-            },
-            {
-              "id": "pnp-kartograph",
-              "title": "PnP Kartograph",
-              "icon": "🗺",
-              "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
-              "file": "pages/pnp-kartograph.html",
-              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten",
-              "logo": "assets/logo-pnp-kartograph.png",
-              "hilfe": {
-                "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
-                "start": [
-                  "Am schnellsten geht es mit „🎲 Zufallskarte“.",
-                  "Selbst zeichnest du mit „Gelände“, „Linien“ und „Symbole“. Mehr dazu steht im Kartographen hinter dem ❔."
-                ],
-                "weiter": "„📜 Chronik“ macht aus der Karte eine Welt mit Geschichte. „🖼 PNG“ und „📄 PDF“ sind zum Zeigen und Drucken."
-              }
+                "weiter": "Fertig? Dann „Als Bild speichern“ oder „Druckvorlage speichern (PDF)“."
+              },
+              "kat": "Helden & Magie"
             },
             {
               "id": "heldenbuch",
@@ -314,41 +199,26 @@
                   "Links wechselst du zwischen den Seiten. Am Spieltisch nimmst du den „Spielmodus“."
                 ],
                 "weiter": "Unter „💾 Teilen“ speicherst du das Buch als Datei oder druckst es aus."
-              }
+              },
+              "kat": "Helden & Magie"
             },
             {
-              "id": "quest-generator",
-              "title": "Quest-Generator",
-              "icon": "📋",
-              "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
-              "file": "pages/quest-generator.html",
-              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber handy tablet kampf vorbereiten",
-              "logo": "assets/logo-quest-generator.png",
+              "id": "token-werkstatt",
+              "title": "Token-Werkstatt",
+              "icon": "🪙",
+              "logo": "assets/logo-token-werkstatt.png",
+              "desc": "Tokens für den Spieltisch: Bild laden, Rahmen wählen, Zustandsringe, als PNG oder als Pappaufsteller zum Ausdrucken – direkt im Browser, nichts wird hochgeladen.",
+              "file": "pages/token-werkstatt/token-werkstatt.html",
+              "keywords": "token marker spielfigur figur rahmen frame zustand pappaufsteller aufsteller standee miniatur bild vtt roll20 foundry druck meine helden regal letzter stand merken neu anfangen",
               "hilfe": {
-                "wofuer": "Das Auftragsbrett würfelt Aufträge mit Auftraggeber, Belohnung und Geheimnissen für die Spielleitung.",
+                "wofuer": "Die Token-Werkstatt macht aus einem Bild eine Spielfigur, für den virtuellen und den echten Spieltisch.",
                 "start": [
-                  "Drücke „🎲 Quest würfeln“. Willst du etwas festlegen, wähle es vorher bei den „Vorgaben“.",
-                  "Was dir gefällt, sperrst du mit 🔓. „📋 Questbrett (6)“ würfelt gleich sechs Aufträge zur Auswahl."
+                  "Drücke „🖼 Bild wählen“ oder „🛡 Meine Helden“ und schieb das Bild zurecht.",
+                  "Such dir einen Rahmen aus, wenn du magst auch einen Zustand wie „Vergiftet“."
                 ],
-                "weiter": "„📜 Aushang gestalten“ macht ein Handout daraus. „📋 In die Spielabend-Mappe“ legt den Auftrag für den Abend bereit."
-              }
-            },
-            {
-              "id": "bestiarium",
-              "title": "Bestiarium",
-              "icon": "🐉",
-              "logo": "assets/logo-bestiarium.png",
-              "desc": "Gegner für DSA und D&D: nachschlagen, anpassen, Kämpfe zusammenstellen, Schwierigkeit für die eigene Gruppe einschätzen und in die Spielabend-Mappe geben.",
-              "file": "pages/bestiarium.html",
-              "keywords": "bestiarium monster gegner kampf begegnung kreaturen schwierigkeit zufallsbegegnung dsa dnd d&d srd drache ork goblin lebenspunkte gruppe kampf vorbereiten spielabend-mappe",
-              "hilfe": {
-                "wofuer": "Im Bestiarium findest du Gegner für DSA und D&D, stellst Kämpfe zusammen und siehst, wie schwer sie für deine Gruppe werden.",
-                "start": [
-                  "Such dir einen Gegner aus und drücke „⚔ In den Kampf“. Oder lass dir bei „Passenden Kampf würfeln“ einen vorschlagen.",
-                  "Stell ein, wie viele Helden ihr seid. Mit „👥 Gruppe laden“ geht das von selbst."
-                ],
-                "weiter": "„📋 In die Spielabend-Mappe“ legt den Kampf für den Abend bereit. Dort kommen alle Gegner mit einem Klick in die Kampfliste."
-              }
+                "weiter": "„⬇ Token speichern“ gibt dir das fertige Bild. Unter „Pappaufsteller“ bekommst du Figuren zum Ausschneiden."
+              },
+              "kat": "Helden & Magie"
             },
             {
               "id": "grimoire",
@@ -365,7 +235,26 @@
                   "Unter „✏ Beschreiben“ legst du Wirkung und Werte fest, unter „✒ Zeichnen“ gestaltest du das Zeichen."
                 ],
                 "weiter": "Unter „⋯ Mehr“ gibst du den Eintrag an andere Werkzeuge weiter oder druckst ihn als Buchseite, Zauberkarte oder Schablone."
-              }
+              },
+              "kat": "Helden & Magie"
+            },
+            {
+              "id": "pnp-kartograph",
+              "title": "PnP Kartograph",
+              "icon": "🗺",
+              "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
+              "file": "pages/pnp-kartograph.html",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten",
+              "logo": "assets/logo-pnp-kartograph.png",
+              "hilfe": {
+                "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
+                "start": [
+                  "Am schnellsten geht es mit „🎲 Zufallskarte“.",
+                  "Selbst zeichnest du mit „Gelände“, „Linien“ und „Symbole“. Mehr dazu steht im Kartographen hinter dem ❔."
+                ],
+                "weiter": "„📜 Chronik“ macht aus der Karte eine Welt mit Geschichte. „🖼 PNG“ und „📄 PDF“ sind zum Zeigen und Drucken."
+              },
+              "kat": "Welt & Abenteuer"
             },
             {
               "id": "pnp-weltenchronik",
@@ -382,7 +271,62 @@
                   "Wähle Umfang und Ton und drücke „📜 Chronik schreiben“. Jeden Text kannst du anklicken und ändern."
                 ],
                 "weiter": "„📋 Nebenstorys ans Auftragsbrett“ macht Aufträge daraus. Unter „📦 Export“ druckst du alles als Kampagnenbuch."
-              }
+              },
+              "kat": "Welt & Abenteuer"
+            },
+            {
+              "id": "quest-generator",
+              "title": "Quest-Generator",
+              "icon": "📋",
+              "desc": "„Das Auftragsbrett“: Aufträge und Missionen für DSA und D&D mit Auftraggeber, Belohnung, Wendung und Folgeauftrag, Questbrett und Questbuch. Aushang als PNG, Auftraggeber als Heldendatei.",
+              "file": "pages/quest-generator.html",
+              "keywords": "quest quests auftrag aufträge mission abenteuer aushang questbrett auftragsbrett schwarzes brett questbuch auftraggeber nsc belohnung wendung folgeauftrag spielleiter meister idee hook rätsel steckbrief meine helden regal weiter mit auftraggeber handy tablet kampf vorbereiten",
+              "logo": "assets/logo-quest-generator.png",
+              "hilfe": {
+                "wofuer": "Das Auftragsbrett würfelt Aufträge mit Auftraggeber, Belohnung und Geheimnissen für die Spielleitung.",
+                "start": [
+                  "Drücke „🎲 Quest würfeln“. Willst du etwas festlegen, wähle es vorher bei den „Vorgaben“.",
+                  "Was dir gefällt, sperrst du mit 🔓. „📋 Questbrett (6)“ würfelt gleich sechs Aufträge zur Auswahl."
+                ],
+                "weiter": "„📜 Aushang gestalten“ macht ein Handout daraus. „📋 In die Spielabend-Mappe“ legt den Auftrag für den Abend bereit."
+              },
+              "kat": "Welt & Abenteuer"
+            },
+            {
+              "id": "tavernen-generator",
+              "title": "Tavernen-Generator",
+              "icon": "🍺",
+              "desc": "Wirtshäuser für DSA und D&D: Name und Schild, Wirt, Stammgäste, Speisekarte mit Preisen und Gerüchte – als Handout oder Meisterblatt exportieren, Wirt und Gäste als Heldendatei.",
+              "file": "pages/tavernen-generator.html",
+              "keywords": "taverne wirtshaus gasthaus kneipe schenke wirt wirtin gäste speisekarte gerüchte schild handout nsc meine helden regal auftraggeber weiter mit stammgast ablegen",
+              "logo": "assets/logo-tavernen-generator.png",
+              "hilfe": {
+                "wofuer": "Der Tavernen-Generator würfelt ein ganzes Wirtshaus mit Schild, Wirt, Stammgästen, Speisekarte und Gerüchten.",
+                "start": [
+                  "Drücke „🎲 Taverne würfeln“. Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf.",
+                  "Jeden Text kannst du anklicken und ändern."
+                ],
+                "weiter": "Für die Spieler gibt es das „📜 Handout (PNG)“, für dich das „🗒 Meisterblatt (PNG)“. „📜 Als Auftraggeber“ schickt den Wirt ans Auftragsbrett."
+              },
+              "kat": "Welt & Abenteuer"
+            },
+            {
+              "id": "beute-haendler-generator",
+              "title": "Beute- & Händler-Generator",
+              "icon": "💰",
+              "desc": "Beute, Schätze und Fallen sowie Händler mit Preisliste und Feilschen für DSA und D&D; Münz-Umrechner. Händler als Heldendatei.",
+              "file": "pages/beute-haendler-generator.html",
+              "keywords": "beute schatz truhe loot fund schloss falle magische gegenstände händler laden markt preise preisliste feilschen handeln münzen geld dukaten silbertaler heller kreuzer gold währung umrechner nsc rätselschloss rätsel meine helden regal weiter mit",
+              "logo": "assets/logo-beute-haendler-generator.png",
+              "hilfe": {
+                "wofuer": "Hier würfelst du Beute und Schätze oder einen Händler samt Preisliste. Ein Münzumrechner ist auch dabei.",
+                "start": [
+                  "Wähle „💰 Beute“ und einen Fundort oder „🏪 Händler“ und eine Händlerart. Dann würfeln.",
+                  "Was dir gefällt, sperrst du mit 🔓, dann bleibt es beim nächsten Wurf."
+                ],
+                "weiter": "„🧩 Rätsel dazu“ versieht die Truhe mit einem Rätsel. „🏪 Beim Händler verkaufen →“ macht die Beute zu Geld."
+              },
+              "kat": "Welt & Abenteuer"
             },
             {
               "id": "pnp-raetselmaschine",
@@ -399,7 +343,80 @@
                   "„🎭 Leitung“ zeigt Lösung und Tipps, „👁 Spieler“ nur das Rätsel. „🧙 Solo“ ist zum Alleinspielen."
                 ],
                 "weiter": "„🖼 Handout als PNG“ und „🖨 Drucken“ bringen das Rätsel an den Tisch."
-              }
+              },
+              "kat": "Welt & Abenteuer"
+            },
+            {
+              "id": "spielabend-mappe",
+              "title": "Spielabend-Mappe",
+              "icon": "📋",
+              "desc": "Alles für den Spielabend an einem Ort: Aufträge, Taverne, Rätsel, Beute, Karten, Handouts und Helden vorbereiten, am Abend zeigen und danach das Protokoll schreiben – mit Spielerfenster und Discord-Texten.",
+              "file": "pages/spielabend-mappe.html",
+              "keywords": "spielabend spielabend-mappe mappe meisterschirm spielleiterschirm spielleiter meister vorbereitung abend handouts drucken initiative kampf kampfliste lebenspunkte protokoll tablet discord spielerfenster ablage meine helden regal gruppe zustand zustände runden begegnung zauber zauberkarte grimoire",
+              "logo": "assets/logo-spielabend-mappe.png",
+              "hilfe": {
+                "wofuer": "Die Spielabend-Mappe sammelt alles für deinen Abend: Aufträge, Rätsel, Beute, Handouts und die Helden deiner Gruppe.",
+                "start": [
+                  "Leg mit „Neuer Abend“ los und wähle gleich deine Gruppe. Dann sortierst du die Karten aus der „Ablage“ in die Fächer.",
+                  "In die Ablage kommen sie aus den anderen Werkzeugen, mit dem Knopf „📋 In die Spielabend-Mappe“."
+                ],
+                "weiter": "Am Abend drückst du „🎲 Spielen“. Dort findest du auch die Kampfliste mit Runden und Zuständen. Das „🖥 Spielerfenster“ zeigt der Runde nur, was du freigibst."
+              },
+              "kat": "Am Spieltisch"
+            },
+            {
+              "id": "bestiarium",
+              "title": "Bestiarium",
+              "icon": "🐉",
+              "logo": "assets/logo-bestiarium.png",
+              "desc": "Gegner für DSA und D&D: nachschlagen, anpassen, Kämpfe zusammenstellen, Schwierigkeit für die eigene Gruppe einschätzen und in die Spielabend-Mappe geben.",
+              "file": "pages/bestiarium.html",
+              "keywords": "bestiarium monster gegner kampf begegnung kreaturen schwierigkeit zufallsbegegnung dsa dnd d&d srd drache ork goblin lebenspunkte gruppe kampf vorbereiten spielabend-mappe",
+              "hilfe": {
+                "wofuer": "Im Bestiarium findest du Gegner für DSA und D&D, stellst Kämpfe zusammen und siehst, wie schwer sie für deine Gruppe werden.",
+                "start": [
+                  "Such dir einen Gegner aus und drücke „⚔ In den Kampf“. Oder lass dir bei „Passenden Kampf würfeln“ einen vorschlagen.",
+                  "Stell ein, wie viele Helden ihr seid. Mit „👥 Gruppe laden“ geht das von selbst."
+                ],
+                "weiter": "„📋 In die Spielabend-Mappe“ legt den Kampf für den Abend bereit. Dort kommen alle Gegner mit einem Klick in die Kampfliste."
+              },
+              "kat": "Am Spieltisch"
+            },
+            {
+              "id": "handout-werkstatt",
+              "title": "Handout-Werkstatt",
+              "icon": "📜",
+              "desc": "Steckbriefe („Gesucht“), Briefe mit Siegel, Aushänge und Schatzkarten mit Fetzen für DSA und D&D – als PNG oder zum Drucken, Held aus der Heldendatei.",
+              "file": "pages/handout-werkstatt.html",
+              "keywords": "handout steckbrief gesucht fahndung brief umschlag siegel wachs aushang flugblatt anschlag schatzkarte karte pergament papier schrift requisite spieler prop kopfgeld meine helden regal übergabe rätsel aushang steckbrief handy tablet bildgröße groß kleckse initiale",
+              "logo": "assets/logo-handout-werkstatt.png",
+              "hilfe": {
+                "wofuer": "Hier entstehen Steckbriefe, Briefe, Aushänge und Schatzkarten, die du deinen Spielern in die Hand geben kannst.",
+                "start": [
+                  "Wähle oben, was es werden soll. Dann schreib deinen Text oder drücke „🎲 Würfeln“.",
+                  "Schrift, Siegel und Papier stellst du bei den Einstellungen ein."
+                ],
+                "weiter": "„🖨 Drucken“ ist für den Tisch, „🖼 PNG“ für die Online-Runde."
+              },
+              "kat": "Am Spieltisch"
+            },
+            {
+              "id": "aventurischer-kalender",
+              "title": "Kalender & Wetter",
+              "icon": "📅",
+              "desc": "Kalender mit Mondphasen und Feiertagen (Aventurien nach BF, Faerûn nach Harptos), Wetter-Generator je Region, Reisezeit-Rechner und Tagebuch.",
+              "file": "pages/aventurischer-kalender.html",
+              "keywords": "kalender wetter datum mond madamal praios bosparan feiertage reisezeit harptos tagebuch jahreszeit reise aventurischer aventurien faerûn meine helden regal geburtstag route reise gruppe geburtstage",
+              "logo": "assets/logo-aventurischer-kalender.png",
+              "hilfe": {
+                "wofuer": "Der Kalender kennt Datum, Mond, Feiertage und Wetter deiner Kampagne, für Aventurien und Faerûn.",
+                "start": [
+                  "Stell das Datum eurer Kampagne ein, drücke „Springen“ und wähle beim Wetter eure Gegend.",
+                  "„⏩ Ein Tag vergeht“ bringt euch zum nächsten Tag. „🧭 Reisezeit“ rechnet aus, wie lange ihr unterwegs seid."
+                ],
+                "weiter": "Was ihr erlebt habt, schreibst du ins „📜 Tagebuch“."
+              },
+              "kat": "Am Spieltisch"
             }
           ],
           "keywords": "werkzeuge hilfsmittel tools spielleiter meister"

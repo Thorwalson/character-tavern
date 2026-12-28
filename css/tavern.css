@@ -328,3 +328,20 @@ main.wide { max-width: none; padding: 0; display: flex; flex-direction: column; 
 .help-close { position: absolute; top: .5rem; right: .5rem; min-width: 44px; min-height: 44px; font-size: 1.2rem; cursor: pointer; background: none; border: 0; color: inherit; }
 .help-btn { cursor: pointer; font-family: inherit; }
 @media (max-width: 700px) { .help-btn { min-height: 40px; } .help-box { max-width: none; } }
+
+/* ---------- Spalten-Untermenü (Einträge mit Feld "kat") ---------- */
+.sub.cols { display: none; flex-direction: row; align-items: flex-start; flex-wrap: wrap; gap: .5rem .9rem; padding: .5rem .6rem .6rem; }
+.has-sub.open > .sub.cols { display: flex; }
+.sub.cols > .col { flex: 1 1 210px; min-width: 190px; }
+.col-title { font-weight: 700; font-size: .82rem; letter-spacing: .07em; text-transform: uppercase; color: var(--gold-soft, #f0b94d); padding: .1rem .3rem .35rem; margin-bottom: .35rem; border-bottom: 2px solid rgba(240,185,77,.35); }
+.col-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.col-list a { padding: .3rem .55rem; font-size: .93rem; }
+@media (min-width: 861px) {
+  /* das Menü darüber wird breit, wenn die Spaltengruppe offen ist */
+  .menu > .has-sub > .sub:has(> .has-sub.open > .sub.cols) { max-width: min(900px, 96vw); width: min(900px, 96vw); }
+  .menu > .has-sub > .sub { max-height: calc(100vh - 90px); overflow-y: auto; }
+}
+@media (max-width: 860px) {
+  #nav.open { max-height: calc(100vh - 70px); overflow-y: auto; }
+  .sub.cols > .col { flex-basis: 100%; }
+}

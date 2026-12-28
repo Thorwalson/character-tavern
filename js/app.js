@@ -239,7 +239,19 @@
     var sub = el('ul', { class: 'sub' });
     var list = kids(n);
     if (!list.length) sub.append(el('li', { class: 'soon' }, el('span', { text: 'Bald verfügbar …' })));
-    list.forEach(function (c) { sub.append(navItem(c)); });
+    if (list.some(function (c) { return c.kat; })) {
+      /* Untereinträge mit Feld "kat" erscheinen in Spalten unter ihrer Überschrift */
+      sub.classList.add('cols');
+      var order = [], map = {};
+      list.forEach(function (c) { var k = c.kat || 'Weitere'; if (!map[k]) { map[k] = []; order.push(k); } map[k].push(c); });
+      order.forEach(function (k) {
+        var ul = el('ul', { class: 'col-list' });
+        map[k].forEach(function (c) { ul.append(navItem(c)); });
+        sub.append(el('li', { class: 'col' }, el('div', { class: 'col-title', text: k }), ul));
+      });
+    } else {
+      list.forEach(function (c) { sub.append(navItem(c)); });
+    }
     var li = el('li', { class: 'has-sub', 'data-gid': n.id }, btn, sub);
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
