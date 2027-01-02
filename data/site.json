@@ -244,7 +244,7 @@
               "icon": "🗺",
               "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export, dem gemalten Kartenstil „Gemalt“, eigenen Assets aus Wonderdraft und Dungeondraft und Hintergründen für die PnP Bühne.",
               "file": "pages/pnp-kartograph.html",
-              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten gemalt stil kartenstil gemalte karte wonderdraft dungeondraft assets eigene assets symbole pakete",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten gemalt stil kartenstil gemalte karte wonderdraft dungeondraft assets eigene assets symbole pakete fluss flüsse mündung flussmündung",
               "logo": "assets/logo-pnp-kartograph.png",
               "hilfe": {
                 "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
@@ -535,6 +535,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2027-01-02",
+      "kind": "update",
+      "title": "Update: PnP Kartograph (v0.18.2) – Flüsse münden sauber ineinander",
+      "text": "Flüsse und Bäche laufen jetzt ohne sichtbare Nahtstellen in andere Flüsse, Seen und ins Meer. Das gilt in allen Kartenstilen, auch im neuen Stil „Gemalt“.",
+      "link": "pnp-kartograph"
+    },
     {
       "date": "2027-01-02",
       "kind": "update",

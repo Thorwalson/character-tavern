@@ -998,7 +998,7 @@ window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName,
 const BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const KG_DATA = (() => { const e = document.getElementById('kgData'); if (!e) return null; try { return JSON.parse(e.textContent); } catch (x) { return null; } })();
 const VIEWER = !!KG_DATA;
-const VERSION = '0.18.1';
+const VERSION = '0.18.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -2008,7 +2008,26 @@ function samplePath(p) {
   for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   return L;
 }
-const ROAD_EDGES = new Set();
+const ROAD_EDGES = new Set(), RIVER_EDGES = new Set();
+const MOUTH_LINES = new Set(['fluss', 'bach']);
+function riverPoly(o, p, w) {
+  const L = samplePath(p), tot = L[L.length - 1] || 1, w0 = o.taper === false ? w : w * 0.25, w1 = w;
+  const left = [], right = [];
+  for (let i = 0; i < p.length; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const t = L[i] / tot, ww = (o.rev ? w1 + (w0 - w1) * t : w0 + (w1 - w0) * t) / 2;
+    left.push([p[i][0] + nx * ww, p[i][1] + ny * ww]); right.push([p[i][0] - nx * ww, p[i][1] - ny * ww]);
+  }
+  return left.concat(right.reverse());
+}
+function riverEdgeW(st, s) { return Math.max(st === STYLES.comic ? 2.2 : 1.1, 0.6 / s) * (st === STYLES.pixel ? 1.5 : 1); }
+// v0.18.2: erst alle Flussufer, dann das Wasser – Flüsse münden ineinander
+function riverEdges(c, list, st, s) {
+  const col = (st.line.fluss || ['#6fb0dd', '#333'])[1];
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([]); c.strokeStyle = col; c.lineWidth = riverEdgeW(st, s) * 2;
+  for (const o of list) if (o.kind === 'line' && o.ltype === 'fluss') { const p = smoothed(o); if (p.length < 2) continue; const w = o.w || LINES.fluss.w, e = o.rev ? p[0] : p[p.length - 1]; c.beginPath(); pathPts(c, riverPoly(o, p, w), true); c.moveTo(e[0] + w / 2, e[1]); c.arc(e[0], e[1], w / 2, 0, 7); c.stroke(); RIVER_EDGES.add(o); }
+}
 function drawLine(c, o, st, s) {
   const p = smoothed(o); if (p.length < 2) return;
   const col = st.line[o.ltype] || ['#333'], w = o.w || LINES[o.ltype].w, S = st.S;
@@ -2072,18 +2091,10 @@ function drawLine(c, o, st, s) {
       break;
     }
     case 'fluss': {
-      const L = samplePath(p), tot = L[L.length - 1] || 1, w0 = o.taper === false ? w : w * 0.25, w1 = w;
-      const left = [], right = [];
-      for (let i = 0; i < p.length; i++) {
-        const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
-        let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
-        const t = L[i] / tot, ww = (o.rev ? w1 + (w0 - w1) * t : w0 + (w1 - w0) * t) / 2;
-        left.push([p[i][0] + nx * ww, p[i][1] + ny * ww]); right.push([p[i][0] - nx * ww, p[i][1] - ny * ww]);
-      }
-      const poly = left.concat(right.reverse());
-      const ow = Math.max(st === STYLES.comic ? 2.2 : 1.1, 0.6 / s) * (st === STYLES.pixel ? 1.5 : 1);
-      c.beginPath(); pathPts(c, poly, true); c.strokeStyle = col[1]; c.lineWidth = ow * 2; c.stroke();
-      c.fillStyle = col[0]; c.fill();
+      const poly = riverPoly(o, p, w), e = o.rev ? p[0] : p[p.length - 1];
+      if (!RIVER_EDGES.has(o)) { c.beginPath(); pathPts(c, poly, true); c.moveTo(e[0] + w / 2, e[1]); c.arc(e[0], e[1], w / 2, 0, 7); c.strokeStyle = col[1]; c.lineWidth = riverEdgeW(st, s) * 2; c.stroke(); }
+      c.beginPath(); pathPts(c, poly, true); c.fillStyle = col[0]; c.fill();
+      c.beginPath(); c.arc(e[0], e[1], w / 2, 0, 7); c.fill();
       break;
     }
     case 'bach': stroke(col[0], w); break;
@@ -2654,18 +2665,27 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
     const l = pool('lines', W, H), lc = l.getContext('2d');
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, W, H); T(lc);
     const isle = doc.coastStyle === 'wolkeninsel' && LANDMASK && doc.base !== 'fels';
-    if (isle && objs.some(o => o.kind === 'line' && FALL_LINES.has(o.ltype))) { // Flüsse enden am Inselrand
+    const mouth = !!LANDMASK && doc.base !== 'fels', MASKED = isle ? FALL_LINES : MOUTH_LINES;
+    RIVER_EDGES.clear();
+    if (mouth && objs.some(o => o.kind === 'line' && MASKED.has(o.ltype))) { // Flüsse enden am Inselrand bzw. münden ins Meer / in Seen
       const rv = pool('riv', W, H), rc = rv.getContext('2d');
       rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'source-over'; rc.clearRect(0, 0, W, H); T(rc);
-      objs.forEach(o => { if (o.kind === 'line' && FALL_LINES.has(o.ltype)) drawLine(rc, o, st, s); });
-      rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'destination-in'; rc.drawImage(LANDMASK, 0, 0); rc.globalCompositeOperation = 'source-over';
+      const list = objs.filter(o => o.kind === 'line' && MASKED.has(o.ltype));
+      riverEdges(rc, list, st, s);
+      list.forEach(o => drawLine(rc, o, st, s));
+      let mk = LANDMASK;
+      if (!isle) { // Maske um die Küstenlinie erweitert, damit die Mündung offen ist
+        const dm = pool('mouthmask', W, H), dx = dm.getContext('2d'); dx.setTransform(1, 0, 0, 1, 0, 0); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, W, H);
+        dilate(dx, LANDMASK, Math.max(1, (st.coastW || 1.5) * s * 1.6 + 1), '#fff'); mk = dm;
+      }
+      rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'destination-in'; rc.drawImage(mk, 0, 0); rc.globalCompositeOperation = 'source-over';
       lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(rv, 0, 0); lc.restore();
-    }
+    } else if (objs.some(o => o.kind === 'line' && o.ltype === 'fluss')) riverEdges(lc, objs, st, s);
     // v0.18.1: Straßen gehen ineinander über – erst alle Ränder, dann die Fahrbahnen
     ROAD_EDGES.clear();
     let roadsDone = false;
     objs.forEach(o => {
-      if (o.kind === 'line' && isle && FALL_LINES.has(o.ltype)) return;
+      if (o.kind === 'line' && mouth && MASKED.has(o.ltype)) return;
       if (o.kind === 'line' && o.ltype === 'strasse' && !roadsDone) {
         roadsDone = true;
         const col = (st.line.strasse || ['#333'])[0];
@@ -2680,7 +2700,7 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
       const col = (st.line.strasse || ['#333', '#ccc'])[1]; lc.lineCap = 'round'; lc.lineJoin = 'round'; lc.setLineDash([]); lc.strokeStyle = col;
       for (const r of objs) if (r.kind === 'line' && r.ltype === 'strasse') { const p = smoothed(r); if (p.length < 2) continue; lc.beginPath(); pathPts(lc, p, false); lc.lineWidth = (r.w || LINES.strasse.w) * .55; lc.stroke(); }
     }
-    ROAD_EDGES.clear();
+    ROAD_EDGES.clear(); RIVER_EDGES.clear();
     // Wege enden am Platz (Pflaster liegt darüber, nicht darunter)
     if (objs.some(o => o.kind === 'line' && /strasse|weg|pfad/.test(o.ltype))) {
       lc.globalCompositeOperation = 'destination-out';
