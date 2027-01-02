@@ -242,9 +242,9 @@
               "id": "pnp-kartograph",
               "title": "PnP Kartograph",
               "icon": "🗺",
-              "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export und Hintergründen für die PnP Bühne.",
+              "desc": "Karten zeichnen oder würfeln: Welt, Region, Stadt, Dungeon und Gebäude mit Stockwerken – ineinander verschachtelt und stufenlos zoombar, mit Navigation und Reiseroute, Nebel des Krieges, PDF/PNG-Export, dem gemalten Kartenstil „Gemalt“, eigenen Assets aus Wonderdraft und Dungeondraft und Hintergründen für die PnP Bühne.",
               "file": "pages/pnp-kartograph.html",
-              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten",
+              "keywords": "karte karten map weltkarte landkarte kartograph kartograf dungeon grundriss stadtplan stadt dorf region höhle gebäude stockwerk zufallskarte generator reise reiseroute navigation route hex raster nebel gelände küste insel kontinent bühne hintergrund html schatzkarte beute taverne händler reise planen einfach profi meine helden handy tablet touch kampf vorbereiten gemalt stil kartenstil gemalte karte wonderdraft dungeondraft assets eigene assets symbole pakete",
               "logo": "assets/logo-pnp-kartograph.png",
               "hilfe": {
                 "wofuer": "Der Kartograph zeichnet oder würfelt Karten, von der ganzen Welt bis zum einzelnen Stockwerk.",
@@ -487,7 +487,7 @@
           },
           {
             "title": "PnP Kartograph",
-            "desc": "Karten zeichnen und würfeln – Welt, Region, Stadt, Dungeon, Gebäude – eine Datei, offline nutzbar (ca. 0,8 MB).",
+            "desc": "Karten zeichnen und würfeln – Welt, Region, Stadt, Dungeon, Gebäude – eine Datei, offline nutzbar (ca. 1,2 MB).",
             "file": "pages/pnp-kartograph.html"
           },
           {
@@ -535,6 +535,13 @@
     ]
   },
   "news": [
+    {
+      "date": "2027-01-02",
+      "kind": "update",
+      "title": "Update: PnP Kartograph (v0.18.1) – Kartenstil „Gemalt“ und eigene Assets",
+      "text": "Neuer Kartenstil „🖌 Gemalt“: Weltkarte, Dungeon-Einrichtung, Böden und Wände sowie der Stadtplan werden wie gemalte Fantasy-Karten gezeichnet. Dazu „🎨 Eigene Assets“ im Symbol-Werkzeug: Wonderdraft- und Dungeondraft-Pakete oder eigene Bilder laden – sie bleiben nur in deinem Browser. Straßen gehen jetzt ineinander über.",
+      "link": "pnp-kartograph"
+    },
     {
       "date": "2026-12-28",
       "kind": "update",

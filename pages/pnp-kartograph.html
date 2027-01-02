@@ -160,6 +160,8 @@ body.embed main{height:100vh}
  body:not(.viewer) #crumbs{max-width:calc(100% - 20px);left:10px;right:auto;top:auto;bottom:40px}
  body:not(.viewer) #crumbs button{min-height:34px}
 }
+/* v0.17 Eigene Assets */
+.grid button img{width:34px;height:34px;object-fit:contain;background:#0002;border-radius:3px}
 
 </style>
 </head>
@@ -174,6 +176,7 @@ body.embed main{height:100vh}
     <button data-style="atlas" title="Farbiger Atlas">🎨 Atlas</button>
     <button data-style="pixel" title="Pixel">👾 Pixel</button>
     <button data-style="comic" title="Comic">💥 Comic</button>
+    <button data-style="gemalt" title="Gemalt – farbige Symbole wie auf gemalten Fantasy-Karten">🖌 Gemalt</button>
     <button data-style="sw" title="Schwarz/Weiß zum Drucken – Grenzen und Akzente bleiben farbig">⚪ S/W</button>
   </div>
   <div class="grow"></div>
@@ -995,7 +998,7 @@ window.TavernBaustein = { version: VERSION, start, ZIELE, SYSTEME: SYS, vonName,
 const BOOT_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const KG_DATA = (() => { const e = document.getElementById('kgData'); if (!e) return null; try { return JSON.parse(e.textContent); } catch (x) { return null; } })();
 const VIEWER = !!KG_DATA;
-const VERSION = '0.16';
+const VERSION = '0.18.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -1101,8 +1104,9 @@ const STAMPS = [
   ['waage', 'Waage', 0], ['trank', 'Trank', 0], ['krug', 'Krug', 0], ['traube', 'Traube', 0], ['hufeisen', 'Hufeisen', 0],
   ['bild', 'Eigenes Bild', 0],
 ];
-const STAMP_CATS = [['orte', 'Orte'], ['natur', 'Natur & Urgewalten'], ['dungeon', 'Dungeon'], ['einrichtung', 'Einrichtung'], ['gewerbe', 'Gewerbe-Zeichen'], ['alle', 'Alle']];
+const STAMP_CATS = [['orte', 'Orte'], ['natur', 'Natur & Urgewalten'], ['dungeon', 'Dungeon'], ['einrichtung', 'Einrichtung'], ['gewerbe', 'Gewerbe-Zeichen'], ['eigene', '🎨 Eigene Assets'], ['alle', 'Alle']];
 function stampCat(k) {
+  if (k === 'asset') return 'eigene';
   if (['tornado', 'gewitter', 'krater', 'meteor', 'geysir', 'eisberg', 'strudel', 'welle', 'feuersturm', 'erdriss', 'magiesturm', 'weltenbaum', 'berg', 'vulkan', 'nadelbaum', 'laubbaum', 'schiff', 'seeschlange', 'drache'].includes(k)) return 'natur';
   if (['tuer', 'treppe', 'truhe', 'falle', 'schatz', 'markierung'].includes(k)) return 'dungeon';
   if (['brunnen', 'tisch', 'bett', 'fass', 'kamin', 'altar', 'regal', 'bank', 'amboss', 'esse', 'werkbank', 'theke', 'kessel', 'weinpresse', 'holzstapel', 'kiste', 'sack', 'kleider', 'stoffballen', 'webstuhl', 'sattelbock', 'waffen', 'ruestung', 'lesepult', 'kraeuter', 'backofen', 'wanne', 'heu', 'muehlstein', 'toepferscheibe', 'stuhl', 'herd', 'uebungspuppe', 'zielscheibe'].includes(k)) return 'einrichtung';
@@ -1654,6 +1658,7 @@ const ROOFS = {
 };
 const PLATZ = { pergament: '#e6d9b2', atlas: '#e2dccb', pixel: '#b8a888', comic: '#f3e6c4', sw: '#f1f1f1' };
 function drawBuilding(c, o, st, styleKey, s) {
+  if (st.paint && o.pts) return paintedBuilding(c, o, st, s);
   const p = o.pts, S = st.S;
   const roofs = ROOFS[styleKey] || ROOFS.atlas, col = o.color || roofs[Math.floor(hash(o.id.charCodeAt(0), o.id.charCodeAt(1) || 0, o.id.charCodeAt(2) || 0) * roofs.length)];
   const lw = Math.max(1.2 * S.lwm, .8 / s);
@@ -2003,6 +2008,7 @@ function samplePath(p) {
   for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   return L;
 }
+const ROAD_EDGES = new Set();
 function drawLine(c, o, st, s) {
   const p = smoothed(o); if (p.length < 2) return;
   const col = st.line[o.ltype] || ['#333'], w = o.w || LINES[o.ltype].w, S = st.S;
@@ -2081,7 +2087,7 @@ function drawLine(c, o, st, s) {
       break;
     }
     case 'bach': stroke(col[0], w); break;
-    case 'strasse': stroke(col[0], w); stroke(col[1], w * .55); break;
+    case 'strasse': if (!ROAD_EDGES.has(o)) stroke(col[0], w); stroke(col[1], w * .55); break;
     case 'weg': stroke(col[0], w, [w * 2.2, w * 1.4]); break;
     case 'pfad': stroke(col[0], w, [0.1, w * 2.2]); break;
     case 'seeweg': stroke(col[0], w, [w * 3, w * 2.5]); break;
@@ -2227,7 +2233,8 @@ function drawText(c, o, st) {
 }
 function drawStamp(c, o, st, part) {
   if (part !== 'label') {
-  if (o.sym === 'bild') {
+  if (o.sym === 'asset') drawAssetStamp(c, o, st);
+  else if (o.sym === 'bild') {
     const im = imgOf(o.img);
     if (im) { const a = im.naturalWidth / im.naturalHeight, w = a >= 1 ? o.size : o.size * a, h = a >= 1 ? o.size / a : o.size; c.save(); c.translate(o.x, o.y); if (o.rot) c.rotate(o.rot * Math.PI / 180); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
     else { c.strokeStyle = st.S.ink; c.strokeRect(o.x - o.size / 2, o.y - o.size / 2, o.size, o.size); }
@@ -2353,7 +2360,7 @@ function renderScene(ctx, W, H, v, st, extra, mode) {
   }
   // Grund
   LANDMASK = null;
-  if (doc.base === 'fels') { ctx.fillStyle = st.fels; ctx.fillRect(0, 0, doc.width, doc.height); }
+  if (doc.base === 'fels') { if (st.paint) paintFels(ctx); else { ctx.fillStyle = st.fels; ctx.fillRect(0, 0, doc.width, doc.height); } }
   else {
     ctx.fillStyle = st.water; ctx.fillRect(0, 0, doc.width, doc.height);
     if (st.halftone && s > .15) {
@@ -2393,7 +2400,7 @@ function renderScene(ctx, W, H, v, st, extra, mode) {
   if (st === STYLES.pergament) {
     const pat = paperPattern(ctx); pat.setTransform(new DOMMatrix().scale(3));
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = pat; ctx.fillRect(0, 0, doc.width, doc.height); ctx.globalCompositeOperation = 'source-over';
-  }
+  } else if (st.paint && mode !== 'top') applyPaintTexture(ctx);
   ctx.restore();
 }
 /* v0.9: Küstenlinien-Stile */
@@ -2413,6 +2420,7 @@ function drawCoast(ctx, m, s0, st, cs, k) {
   if (cs === 'wolkeninsel') { drawCloudIsland(ctx, m, st, sl); return; }
   if (cs === 'standard') {
     if (st.rings) for (let i = st.rings.length - 1; i >= 0; i--) { const [r, w] = st.rings[i]; if (r * s < .6) continue; dilate(ctx, m, r * s, st.ringColor); dilate(ctx, m, (r - w) * s, st.water); }
+    if (st.glow) for (const [col, r, n] of st.glow) { if (r * s < 1) continue; const t = tinted(m, col, 'tintG'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = `blur(${Math.min(r * s, 120)}px)`; for (let i = 0; i < (n || 1); i++) ctx.drawImage(t, 0, 0); ctx.filter = 'none'; ctx.restore(); }
     if (st.shallow) for (const [col, r] of st.shallow) if (r * s > .5) dilate(ctx, m, r * s, col);
     dilate(ctx, m, st.coastW * sl, line);
   } else if (cs === 'ringe' || cs === 'gepunktet') {
@@ -2588,11 +2596,11 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
       };
       objs.forEach(o => {
         if (o.kind !== 'area') return;
-        if (clipOn(o)) { const cfc = CK[o.clip], col = fillFor(st, o.terrain); if (o.terrain === 'gebaeude') drawBuilding(cfc, o, st, doc.style, s); else if (o.terrain === 'platz') drawShape(cfc, o, PLATZ[doc.style] || '#ddd'); else if (col && o.fill !== false) drawShape(cfc, o, col); return; }
+        if (clipOn(o)) { const cfc = CK[o.clip], col = fillFor(st, o.terrain); if (o.terrain === 'gebaeude') drawBuilding(cfc, o, st, doc.style, s); else if (o.terrain === 'platz') drawShape(cfc, o, st.paint ? paintedPlatz(cfc) : (PLATZ[doc.style] || '#ddd')); else if (col && o.fill !== false) drawShape(cfc, o, col); return; }
         if (anyClip && o.terrain === 'cut') for (const k in CK) { const cfc = CK[k]; cfc.globalCompositeOperation = 'destination-out'; drawShape(cfc, o, '#000'); cfc.globalCompositeOperation = 'source-over'; }
         if (o.terrain === 'cut') { fc.globalCompositeOperation = 'destination-out'; drawShape(fc, o, '#000'); fc.globalCompositeOperation = 'source-over'; return; }
         if (o.terrain === 'gebaeude') { drawBuilding(fc, o, st, doc.style, s); return; }
-        if (o.terrain === 'platz') { drawShape(fc, o, PLATZ[doc.style] || '#ddd'); return; }
+        if (o.terrain === 'platz') { drawShape(fc, o, st.paint ? paintedPlatz(fc) : (PLATZ[doc.style] || '#ddd')); return; }
         if (o.furrow) {
           drawShape(fc, o, st.fills.felder || '#e3e3a3');
           const p = o.pts, a = Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), b = bbox(o), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, rr = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2;
@@ -2634,8 +2642,11 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
       bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-over'; bc.clearRect(0, 0, W, H); T(bc);
       objs.forEach(o => { if (o.kind === 'area' && (o.terrain === 'boden' || o.terrain === 'cut')) { bc.globalCompositeOperation = o.terrain === 'cut' ? 'destination-out' : 'source-over'; drawShape(bc, o, '#fff'); } });
       bc.globalCompositeOperation = 'source-over';
-      dilate(fc, bm, (doc.wallW || st.wallW) * s, st.wall);
-      fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.drawImage(tinted(bm, st.floor), 0, 0); fc.restore();
+      if (st.paint && doc.style !== 'pixel') paintFloor(fc, bm, W, H, s, st, T);
+      else {
+        dilate(fc, bm, (doc.wallW || st.wallW) * s, st.wall);
+        fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.drawImage(tinted(bm, st.floor), 0, 0); fc.restore();
+      }
     }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, 0, 0); ctx.restore();
   }
@@ -2650,11 +2661,32 @@ function renderLayer(ctx, objs, W, H, v, st, T, vb, mode) {
       rc.setTransform(1, 0, 0, 1, 0, 0); rc.globalCompositeOperation = 'destination-in'; rc.drawImage(LANDMASK, 0, 0); rc.globalCompositeOperation = 'source-over';
       lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(rv, 0, 0); lc.restore();
     }
+    // v0.18.1: Straßen gehen ineinander über – erst alle Ränder, dann die Fahrbahnen
+    ROAD_EDGES.clear();
+    let roadsDone = false;
     objs.forEach(o => {
       if (o.kind === 'line' && isle && FALL_LINES.has(o.ltype)) return;
+      if (o.kind === 'line' && o.ltype === 'strasse' && !roadsDone) {
+        roadsDone = true;
+        const col = (st.line.strasse || ['#333'])[0];
+        lc.lineCap = 'round'; lc.lineJoin = 'round'; lc.setLineDash([]); lc.strokeStyle = col;
+        for (const r of objs) if (r.kind === 'line' && r.ltype === 'strasse') { const p = smoothed(r); if (p.length < 2) continue; lc.beginPath(); pathPts(lc, p, false); lc.lineWidth = r.w || LINES.strasse.w; lc.stroke(); ROAD_EDGES.add(r); }
+      }
       if (o.kind === 'line') drawLine(lc, o, st, s);
       else if (o.kind === 'area' && o.terrain === 'cut') { lc.globalCompositeOperation = 'destination-out'; drawShape(lc, o, '#000'); lc.globalCompositeOperation = 'source-over'; }
     });
+    // Feldwege und Pfade enden an der Straße (Fahrbahn liegt oben)
+    if (roadsDone && objs.some(o => o.kind === 'line' && (o.ltype === 'weg' || o.ltype === 'pfad'))) {
+      const col = (st.line.strasse || ['#333', '#ccc'])[1]; lc.lineCap = 'round'; lc.lineJoin = 'round'; lc.setLineDash([]); lc.strokeStyle = col;
+      for (const r of objs) if (r.kind === 'line' && r.ltype === 'strasse') { const p = smoothed(r); if (p.length < 2) continue; lc.beginPath(); pathPts(lc, p, false); lc.lineWidth = (r.w || LINES.strasse.w) * .55; lc.stroke(); }
+    }
+    ROAD_EDGES.clear();
+    // Wege enden am Platz (Pflaster liegt darüber, nicht darunter)
+    if (objs.some(o => o.kind === 'line' && /strasse|weg|pfad/.test(o.ltype))) {
+      lc.globalCompositeOperation = 'destination-out';
+      for (const a of doc.objects) if (a.kind === 'area' && a.terrain === 'platz' && onFloor(a) && layerVisible(a.layer)) drawShape(lc, a, '#000');
+      lc.globalCompositeOperation = 'source-over';
+    }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(l, 0, 0); ctx.restore();
   }
   T(ctx);
@@ -2699,6 +2731,583 @@ function drawGate(ctx, g, st, v, W, H) {
   }
   void st;
 }
+
+/* ---------- v0.18: Kartenstil „Gemalt“ ----------
+   Eigene Zeichnungen im Stil gemalter Fantasy-Karten (angelehnt an den Look von Wonderdraft/Dungeondraft,
+   keine übernommenen Bilder). Alles ist Zeichencode; für Tempo werden Symbole als kleine Bilder
+   zwischengespeichert (je Variante und Auflösungsstufe). Die alten Symbol-Funktionen bleiben für alle
+   anderen Stile unverändert – nur wenn S.painted gesetzt ist, wird gemalt gezeichnet. */
+STYLES.gemalt = {
+  name: 'Gemalt', water: '#4f8199', land: '#d3c79a', coast: '#3d4640', coastW: 1.5,
+  rings: null, paint: true,
+  shallow: [['#b8d5cf', 2.5]], glow: [['#6fa2b5', 46, 2], ['#8fbdc4', 16, 2]],
+  fills: { wald_nadel: '#aab27c', wald_laub: '#b5b980', wald_misch: '#afb57e', gebirge: '#c6b58d', huegel: '#c5c48c', sumpf: '#a8b38e', wueste: '#e4d09a', steppe: '#d2ca91', eis: '#eef2ef', felder: '#d9ce8e' },
+  fels: '#5d564c', floor: '#cdb995', wall: '#2e2824', wallW: 5,
+  grid: '#2f2a24', text: '#2f2a24', halo: 'rgba(244,236,210,.85)', font: 'IM Fell English', titleFont: 'Uncial Antiqua',
+  S: {
+    ink: '#2f2a24', lwm: .75, painted: true,
+    tree: '#4f7a3a', tree2: '#6a9347', treeShade: 'rgba(30,40,20,.3)', trunk: '#5a4030', mount: '#b6a07a', mountShade: 'rgba(50,35,20,.35)', snow: '#f7f6f0',
+    hill: '#a9b06f', marsh: '#4f6a4a', sand: '#b48a4e', grass: '#6e7f3e', ice: '#8fb2c2', field: '#dcc974', field2: '#b9bf6a',
+    wall: '#eadfc4', roof: '#a9553a', stone: '#aaa396', dark: '#3a2f28', accent: '#9b2f23', water: '#6ea3b8', wood: '#7a5434', gold: '#d1a443', flag: '#a12f23',
+  },
+  line: { fluss: ['#5f98b0', '#34434a'], bach: ['#5e93aa'], strasse: ['#6a4a2e', '#dcc9a0'], weg: ['#7a5a3a'], pfad: ['#7a5a3a'], seeweg: ['#2f4a58'], mauer: ['#3a2f28', '#a8a192'], klippe: ['#4a3a30'] },
+};
+ROOFS.gemalt = ['#a9553a', '#8e4630', '#b86a3e', '#6f6a72', '#8a5a3a', '#9c3f2e'];
+PLATZ.gemalt = '#cfc3a3';
+EXTRA_FILLS.gemalt = { moor: '#a3ab7e', dschungel: '#8faa62', heide: '#c9b6b4', savanne: '#ddcf8e', oedland: '#c9bea3', lavafeld: '#5a4640', wellen: null };
+FOG_COL.gemalt = '#24282a';
+
+/* ----- Hilfen ----- */
+const PSPR = new Map();
+function pSprite(key, c, x, y, z, bw, bh, ax, ay, draw) {
+  if (!(z > 0)) return;
+  const tf = c.getTransform(), sc = Math.hypot(tf.a, tf.b) || 1, px = z * sc;
+  if (px < 1.2) return;
+  let b = 12; while (b < px * 1.15 && b < 384) b = Math.round(b * 1.5);
+  const k = key + '@' + b;
+  let s = PSPR.get(k);
+  if (!s) {
+    s = document.createElement('canvas'); s.width = Math.max(1, Math.ceil(bw * b)); s.height = Math.max(1, Math.ceil(bh * b));
+    const g = s.getContext('2d'); g.translate(ax * bw * b, ay * bh * b); g.lineJoin = 'round'; g.lineCap = 'round';
+    try { draw(g, b); } catch (e) { }
+    PSPR.set(k, s);
+    if (PSPR.size > 2500) { let n = 0; for (const kk of PSPR.keys()) { PSPR.delete(kk); if (++n > 600) break; } }
+  }
+  c.drawImage(s, x - ax * bw * z, y - ay * bh * z, bw * z, bh * z);
+}
+function pRand(seed) { let t = (seed * 2654435761) >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+function pMix(a, b, t) { return mixCol(a, b, t); }
+function pShade(col, f) { return f >= 0 ? mixCol(col, '#ffffff', f) : mixCol(col, '#1a140e', -f); }
+function pShadow(g, cx, cy, rx, ry, a) { g.save(); g.translate(cx, cy); g.scale(1, ry / rx); g.beginPath(); g.arc(0, 0, rx, 0, 7); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(25,20,12,${a || .32})`); gr.addColorStop(.6, `rgba(25,20,12,${(a || .32) * .5})`); gr.addColorStop(1, 'rgba(25,20,12,0)'); g.fillStyle = gr; g.fill(); g.restore(); }
+function pInk(g, Z, a, w) { g.strokeStyle = `rgba(38,30,22,${a == null ? .8 : a})`; g.lineWidth = Math.max(.6, Z * (w || .035)); }
+const vi6 = v => Math.max(0, Math.min(5, Math.floor((v || 0) * 6)));
+
+/* ----- Gelände-Symbole (Fußpunkt x,y; Größe z) ----- */
+function pLaub(g, Z, v, S) {
+  const r = pRand(11 + v * 7), base = pMix(S.tree, ['#5d7f36', '#4d7a40', '#6b8a3a', '#557a45', '#62833c', '#4a6e36'][v], .5);
+  pShadow(g, Z * .14, -Z * .02, Z * .42, Z * .12, .3);
+  g.fillStyle = pShade(S.trunk, -.1); g.beginPath(); g.moveTo(-Z * .05, 0); g.lineTo(-Z * .035, -Z * .36); g.lineTo(Z * .035, -Z * .36); g.lineTo(Z * .06, 0); g.closePath(); g.fill();
+  const B = []; const n = 5 + (v % 2);
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / n - .5) * 2.6, d = Z * (.16 + r() * .06); B.push([Math.cos(a) * d * 1.1, -Z * .6 + Math.sin(a) * d * .9 + Z * .06, Z * (.17 + r() * .06)]); }
+  B.push([0, -Z * .64, Z * .22]);
+  const path = () => { g.beginPath(); for (const [a, b2, rr] of B) { g.moveTo(a + rr, b2); g.arc(a, b2, rr, 0, 7); } };
+  path(); pInk(g, Z, .75, .07); g.stroke();
+  path(); g.fillStyle = pShade(base, -.25); g.fill();
+  for (const [a, b2, rr] of B) { const gr = g.createRadialGradient(a - rr * .35, b2 - rr * .4, rr * .1, a, b2, rr * 1.05); gr.addColorStop(0, pShade(base, .32)); gr.addColorStop(.6, base); gr.addColorStop(1, pShade(base, -.28)); g.fillStyle = gr; g.beginPath(); g.arc(a, b2, rr * .93, 0, 7); g.fill(); }
+  g.fillStyle = pShade(base, .45); for (let i = 0; i < 6; i++) { g.globalAlpha = .55; g.beginPath(); g.arc(-Z * .12 + r() * Z * .14, -Z * .78 + r() * Z * .2, Z * .025, 0, 7); g.fill(); } g.globalAlpha = 1;
+}
+function pNadel(g, Z, v, S) {
+  const base = pMix(S.tree, ['#2f5e3a', '#35643c', '#2c5a40', '#3a6a3a', '#305c34', '#27523a'][v], .6), h = Z * (1 + (v % 3) * .05), w = Z * (.36 + (v % 2) * .04);
+  pShadow(g, Z * .12, -Z * .02, Z * .34, Z * .1, .3);
+  g.fillStyle = pShade(S.trunk, -.2); g.fillRect(-Z * .04, -Z * .18, Z * .08, Z * .18);
+  const tiers = [[.18, 1], [.42, .8], [.64, .58]];
+  for (let i = 0; i < 3; i++) {
+    const [y0, f] = tiers[i], yb = -h * y0, yt = yb - h * (.42 + i * .02), ww = w * f * 1.05;
+    const tri = () => { g.beginPath(); g.moveTo(0, yt); g.lineTo(ww, yb); for (let k = 4; k >= -4; k--) { const xx = ww * k / 4.5; g.lineTo(xx, yb + (k % 2 ? Z * .03 : -Z * .01)); } g.lineTo(-ww, yb); g.closePath(); };
+    tri(); pInk(g, Z, .8, .06); g.stroke();
+    tri(); const gr = g.createLinearGradient(-ww, 0, ww, 0); gr.addColorStop(0, pShade(base, .3)); gr.addColorStop(.48, pShade(base, .08)); gr.addColorStop(.52, pShade(base, -.2)); gr.addColorStop(1, pShade(base, -.35)); g.fillStyle = gr; g.fill();
+  }
+  g.strokeStyle = 'rgba(255,255,235,.25)'; g.lineWidth = Z * .02; g.beginPath(); g.moveTo(-Z * .02, -h * 1.02); g.lineTo(-w * .5, -h * .3); g.stroke();
+}
+function pBerg(g, Z, v, S, design) {
+  const r = pRand(31 + v * 13);
+  const spitz = design === 'spitz', rund = design === 'rund', tafel = design === 'tafel', vulk = design === 'vulkan';
+  const w = Z * (spitz ? 1.05 : 1.35) * (.95 + (v % 3) * .06), h = Z * (spitz ? 1.25 : rund ? .7 : tafel ? .62 : 1) * (.92 + (v % 2) * .12);
+  const rock = rund ? pMix(S.mount, '#8a9a5a', .45) : tafel ? pMix(S.mount, '#b07a4e', .45) : vulk ? pMix(S.mount, '#5a4a44', .55) : S.mount;
+  const px = (r() - .5) * w * .16;
+  pShadow(g, Z * .18, -Z * .03, w * .62, Z * .14, .35);
+  let L, R;
+  if (tafel) { L = [[-w / 2, 0], [-w * .36, -h * .82], [-w * .2, -h]]; R = [[w * .22, -h], [w * .36, -h * .84], [w / 2, 0]]; }
+  else if (vulk) { L = [[-w / 2, 0], [-w * .18, -h * .86], [-w * .1, -h]]; R = [[w * .1, -h], [w * .18, -h * .86], [w / 2, 0]]; }
+  else if (rund) { L = [[-w / 2, 0], [-w * .32, -h * .62], [px - w * .12, -h * .95], [px, -h]]; R = [[px + w * .14, -h * .93], [w * .32, -h * .6], [w / 2, 0]]; }
+  else if (v % 3 === 2 && !spitz) { L = [[-w / 2, 0], [-w * .34, -h * .5], [-w * .24, -h * .72], [-w * .2, -h * .68], [px - w * .06, -h * .94], [px, -h]]; R = [[px + w * .06, -h * .9], [w * .14, -h * .7], [w * .2, -h * .76], [w * .3, -h * .45], [w / 2, 0]]; }
+  else { L = [[-w / 2, 0], [-w * (.28 + r() * .06), -h * .45], [-w * .16, -h * (.56 + r() * .1)], [px - w * .06, -h * .9], [px, -h]]; R = [[px + w * .07, -h * .88], [w * (.1 + r() * .06), -h * .66], [w * .28, -h * (.36 + r() * .1)], [w / 2, 0]]; }
+  const outline = L.concat(R);
+  const poly = () => { g.beginPath(); g.moveTo(outline[0][0], outline[0][1]); for (const q of outline.slice(1)) rund ? g.lineTo(q[0], q[1]) : g.lineTo(q[0], q[1]); g.closePath(); };
+  g.beginPath(); g.moveTo(outline[0][0], outline[0][1]); for (const q of outline.slice(1)) g.lineTo(q[0], q[1]); pInk(g, Z, .85, .06); g.stroke();
+  poly(); const gl = g.createLinearGradient(-w / 2, -h, w / 2, 0); gl.addColorStop(0, pShade(rock, .35)); gl.addColorStop(.5, pShade(rock, .05)); gl.addColorStop(1, pShade(rock, -.15)); g.fillStyle = gl; g.fill();
+  // Schattenseite: Grat vom Gipfel zickzack nach unten
+  const top = tafel ? [w * .22, -h] : vulk ? [w * .1, -h] : [px, -h];
+  const ridge = [top]; let cx = top[0], cy = top[1];
+  const steps = 5; for (let i = 1; i <= steps; i++) { cy = top[1] + (0 - top[1]) * i / steps; cx = top[0] + (w * (tafel ? .12 : .06)) * i / steps + (i < steps ? (r() - .4) * w * .09 : 0); ridge.push([cx, cy]); }
+  g.save(); poly(); g.clip();
+  g.beginPath(); g.moveTo(ridge[0][0], ridge[0][1]); for (const q of ridge) g.lineTo(q[0], q[1]); g.lineTo(w, 0); g.lineTo(w, -h * 1.2); g.closePath();
+  const gs = g.createLinearGradient(0, -h, w / 2, 0); gs.addColorStop(0, pShade(rock, -.3)); gs.addColorStop(1, pShade(rock, -.5)); g.fillStyle = gs; g.fill();
+  // Felsstriche
+  pInk(g, Z, .3, .022); g.beginPath();
+  for (let i = 0; i < 7; i++) { const t = .2 + r() * .7, yy = -h * (1 - t), xx = top[0] + w * .06 * t + r() * w * .25 * t; g.moveTo(xx, yy); g.lineTo(xx + w * .07, yy + h * .12); }
+  for (let i = 0; i < 4; i++) { const t = .3 + r() * .6, yy = -h * (1 - t), xx = top[0] - r() * w * .3 * t; g.moveTo(xx, yy); g.lineTo(xx - w * .05, yy + h * .1); }
+  g.stroke();
+  if (tafel) { g.strokeStyle = 'rgba(70,35,20,.35)'; g.lineWidth = Z * .025; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(-w / 2, -h * k / 4.2); g.lineTo(w / 2, -h * k / 4.2 - Z * .02); g.stroke(); } }
+  g.restore();
+  // Grat-Linie
+  pInk(g, Z, .6, .028); g.beginPath(); g.moveTo(ridge[0][0], ridge[0][1]); for (const q of ridge.slice(1, -1)) g.lineTo(q[0], q[1]); g.stroke();
+  // Schnee
+  if (!rund && !tafel && !vulk && v >= 1) {
+    const sh = h * (.28 + (v % 3) * .05);
+    g.save(); poly(); g.clip();
+    g.beginPath(); g.moveTo(-w, -h - Z); g.lineTo(w, -h - Z); g.lineTo(w, -h + sh);
+    for (let k = 6; k >= -6; k--) g.lineTo(top[0] + k * w * .06, -h + sh * (k % 2 ? .55 : 1) + (r() - .5) * sh * .2);
+    g.lineTo(-w, -h + sh); g.closePath();
+    const gsn = g.createLinearGradient(-w * .3, 0, w * .3, 0); gsn.addColorStop(0, '#ffffff'); gsn.addColorStop(.5, S.snow || '#f4f4f0'); gsn.addColorStop(.55, '#c9d6dc'); gsn.addColorStop(1, '#aebdc6'); g.fillStyle = gsn; g.fill();
+    g.restore();
+  }
+  if (vulk) {
+    g.beginPath(); g.ellipse(0, -h, w * .11, h * .05, 0, 0, 7); g.fillStyle = '#ff7a2a'; g.fill(); pInk(g, Z, .8, .025); g.stroke();
+    g.fillStyle = 'rgba(255,150,60,.8)'; g.beginPath(); g.moveTo(-w * .04, -h); g.quadraticCurveTo(-w * .08, -h * .6, -w * .02, -h * .35); g.quadraticCurveTo(w * .01, -h * .65, w * .04, -h); g.fill();
+    for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(Z * (.04 + k * .06), -h - Z * (.1 + k * .11), Z * (.07 + k * .025), 0, 7); g.fillStyle = `rgba(110,105,100,${.55 - k * .1})`; g.fill(); }
+  }
+  // Fußlinie leicht ins Land ausblenden
+  const gb = g.createLinearGradient(0, -h * .18, 0, 0); gb.addColorStop(0, 'rgba(211,199,154,0)'); gb.addColorStop(1, 'rgba(211,199,154,.55)');
+  g.save(); poly(); g.clip(); g.fillStyle = gb; g.fillRect(-w, -h * .18, w * 2, h * .2); g.restore();
+}
+function pHuegel(g, Z, v, S) {
+  const r = pRand(51 + v), w = Z * (1.35 + (v % 3) * .12), h = Z * (.5 + (v % 2) * .12), col = pMix(S.hill, '#9aa85e', v / 10);
+  pShadow(g, Z * .14, -Z * .01, w * .56, Z * .1, .25);
+  const p = () => { g.beginPath(); g.moveTo(-w / 2, 0); g.bezierCurveTo(-w * .32, -h * 1.05, w * .18, -h * 1.25, w / 2, 0); g.closePath(); };
+  g.beginPath(); g.moveTo(-w / 2, 0); g.bezierCurveTo(-w * .32, -h * 1.05, w * .18, -h * 1.25, w / 2, 0); pInk(g, Z, .75, .05); g.stroke();
+  p(); const gr = g.createLinearGradient(-w * .3, -h, w * .35, 0); gr.addColorStop(0, pShade(col, .3)); gr.addColorStop(.55, col); gr.addColorStop(1, pShade(col, -.35)); g.fillStyle = gr; g.fill();
+  pInk(g, Z, .35, .022); g.beginPath(); for (let i = 0; i < 4; i++) { const xx = w * (.05 + r() * .3), yy = -h * (.15 + r() * .5); g.moveTo(xx, yy); g.lineTo(xx + w * .06, yy + h * .12); } g.stroke();
+}
+function pSumpf(g, Z, v, S) {
+  const r = pRand(71 + v);
+  g.beginPath(); g.ellipse(0, 0, Z * .55, Z * .13, 0, 0, 7); const gw = g.createRadialGradient(0, 0, 0, 0, 0, Z * .55); gw.addColorStop(0, '#5c8a86'); gw.addColorStop(1, 'rgba(92,138,134,0)'); g.fillStyle = gw; g.fill();
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * Z * .14 + (r() - .5) * Z * .05, hh = Z * (.45 + r() * .4), bend = (r() - .5) * Z * .12;
+    g.strokeStyle = pShade(S.marsh, (i % 2) * .15); g.lineWidth = Z * .035; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + bend * .5, -hh * .5, x + bend, -hh); g.stroke();
+    if (i % 2 === 0) { g.fillStyle = '#6a4430'; g.beginPath(); g.ellipse(x + bend, -hh + Z * .06, Z * .035, Z * .08, 0, 0, 7); g.fill(); }
+  }
+}
+function pDuene(g, Z, v, S) {
+  const w = Z * (1.2 + (v % 3) * .15), h = Z * .32, col = pMix(S.sand, '#e8c98a', .55);
+  const p = () => { g.beginPath(); g.moveTo(-w / 2, 0); g.quadraticCurveTo(-w * .05, -h * 2, w / 2, 0); g.quadraticCurveTo(0, -h * .5, -w / 2, 0); g.closePath(); };
+  p(); const gr = g.createLinearGradient(-w / 2, -h, w / 2, 0); gr.addColorStop(0, pShade(col, .35)); gr.addColorStop(.5, col); gr.addColorStop(1, pShade(col, -.3)); g.fillStyle = gr; g.fill();
+  pInk(g, Z, .45, .03); g.beginPath(); g.moveTo(-w / 2, 0); g.quadraticCurveTo(-w * .05, -h * 2, w / 2, 0); g.stroke();
+}
+function pGras(g, Z, v, S) {
+  const r = pRand(91 + v);
+  for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * .28 + (r() - .5) * .2, L = Z * (.35 + r() * .35); g.strokeStyle = pShade(S.grass, (i % 3) * .14 - .1); g.lineWidth = Z * .04; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(a) * L * .4, Math.sin(a) * L * .6, Math.cos(a) * L, Math.sin(a) * L); g.stroke(); }
+}
+function pEis(g, Z, v, S) {
+  const r = pRand(111 + v), w = Z * (.5 + r() * .3), h = Z * (.35 + r() * .3);
+  const p = () => { g.beginPath(); g.moveTo(-w / 2, 0); g.lineTo(-w * .3, -h * .8); g.lineTo(-w * .05, -h); g.lineTo(w * .2, -h * .7); g.lineTo(w / 2, 0); g.closePath(); };
+  pShadow(g, Z * .1, 0, w * .6, Z * .08, .2);
+  p(); pInk(g, Z, .55, .035); g.stroke();
+  p(); const gr = g.createLinearGradient(-w / 2, -h, w / 2, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#dcebf1'); gr.addColorStop(1, '#a9c6d4'); g.fillStyle = gr; g.fill();
+}
+function pPalme(g, Z, v, S) {
+  pShadow(g, Z * .16, 0, Z * .36, Z * .1, .28);
+  g.strokeStyle = '#6e5234'; g.lineWidth = Z * .07; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Z * .14, -Z * .5, Z * .04, -Z * .92); g.stroke();
+  const base = pMix(S.tree2, '#4f8a3a', .4);
+  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .5, L = Z * (.42 + (k % 2) * .08); g.save(); g.translate(Z * .04, -Z * .92); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .5, -L * .25, L, L * .25); g.quadraticCurveTo(L * .5, L * .02, 0, 0); g.fillStyle = k % 2 ? base : pShade(base, -.2); g.fill(); pInk(g, Z, .55, .02); g.stroke(); g.restore(); }
+}
+function pAkazie(g, Z, v, S) {
+  pShadow(g, Z * .14, 0, Z * .5, Z * .1, .28);
+  g.strokeStyle = '#5a4030'; g.lineWidth = Z * .06; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -Z * .4); g.moveTo(0, -Z * .35); g.lineTo(-Z * .22, -Z * .62); g.moveTo(0, -Z * .35); g.lineTo(Z * .25, -Z * .6); g.stroke();
+  const base = pMix(S.tree2, '#7f9a45', .5);
+  g.beginPath(); g.ellipse(0, -Z * .66, Z * .5, Z * .14, 0, 0, 7); pInk(g, Z, .7, .05); g.stroke();
+  const gr = g.createLinearGradient(0, -Z * .8, 0, -Z * .52); gr.addColorStop(0, pShade(base, .3)); gr.addColorStop(1, pShade(base, -.3)); g.fillStyle = gr; g.fill();
+}
+const PTSYM = {
+  laub: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('laub' + i, c, x, y, z, 1.4, 1.35, .5, .9, (g, Z) => pLaub(g, Z, i, S)); },
+  nadel: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('nadel' + i, c, x, y, z, 1.1, 1.5, .5, .9, (g, Z) => pNadel(g, Z, i, S)); },
+  berg: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('berg' + i, c, x, y, z, 2, 1.55, .5, .88, (g, Z) => pBerg(g, Z, i, S, '')); },
+  berg_spitz: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('bergs' + i, c, x, y, z, 1.6, 1.75, .5, .88, (g, Z) => pBerg(g, Z, i, S, 'spitz')); },
+  berg_rund: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('bergr' + i, c, x, y, z, 2, 1.2, .5, .85, (g, Z) => pBerg(g, Z, i, S, 'rund')); },
+  berg_tafel: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('bergt' + i, c, x, y, z, 2, 1.1, .5, .85, (g, Z) => pBerg(g, Z, i, S, 'tafel')); },
+  berg_vulkan: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('bergv' + i, c, x, y, z, 2, 1.8, .5, .9, (g, Z) => pBerg(g, Z, i, S, 'vulkan')); },
+  huegel: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('hueg' + i, c, x, y, z, 1.9, 1, .5, .85, (g, Z) => pHuegel(g, Z, i, S)); },
+  sumpf: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('sumpf' + i, c, x, y, z, 1.3, 1.1, .5, .82, (g, Z) => pSumpf(g, Z, i, S)); },
+  duene: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('duene' + i, c, x, y, z, 1.8, .9, .5, .85, (g, Z) => pDuene(g, Z, i, S)); },
+  gras: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('gras' + i, c, x, y, z, 1.2, 1, .5, .9, (g, Z) => pGras(g, Z, i, S)); },
+  eis: (c, x, y, z, v, S) => { const i = vi6(v); pSprite('eis' + i, c, x, y, z, 1.3, 1, .5, .85, (g, Z) => pEis(g, Z, i, S)); },
+  dschungel: (c, x, y, z, v, S) => { if (v < .45) { const i = vi6(v * 2); pSprite('palme' + i, c, x, y, z, 1.4, 1.45, .5, .9, (g, Z) => pPalme(g, Z, i, S)); } else { const i = vi6(v); pSprite('jlaub' + i, c, x, y, z, 1.4, 1.35, .5, .9, (g, Z) => pLaub(g, Z, i, Object.assign({}, S, { tree: '#3f7a3a' }))); } },
+  savanne: (c, x, y, z, v, S) => { if (v < .5) { const i = vi6(v * 2); pSprite('akazie' + i, c, x, y, z, 1.4, 1.1, .5, .9, (g, Z) => pAkazie(g, Z, i, S)); } else { const i = vi6(v); pSprite('sgras' + i, c, x, y, z, 1.2, 1, .5, .9, (g, Z) => pGras(g, Z, i, Object.assign({}, S, { grass: '#a59a4a' }))); } },
+};
+
+/* ----- Orts-Symbole (Mitte x,y; Größe z) ----- */
+// Haus in 3/4-Ansicht: Fuß (bx,by) = linke untere Ecke der Giebelseite
+function pHouse(g, Z, bx, by, w, h, roof, opt = {}) {
+  const d = w * (opt.depth || .7), dy = d * .42, gh = w * .55, wall = opt.wall || '#e8dcc0', timber = opt.timber;
+  const ax = bx + w / 2, ay = by - h - gh;
+  // Seitenwand
+  g.beginPath(); g.moveTo(bx + w, by); g.lineTo(bx + w + d, by - dy); g.lineTo(bx + w + d, by - dy - h); g.lineTo(bx + w, by - h); g.closePath();
+  g.fillStyle = pShade(wall, -.32); g.fill(); pInk(g, Z, .8, .018); g.stroke();
+  // Giebelseite
+  g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + w, by); g.lineTo(bx + w, by - h); g.lineTo(ax, ay); g.lineTo(bx, by - h); g.closePath();
+  const gw = g.createLinearGradient(bx, 0, bx + w, 0); gw.addColorStop(0, pShade(wall, .12)); gw.addColorStop(1, pShade(wall, -.08)); g.fillStyle = gw; g.fill(); g.stroke();
+  if (timber) { g.strokeStyle = 'rgba(70,45,28,.75)'; g.lineWidth = Math.max(.5, w * .05); g.beginPath(); g.moveTo(bx, by - h * .5); g.lineTo(bx + w, by - h * .5); g.moveTo(bx + w * .5, by - h); g.lineTo(bx + w * .5, by - h * .5); g.moveTo(bx, by - h); g.lineTo(bx + w * .5, by - h * .5); g.lineTo(bx + w, by - h); g.stroke(); }
+  // Dach
+  const ov = w * .08;
+  g.beginPath(); g.moveTo(ax, ay - ov * .3); g.lineTo(ax + d, ay - dy - ov * .3); g.lineTo(bx + w + d + ov, by - dy - h + ov * .5); g.lineTo(bx + w + ov, by - h + ov * .5); g.closePath();
+  const gr = g.createLinearGradient(ax, ay, bx + w + d, by - h); gr.addColorStop(0, pShade(roof, .25)); gr.addColorStop(1, pShade(roof, -.2)); g.fillStyle = gr; g.fill(); pInk(g, Z, .85, .02); g.stroke();
+  // Ziegelreihen
+  g.save(); g.clip(); g.strokeStyle = 'rgba(40,20,12,.3)'; g.lineWidth = Math.max(.4, w * .03);
+  for (let k = 1; k < 4; k++) { const t = k / 4; g.beginPath(); g.moveTo(ax + (bx + w + ov - ax) * t, ay + (by - h + ov * .5 - ay) * t); g.lineTo(ax + d + (bx + w + ov - ax) * t, ay - dy + (by - h + ov * .5 - ay) * t); g.stroke(); }
+  g.restore();
+  // Giebelkante
+  g.beginPath(); g.moveTo(bx - ov * .6, by - h + ov * .4); g.lineTo(ax, ay - ov * .3); g.lineTo(bx + w + ov, by - h + ov * .5); g.strokeStyle = pShade(roof, -.35); g.lineWidth = Math.max(.6, w * .07); g.stroke();
+  // Tür, Fenster
+  g.fillStyle = '#4a3222'; g.fillRect(bx + w * .4, by - h * .48, w * .2, h * .48);
+  if (h > w * .5) { g.fillStyle = '#f2d27a'; g.fillRect(bx + w * .12, by - h * .8, w * .16, h * .18); g.fillRect(bx + w * .72, by - h * .8, w * .16, h * .18); }
+  if (opt.chimney) { g.fillStyle = '#8a7a6a'; g.fillRect(bx + w + d * .55, by - dy * .55 - h - gh * .75, w * .12, gh * .5); }
+}
+function pTower(g, Z, cx, by, w, h, opt = {}) {
+  const stone = opt.stone || '#b5ad9c', r = w / 2;
+  g.beginPath(); g.rect(cx - r, by - h, w, h); const gs = g.createLinearGradient(cx - r, 0, cx + r, 0); gs.addColorStop(0, pShade(stone, .25)); gs.addColorStop(.6, stone); gs.addColorStop(1, pShade(stone, -.35)); g.fillStyle = gs; g.fill(); pInk(g, Z, .85, .02); g.stroke();
+  g.beginPath(); g.ellipse(cx, by, r, r * .3, 0, 0, Math.PI); g.stroke();
+  g.strokeStyle = 'rgba(40,30,20,.25)'; g.lineWidth = Math.max(.4, w * .03); for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(cx - r, by - h * k / 5); g.lineTo(cx + r, by - h * k / 5); g.stroke(); }
+  g.fillStyle = '#3a2a20'; g.fillRect(cx - w * .08, by - h * .7, w * .16, h * .16);
+  if (opt.cone) {
+    const rc = opt.roof || '#5f6a8a';
+    g.beginPath(); g.moveTo(cx - r * 1.2, by - h); g.lineTo(cx, by - h - w * 1.1); g.lineTo(cx + r * 1.2, by - h); g.closePath();
+    const gr = g.createLinearGradient(cx - r, 0, cx + r, 0); gr.addColorStop(0, pShade(rc, .3)); gr.addColorStop(1, pShade(rc, -.35)); g.fillStyle = gr; g.fill(); pInk(g, Z, .85, .02); g.stroke();
+    if (opt.flag) pFlag(g, Z, cx, by - h - w * 1.1, w);
+  } else {
+    const m = w / 5; g.beginPath(); g.moveTo(cx - r * 1.1, by - h);
+    for (let k = 0; k < 5; k++) { const xx = cx - r * 1.1 + k * m * 1.1; g.lineTo(xx, by - h - (k % 2 ? 0 : m)); g.lineTo(xx + m * 1.1, by - h - (k % 2 ? 0 : m)); }
+    g.lineTo(cx + r * 1.1, by - h); g.closePath(); g.fillStyle = pShade(stone, .1); g.fill(); pInk(g, Z, .85, .02); g.stroke();
+    if (opt.flag) pFlag(g, Z, cx, by - h - m, w);
+  }
+}
+function pFlag(g, Z, x, y, w) {
+  g.strokeStyle = '#3a2a20'; g.lineWidth = Math.max(.5, w * .05); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - w * .9); g.stroke();
+  g.beginPath(); g.moveTo(x, y - w * .9); g.quadraticCurveTo(x + w * .35, y - w * .95, x + w * .65, y - w * .76); g.quadraticCurveTo(x + w * .35, y - w * .62, x, y - w * .6); g.fillStyle = '#a12f23'; g.fill();
+}
+function pWallRing(g, Z, cx, cy, rx, ry, stone) {
+  g.save(); g.lineWidth = Z * .06; g.strokeStyle = 'rgba(38,30,22,.85)'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.stroke();
+  g.lineWidth = Z * .04; g.strokeStyle = stone; g.stroke(); g.restore();
+}
+const P_ROOF = ['#a9553a', '#8e4630', '#b86a3e', '#6f6a72', '#8a5a3a', '#9c3f2e', '#7a4a3a'];
+function pCluster(g, Z, items) { items.sort((a, b) => a[1] - b[1]); for (const it of items) it[2](); }
+function pTown(g, Z, n, seed, spread, tower, wall) {
+  const r = pRand(seed), items = [];
+  if (wall) items.push([-9, -99, () => { g.beginPath(); g.ellipse(0, Z * .12, Z * spread * 1.15, Z * spread * .55, 0, 0, 7); g.fillStyle = 'rgba(200,190,160,.55)'; g.fill(); pWallRing(g, Z, 0, Z * .12, Z * spread * 1.15, Z * spread * .55, '#c8bfae'); }]);
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.28 + r() * .6, d = Math.sqrt((i + .5) / n) * spread, x = Math.cos(a) * d * Z * .95, y = Math.sin(a) * d * Z * .42 + Z * .2;
+    const w = Z * (.2 + r() * .08), h = Z * (.14 + r() * .06), roof = P_ROOF[Math.floor(r() * P_ROOF.length)], tim = r() < .4, ch = r() < .4;
+    items.push([x, y, () => pHouse(g, Z, x - w * .8, y, w, h, roof, { timber: tim, chimney: ch })]);
+  }
+  if (tower) items.push([0, Z * .12, () => pTower(g, Z, 0, Z * .12, Z * .2, Z * .55, { cone: true, flag: true, roof: '#4f5d7e' })]);
+  pShadow(g, Z * .05, Z * .22, Z * spread * 1.1, Z * spread * .4, .25);
+  pCluster(g, Z, items);
+}
+function pBurg(g, Z) {
+  pShadow(g, Z * .06, Z * .34, Z * .6, Z * .15, .3);
+  const st = '#b8b0a0', w = Z * .72, h = Z * .24, by = Z * .36;
+  // Hintere Türme, Mauer, Bergfried, vordere Türme
+  pTower(g, Z, -w * .38, by - Z * .12, Z * .16, Z * .4, { stone: st });
+  pTower(g, Z, w * .38, by - Z * .12, Z * .16, Z * .4, { stone: st });
+  g.beginPath(); g.rect(-w / 2, by - h, w, h); const gw = g.createLinearGradient(0, by - h, 0, by); gw.addColorStop(0, pShade(st, .2)); gw.addColorStop(1, pShade(st, -.2)); g.fillStyle = gw; g.fill(); pInk(g, Z, .85, .02); g.stroke();
+  const m = w / 11; g.beginPath(); for (let k = 0; k < 11; k += 2) g.rect(-w / 2 + k * m, by - h - m * .8, m, m * .8); g.fillStyle = pShade(st, .15); g.fill(); g.stroke();
+  g.fillStyle = '#3a2a20'; g.beginPath(); g.moveTo(-w * .08, by); g.lineTo(-w * .08, by - h * .5); g.arc(0, by - h * .5, w * .08, Math.PI, 0); g.lineTo(w * .08, by); g.fill();
+  pTower(g, Z, 0, by - h * .6, Z * .22, Z * .62, { stone: st, cone: true, flag: true, roof: '#4f5d7e' });
+  pTower(g, Z, -w / 2, by, Z * .2, Z * .42, { stone: st });
+  pTower(g, Z, w / 2, by, Z * .2, Z * .42, { stone: st });
+}
+function pTempel(g, Z) {
+  pShadow(g, Z * .05, Z * .32, Z * .5, Z * .12, .3);
+  const w = Z * .7, by = Z * .32, marble = '#ece6d8';
+  g.beginPath(); g.rect(-w / 2, by - Z * .07, w, Z * .07); g.fillStyle = pShade(marble, -.1); g.fill(); pInk(g, Z, .8, .02); g.stroke();
+  for (let k = 0; k < 5; k++) { const x = -w * .42 + k * w * .21; g.beginPath(); g.rect(x - w * .035, by - Z * .42, w * .07, Z * .35); const gc = g.createLinearGradient(x - w * .035, 0, x + w * .035, 0); gc.addColorStop(0, '#ffffff'); gc.addColorStop(1, pShade(marble, -.25)); g.fillStyle = gc; g.fill(); g.stroke(); }
+  g.beginPath(); g.moveTo(-w * .56, by - Z * .42); g.lineTo(0, by - Z * .66); g.lineTo(w * .56, by - Z * .42); g.closePath();
+  const gr = g.createLinearGradient(0, by - Z * .66, 0, by - Z * .42); gr.addColorStop(0, '#f3d27a'); gr.addColorStop(1, '#b98a2e'); g.fillStyle = gr; g.fill(); g.stroke();
+}
+function pRuine(g, Z) {
+  pShadow(g, Z * .05, Z * .3, Z * .5, Z * .12, .25);
+  const st = '#a9a295', by = Z * .3;
+  const wall = (x, w, h, brk) => { g.beginPath(); g.moveTo(x, by); g.lineTo(x, by - h); g.lineTo(x + w * .3, by - h * (1 - brk)); g.lineTo(x + w * .55, by - h * .8); g.lineTo(x + w, by - h * (.5 + brk)); g.lineTo(x + w, by); g.closePath(); const gg = g.createLinearGradient(x, 0, x + w, 0); gg.addColorStop(0, pShade(st, .2)); gg.addColorStop(1, pShade(st, -.25)); g.fillStyle = gg; g.fill(); pInk(g, Z, .8, .02); g.stroke(); };
+  wall(-Z * .4, Z * .35, Z * .45, .2); wall(Z * .02, Z * .32, Z * .3, .1);
+  g.fillStyle = '#3a2a20'; g.fillRect(-Z * .28, by - Z * .3, Z * .08, Z * .12);
+  g.fillStyle = pShade(st, -.1); for (const [x, y, r] of [[Z * .38, by - Z * .02, Z * .05], [-Z * .02, by + Z * .02, Z * .04], [Z * .3, by + Z * .04, Z * .03]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); pInk(g, Z, .6, .015); g.stroke(); }
+  g.strokeStyle = '#5a7a3a'; g.lineWidth = Z * .02; g.beginPath(); g.moveTo(-Z * .38, by - Z * .1); g.quadraticCurveTo(-Z * .3, by - Z * .25, -Z * .2, by - Z * .3); g.stroke();
+}
+function pHoehle(g, Z) {
+  pShadow(g, Z * .05, Z * .28, Z * .55, Z * .12, .28);
+  const by = Z * .28, rock = '#8f877a';
+  const p = () => { g.beginPath(); g.moveTo(-Z * .52, by); g.bezierCurveTo(-Z * .5, by - Z * .5, -Z * .1, by - Z * .72, Z * .2, by - Z * .55); g.bezierCurveTo(Z * .45, by - Z * .45, Z * .55, by - Z * .2, Z * .52, by); g.closePath(); };
+  p(); pInk(g, Z, .85, .05); g.stroke();
+  p(); const gr = g.createLinearGradient(-Z * .4, by - Z * .6, Z * .4, by); gr.addColorStop(0, pShade(rock, .35)); gr.addColorStop(1, pShade(rock, -.35)); g.fillStyle = gr; g.fill();
+  g.beginPath(); g.moveTo(-Z * .18, by); g.quadraticCurveTo(-Z * .16, by - Z * .34, 0, by - Z * .35); g.quadraticCurveTo(Z * .17, by - Z * .33, Z * .2, by); g.closePath();
+  const gh = g.createRadialGradient(0, by, 0, 0, by - Z * .1, Z * .3); gh.addColorStop(0, '#0d0a08'); gh.addColorStop(1, '#3a2e26'); g.fillStyle = gh; g.fill(); pInk(g, Z, .8, .025); g.stroke();
+}
+function pMine(g, Z) {
+  pHoehle(g, Z);
+  const by = Z * .28; g.strokeStyle = '#6a4a2e'; g.lineWidth = Z * .06; g.beginPath(); g.moveTo(-Z * .16, by); g.lineTo(-Z * .16, by - Z * .3); g.lineTo(Z * .18, by - Z * .3); g.lineTo(Z * .18, by); g.stroke();
+  g.fillStyle = '#6a6a6a'; g.beginPath(); g.moveTo(Z * .32, by - Z * .02); g.lineTo(Z * .3, by - Z * .12); g.lineTo(Z * .44, by - Z * .12); g.lineTo(Z * .42, by - Z * .02); g.closePath(); g.fill(); pInk(g, Z, .7, .015); g.stroke();
+}
+function pLager(g, Z) {
+  pShadow(g, 0, Z * .3, Z * .55, Z * .12, .25);
+  const tent = (x, y, w, col) => { g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x, y - w * .8); g.lineTo(x + w / 2, y); g.closePath(); const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); gr.addColorStop(0, pShade(col, .25)); gr.addColorStop(.5, col); gr.addColorStop(.52, pShade(col, -.25)); gr.addColorStop(1, pShade(col, -.35)); g.fillStyle = gr; g.fill(); pInk(g, Z, .8, .02); g.stroke(); g.fillStyle = '#3a2a20'; g.beginPath(); g.moveTo(x - w * .08, y); g.lineTo(x, y - w * .35); g.lineTo(x + w * .08, y); g.fill(); };
+  tent(-Z * .22, Z * .12, Z * .36, '#d8c8a0'); tent(Z * .24, Z * .14, Z * .32, '#b88a5a'); tent(0, Z * .34, Z * .4, '#c9b88f');
+  g.fillStyle = '#ff9a3a'; g.beginPath(); g.arc(Z * .3, Z * .36, Z * .04, 0, 7); g.fill();
+}
+function pLeuchtturm(g, Z) {
+  pShadow(g, Z * .05, Z * .42, Z * .3, Z * .08, .3);
+  const by = Z * .42, w = Z * .2, h = Z * .7;
+  g.beginPath(); g.moveTo(-w * .6, by); g.lineTo(-w * .4, by - h); g.lineTo(w * .4, by - h); g.lineTo(w * .6, by); g.closePath();
+  const gs = g.createLinearGradient(-w, 0, w, 0); gs.addColorStop(0, '#ffffff'); gs.addColorStop(1, '#b9b4aa'); g.fillStyle = gs; g.fill(); pInk(g, Z, .85, .02); g.stroke();
+  g.save(); g.clip(); g.fillStyle = 'rgba(170,50,40,.85)'; for (let k = 0; k < 3; k++) g.fillRect(-w, by - h * (.2 + k * .3), w * 2, h * .12); g.restore();
+  g.beginPath(); g.rect(-w * .45, by - h - Z * .12, w * .9, Z * .12); g.fillStyle = '#ffe48a'; g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-w * .55, by - h - Z * .12); g.lineTo(0, by - h - Z * .26); g.lineTo(w * .55, by - h - Z * .12); g.closePath(); g.fillStyle = '#4a4a52'; g.fill(); g.stroke();
+  const gl = g.createRadialGradient(0, by - h - Z * .06, 0, 0, by - h - Z * .06, Z * .35); gl.addColorStop(0, 'rgba(255,230,140,.6)'); gl.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, by - h - Z * .06, Z * .35, 0, 7); g.fill();
+}
+function pSteinkreis(g, Z) {
+  pShadow(g, 0, Z * .12, Z * .5, Z * .18, .2);
+  const stones = []; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; stones.push([Math.cos(a) * Z * .38, Math.sin(a) * Z * .16 + Z * .1]); }
+  stones.sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of stones) { const w = Z * .09, h = Z * .22; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * .4, y - h); g.quadraticCurveTo(x, y - h * 1.15, x + w * .4, y - h); g.lineTo(x + w / 2, y); g.closePath(); const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, '#d4cec2'); gr.addColorStop(1, '#8a8478'); g.fillStyle = gr; g.fill(); pInk(g, Z, .8, .018); g.stroke(); }
+}
+function pKloster(g, Z) {
+  pShadow(g, Z * .05, Z * .32, Z * .55, Z * .13, .28);
+  pHouse(g, Z, -Z * .42, Z * .32, Z * .42, Z * .24, '#6f6a72', { depth: .9, wall: '#e6dccb' });
+  pTower(g, Z, Z * .3, Z * .34, Z * .17, Z * .55, { cone: true, roof: '#6f6a72' });
+  g.strokeStyle = '#d1a443'; g.lineWidth = Z * .025; g.beginPath(); g.moveTo(Z * .3, -Z * .4); g.lineTo(Z * .3, -Z * .52); g.moveTo(Z * .25, -Z * .47); g.lineTo(Z * .35, -Z * .47); g.stroke();
+}
+function pGasthaus(g, Z) {
+  pShadow(g, Z * .05, Z * .32, Z * .45, Z * .12, .28);
+  pHouse(g, Z, -Z * .3, Z * .32, Z * .36, Z * .26, '#8e4630', { timber: true, chimney: true, depth: .8 });
+  g.strokeStyle = '#3a2a20'; g.lineWidth = Z * .02; g.beginPath(); g.moveTo(-Z * .3, Z * .05); g.lineTo(-Z * .46, Z * .05); g.moveTo(-Z * .42, Z * .05); g.lineTo(-Z * .42, Z * .1); g.stroke();
+  g.beginPath(); g.rect(-Z * .5, Z * .1, Z * .14, Z * .11); g.fillStyle = '#d1a443'; g.fill(); pInk(g, Z, .8, .015); g.stroke();
+}
+const PSSYM = {
+  metropole: (c, x, y, z, S) => pSprite('metro', c, x, y, z, 1.8, 1.7, .5, .6, (g, Z) => pTown(g, Z, 13, 5, .62, true, true)),
+  stadt: (c, x, y, z, S) => pSprite('stadt', c, x, y, z, 1.6, 1.5, .5, .6, (g, Z) => pTown(g, Z, 7, 9, .5, true, false)),
+  dorf: (c, x, y, z, S) => pSprite('dorf', c, x, y, z, 1.4, 1.2, .5, .6, (g, Z) => pTown(g, Z, 4, 13, .4, false, false)),
+  weiler: (c, x, y, z, S) => pSprite('weiler', c, x, y, z, 1.2, 1.1, .5, .6, (g, Z) => pTown(g, Z, 2, 17, .25, false, false)),
+  burg: (c, x, y, z, S) => pSprite('burg', c, x, y, z, 1.6, 1.8, .5, .62, (g, Z) => pBurg(g, Z)),
+  turm: (c, x, y, z, S) => pSprite('turm', c, x, y, z, 1, 1.7, .5, .62, (g, Z) => { pShadow(g, Z * .05, Z * .4, Z * .25, Z * .07, .3); pTower(g, Z, 0, Z * .4, Z * .26, Z * .65, { flag: true }); }),
+  tempel: (c, x, y, z, S) => pSprite('tempel', c, x, y, z, 1.4, 1.3, .5, .62, (g, Z) => pTempel(g, Z)),
+  kloster: (c, x, y, z, S) => pSprite('kloster', c, x, y, z, 1.4, 1.5, .5, .62, (g, Z) => pKloster(g, Z)),
+  gasthaus: (c, x, y, z, S) => pSprite('gasthaus', c, x, y, z, 1.3, 1.2, .5, .6, (g, Z) => pGasthaus(g, Z)),
+  ruine: (c, x, y, z, S) => pSprite('ruine', c, x, y, z, 1.3, 1.1, .5, .6, (g, Z) => pRuine(g, Z)),
+  hoehle: (c, x, y, z, S) => pSprite('hoehle', c, x, y, z, 1.3, 1.1, .5, .62, (g, Z) => pHoehle(g, Z)),
+  mine: (c, x, y, z, S) => pSprite('mine', c, x, y, z, 1.3, 1.1, .5, .62, (g, Z) => pMine(g, Z)),
+  lager: (c, x, y, z, S) => pSprite('lager', c, x, y, z, 1.3, 1.1, .5, .55, (g, Z) => pLager(g, Z)),
+  leuchtturm: (c, x, y, z, S) => pSprite('leucht', c, x, y, z, 1, 1.9, .5, .68, (g, Z) => pLeuchtturm(g, Z)),
+  vulkan: (c, x, y, z, S) => pSprite('vulkanS', c, x, y + z * .4, z * 1.1, 2, 1.8, .5, .9, (g, Z) => pBerg(g, Z, 2, S, 'vulkan')),
+  steinkreis: (c, x, y, z, S) => pSprite('steink', c, x, y, z, 1.2, .9, .5, .55, (g, Z) => pSteinkreis(g, Z)),
+};
+
+/* Einhängen: gemalt nur bei S.painted, sonst wie bisher */
+for (const [k, fn] of Object.entries(PTSYM)) { const orig = TSYM[k]; if (!orig) continue; TSYM[k] = function (c, x, y, z, v, S) { return S && S.painted ? fn(c, x, y, z, v, S) : orig.apply(this, arguments); }; }
+for (const [k, fn] of Object.entries(PSSYM)) { const orig = SSYM[k]; if (!orig) continue; SSYM[k] = function (c, x, y, z, S) { return S && S.painted ? fn(c, x, y, z, S) : orig.apply(this, arguments); }; }
+
+/* ----- Maltextur für Land und Wasser ----- */
+let PAINTTEX = null;
+function paintTexture(c) {
+  if (!PAINTTEX) {
+    const N = 384, p = document.createElement('canvas'); p.width = p.height = N;
+    const x = p.getContext('2d'), d = x.createImageData(N, N), r = pRand(77);
+    const oct = [[6, .55], [12, .28], [24, .12], [48, .05]].map(([g, a]) => { const v = new Float32Array((g + 1) * (g + 1)); for (let i = 0; i < v.length; i++) v[i] = r(); for (let j = 0; j <= g; j++) v[j * (g + 1) + g] = v[j * (g + 1)]; for (let i = 0; i <= g; i++) v[g * (g + 1) + i] = v[i]; return { g, a, v }; });
+    const hue = []; for (const o of oct.slice(0, 2)) { const v = new Float32Array((o.g + 1) * (o.g + 1)); for (let i = 0; i < v.length; i++) v[i] = r(); for (let j = 0; j <= o.g; j++) v[j * (o.g + 1) + o.g] = v[j * (o.g + 1)]; for (let i = 0; i <= o.g; i++) v[o.g * (o.g + 1) + i] = v[i]; hue.push({ g: o.g, v }); }
+    const sm = t => t * t * (3 - 2 * t);
+    const sample = (o, X, Y) => { const gx = X / N * o.g, gy = Y / N * o.g, i = Math.floor(gx), j = Math.floor(gy), fx = sm(gx - i), fy = sm(gy - j), G = o.g + 1; const a = o.v[j * G + i], b = o.v[j * G + i + 1], c2 = o.v[(j + 1) * G + i], dd = o.v[(j + 1) * G + i + 1]; return a + (b - a) * fx + (c2 - a) * fy + (a - b - c2 + dd) * fx * fy; };
+    for (let Y = 0; Y < N; Y++) for (let X = 0; X < N; X++) {
+      let n = 0; for (const o of oct) n += sample(o, X, Y) * o.a; n = n / 1.0;
+      const h = sample(hue[0], X, Y) * .7 + sample(hue[1], X, Y) * .3, grain = r() * .05;
+      const L = 255 - (n * 26 + grain * 255 * .35);
+      const k = (Y * N + X) * 4; d.data[k] = L - (1 - h) * 10; d.data[k + 1] = L - 3; d.data[k + 2] = L - h * 14 - 6; d.data[k + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    // Pinselstriche
+    x.globalAlpha = .03; x.strokeStyle = '#4a3a22'; x.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { const X = r() * N, Y = r() * N, L = 8 + r() * 26, a = -.4 + r() * .3; x.lineWidth = 2 + r() * 5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * L, Y + Math.sin(a) * L); x.stroke(); }
+    x.globalAlpha = 1; PAINTTEX = p;
+  }
+  return c.createPattern(PAINTTEX, 'repeat');
+}
+function applyPaintTexture(ctx) {
+  const pat = paintTexture(ctx), k = clamp(Math.max(doc.width, doc.height) / 1500, 1, 5);
+  pat.setTransform(new DOMMatrix().scale(2.2 * k));
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = pat; ctx.fillRect(0, 0, doc.width, doc.height);
+  // leichte Vignette
+  const W = doc.width, H = doc.height, g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .6);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,100,70,.28)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+/* ---------- Phase 2: Dungeon & Einrichtung (Draufsicht, gemalt) ---------- */
+const PW = { wood: '#8a5e36', wood2: '#a0703e', dark: '#5a3a22', metal: '#8d9198', stone: '#a29c90', cloth: '#8e2f26', straw: '#d8bf63' };
+function tdShadow(g, Z, path, a) { g.save(); g.translate(Z * .045, Z * .06); g.filter = `blur(${Math.max(1, Z * .035)}px)`; path(); g.fillStyle = `rgba(15,10,5,${a || .45})`; g.fill(); g.restore(); g.filter = 'none'; }
+function tdRect(x, y, w, h, r) { return g => { g.beginPath(); if (g.roundRect && r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }; }
+function tdBevel(g, Z, path, base, light) {
+  path(g); const gr = g.createLinearGradient(0, -Z * .5, Z * .3, Z * .5); gr.addColorStop(0, pShade(base, light || .18)); gr.addColorStop(1, pShade(base, -.22)); g.fillStyle = gr; g.fill();
+}
+function tdGrain(g, Z, x, y, w, h, base, seed, vertical) {
+  const r = pRand(seed); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.strokeStyle = pShade(base, -.35); g.globalAlpha = .45; g.lineWidth = Math.max(.4, Z * .008);
+  const n = Math.max(4, Math.round((vertical ? w : h) / (Z * .035)));
+  for (let i = 0; i < n; i++) { const t = (i + r()) / n; g.beginPath(); if (vertical) { const xx = x + t * w; g.moveTo(xx, y); g.bezierCurveTo(xx + (r() - .5) * Z * .03, y + h * .33, xx + (r() - .5) * Z * .03, y + h * .66, xx, y + h); } else { const yy = y + t * h; g.moveTo(x, yy); g.bezierCurveTo(x + w * .33, yy + (r() - .5) * Z * .03, x + w * .66, yy + (r() - .5) * Z * .03, x + w, yy); } g.stroke(); }
+  g.globalAlpha = .6; for (let i = 0; i < 2; i++) { const cx = x + r() * w, cy = y + r() * h; g.beginPath(); g.ellipse(cx, cy, Z * .02, Z * .008, vertical ? 1.57 : 0, 0, 7); g.stroke(); }
+  g.restore();
+}
+function tdPlanks(g, Z, x, y, w, h, base, n, vertical, seed) {
+  for (let i = 0; i < n; i++) {
+    const px = vertical ? x + i * w / n : x, py = vertical ? y : y + i * h / n, pw = vertical ? w / n : w, ph = vertical ? h : h / n;
+    const col = pShade(base, ((seed * 7 + i * 13) % 5 - 2) * .05);
+    g.beginPath(); g.rect(px, py, pw, ph); const gr = g.createLinearGradient(px, py, px + pw, py + ph); gr.addColorStop(0, pShade(col, .12)); gr.addColorStop(1, pShade(col, -.12)); g.fillStyle = gr; g.fill();
+    tdGrain(g, Z, px, py, pw, ph, col, seed + i, vertical);
+    g.strokeStyle = 'rgba(30,18,8,.55)'; g.lineWidth = Math.max(.5, Z * .012); g.strokeRect(px, py, pw, ph);
+  }
+}
+function tdEdge(g, Z, path) { path(g); g.strokeStyle = 'rgba(28,18,10,.85)'; g.lineWidth = Math.max(.6, Z * .022); g.stroke(); }
+function tdHighlight(g, Z, x, y, w, h) { g.save(); g.strokeStyle = 'rgba(255,240,210,.35)'; g.lineWidth = Math.max(.5, Z * .014); g.beginPath(); g.moveTo(x + Z * .01, y + h - Z * .01); g.lineTo(x + Z * .01, y + Z * .01); g.lineTo(x + w - Z * .01, y + Z * .01); g.stroke(); g.restore(); }
+function tdBand(g, Z, x, y, w, h) { g.beginPath(); g.rect(x, y, w, h); const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#b9bdc4'); gr.addColorStop(1, '#5f636a'); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(20,20,25,.7)'; g.lineWidth = Math.max(.4, Z * .008); g.stroke(); for (const xx of [x + w * .1, x + w * .9]) { g.beginPath(); g.arc(xx, y + h / 2, Math.min(h * .3, Z * .012), 0, 7); g.fillStyle = '#e2e4e8'; g.fill(); } }
+function tdCircle(g, Z, r, base, light) { const gr = g.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r); gr.addColorStop(0, pShade(base, light || .3)); gr.addColorStop(1, pShade(base, -.3)); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = gr; g.fill(); }
+function tdStone(g, Z, path, base, seed) { path(g); const gr = g.createLinearGradient(0, -Z * .4, Z * .2, Z * .4); gr.addColorStop(0, pShade(base, .2)); gr.addColorStop(1, pShade(base, -.2)); g.fillStyle = gr; g.fill(); g.save(); path(g); g.clip(); const r = pRand(seed); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.06 + r() * .06})`; g.beginPath(); g.arc((r() - .5) * Z, (r() - .5) * Z, Z * (.006 + r() * .014), 0, 7); g.fill(); } g.restore(); }
+
+const PTD = {
+  tuer: (g, Z) => { const p = tdRect(-Z * .3, -Z * .09, Z * .6, Z * .18, Z * .01); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .3, -Z * .09, Z * .6, Z * .18, PW.wood, 4, true, 3); tdBand(g, Z, -Z * .28, -Z * .06, Z * .56, Z * .028); tdBand(g, Z, -Z * .28, Z * .035, Z * .56, Z * .028); g.beginPath(); g.arc(Z * .2, 0, Z * .025, 0, 7); g.fillStyle = '#c9a44a'; g.fill(); tdEdge(g, Z, p); },
+  treppe: (g, Z) => { const p = tdRect(-Z * .26, -Z * .42, Z * .52, Z * .84); tdShadow(g, Z, () => p(g)); for (let k = 0; k < 7; k++) { const y0 = -Z * .42 + k * Z * .12, col = pShade(PW.stone, .2 - k * .07); g.beginPath(); g.rect(-Z * .26, y0, Z * .52, Z * .12); const gr = g.createLinearGradient(0, y0, 0, y0 + Z * .12); gr.addColorStop(0, pShade(col, .15)); gr.addColorStop(1, pShade(col, -.25)); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(25,18,12,.6)'; g.lineWidth = Math.max(.5, Z * .01); g.stroke(); } tdEdge(g, Z, p); g.strokeStyle = 'rgba(160,40,30,.8)'; g.lineWidth = Z * .025; g.beginPath(); g.moveTo(0, Z * .3); g.lineTo(0, -Z * .3); g.moveTo(-Z * .08, -Z * .2); g.lineTo(0, -Z * .3); g.lineTo(Z * .08, -Z * .2); g.stroke(); },
+  truhe: (g, Z) => { const p = tdRect(-Z * .32, -Z * .2, Z * .64, Z * .4, Z * .03); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .32, -Z * .2, Z * .64, Z * .4, PW.wood2, 3, false, 7); g.save(); p(g); g.clip(); const gl = g.createLinearGradient(0, -Z * .2, 0, Z * .2); gl.addColorStop(0, 'rgba(255,240,200,.25)'); gl.addColorStop(.5, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gl; g.fillRect(-Z, -Z, 2 * Z, 2 * Z); g.restore(); tdBand(g, Z, -Z * .24, -Z * .2, Z * .05, Z * .4); tdBand(g, Z, Z * .19, -Z * .2, Z * .05, Z * .4); g.beginPath(); g.rect(-Z * .05, -Z * .03, Z * .1, Z * .1); g.fillStyle = '#d1a443'; g.fill(); g.strokeStyle = '#5a3a12'; g.lineWidth = Z * .01; g.stroke(); tdEdge(g, Z, p); },
+  falle: (g, Z) => { const p = tdRect(-Z * .34, -Z * .34, Z * .68, Z * .68); g.save(); p(g); g.clip(); tdPlanks(g, Z, -Z * .34, -Z * .34, Z * .68, Z * .68, '#6e5a44', 5, false, 11); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-Z * .34, -Z * .34, Z * .68, Z * .68); g.restore(); g.setLineDash([Z * .05, Z * .04]); tdEdge(g, Z, p); g.setLineDash([]); g.fillStyle = 'rgba(170,40,30,.85)'; g.font = `bold ${Z * .3}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 0, Z * .01); },
+  brunnen: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .4, 0, 7); }); for (let k = 0; k < 12; k++) { const a0 = k / 12 * 6.28, a1 = (k + 1) / 12 * 6.28; g.beginPath(); g.arc(0, 0, Z * .4, a0, a1); g.arc(0, 0, Z * .28, a1, a0, true); g.closePath(); const col = pShade(PW.stone, ((k * 5) % 3 - 1) * .08); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(30,25,20,.6)'; g.lineWidth = Z * .01; g.stroke(); } const gw = g.createRadialGradient(-Z * .05, -Z * .05, 0, 0, 0, Z * .28); gw.addColorStop(0, '#3f7f96'); gw.addColorStop(1, '#173846'); g.beginPath(); g.arc(0, 0, Z * .28, 0, 7); g.fillStyle = gw; g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(-Z * .08, -Z * .1, Z * .07, Z * .025, -.6, 0, 7); g.fill(); g.beginPath(); g.arc(0, 0, Z * .4, 0, 7); g.strokeStyle = 'rgba(28,18,10,.85)'; g.lineWidth = Z * .02; g.stroke(); },
+  tisch: (g, Z) => { const chair = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); const p = tdRect(-Z * .08, -Z * .08, Z * .16, Z * .16, Z * .02); tdShadow(g, Z, () => p(g), .35); tdPlanks(g, Z, -Z * .08, -Z * .08, Z * .16, Z * .16, PW.wood, 2, true, 5); g.fillStyle = pShade(PW.wood, -.35); g.fillRect(-Z * .08, -Z * .1, Z * .16, Z * .035); tdEdge(g, Z, p); g.restore(); }; chair(-Z * .33, 0, -1.57); chair(Z * .33, 0, 1.57); chair(0, -Z * .31, 0); chair(0, Z * .31, 3.14); const p = tdRect(-Z * .23, -Z * .21, Z * .46, Z * .42, Z * .03); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .23, -Z * .21, Z * .46, Z * .42, PW.wood2, 3, true, 9); tdHighlight(g, Z, -Z * .23, -Z * .21, Z * .46, Z * .42); tdEdge(g, Z, p); g.beginPath(); g.arc(Z * .06, -Z * .04, Z * .05, 0, 7); g.fillStyle = '#d8d2c4'; g.fill(); g.strokeStyle = 'rgba(40,30,20,.6)'; g.lineWidth = Z * .008; g.stroke(); g.beginPath(); g.arc(-Z * .08, Z * .07, Z * .035, 0, 7); g.fillStyle = '#8a5a3a'; g.fill(); g.stroke(); },
+  bett: (g, Z) => { const p = tdRect(-Z * .24, -Z * .44, Z * .48, Z * .88, Z * .03); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .24, -Z * .44, Z * .48, Z * .88, PW.wood, 1, true, 13); g.beginPath(); g.rect(-Z * .2, -Z * .38, Z * .4, Z * .78); g.fillStyle = '#ece4d2'; g.fill(); g.beginPath(); if (g.roundRect) g.roundRect(-Z * .16, -Z * .36, Z * .32, Z * .16, Z * .05); else g.rect(-Z * .16, -Z * .36, Z * .32, Z * .16); const gp = g.createLinearGradient(0, -Z * .36, 0, -Z * .2); gp.addColorStop(0, '#ffffff'); gp.addColorStop(1, '#c8c0b0'); g.fillStyle = gp; g.fill(); g.strokeStyle = 'rgba(40,30,20,.5)'; g.lineWidth = Z * .01; g.stroke(); g.beginPath(); g.moveTo(-Z * .21, -Z * .14); g.bezierCurveTo(-Z * .05, -Z * .1, Z * .08, -Z * .17, Z * .21, -Z * .12); g.lineTo(Z * .21, Z * .4); g.lineTo(-Z * .21, Z * .4); g.closePath(); const gb = g.createLinearGradient(-Z * .2, 0, Z * .2, 0); gb.addColorStop(0, pShade(PW.cloth, .2)); gb.addColorStop(1, pShade(PW.cloth, -.25)); g.fillStyle = gb; g.fill(); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-Z * .15 + k * Z * .12, -Z * .08); g.quadraticCurveTo(-Z * .1 + k * Z * .12, Z * .15, -Z * .14 + k * Z * .12, Z * .38); g.stroke(); } tdEdge(g, Z, p); },
+  fass: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .3, 0, 7); }); g.save(); g.beginPath(); g.arc(0, 0, Z * .3, 0, 7); g.clip(); for (let k = 0; k < 9; k++) { g.beginPath(); g.rect(-Z * .3 + k * Z * .0667, -Z * .3, Z * .0667, Z * .6); g.fillStyle = pShade(PW.wood2, ((k * 3) % 4 - 1.5) * .06); g.fill(); g.strokeStyle = 'rgba(40,22,10,.5)'; g.lineWidth = Z * .008; g.stroke(); } const sh = g.createRadialGradient(-Z * .1, -Z * .1, Z * .05, 0, 0, Z * .3); sh.addColorStop(0, 'rgba(255,230,190,.25)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = sh; g.fillRect(-Z, -Z, 2 * Z, 2 * Z); g.restore(); for (const r of [.3, .22]) { g.beginPath(); g.arc(0, 0, Z * r, 0, 7); g.strokeStyle = r === .3 ? '#3c3f44' : '#6d7177'; g.lineWidth = Z * (r === .3 ? .035 : .02); g.stroke(); } g.beginPath(); g.arc(Z * .06, Z * .04, Z * .03, 0, 7); g.fillStyle = '#3a2414'; g.fill(); },
+  kamin: (g, Z) => { const p = tdRect(-Z * .42, -Z * .22, Z * .84, Z * .44, Z * .02); tdShadow(g, Z, () => p(g)); tdStone(g, Z, p, PW.stone, 3); g.strokeStyle = 'rgba(30,25,20,.45)'; g.lineWidth = Z * .01; for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(-Z * .42 + k * Z * .14, -Z * .22); g.lineTo(-Z * .42 + k * Z * .14, -Z * .12); g.stroke(); } g.beginPath(); g.rect(-Z * .26, -Z * .14, Z * .52, Z * .3); g.fillStyle = '#1a120c'; g.fill(); const gf = g.createRadialGradient(0, Z * .05, 0, 0, Z * .05, Z * .25); gf.addColorStop(0, 'rgba(255,220,120,.95)'); gf.addColorStop(.4, 'rgba(240,120,40,.8)'); gf.addColorStop(1, 'rgba(120,30,10,0)'); g.fillStyle = gf; g.fillRect(-Z * .26, -Z * .14, Z * .52, Z * .3); g.strokeStyle = '#5a3a22'; g.lineWidth = Z * .03; g.beginPath(); g.moveTo(-Z * .12, Z * .1); g.lineTo(Z * .1, 0); g.moveTo(-Z * .08, -Z * .02); g.lineTo(Z * .12, Z * .1); g.stroke(); tdEdge(g, Z, p); },
+  altar: (g, Z) => { const p = tdRect(-Z * .4, -Z * .2, Z * .8, Z * .4, Z * .02); tdShadow(g, Z, () => p(g)); tdStone(g, Z, p, '#c9c2b3', 5); const q = tdRect(-Z * .32, -Z * .13, Z * .64, Z * .26); q(g); g.fillStyle = '#e9e2d0'; g.fill(); g.beginPath(); g.rect(-Z * .32, -Z * .02, Z * .64, Z * .04); g.fillStyle = '#8e2f26'; g.fill(); for (const x of [-Z * .25, Z * .25]) { g.beginPath(); g.arc(x, 0, Z * .035, 0, 7); g.fillStyle = '#f4ecd6'; g.fill(); const gl = g.createRadialGradient(x, 0, 0, x, 0, Z * .1); gl.addColorStop(0, 'rgba(255,210,110,.7)'); gl.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, 0, Z * .1, 0, 7); g.fill(); } g.beginPath(); g.arc(0, 0, Z * .06, 0, 7); g.fillStyle = '#d1a443'; g.fill(); g.strokeStyle = '#6a4a12'; g.lineWidth = Z * .01; g.stroke(); tdEdge(g, Z, p); },
+  regal: (g, Z) => { const p = tdRect(-Z * .46, -Z * .14, Z * .92, Z * .28); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .46, -Z * .14, Z * .92, Z * .28, PW.wood, 1, false, 17); const cols = ['#8e2f26', '#2f5a8a', '#3f6a34', '#7a4a1e', '#5a2a5a', '#a07a2a']; let x = -Z * .42; let k = 0; while (x < Z * .4) { const w = Z * (.04 + (k * 7 % 3) * .012); g.beginPath(); g.rect(x, -Z * .1, w, Z * .19); const c = cols[k % cols.length]; const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, pShade(c, .2)); gr.addColorStop(1, pShade(c, -.3)); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(20,12,8,.5)'; g.lineWidth = Z * .006; g.stroke(); x += w + Z * .008; k++; } tdEdge(g, Z, p); },
+  bank: (g, Z) => { const p = tdRect(-Z * .46, -Z * .09, Z * .92, Z * .18, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .46, -Z * .09, Z * .92, Z * .18, PW.wood2, 2, false, 19); tdHighlight(g, Z, -Z * .46, -Z * .09, Z * .92, Z * .18); tdEdge(g, Z, p); },
+  kiste: (g, Z) => { const p = tdRect(-Z * .3, -Z * .3, Z * .6, Z * .6, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .3, -Z * .3, Z * .6, Z * .6, '#a27a4a', 4, false, 23); g.save(); p(g); g.clip(); g.strokeStyle = pShade('#a27a4a', -.25); g.lineWidth = Z * .07; g.beginPath(); g.moveTo(-Z * .3, -Z * .3); g.lineTo(Z * .3, Z * .3); g.stroke(); g.restore(); g.strokeStyle = pShade('#a27a4a', -.2); g.lineWidth = Z * .06; g.strokeRect(-Z * .27, -Z * .27, Z * .54, Z * .54); tdEdge(g, Z, p); },
+  sack: (g, Z) => { const p = gg => { gg.beginPath(); gg.moveTo(0, -Z * .3); gg.bezierCurveTo(Z * .3, -Z * .28, Z * .3, Z * .34, 0, Z * .34); gg.bezierCurveTo(-Z * .3, Z * .34, -Z * .3, -Z * .28, 0, -Z * .3); }; tdShadow(g, Z, () => p(g)); p(g); const gr = g.createRadialGradient(-Z * .08, -Z * .06, Z * .02, 0, 0, Z * .34); gr.addColorStop(0, '#eedcb0'); gr.addColorStop(1, '#a88a5a'); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(80,60,30,.35)'; g.lineWidth = Z * .008; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(k * Z * .05, -Z * .22); g.quadraticCurveTo(k * Z * .07, 0, k * Z * .05, Z * .3); g.stroke(); } g.beginPath(); g.ellipse(0, -Z * .26, Z * .08, Z * .04, 0, 0, 7); g.fillStyle = '#8a6a3a'; g.fill(); tdEdge(g, Z, p); },
+  amboss: (g, Z) => { const p = gg => { gg.beginPath(); gg.moveTo(-Z * .42, 0); gg.quadraticCurveTo(-Z * .3, -Z * .13, -Z * .14, -Z * .13); gg.lineTo(Z * .32, -Z * .13); gg.lineTo(Z * .32, Z * .13); gg.lineTo(-Z * .14, Z * .13); gg.quadraticCurveTo(-Z * .3, Z * .13, -Z * .42, 0); gg.closePath(); }; g.save(); g.beginPath(); g.rect(-Z * .08, -Z * .24, Z * .32, Z * .48); tdStone(g, Z, gg => { gg.beginPath(); gg.rect(-Z * .08, -Z * .24, Z * .32, Z * .48); }, PW.wood, 29); g.restore(); tdShadow(g, Z, () => p(g)); p(g); const gr = g.createLinearGradient(0, -Z * .13, 0, Z * .13); gr.addColorStop(0, '#c3c7cd'); gr.addColorStop(.5, '#7e828a'); gr.addColorStop(1, '#4a4d53'); g.fillStyle = gr; g.fill(); tdEdge(g, Z, p); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Z * .01; g.beginPath(); g.moveTo(-Z * .12, -Z * .1); g.lineTo(Z * .3, -Z * .1); g.stroke(); },
+  esse: (g, Z) => { const p = tdRect(-Z * .42, -Z * .32, Z * .84, Z * .64, Z * .03); tdShadow(g, Z, () => p(g)); tdStone(g, Z, p, '#8e867a', 31); g.beginPath(); g.arc(0, 0, Z * .22, 0, 7); g.fillStyle = '#1d140e'; g.fill(); const gf = g.createRadialGradient(0, 0, 0, 0, 0, Z * .22); gf.addColorStop(0, 'rgba(255,230,140,1)'); gf.addColorStop(.35, 'rgba(255,130,40,.95)'); gf.addColorStop(1, 'rgba(120,20,0,.2)'); g.fillStyle = gf; g.beginPath(); g.arc(0, 0, Z * .2, 0, 7); g.fill(); const r = pRand(33); for (let i = 0; i < 12; i++) { g.fillStyle = r() < .5 ? '#2a1a12' : '#5a2a12'; g.beginPath(); g.arc((r() - .5) * Z * .3, (r() - .5) * Z * .3, Z * .025, 0, 7); g.fill(); } tdEdge(g, Z, p); },
+  werkbank: (g, Z) => { const p = tdRect(-Z * .48, -Z * .17, Z * .96, Z * .34, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .48, -Z * .17, Z * .96, Z * .34, PW.wood2, 3, false, 37); g.strokeStyle = '#5f636a'; g.lineWidth = Z * .03; g.beginPath(); g.moveTo(-Z * .3, -Z * .08); g.lineTo(-Z * .12, Z * .06); g.stroke(); g.fillStyle = '#7a4a22'; g.fillRect(-Z * .36, -Z * .12, Z * .08, Z * .05); g.beginPath(); g.moveTo(Z * .05, -Z * .06); g.lineTo(Z * .32, -Z * .06); g.strokeStyle = '#8d9198'; g.lineWidth = Z * .025; g.stroke(); g.fillStyle = '#e8d8a8'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(Z * (.1 + i * .05), Z * (.06 + (i % 2) * .03), Z * .01, 0, 7); g.fill(); } tdEdge(g, Z, p); },
+  theke: (g, Z) => { const p = tdRect(-Z * .5, -Z * .15, Z, Z * .3, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .5, -Z * .15, Z, Z * .3, PW.wood, 2, false, 41); tdHighlight(g, Z, -Z * .5, -Z * .15, Z, Z * .3); for (const [x, col] of [[-Z * .25, '#d1a443'], [Z * .2, '#e8e2d2'], [Z * .02, '#8a5a3a']]) { g.save(); g.translate(x, Z * .02); tdCircle(g, Z, Z * .05, col); g.restore(); } tdEdge(g, Z, p); },
+  kessel: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .36, 0, 7); }); tdCircle(g, Z, Z * .36, '#3d3a3a', .25); const gr = g.createRadialGradient(-Z * .06, -Z * .06, 0, 0, 0, Z * .27); gr.addColorStop(0, '#9be07a'); gr.addColorStop(1, '#2f7a2a'); g.beginPath(); g.arc(0, 0, Z * .27, 0, 7); g.fillStyle = gr; g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; for (const [a, b, r] of [[-.08, -.06, .05], [.07, .05, .035], [.02, -.12, .025]]) { g.beginPath(); g.arc(a * Z, b * Z, r * Z, 0, 7); g.fill(); } g.beginPath(); g.arc(0, 0, Z * .36, 0, 7); g.strokeStyle = 'rgba(15,12,10,.9)'; g.lineWidth = Z * .02; g.stroke(); },
+  holzstapel: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.rect(-Z * .45, -Z * .32, Z * .9, Z * .64); }); for (let k = 0; k < 4; k++) { const y = -Z * .3 + k * Z * .15, col = k % 2 ? '#7a5434' : '#9a6e44'; g.beginPath(); g.rect(-Z * .42, y, Z * .84, Z * .14); const gr = g.createLinearGradient(0, y, 0, y + Z * .14); gr.addColorStop(0, pShade(col, .2)); gr.addColorStop(1, pShade(col, -.35)); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(30,18,8,.7)'; g.lineWidth = Z * .012; g.stroke(); g.save(); g.translate(-Z * .42, y + Z * .07); g.beginPath(); g.ellipse(0, 0, Z * .035, Z * .07, 0, 0, 7); g.fillStyle = '#e0c08a'; g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, 0, Z * .015, Z * .035, 0, 0, 7); g.stroke(); g.restore(); } },
+  stuhl: (g, Z) => { const p = tdRect(-Z * .2, -Z * .2, Z * .4, Z * .4, Z * .03); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .2, -Z * .2, Z * .4, Z * .4, PW.wood2, 3, true, 43); g.beginPath(); g.rect(-Z * .2, -Z * .28, Z * .4, Z * .1); g.fillStyle = pShade(PW.wood, -.3); g.fill(); tdEdge(g, Z, p); },
+  lesepult: (g, Z) => { const p = tdRect(-Z * .3, -Z * .22, Z * .6, Z * .44, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .3, -Z * .22, Z * .6, Z * .44, PW.wood, 1, true, 47); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -Z * .15); g.quadraticCurveTo(s * Z * .12, -Z * .19, s * Z * .24, -Z * .15); g.lineTo(s * Z * .24, Z * .15); g.quadraticCurveTo(s * Z * .12, Z * .12, 0, Z * .16); g.closePath(); g.fillStyle = '#f4ecd8'; g.fill(); g.strokeStyle = 'rgba(60,45,30,.6)'; g.lineWidth = Z * .008; g.stroke(); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(s * Z * .04, -Z * .08 + k * Z * .05); g.lineTo(s * Z * .2, -Z * .08 + k * Z * .05); g.stroke(); } } tdEdge(g, Z, p); },
+  backofen: (g, Z) => { const p = gg => { gg.beginPath(); gg.arc(0, 0, Z * .42, Math.PI, 0); gg.lineTo(Z * .42, Z * .3); gg.lineTo(-Z * .42, Z * .3); gg.closePath(); }; tdShadow(g, Z, () => p(g)); tdStone(g, Z, p, '#b07a5a', 53); g.strokeStyle = 'rgba(60,30,20,.4)'; g.lineWidth = Z * .01; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(0, 0, Z * .42 * k / 4, Math.PI, 0); g.stroke(); } g.beginPath(); g.arc(0, Z * .3, Z * .16, Math.PI, 0); g.fillStyle = '#1a100a'; g.fill(); const gf = g.createRadialGradient(0, Z * .27, 0, 0, Z * .27, Z * .14); gf.addColorStop(0, 'rgba(255,190,80,.95)'); gf.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gf; g.beginPath(); g.arc(0, Z * .3, Z * .15, Math.PI, 0); g.fill(); tdEdge(g, Z, p); },
+  wanne: (g, Z) => { const p = gg => { gg.beginPath(); gg.ellipse(0, 0, Z * .42, Z * .26, 0, 0, 7); }; tdShadow(g, Z, () => p(g)); g.save(); p(g); g.clip(); tdPlanks(g, Z, -Z * .42, -Z * .26, Z * .84, Z * .52, PW.wood2, 8, true, 59); g.restore(); g.beginPath(); g.ellipse(0, 0, Z * .34, Z * .19, 0, 0, 7); const gw = g.createRadialGradient(-Z * .08, -Z * .05, 0, 0, 0, Z * .34); gw.addColorStop(0, '#a8d4e0'); gw.addColorStop(1, '#4f8ea8'); g.fillStyle = gw; g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Z * .01; g.beginPath(); g.ellipse(-Z * .06, -Z * .04, Z * .12, Z * .04, 0, 0, 7); g.stroke(); tdEdge(g, Z, p); g.beginPath(); g.ellipse(0, 0, Z * .42, Z * .26, 0, 0, 7); g.strokeStyle = '#5f636a'; g.lineWidth = Z * .018; g.stroke(); },
+  heu: (g, Z) => { const p = gg => { gg.beginPath(); gg.ellipse(0, Z * .04, Z * .34, Z * .27, 0, 0, 7); }; tdShadow(g, Z, () => p(g)); p(g); const gr = g.createRadialGradient(-Z * .1, -Z * .06, 0, 0, 0, Z * .34); gr.addColorStop(0, '#f0dc8a'); gr.addColorStop(1, '#a8882a'); g.fillStyle = gr; g.fill(); const r = pRand(61); g.strokeStyle = 'rgba(120,90,20,.55)'; g.lineWidth = Z * .008; for (let i = 0; i < 40; i++) { const a = r() * 6.28, d = r() * Z * .28, x = Math.cos(a) * d, y = Math.sin(a) * d * .8 + Z * .04, b = r() * 6.28; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * Z * .06, y + Math.sin(b) * Z * .06); g.stroke(); } },
+  muehlstein: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .45, 0, 7); }); tdCircle(g, Z, Z * .45, '#a8a296', .25); g.strokeStyle = 'rgba(40,35,30,.5)'; g.lineWidth = Z * .014; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; g.beginPath(); g.moveTo(Math.cos(a) * Z * .12, Math.sin(a) * Z * .12); g.lineTo(Math.cos(a + .3) * Z * .42, Math.sin(a + .3) * Z * .42); g.stroke(); } g.beginPath(); g.arc(0, 0, Z * .1, 0, 7); g.fillStyle = '#2a2420'; g.fill(); g.beginPath(); g.arc(0, 0, Z * .45, 0, 7); g.strokeStyle = 'rgba(20,15,10,.85)'; g.lineWidth = Z * .02; g.stroke(); },
+  toepferscheibe: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .36, 0, 7); }); tdCircle(g, Z, Z * .36, PW.wood, .2); tdCircle(g, Z, Z * .19, '#b5643a', .35); g.beginPath(); g.arc(0, 0, Z * .07, 0, 7); g.fillStyle = '#7a3a1a'; g.fill(); g.beginPath(); g.arc(0, 0, Z * .36, 0, 7); g.strokeStyle = 'rgba(20,12,8,.85)'; g.lineWidth = Z * .02; g.stroke(); },
+  herd: (g, Z) => { const p = tdRect(-Z * .46, -Z * .3, Z * .92, Z * .6, Z * .03); tdShadow(g, Z, () => p(g)); tdStone(g, Z, p, '#8e867a', 67); g.beginPath(); g.rect(-Z * .38, -Z * .22, Z * .76, Z * .44); g.fillStyle = '#231812'; g.fill(); const gf = g.createRadialGradient(0, Z * .12, 0, 0, Z * .12, Z * .3); gf.addColorStop(0, 'rgba(255,170,60,.9)'); gf.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = gf; g.fillRect(-Z * .38, -Z * .22, Z * .76, Z * .44); for (const [x, r, col] of [[-Z * .17, Z * .13, '#3d3a3a'], [Z * .17, Z * .11, '#6a4a32']]) { g.save(); g.translate(x, -Z * .04); tdCircle(g, Z, r, col, .25); g.beginPath(); g.arc(0, 0, r, 0, 7); g.strokeStyle = '#111'; g.lineWidth = Z * .012; g.stroke(); g.restore(); } tdEdge(g, Z, p); },
+  waffen: (g, Z) => { const p = tdRect(-Z * .46, -Z * .08, Z * .92, Z * .16, Z * .02); tdShadow(g, Z, () => p(g)); tdPlanks(g, Z, -Z * .46, -Z * .08, Z * .92, Z * .16, PW.wood, 1, false, 71); for (let k = 0; k < 4; k++) { const x = -Z * .36 + k * Z * .24; g.save(); g.translate(x, 0); g.beginPath(); g.moveTo(-Z * .015, -Z * .36); g.lineTo(Z * .015, -Z * .36); g.lineTo(Z * .02, Z * .3); g.lineTo(-Z * .02, Z * .3); g.closePath(); const gm = g.createLinearGradient(-Z * .02, 0, Z * .02, 0); gm.addColorStop(0, '#e2e4e8'); gm.addColorStop(1, '#6d7177'); g.fillStyle = gm; g.fill(); g.strokeStyle = 'rgba(20,20,25,.8)'; g.lineWidth = Z * .006; g.stroke(); g.fillStyle = '#6a4422'; g.fillRect(-Z * .06, -Z * .27, Z * .12, Z * .025); g.restore(); } tdEdge(g, Z, p); },
+  uebungspuppe: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .2, 0, 7); }); g.beginPath(); g.rect(-Z * .4, -Z * .05, Z * .8, Z * .1); g.fillStyle = PW.wood; g.fill(); g.strokeStyle = '#2a1a10'; g.lineWidth = Z * .012; g.stroke(); tdCircle(g, Z, Z * .2, '#d8bf63'); g.beginPath(); g.arc(0, 0, Z * .2, 0, 7); g.stroke(); tdCircle(g, Z, Z * .09, '#c9a94a'); },
+  zielscheibe: (g, Z) => { tdShadow(g, Z, () => { g.beginPath(); g.arc(0, 0, Z * .4, 0, 7); }); for (const [r, c] of [[.4, '#efe6d2'], [.3, '#a6281e'], [.2, '#efe6d2'], [.1, '#a6281e']]) { g.beginPath(); g.arc(0, 0, Z * r, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = 'rgba(30,20,12,.7)'; g.lineWidth = Z * .01; g.stroke(); } const sh = g.createRadialGradient(-Z * .12, -Z * .12, 0, 0, 0, Z * .4); sh.addColorStop(0, 'rgba(255,255,255,.2)'); sh.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = sh; g.beginPath(); g.arc(0, 0, Z * .4, 0, 7); g.fill(); },
+};
+for (const [k, fn] of Object.entries(PTD)) { const orig = SSYM[k]; if (!orig) continue; SSYM[k] = function (c, x, y, z, S) { return S && S.painted ? pSprite('td-' + k, c, x, y, z, 1.25, 1.25, .5, .5, fn) : orig.apply(this, arguments); }; }
+
+/* ---------- Phase 3: Böden & Wände (gemalt) ---------- */
+const PTEX = {};
+function pTex(kind) {
+  if (PTEX[kind]) return PTEX[kind];
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = pRand({ platten: 3, dielen: 5, hoehle: 7, fels: 9, mauer: 11, pflaster: 13 }[kind] || 1);
+  const noise = (a, dark) => { for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${r() < (dark ? .7 : .5) ? '0,0,0' : '255,255,255'},${r() * a})`; g.fillRect(r() * N, r() * N, 1 + r() * 2.5, 1 + r() * 2.5); } };
+  if (kind === 'platten' || kind === 'pflaster') {
+    const base = kind === 'platten' ? [150, 143, 130] : [170, 160, 140];
+    g.fillStyle = kind === 'platten' ? '#4a443c' : '#6a6050'; g.fillRect(0, 0, N, N);
+    const rows = kind === 'platten' ? 4 : 8, rh = N / rows;
+    for (let j = 0; j < rows; j++) {
+      let x = -(j % 2) * rh * .5; const cols = kind === 'platten' ? [1, 1.5, .75, 1.25] : [1, .8, 1.1, .9, 1.2];
+      let k = 0; while (x < N) {
+        const w = rh * cols[(j * 3 + k) % cols.length]; const v = (r() - .5) * 26;
+        const gap = kind === 'platten' ? 2.2 : 2.6;
+        const draw = ox => { g.beginPath(); if (g.roundRect) g.roundRect(x + gap + ox, j * rh + gap, w - gap * 2, rh - gap * 2, kind === 'pflaster' ? 5 : 2); else g.rect(x + gap + ox, j * rh + gap, w - gap * 2, rh - gap * 2); const gr = g.createLinearGradient(x + ox, j * rh, x + ox + w, j * rh + rh); gr.addColorStop(0, `rgb(${base.map(b => Math.round(b + v + 14)).join(',')})`); gr.addColorStop(1, `rgb(${base.map(b => Math.round(b + v - 16)).join(',')})`); g.fillStyle = gr; g.fill(); };
+        draw(0); if (x + w > N) draw(-N); if (x < 0) draw(N);
+        x += w; k++;
+      }
+    }
+    noise(.18);
+    g.strokeStyle = 'rgba(40,35,30,.35)'; g.lineWidth = 1; for (let i = 0; i < 10; i++) { let x = r() * N, y = r() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - .5) * 14; y += (r() - .5) * 14; g.lineTo(x, y); } g.stroke(); }
+  } else if (kind === 'dielen') {
+    const rows = 8, rh = N / rows;
+    for (let j = 0; j < rows; j++) {
+      let x = -r() * N * .5; while (x < N) {
+        const w = N * (.35 + r() * .4), col = mixCol('#9a6a3e', r() < .5 ? '#b08050' : '#7a5230', r() * .6);
+        for (const ox of [0, -N, N]) { g.fillStyle = col; g.fillRect(x + ox, j * rh, w, rh); g.save(); g.beginPath(); g.rect(x + ox, j * rh, w, rh); g.clip(); g.strokeStyle = 'rgba(50,28,12,.35)'; g.lineWidth = .8; for (let k = 0; k < 4; k++) { const yy = j * rh + (k + .5) * rh / 4 + (r() - .5) * 2; g.beginPath(); g.moveTo(x + ox, yy); g.bezierCurveTo(x + ox + w * .3, yy + (r() - .5) * 3, x + ox + w * .6, yy + (r() - .5) * 3, x + ox + w, yy); g.stroke(); } g.restore(); g.strokeStyle = 'rgba(30,16,6,.75)'; g.lineWidth = 1.6; g.strokeRect(x + ox, j * rh, w, rh); g.fillStyle = 'rgba(40,25,10,.6)'; g.beginPath(); g.arc(x + ox + 4, j * rh + rh / 2, 1.2, 0, 7); g.arc(x + ox + w - 4, j * rh + rh / 2, 1.2, 0, 7); g.fill(); }
+        x += w;
+      }
+    }
+    noise(.08);
+  } else if (kind === 'hoehle' || kind === 'fels') {
+    g.fillStyle = kind === 'hoehle' ? '#8a8072' : '#4e4840'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 90; i++) { const x = r() * N, y = r() * N, rr = 8 + r() * 34, v = (r() - .5) * 40; for (const ox of [0, -N, N]) for (const oy of [0, -N, N]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rr); gr.addColorStop(0, `rgba(${v > 0 ? '255,245,225' : '0,0,0'},${Math.abs(v) / 200})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + ox - rr, y + oy - rr, rr * 2, rr * 2); } }
+    noise(.22, true);
+    g.strokeStyle = kind === 'hoehle' ? 'rgba(40,34,28,.4)' : 'rgba(15,12,10,.55)'; g.lineWidth = 1.2;
+    for (let i = 0; i < (kind === 'hoehle' ? 8 : 16); i++) { let x = r() * N, y = r() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - .5) * 24; y += (r() - .5) * 24; g.lineTo(x, y); } g.stroke(); }
+  } else if (kind === 'mauer') {
+    g.fillStyle = '#1e1b18'; g.fillRect(0, 0, N, N);
+    const rh = N / 10; for (let j = 0; j < 10; j++) { let x = -(j % 2) * rh; while (x < N) { const w = rh * (1.4 + r() * .8), v = (r() - .5) * 20; for (const ox of [0, -N, N]) { g.fillStyle = `rgb(${[74, 68, 60].map(b => Math.round(b + v)).join(',')})`; g.fillRect(x + ox + 1.5, j * rh + 1.5, w - 3, rh - 3); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x + ox + 1.5, j * rh + 1.5, w - 3, 2); } x += w; } }
+    noise(.15, true);
+  }
+  return PTEX[kind] = c;
+}
+function floorKind() {
+  const k = doc.gen && doc.gen.kind, t = doc.gen && doc.gen.type;
+  if (k === 'gebaeude') return /keller/i.test(activeFloorName() || '') ? 'platten' : 'dielen';
+  if (k === 'dungeon' && t === 'hoehle') return 'hoehle';
+  return 'platten';
+}
+function pFillPattern(x, kind, T, cell) {
+  const pat = x.createPattern(pTex(kind), 'repeat'); pat.setTransform(new DOMMatrix().scale(cell / 256));
+  x.save(); T(x); x.fillStyle = pat; x.fillRect(0, 0, doc.width, doc.height); x.restore();
+}
+function paintFloor(fc, bm, W, H, s, st, T) {
+  const cell = (doc.grid && doc.grid.size || 60) * (floorKind() === 'dielen' ? 2.2 : 2), ww = (doc.wallW || st.wallW) * s;
+  // Mauer: mit Steintextur
+  const wm = pool('pwall', W, H), wx = wm.getContext('2d'); wx.setTransform(1, 0, 0, 1, 0, 0); wx.globalCompositeOperation = 'source-over'; wx.clearRect(0, 0, W, H);
+  dilate(wx, bm, ww * 1.15, '#000'); wx.globalCompositeOperation = 'source-in'; pFillPattern(wx, floorKind() === 'hoehle' ? 'fels' : 'mauer', T, cell * (floorKind() === 'hoehle' ? 1.5 : .9)); wx.globalCompositeOperation = 'source-over';
+  fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.drawImage(wm, 0, 0); fc.restore();
+  // Boden
+  const fm = pool('pfloor', W, H), fx = fm.getContext('2d'); fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'source-over'; fx.clearRect(0, 0, W, H);
+  fx.drawImage(bm, 0, 0); fx.globalCompositeOperation = 'source-in'; pFillPattern(fx, floorKind(), T, cell);
+  // Schatten an den Wänden (innen)
+  const sm = pool('pshad', W, H), sx = sm.getContext('2d'); sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalCompositeOperation = 'source-over'; sx.clearRect(0, 0, W, H);
+  sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H); sx.globalCompositeOperation = 'destination-out'; sx.drawImage(bm, 0, 0); sx.globalCompositeOperation = 'source-over';
+  fx.globalCompositeOperation = 'source-atop'; fx.save(); fx.globalAlpha = .55; fx.filter = `blur(${Math.max(1.5, Math.min(40, ww * 1.6))}px)`; fx.drawImage(sm, ww * .35, ww * .5); fx.restore(); fx.filter = 'none';
+  fx.globalCompositeOperation = 'source-over';
+  fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.drawImage(fm, 0, 0); fc.restore();
+}
+function paintFels(ctx) { const cell = (doc.grid && doc.grid.size || 60) * 3; const pat = ctx.createPattern(pTex('fels'), 'repeat'); pat.setTransform(new DOMMatrix().scale(cell / 256)); ctx.fillStyle = pat; ctx.fillRect(0, 0, doc.width, doc.height); }
+
+/* ---------- Phase 4: Stadtplan (gemalt) ---------- */
+ROOFS.gemalt = ['#a9553a', '#8e4630', '#b86a3e', '#6f6a72', '#8a5a3a', '#9c3f2e', '#c9a85a', '#c9a85a'];
+function pRoofRect(c, q, col, s, seed) {
+  const [a, b, cc, d] = q, l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(cc[0] - b[0], cc[1] - b[1]);
+  let m1, m2, h1, h2, across;
+  if (l1 >= l2) { m1 = [(a[0] + d[0]) / 2, (a[1] + d[1]) / 2]; m2 = [(b[0] + cc[0]) / 2, (b[1] + cc[1]) / 2]; h1 = [a, b, m2, m1]; h2 = [m1, m2, cc, d]; across = l2; }
+  else { m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; m2 = [(d[0] + cc[0]) / 2, (d[1] + cc[1]) / 2]; h1 = [b, cc, m2, m1]; h2 = [m1, m2, d, a]; across = l1; }
+  const thatch = col === '#c9a85a', lw = Math.max(.35, .5 / s);
+  // welche Hälfte liegt oben/links (Licht)?
+  const c1 = [(h1[0][0] + h1[1][0] + h1[2][0] + h1[3][0]) / 4, (h1[0][1] + h1[1][1] + h1[2][1] + h1[3][1]) / 4], c2 = [(h2[0][0] + h2[1][0] + h2[2][0] + h2[3][0]) / 4, (h2[0][1] + h2[1][1] + h2[2][1] + h2[3][1]) / 4];
+  const lit = (c1[0] + c1[1]) < (c2[0] + c2[1]) ? 0 : 1;
+  [h1, h2].forEach((h, i) => {
+    const f = i === lit ? .16 : -.2;
+    c.beginPath(); pathPts(c, h, true); c.fillStyle = pShade(col, f); c.fill();
+    // Ziegel- bzw. Strohreihen parallel zum First
+    c.save(); c.beginPath(); pathPts(c, h, true); c.clip();
+    const rx = m2[0] - m1[0], ry = m2[1] - m1[1], rl = Math.hypot(rx, ry) || 1, ux = rx / rl, uy = ry / rl, nx = -uy, ny = ux;
+    const step = Math.max(1.2, across / (thatch ? 7 : 9));
+    c.strokeStyle = thatch ? 'rgba(90,60,20,.45)' : 'rgba(40,18,10,.35)'; c.lineWidth = lw;
+    for (let t = -across; t <= across; t += step) { c.beginPath(); c.moveTo(m1[0] + nx * t - ux * 5, m1[1] + ny * t - uy * 5); c.lineTo(m2[0] + nx * t + ux * 5, m2[1] + ny * t + uy * 5); c.stroke(); }
+    if (thatch) { const r = pRand(seed + i); c.strokeStyle = 'rgba(120,85,30,.35)'; for (let k = 0; k < rl * across / 18; k++) { const u = r() * rl, v = (r() - .5) * across; const x = m1[0] + ux * u + nx * v, y = m1[1] + uy * u + ny * v; c.beginPath(); c.moveTo(x, y); c.lineTo(x + nx * step * .8, y + ny * step * .8); c.stroke(); } }
+    else { c.strokeStyle = 'rgba(40,18,10,.22)'; const r = pRand(seed + 3 + i); for (let t = -across; t <= across; t += step) for (let u = r() * step; u < rl; u += step * 1.3) { const x = m1[0] + ux * u + nx * t, y = m1[1] + uy * u + ny * t; c.beginPath(); c.moveTo(x, y); c.lineTo(x + nx * step, y + ny * step); c.stroke(); } }
+    // Schattenverlauf zum First hin
+    c.restore();
+  });
+  c.beginPath(); c.moveTo(m1[0], m1[1]); c.lineTo(m2[0], m2[1]); c.strokeStyle = pShade(col, -.45); c.lineWidth = Math.max(lw * 2, across * .06); c.stroke();
+}
+function paintedBuilding(c, o, st, s) {
+  const S = st.S, roofs = ROOFS.gemalt, col = o.color || roofs[Math.floor(hash(o.id.charCodeAt(0), o.id.charCodeAt(1) || 0, o.id.charCodeAt(2) || 0) * roofs.length)];
+  const parts = o.parts && o.parts.length ? o.parts : [o.pts], seed = (o.id.charCodeAt(0) || 1) * 31 + (o.id.charCodeAt(1) || 0);
+  const lw = Math.max(.6, .9 / s);
+  // Schlagschatten
+  const b = bbox(o), dz = Math.max(1.5, Math.min(b[2] - b[0], b[3] - b[1]) * .12);
+  c.save(); c.translate(dz * .6, dz * .8); c.fillStyle = 'rgba(25,18,10,.32)'; for (const q of parts) { c.beginPath(); pathPts(c, q, true); c.fill(); } c.restore();
+  for (const q of parts) {
+    if (q.length === 4) pRoofRect(c, q, col, s, seed);
+    else { c.beginPath(); pathPts(c, q, true); c.fillStyle = col; c.fill(); }
+  }
+  c.lineJoin = 'miter'; c.strokeStyle = 'rgba(38,26,18,.9)'; c.lineWidth = lw; for (const q of parts) { c.beginPath(); pathPts(c, q, true); c.stroke(); }
+  if (o.holes) for (const h of o.holes) { c.beginPath(); pathPts(c, h, true); c.fillStyle = PLATZ.gemalt; c.fill(); c.stroke(); }
+}
+let PPLATZ = null;
+function paintedPlatz(c) { if (!PPLATZ || PPLATZ.ctx !== c) { PPLATZ = { ctx: c, pat: c.createPattern(pTex('pflaster'), 'repeat') }; PPLATZ.pat.setTransform(new DOMMatrix().scale(40 / 256)); } return PPLATZ.pat; }
 
 /* ---------- Zufallskarten (v0.2) ---------- */
 const GEN_TYPES = {
@@ -4266,6 +4875,7 @@ function placeStamp(w) {
   const o = { id: uid(), kind: 'stamp', sym: ui.sym, x: w[0], y: w[1], size: ui.ssize, layer };
   if (ui.sym === 'gewerbe') { const t = ui.gwType && BUILDINGS[ui.gwType] ? ui.gwType : 'schmiede'; o.btype = t; o.icon = BUILDINGS[t].icon; }
   if (ui.sym === 'bild') { if (!ui.img) { toast('Erst ein Bild wählen'); $('#imgIn').click(); return; } o.img = ui.img; }
+  if (ui.sym === 'asset' && !assetFillStamp(o)) return;
   const named = STAMPS.find(s => s[0] === ui.sym);
   if (ui.autoName && named && named[2]) o.name = randName('ort');
   if (ui.srot) o.rot = ui.srot;
@@ -4376,11 +4986,12 @@ function buildToolOpts() {
     if (ui.ltype === 'fluss') h += `<p class="small">Flüsse von der Quelle zur Mündung ziehen – sie werden dabei breiter.</p>`;
   } else if (t === 'stamp') {
     if (!ui.scat) ui.scat = stampCat(ui.sym || 'stadt');
-    h += `<div class="btnrow">${STAMP_CATS.map(([k, n]) => `<button data-scat="${k}" class="${ui.scat === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="grid" id="stampGrid"></div>`;
-    if (ui.sym === 'gewerbe') h += row('Zeichen', `<select id="gwIcon">${Object.entries(BUILDINGS).filter(([, b]) => b.icon).map(([k, b]) => `<option value="${k}" ${ui.gwType === k ? 'selected' : ''}>${b.name}</option>`).join('')}</select>`) + `<p class="small">„Innenkarte erzeugen“ macht daraus das passende Gebäude.</p>`;
-    h += row('Größe', rng('ssize', 10, 300, 1, ui.ssize));
+    h += `<div class="btnrow">${STAMP_CATS.map(([k, n]) => `<button data-scat="${k}" class="${ui.scat === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (ui.scat === 'eigene') h += assetPanelHtml(); else h += `<div class="grid" id="stampGrid"></div>`;
+    if (ui.sym === 'gewerbe' && ui.scat !== 'eigene') h += row('Zeichen', `<select id="gwIcon">${Object.entries(BUILDINGS).filter(([, b]) => b.icon).map(([k, b]) => `<option value="${k}" ${ui.gwType === k ? 'selected' : ''}>${b.name}</option>`).join('')}</select>`) + `<p class="small">„Innenkarte erzeugen“ macht daraus das passende Gebäude.</p>`;
+    if (ui.scat !== 'eigene' || ui.aorig === false) h += row('Größe', rng('ssize', 10, 300, 1, ui.ssize));
     h += `<label class="chk"><input type="checkbox" id="autoName" ${ui.autoName ? 'checked' : ''}> Orte bekommen einen Namen 🎲</label><p class="small">Taste <kbd>R</kbd> dreht neue Symbole (jetzt ${ui.srot || 0}°) bzw. das ausgewählte Symbol um 90°.</p>`;
-    if (ui.sym === 'bild') h += `<button id="pickImg">🖼 Bild wählen…</button> <span class="small">${ui.img ? 'Bild gewählt ✓' : ''}</span>`;
+    if (ui.sym === 'bild' && ui.scat !== 'eigene') h += `<button id="pickImg">🖼 Bild wählen…</button> <span class="small">${ui.img ? 'Bild gewählt ✓' : ''}</span>`;
   } else if (t === 'text') {
     h += `<div class="btnrow"><button data-al="0" class="${!ui.along ? 'on' : ''}">🔤 Einfach</button><button data-al="1" class="${ui.along ? 'on' : ''}">〰 Entlang einer Linie</button></div>`;
     h += row('Schrift', `<select id="tfont"><option value="">Stil-Schrift</option>${FONTS.map(f => `<option ${ui.font === f ? 'selected' : ''}>${f}</option>`).join('')}</select>`);
@@ -4425,8 +5036,8 @@ function buildToolOpts() {
     const g = $('#stampGrid');
     $$('[data-scat]').forEach(b => b.onclick = () => { ui.scat = b.dataset.scat; buildToolOpts(); });
     const gi = $('#gwIcon'); if (gi) gi.onchange = () => ui.gwType = gi.value;
-    STAMPS.filter(([k]) => ui.scat === 'alle' || stampCat(k) === ui.scat || k === 'bild').forEach(([k, n]) => { const b = document.createElement('button'); b.className = ui.sym === k ? 'on' : ''; b.title = n; b.append(stampPreview(k)); b.append(n); b.onclick = () => { ui.sym = k; if (k === 'bild' && !ui.img) $('#imgIn').click(); buildToolOpts(); }; g.append(b); });
-    bindRange('ssize', v => ui.ssize = v); $('#autoName').onchange = e => ui.autoName = e.target.checked;
+    if (ui.scat === 'eigene') assetPanelBind(); else STAMPS.filter(([k]) => ui.scat === 'alle' || stampCat(k) === ui.scat || k === 'bild').forEach(([k, n]) => { const b = document.createElement('button'); b.className = ui.sym === k ? 'on' : ''; b.title = n; b.append(stampPreview(k)); b.append(n); b.onclick = () => { ui.sym = k; if (k === 'bild' && !ui.img) $('#imgIn').click(); buildToolOpts(); }; g.append(b); });
+    if ($('#ssize')) bindRange('ssize', v => ui.ssize = v); $('#autoName').onchange = e => ui.autoName = e.target.checked;
     const pi = $('#pickImg'); if (pi) pi.onclick = () => $('#imgIn').click();
   }
   if (t === 'text') {
@@ -4467,7 +5078,8 @@ function buildSel() {
     if (o.ltype === 'grenze') h += row('Farbe', `<input type="color" id="sCol" value="${o.color || '#b3241a'}">`);
     if (o.ltype === 'fluss') h += `<button id="sRev">⇄ Richtung umdrehen</button>`;
   } else if (o.kind === 'stamp') {
-    if (o.sym !== 'bild') h += row('Symbol', `<select id="sSym">${STAMPS.filter(s => s[0] !== 'bild').map(([k, n]) => `<option value="${k}" ${o.sym === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
+    if (o.sym === 'asset') h += assetSelHtml(o);
+    else if (o.sym !== 'bild') h += row('Symbol', `<select id="sSym">${STAMPS.filter(s => s[0] !== 'bild').map(([k, n]) => `<option value="${k}" ${o.sym === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`);
     h += row('Größe', rng('sSize', 10, 300, 1, o.size));
     h += row('Drehung', rng('sRotS', -180, 180, 5, o.rot || 0));
     h += row('Name', `<input id="sName" value="${esc(o.name || '')}"><button id="sRoll" title="Namen würfeln">🎲</button>`);
@@ -4504,6 +5116,7 @@ function buildSel() {
   on('sTd', 'onchange', v => o.design = v);
   on('sCol', 'oninput', v => o.color = v);
   const rv = $('#sRev'); if (rv) rv.onclick = () => commit(() => o.rev = !o.rev);
+  if (o.sym === 'asset') assetSelBind(o, live);
   on('sSym', 'onchange', v => o.sym = v); bindRange('sSize', live(v => o.size = v));
   on('sName', 'oninput', v => { o.name = v; if (o.kind !== 'stamp') syncNameToLabel(o); }); on('sText', 'oninput', v => { o.text = v; syncLabelToTarget(o); });
   { const b = $('#sLblOff'); if (b) b.onclick = () => { commit(() => delete o.labelFor); buildSel(); }; }
@@ -4748,12 +5361,18 @@ function openFile(f) {
 $('#stage').addEventListener('dragover', e => e.preventDefault());
 $('#stage').addEventListener('drop', e => {
   e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f) return;
-  if (f.type.startsWith('image/')) { const r = new FileReader(); r.onload = () => { ui.img = r.result; const w = toWorld(...pt(e)); ui.sym = 'bild'; placeStamp(w); setTool('select'); }; r.readAsDataURL(f); }
+  if (/\.(dungeondraft_pack|zip)$/i.test(f.name)) assetsImport(e.dataTransfer.files);
+  else if (f.type.startsWith('image/')) { const r = new FileReader(); r.onload = () => { ui.img = r.result; const w = toWorld(...pt(e)); ui.sym = 'bild'; placeStamp(w); setTool('select'); }; r.readAsDataURL(f); }
   else openFile(f);
 });
 function fileBase() { const root = proj && proj.maps[proj.rootId]; return ((root || doc).title || 'Karte').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') || 'Karte'; }
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-function saveFile() { bindAllMaps(); proj.appVersion = VERSION; download(new Blob([JSON.stringify(proj)], { type: 'application/json' }), fileBase() + '.karte.json'); toast('Gespeichert als ' + fileBase() + '.karte.json'); }
+async function saveFile() {
+  bindAllMaps(); proj.appVersion = VERSION;
+  const emb = await assetSaveChoice(proj, 'karte'); if (emb === null) return;
+  const json = emb ? JSON.stringify(Object.assign({}, proj, emb)) : JSON.stringify(proj);
+  download(new Blob([json], { type: 'application/json' }), fileBase() + '.karte.json'); toast('Gespeichert als ' + fileBase() + '.karte.json');
+}
 $('#bSave').onclick = saveFile;
 
 /* ---------- Export ---------- */
@@ -4996,7 +5615,7 @@ $('#bHelp').onclick = () => modal('PnP Kartograph – Hilfe', `<table class="hel
 <p>🎲 <b>Zufallskarte</b>: Kontinent, Inselwelt, Insel, Küste oder Binnenland mit Gebirgen, Wäldern, Flüssen, Städten, Reichen, Straßen und Namen. Mit dem Seed bekommt man dieselbe Karte wieder.</p>
 <p>🏘 <b>Stadt & Dorf</b>, 🕳 <b>Dungeon & Höhle</b> und 🏠 <b>Gebäude</b> findest du als Reiter im Zufallskarten-Fenster. Gebäude und mehrstöckige Dungeons bekommen <b>Stockwerke</b> – umschalten oben links auf der Karte oder mit <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd>. Unter „Karte → Stockwerke“ kann man auch eigene Karten mehrstöckig machen.</p>
 <p>🔍 <b>Ultimative Karte</b>: Mit dem Werkzeug <b>Zoom-Tor</b> (<kbd>G</kbd>) oder „Innenkarte erzeugen“ an einem Stadt-, Gasthaus-, Tempel-, Turm-, Höhlen- oder Ruinen-Symbol (oder einem Haus im Stadtplan) entsteht eine Unterkarte. Hineinzoomen blendet sie ein und wechselt automatisch hinein, Herauszoomen zurück. Doppelklick ins Tor fliegt hinein. Oben rechts: Brotkrumen, rechts: Kartenbaum. Alles wird zusammen in einer .karte.json gespeichert.</p>
-<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>📱 <b>Handy & Tablet</b>: Werkzeuge unten zum Wischen, ⚙ Optionen fährt von unten hoch (nach unten wischen oder ✕ schließt), „⋯ Mehr“ zeigt Öffnen, Speichern, Export und Stil. Ein Finger verschiebt die Karte, zwei Finger zoomen; Antippen wählt einen Ort aus, ein ausgewähltes Symbol lässt sich mit dem Finger verschieben.</p><p>🐉 <b>Kampf vorbereiten</b> an Höhle, Ruine, Drache und Dungeon-Räumen öffnet das Bestiarium mit Ort und Gelände (sobald es auf der Website liegt).</p><p>🔗 <b>Character Tavern</b>: Oben schaltest du zwischen <b>Einfach</b> (nur das Wichtigste) und <b>Profi</b> (alle Werkzeuge, Ebenen, Raster, Stockwerke …) um. Liegt der Kartograph auf der Website, gibt es: unter „Karte“ <b>🧩 Schatzkarte</b> (Rätsel in der Rätselmaschine, danach kommt der Schatz auf die Karte) und <b>📋 Spielabend-Mappe</b>; in der Auswahl an Truhe, Schatz oder Drache <b>💰 Beute würfeln</b>, an Gasthaus oder Taverne <b>🍺 Taverne erzeugen</b>, an Läden <b>🛒 Händler würfeln</b>, an Reiserouten und in der Navi <b>🌦 Reise planen</b> (Kalender & Wetter). Name, Ort, Ortsgröße und Reich kommen aus der Karte.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
+<p>📄 <b>PDF</b>: ganzes Projekt, nur diese Karte oder ausgewählte Kategorien – mit anklickbaren Orten (Klick auf eine Stadt springt zum Stadtplan), Zurück-Leiste, Lesezeichen nach Kategorien und Inhaltsverzeichnis; oder als <b>Poster</b> über mehrere Seiten. 🖼 <b>PNG</b>: eine Karte, alle Karten oder Kategorien als ZIP. Die Kategorie einer Karte lässt sich unter „Karte“ ändern.</p><p>📷 <b>Vor Ort</b> (<kbd>O</kbd>): Klick auf einen Punkt erzeugt einen Hintergrund für die PnP Bühne (Comic 1920×1080, Pixel 320×180, 4 Jahreszeiten, Himmelsmaske) – draußen nach Gelände und Blickrichtung, in Städten Gasse/Markt, in Gebäuden nach Raumname, in Dungeons Gewölbe/Gruft/Höhle. ⚪ <b>S/W</b> ist der Druck-Stil: weißer Hintergrund, schwarze Linien, Grenzen bleiben farbig.</p><p>🧭 <b>Reise</b> (<kbd>J</kbd>): Gruppe setzen, Route mit Tagesmarken ziehen, Reisetage ausrechnen, <b>Nebel des Krieges</b> aufdecken/verdecken (Sicht der Gruppe, Route aufdecken, Spieleransicht) und die Reisekarte als Bild oder <code>.reise.json</code> für die Bühne speichern. Unter „Karte“ lässt sich eine <b>Vorlage</b> (Bild einer Karte) zum Nachmalen einfügen.</p><p>🖌 <b>Gelände</b>: Beim Land-Pinsel gibt es 9 <b>Küstenlinien</b> (Wellenringe, Schraffur, Schatten, Doppellinie …, gilt für die ganze Karte, auch unter „Karte“). Mit dem Häkchen <b>„Nur auf Land malen“</b> bleiben Wald, Eis, Steppe usw. an der Küste stehen (Wellen nur auf Wasser); in der Auswahl lässt es sich je Fläche ein- und ausschalten.</p><p>📱 <b>Handy & Tablet</b>: Werkzeuge unten zum Wischen, ⚙ Optionen fährt von unten hoch (nach unten wischen oder ✕ schließt), „⋯ Mehr“ zeigt Öffnen, Speichern, Export und Stil. Ein Finger verschiebt die Karte, zwei Finger zoomen; Antippen wählt einen Ort aus, ein ausgewähltes Symbol lässt sich mit dem Finger verschieben.</p><p>🖌 <b>Stil „Gemalt“</b>: farbige, gemalte Symbole mit Licht und Schatten – Berge, Wälder, Hügel und Orte auf der Weltkarte, Möbel und Einrichtung von oben, Dielen, Steinplatten, Höhlenboden und Mauern, Dächer mit Ziegeln oder Stroh und Pflaster im Stadtplan. Eigene Zeichnungen, angelehnt an den Look bekannter Karten-Programme.</p><p>🎨 <b>Eigene Assets</b> (Symbole → „🎨 Eigene Assets“): Dungeondraft-Pakete (<code>.dungeondraft_pack</code>), Wonderdraft-Pakete (Ordner <code>assets</code> oder ZIP) und eigene Bilder laden. Sie bleiben nur in diesem Browser. Wonderdraft-Symbole mit eigenen Farben lassen sich umfärben, „sample color“-Symbole nehmen die Landfarbe an; Dungeondraft-Objekte kommen in Rastergröße (256 Pixel = 1 Feld). Beim Speichern als Datei oder 🌐 HTML fragt der Kartograph, ob die Bilder mit hinein sollen – dann nur für dich und deine Runde, nicht öffentlich weitergeben.</p><p>🐉 <b>Kampf vorbereiten</b> an Höhle, Ruine, Drache und Dungeon-Räumen öffnet das Bestiarium mit Ort und Gelände (sobald es auf der Website liegt).</p><p>🔗 <b>Character Tavern</b>: Oben schaltest du zwischen <b>Einfach</b> (nur das Wichtigste) und <b>Profi</b> (alle Werkzeuge, Ebenen, Raster, Stockwerke …) um. Liegt der Kartograph auf der Website, gibt es: unter „Karte“ <b>🧩 Schatzkarte</b> (Rätsel in der Rätselmaschine, danach kommt der Schatz auf die Karte) und <b>📋 Spielabend-Mappe</b>; in der Auswahl an Truhe, Schatz oder Drache <b>💰 Beute würfeln</b>, an Gasthaus oder Taverne <b>🍺 Taverne erzeugen</b>, an Läden <b>🛒 Händler würfeln</b>, an Reiserouten und in der Navi <b>🌦 Reise planen</b> (Kalender & Wetter). Name, Ort, Ortsgröße und Reich kommen aus der Karte.</p><p>📷 <b>Vor Ort</b> nutzt die Landschafts-Elemente der PnP Bühne: Bäume (Laub, Tanne, kahl, Palme, Weltenbaum), Büsche mit Beeren, Felsen, Berge, Seen, Hütten (Holz, Fachwerk, Stein, Turm), Zelte (Spitzzelt, Jurte, Pavillon) und Ruinen. Lager, Schlachtfelder, Ruinen, Seen, Berge, Burgen und der Weltenbaum auf der Karte erscheinen in der Szene.</p><p>🏠 <b>Gebäude von innen</b>: In Städten erscheint das Innere eines Gebäudes erst, wenn du ganz nah heranzoomst – oder per Doppelklick. Einstellbar unter Karte → „Gebäude innen“.</p><p>☁ <b>Wolkeninsel</b>: Küstenlinie „Wolkeninsel“ lässt das Land schweben – mit Felsunterseite, Wolken und Wasserfällen, wo Flüsse über den Rand laufen.</p><p>🏷 <b>Namen</b>: Flüsse, Wälder, Gebirge, Seen usw. haben in der Auswahl ein Namensfeld. Beschriftungen merken sich, zu welchem Objekt sie gehören – Name ändern ändert die Beschriftung mit. 📜 <b>Chronik</b> übergibt die Karte an die PnP Weltenchronik.</p><p>🪄 <b>Kartenbild umwandeln</b> (✨ Neu → „Aus Kartenbild“ oder unter „Vorlage zum Nachmalen“): Farben im Bild werden zu Meer, Land, Wald, Gebirge … – Farben lassen sich per Klick ins Bild zuordnen. Schrift, Symbole und Wege bleiben als Vorlage zum Nachmalen liegen.</p><p>🏠 <b>Gebäude</b> (Zufallskarte → Gebäude): 32 Arten, auch Garnison (mit Kampfplatz, Waffenlager, Kerker), Kaserne und Wachturm; Küchen mit Herd von Schmiede, Bäckerei, Alchemist, Brauerei, Winzerei bis Rathaus, Bücherei, Mietstall und Herrenhaus, jeweils mit passenden Räumen und Einrichtung; Grundriss Rechteck, L-Form oder mit Innenhof. Im Stadt-Generator wählst du, welche Gebäude im Ort stehen (passend zur Ortsgröße oder selbst); sie tragen ein Gewerbeschild, und „Innenkarte erzeugen“ baut das passende Gebäude. 📷 <b>Vor Ort</b> zeigt in Räumen die Möbel aus dem Grundriss und in Städten je Himmelsrichtung, was dort wirklich steht (Brunnen, Läden, Mauer, Tempel, Berge aus der Oberkarte). „Andere Variante“ würfelt nur die aktuelle Richtung neu.</p><p>🔎 <b>Navi</b> (<kbd>N</kbd>): Städte, Flüsse, Gebirge, Reiche, Tavernen, Räume … im ganzen Projekt suchen und hinspringen. Start (A) und Ziel (B) wählen – auch per Klick auf die Karte – und Routen zu Fuß, mit Pferd, Kutsche, Schiff, Flussboot oder fliegend berechnen: schnellster Weg, Alternative, über Straßen, mit Reisezeit und Vergleich aller Fortbewegungsarten. Liegt das Ziel in einer Stadt, kommt der Weg durch die Stadt dazu. „🗑 Route löschen“ oder <kbd>Entf</kbd> entfernt Route, Start und Ziel. 🌐 <b>HTML</b> speichert eine eigenständige Weltkarte mit Zoom, Suche und Navigation (mit <code>?embed=1</code> nur die Karte, für die PnP Bühne).</p>`, [['Schließen', null, 'on']]);
 
 /* ---------- Start ---------- */
 async function start() {
@@ -5128,6 +5747,7 @@ const PAPERS = { a4: [210, 297], a3: [297, 420], letter: [215.9, 279.4] };
 
 /* ---------- PDF-Dialog ---------- */
 $('#bPdf').onclick = async () => {
+  await assetsPreload();
   const all = projectOrder(), multi = all.length > 1;
   const counts = {}; all.forEach(m => counts[mapCategory(m)] = (counts[mapCategory(m)] || 0) + 1);
   const catBoxes = CATS.filter(([k]) => counts[k]).map(([k, n]) => `<label class="chk" style="margin-right:10px"><input type="checkbox" data-pc="${k}" checked> ${n} (${counts[k]})</label>`).join('');
@@ -5339,6 +5959,7 @@ const canvasPng = c => new Promise(res => c.toBlob(b => b.arrayBuffer().then(a =
 
 /* ---------- PNG-Dialog ---------- */
 $('#bPng').onclick = async () => {
+  await assetsPreload();
   const all = projectOrder(), multi = all.length > 1;
   const counts = {}; all.forEach(m => counts[mapCategory(m)] = (counts[mapCategory(m)] || 0) + 1);
   const body = row('Umfang', `<select id="eS"><option value="cur">Nur diese Karte</option><option value="view">Nur aktueller Ausschnitt</option>${multi ? `<option value="all">Alle Karten (${all.length}) als ZIP</option><option value="cats">Ausgewählte Kategorien als ZIP</option>` : ''}</select>`) +
@@ -6411,7 +7032,7 @@ function sideProp(c, m, P, kind, X, Y, s) {
 }
 
 /* ---------- v0.10: Raum aus dem Grundriss lesen ---------- */
-const VO_SKIP = new Set(['tuer', 'treppe', 'markierung', 'gruppe', 'bild', 'gewerbe']);
+const VO_SKIP = new Set(['tuer', 'treppe', 'markierung', 'gruppe', 'bild', 'gewerbe', 'asset']);
 const VO_MAP = { friedhof: 'sarg', schatz: 'gold', falle: null, heilkreuz: null, edelstein: null, waage: null, traube: null, hufeisen: null };
 const VO_HANG = new Set(['regal', 'waffen', 'kraeuter', 'wappen', 'fleisch']);
 const VO_BACK = new Set(['kamin', 'esse', 'backofen', 'herd']);
@@ -7440,8 +8061,10 @@ function viewerProject(o) {
   p.cur = o.start === 'here' && p.maps[doc.id] ? doc.id : p.rootId;
   return p;
 }
-function exportHtml(o) {
+async function exportHtml(o) {
   const p = viewerProject(o);
+  const emb = await assetSaveChoice(p, 'html'); if (emb === null) return;
+  if (emb) Object.assign(p, emb);
   const data = { title: o.title, navi: o.navi, player: o.player, start: o.start === 'here' && p.maps[doc.id] ? { map: doc.id, view: { x: view.x, y: view.y, s: view.s, w: cv.width, h: cv.height } } : null, project: p };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const SC = '<' + 'script', SE = '<' + '/script>';
@@ -7859,6 +8482,503 @@ function tavernNavi(r, N) {
   };
 }
 
+/* ---------- v0.17: Eigene Assets (Wonderdraft, Dungeondraft, eigene Bilder) ----------
+   Die Bilder bleiben im Browser (IndexedDB 'pnp-kartograph-assets'), nie in der Tool-Datei.
+   Stempel: {kind:'stamp', sym:'asset', asset:'<pack>/<pfad>', amode:'normal|custom|sample', aname, apack, acol:[3 Farben], flip} */
+const AS = { db: null, packs: [], list: [], mem: {}, bmp: {}, tint: {}, ready: false, page: 1 };
+const AS_DB = 'pnp-kartograph-assets';
+const AS_MAX = 1024, AS_THUMB = 96;
+
+function asDb() {
+  if (AS.db) return AS.db;
+  AS.db = new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('Kein Browser-Speicher')); return; }
+    const r = indexedDB.open(AS_DB, 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('packs', { keyPath: 'id' });
+      d.createObjectStore('assets', { keyPath: 'id' }).createIndex('pack', 'pack');
+      d.createObjectStore('thumbs', { keyPath: 'id' });
+      d.createObjectStore('bilder', { keyPath: 'id' });
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  AS.db.catch(() => { });
+  return AS.db;
+}
+function asReq(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function asTx(stores, mode, fn) {
+  const d = await asDb();
+  return new Promise((res, rej) => { const t = d.transaction(stores, mode); let out; t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error); out = fn(t); });
+}
+async function asGet(store, id) { const d = await asDb(); return asReq(d.transaction(store).objectStore(store).get(id)); }
+async function asLoadList() {
+  try {
+    const d = await asDb();
+    AS.packs = await asReq(d.transaction('packs').objectStore('packs').getAll());
+    AS.list = await asReq(d.transaction('assets').objectStore('assets').getAll());
+  } catch (e) { AS.packs = []; AS.list = []; }
+  AS.packs.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  AS.byId = Object.fromEntries(AS.list.map(a => [a.id, a]));
+  AS.ready = true;
+}
+
+/* ----- Lesen: Dungeondraft-Paket (Godot-PCK) ----- */
+async function pckEntries(file) {
+  const h = new DataView(await file.slice(0, 100).arrayBuffer());
+  if (h.byteLength < 88 || h.getUint32(0, true) !== 0x43504447) throw new Error('Kein Dungeondraft-Paket');
+  const ver = h.getUint32(4, true);
+  let off = 20, base = 0;
+  if (ver >= 2) { const flags = h.getUint32(off, true); base = Number(h.getBigUint64(off + 4, true)); off += 12; if (flags & 1) throw new Error('Das Paket ist verschlüsselt'); }
+  off += 64;
+  const n = h.getUint32(off, true); off += 4;
+  let buf = new Uint8Array(0), start = off, pos = 0;
+  const need = async k => {
+    if (pos + k <= buf.length) return;
+    const more = Math.max(k, 256 * 1024), nb = new Uint8Array(await file.slice(start + buf.length, start + buf.length + more).arrayBuffer());
+    const all = new Uint8Array(buf.length + nb.length); all.set(buf); all.set(nb, buf.length); buf = all;
+    if (pos + k > buf.length) throw new Error('Paket ist beschädigt');
+  };
+  const dec = new TextDecoder(), out = [];
+  for (let i = 0; i < n; i++) {
+    await need(4); const dv = new DataView(buf.buffer); const l = dv.getUint32(pos, true); pos += 4;
+    await need(l + 40);
+    const dv2 = new DataView(buf.buffer);
+    const path = dec.decode(buf.subarray(pos, pos + l)).replace(/\0+$/, '').replace(/^res:\/\//, ''); pos += l;
+    const o = Number(dv2.getBigUint64(pos, true)) + base, s = Number(dv2.getBigUint64(pos + 8, true)); pos += 32;
+    if (ver >= 2) pos += 4;
+    out.push({ path, size: s, blob: async () => file.slice(o, o + s) });
+  }
+  return out;
+}
+
+/* ----- Lesen: ZIP (auch ZIP64, große Dateien stückweise) ----- */
+async function zipEntries(file) {
+  const tail = Math.min(file.size, 65557), tb = new Uint8Array(await file.slice(file.size - tail).arrayBuffer()), dv = new DataView(tb.buffer);
+  let e = -1; for (let i = tb.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('Kein ZIP-Archiv');
+  let cnt = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  if ((cdOff === 0xffffffff || cnt === 0xffff || cdSize === 0xffffffff) && e >= 20 && dv.getUint32(e - 20, true) === 0x07064b50) {
+    const z = Number(dv.getBigUint64(e - 12, true)), zb = new DataView(await file.slice(z, z + 56).arrayBuffer());
+    cnt = Number(zb.getBigUint64(32, true)); cdSize = Number(zb.getBigUint64(40, true)); cdOff = Number(zb.getBigUint64(48, true));
+  }
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder(), out = [];
+  let p = 0;
+  for (let i = 0; i < cnt && p + 46 <= cd.byteLength; i++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const method = cd.getUint16(p + 10, true), nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    let csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true), loc = cd.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, p + 46, nl));
+    let x = p + 46 + nl; const xe = x + xl;
+    while (x + 4 <= xe) {
+      const id = cd.getUint16(x, true), sz = cd.getUint16(x + 2, true);
+      if (id === 1) { let q = x + 4; if (usize === 0xffffffff) { usize = Number(cd.getBigUint64(q, true)); q += 8; } if (csize === 0xffffffff) { csize = Number(cd.getBigUint64(q, true)); q += 8; } if (loc === 0xffffffff) { loc = Number(cd.getBigUint64(q, true)); } }
+      x += 4 + sz;
+    }
+    p = xe + cl;
+    if (name.endsWith('/')) continue;
+    const l0 = loc, c0 = csize, m0 = method;
+    out.push({ path: name, size: usize, blob: () => zipBlob(file, l0, c0, m0) });
+  }
+  return out;
+}
+async function zipBlob(file, loc, csize, method) {
+  const h = new DataView(await file.slice(loc, loc + 30).arrayBuffer());
+  const st = loc + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(st, st + csize);
+  if (method === 0) return raw;
+  if (method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('Packverfahren wird nicht unterstützt');
+  return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+}
+
+/* ----- Quellen auflösen (Dateien, Ordner, verschachtelte Pakete) ----- */
+const AS_IMG = /\.(png|webp|jpe?g)$/i;
+async function asEntriesOf(file, name, depth = 0) {
+  const n = name.toLowerCase();
+  if (n.endsWith('.dungeondraft_pack')) return [{ src: name, typ: 'pck', entries: await pckEntries(file) }];
+  if (n.endsWith('.zip')) {
+    const ents = await zipEntries(file), out = [{ src: name, typ: 'zip', entries: ents.filter(e => !/\.(dungeondraft_pack|zip)$/i.test(e.path)) }];
+    if (depth < 2) for (const e of ents.filter(e => /\.(dungeondraft_pack|zip)$/i.test(e.path))) {
+      try { out.push(...await asEntriesOf(await e.blob(), e.path.split('/').pop(), depth + 1)); } catch (x) { }
+    }
+    return out;
+  }
+  return null;
+}
+function asSlug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x'; }
+function asPretty(s) { s = String(s).replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function asJson(txt) { try { return JSON.parse(txt.replace(/^\uFEFF/, '').replace(/,\s*([}\]])/g, '$1')); } catch (e) { return null; } }
+async function asText(e) { return (await e.blob()).text(); }
+
+/* Aus einer Liste von Einträgen die Pakete bilden */
+async function asAnalyse(src, entries) {
+  const packs = [], used = new Set();
+  const byPath = new Map(entries.map(e => [e.path, e]));
+  // Dungeondraft (gepackt: packs/<id>/…, entpackt: <ordner>/pack.json + textures/objects)
+  const ddRoots = new Set();
+  for (const e of entries) { const m = e.path.match(/^(.*?)(?:^|\/)pack\.json$/i); if (m && entries.some(x => x.path.startsWith((m[1] ? m[1] + '/' : '') + 'textures/objects/'))) ddRoots.add(m[1] ? m[1] + '/' : ''); }
+  for (const root of ddRoots) {
+    const pj = asJson(await asText(byPath.get(root + 'pack.json'))) || {};
+    const tags = {}; const tf = byPath.get(root + 'data/default.dungeondraft_tags');
+    if (tf) { const t = asJson(await asText(tf)); if (t && t.tags) for (const [k, arr] of Object.entries(t.tags)) for (const p of arr || []) if (!tags[p]) tags[p] = k.replace(/^\.+/, ''); }
+    const items = [], cc = pj.custom_color_overrides && pj.custom_color_overrides.enabled;
+    for (const e of entries) {
+      if (!e.path.startsWith(root + 'textures/objects/') || !AS_IMG.test(e.path)) continue;
+      const rel = e.path.slice(root.length), sub = rel.split('/').slice(2, -1).join(' / ');
+      let g = tags[rel] || sub || 'Objekte'; if (pj.name && g === pj.name) g = sub || 'Objekte';
+      items.push({ e, path: rel, name: asPretty(rel.split('/').pop()), group: asPretty(g), mode: cc ? 'ddcolor' : 'normal' }); used.add(e.path);
+    }
+    const allow = pj.allow_3rd_party_mapping_software_to_read;
+    packs.push({ id: 'dd-' + asSlug(pj.id || pj.name || root || src), name: pj.name || asPretty(root.replace(/\/$/, '').split('/').pop() || src), author: pj.author || '', quelle: 'dungeondraft', erlaubt: allow === true ? true : allow === false ? false : null, items });
+    for (const e of entries) if (e.path.startsWith(root)) used.add(e.path);
+  }
+  // Wonderdraft: <paket>/sprites/(symbols|mountains|trees)/<gruppe>/<bild>
+  const wd = new Map();
+  for (const e of entries) {
+    if (used.has(e.path)) continue;
+    const m = e.path.match(/^(.*?)(?:^|\/)sprites\/(symbols|mountains|trees)\/([^/]+)\/([^/]+)$/i);
+    if (!m || !AS_IMG.test(m[4])) continue;
+    const root = m[1]; if (!wd.has(root)) wd.set(root, []);
+    wd.get(root).push({ e, typ: m[2].toLowerCase(), folder: m[3], file: m[4] });
+  }
+  for (const [root, arr] of wd) {
+    const meta = {}, items = [];
+    for (const it of arr) {
+      const key = it.typ + '/' + it.folder;
+      if (!(key in meta)) { const f = byPath.get((root ? root + '/' : '') + 'sprites/' + it.typ + '/' + it.folder + '/.wonderdraft_symbols'); meta[key] = f ? asJson(await asText(f)) || {} : {}; }
+      const M = meta[key], stem = it.file.replace(/\.[^.]+$/, ''), per = M[stem] && typeof M[stem] === 'object' ? M[stem] : null;
+      const dm = (per && per.draw_mode) || M.draw_mode || 'normal';
+      const gname = (typeof M.name === 'string' && M.name) || asPretty(it.folder);
+      const pre = it.typ === 'mountains' ? 'Berge: ' : it.typ === 'trees' ? 'Bäume: ' : '';
+      items.push({ e: it.e, path: 'sprites/' + it.typ + '/' + it.folder + '/' + it.file, name: (per && per.name) || asPretty(stem), group: pre + gname, mode: /custom/.test(dm) ? 'custom' : /sample/.test(dm) ? 'sample' : 'normal' });
+      used.add(it.e.path);
+    }
+    const lic = entries.find(e => e.path.startsWith(root ? root + '/' : '') && /(^|\/)licen[cs]e[^/]*\.txt$/i.test(e.path));
+    const nm = root ? root.split('/').pop() : src.replace(/\.zip$/i, '');
+    packs.push({ id: 'wd-' + asSlug(nm), name: asPretty(nm.replace(/^official_/, '')), author: '', quelle: 'wonderdraft', erlaubt: true, lizenz: lic ? (await asText(lic)).slice(0, 1200) : '', items });
+  }
+  // Übrige Bilder: eigene Bilder, Gruppe = Ordner
+  const wdTex = wd.size ? /(^|\/)textures\//i : null;
+  const rest = entries.filter(e => !used.has(e.path) && !(wdTex && wdTex.test(e.path)) && AS_IMG.test(e.path) && !/(^|\/)(preview|thumbnail)s?\.(png|jpe?g|webp)$/i.test(e.path) && !/(^|\/)(__macosx|\.)/i.test(e.path));
+  if (rest.length) {
+    const lic = entries.find(e => /(^|\/)licen[cs]e[^/]*\.txt$/i.test(e.path) && !used.has(e.path));
+    packs.push({
+      id: 'img-' + asSlug(src), name: asPretty(src.replace(/\.zip$/i, '')), author: '', quelle: 'bilder', erlaubt: true, lizenz: lic ? (await asText(lic)).slice(0, 1200) : '',
+      items: rest.map(e => { const parts = e.path.split('/'); return { e, path: e.path, name: asPretty(parts.pop()), group: asPretty(parts.pop() || 'Bilder'), mode: 'normal' }; })
+    });
+  }
+  return packs.filter(p => p.items.length);
+}
+
+/* ----- Einlesen ----- */
+async function assetsImport(files) {
+  files = Array.from(files || []); if (!files.length) return;
+  toast('Assets werden gelesen …');
+  const sources = [], loose = [];
+  let rootName = '';
+  for (const f of files) {
+    const nm = f.webkitRelativePath || f.name;
+    try {
+      const r = await asEntriesOf(f, f.name);
+      if (r) { sources.push(...r); continue; }
+    } catch (e) { toast(f.name + ': ' + e.message); continue; }
+    if (!rootName && f.webkitRelativePath) rootName = f.webkitRelativePath.split('/')[0];
+    loose.push({ path: nm, size: f.size, blob: async () => f });
+  }
+  if (loose.length) {
+    // Ordner: Einträge ohne den obersten Ordnernamen, damit Pfade wie in einem ZIP aussehen
+    const pre = rootName ? rootName + '/' : '';
+    sources.push({ src: rootName || 'Eigene Bilder', typ: 'ordner', entries: loose.map(e => Object.assign({}, e, { path: pre && e.path.startsWith(pre) ? e.path.slice(pre.length) : e.path })) });
+    // Pakete, die im Ordner liegen
+  }
+  let packs = [];
+  for (const s of sources) { try { packs.push(...await asAnalyse(s.src, s.entries)); } catch (e) { toast(s.src + ': ' + e.message); } }
+  if (!packs.length) { toast('Keine passenden Bilder gefunden (PNG, WEBP, JPG; Videos werden nicht übernommen)'); return; }
+  const wahl = await asConfirmPacks(packs); if (!wahl) return;
+  packs = packs.filter((p, i) => wahl[i]);
+  if (!packs.length) return;
+  await asStore(packs);
+}
+function asConfirmPacks(packs) {
+  const QN = { dungeondraft: 'Dungeondraft', wonderdraft: 'Wonderdraft', bilder: 'Bilder' };
+  const rows = packs.map((p, i) => {
+    let note = '', chk = 'checked', dis = '';
+    if (p.erlaubt === false) { note = '⛔ Der Ersteller erlaubt das Lesen in anderen Programmen nicht – wird nicht geladen.'; chk = ''; dis = 'disabled'; }
+    else if (p.erlaubt === null) { note = '⚠ Der Ersteller hat nicht angegeben, ob andere Programme das Paket lesen dürfen. Nur laden, wenn du es darfst (z. B. eigenes Paket oder die Lizenz erlaubt es).'; chk = ''; }
+    if (p.lizenz) note += (note ? '<br>' : '') + '📄 Lizenz im Paket: ' + esc(p.lizenz.replace(/\s+/g, ' ').slice(0, 220)) + ' …';
+    return `<label class="chk" style="display:block;margin:6px 0"><input type="checkbox" data-asp="${i}" ${chk} ${dis}> <b>${esc(p.name)}</b> <span class="small">(${QN[p.quelle]}, ${p.items.length} Bilder${p.author ? ', ' + esc(p.author) : ''})</span>${note ? `<br><span class="small">${note}</span>` : ''}</label>`;
+  }).join('');
+  const body = `<p class="small">Gefunden:</p>${rows}<p class="small">Die Bilder bleiben nur in diesem Browser auf diesem Gerät. Sie kommen nicht in die Tool-Datei und nicht in „Alles sichern“ – du kannst sie jederzeit wieder aus den Original-Dateien laden. Karten damit sind für dich und deine Runde; die Bilder selbst bitte nicht weitergeben.</p>`;
+  return modal('🎨 Eigene Assets laden', body, [['Abbrechen', null], ['Laden', () => packs.map((p, i) => { const c = document.querySelector(`[data-asp="${i}"]`); return !!(c && c.checked && p.erlaubt !== false); }), 'on']]);
+}
+async function asShrink(blob, max) {
+  const bmp = await createImageBitmap(blob);
+  const ow = bmp.width, oh = bmp.height, k = Math.min(1, max / Math.max(ow, oh));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(ow * k)); c.height = Math.max(1, Math.round(oh * k));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const out = await new Promise(r => c.toBlob(r, 'image/webp', .9));
+  return { blob: out, ow, oh, w: c.width, h: c.height };
+}
+async function asStore(packs) {
+  const total = packs.reduce((s, p) => s + p.items.length, 0);
+  let done = 0, skip = 0, stop = false;
+  $('#mTitle').textContent = '🎨 Assets werden übernommen';
+  $('#mBody').innerHTML = `<p id="asProg">0 von ${total}</p><div style="height:8px;background:#0003;border-radius:4px"><div id="asBar" style="height:8px;width:0;background:#c9a24a;border-radius:4px"></div></div>`;
+  $('#mBtns').innerHTML = ''; const cb = document.createElement('button'); cb.textContent = 'Abbrechen'; cb.onclick = () => { stop = true; }; $('#mBtns').append(cb);
+  $('#modal').hidden = false;
+  const zeit = Date.now();
+  for (const p of packs) {
+    let n = 0; const groups = new Set();
+    for (let i = 0; i < p.items.length && !stop; i += 24) {
+      const batch = [];
+      for (const it of p.items.slice(i, i + 24)) {
+        try {
+          const b = await it.e.blob(); if (b.size > 60e6) { skip++; continue; }
+          const big = await asShrink(b, AS_MAX), th = await asShrink(big.blob, AS_THUMB);
+          const id = p.id + '/' + it.path;
+          batch.push({ meta: { id, pack: p.id, name: it.name, group: it.group, mode: it.mode, w: big.w, h: big.h, ow: big.ow, oh: big.oh }, thumb: th.blob, bild: big.blob });
+          groups.add(it.group);
+        } catch (e) { skip++; }
+      }
+      if (batch.length) await asTx(['assets', 'thumbs', 'bilder'], 'readwrite', t => { for (const b of batch) { t.objectStore('assets').put(b.meta); t.objectStore('thumbs').put({ id: b.meta.id, blob: b.thumb }); t.objectStore('bilder').put({ id: b.meta.id, blob: b.bild }); delete AS.bmp[b.meta.id]; } });
+      n += batch.length; done += Math.min(24, p.items.length - i);
+      const pr = $('#asProg'); if (pr) pr.textContent = `${done} von ${total} · ${p.name}`; const bar = $('#asBar'); if (bar) bar.style.width = (100 * done / total) + '%';
+    }
+    if (n) await asTx(['packs'], 'readwrite', t => { const s = t.objectStore('packs'); const r = s.get(p.id); r.onsuccess = () => { const old = r.result; s.put({ id: p.id, name: p.name, author: p.author, quelle: p.quelle, zeit, anzahl: Math.max(n, old ? old.anzahl || 0 : 0), lizenz: p.lizenz || '' }); }; });
+    if (stop) break;
+  }
+  await asLoadList(); AS.bmp = {}; AS.tint = {}; closeModal(null); AS.importiert = (AS.importiert || 0) + 1; rev++; requestDraw();
+  ui.scat = 'eigene'; if (ui.tool === 'stamp') buildToolOpts(); else setTool('stamp');
+  toast(`${done - skip} Assets übernommen${skip ? ` (${skip} übersprungen)` : ''}${stop ? ' – abgebrochen' : ''}`);
+}
+async function asDeletePack(id) {
+  await asTx(['assets', 'thumbs', 'bilder', 'packs'], 'readwrite', t => {
+    t.objectStore('packs').delete(id);
+    const r = t.objectStore('assets').index('pack').getAllKeys(id);
+    r.onsuccess = () => { for (const k of r.result) { t.objectStore('assets').delete(k); t.objectStore('thumbs').delete(k); t.objectStore('bilder').delete(k); delete AS.bmp[k]; } };
+  });
+  await asLoadList(); rev++; requestDraw();
+}
+
+/* ----- Zeichnen ----- */
+async function asBitmap(id) {
+  let blob = null;
+  if (AS.mem[id]) blob = await (await fetch(AS.mem[id])).blob();
+  else if (!VIEWER) { const r = await asGet('bilder', id); blob = r && r.blob; }
+  if (!blob) throw new Error('fehlt');
+  return createImageBitmap(blob);
+}
+function assetImg(id) {
+  let r = AS.bmp[id];
+  if (!r) { r = AS.bmp[id] = { img: null, p: null }; r.p = asBitmap(id).then(b => { r.img = b; rev++; requestDraw(); return b; }).catch(() => { r.fail = true; }); }
+  return r.img;
+}
+function asRgb(col) { const x = asRgb.c || (asRgb.c = document.createElement('canvas').getContext('2d')); x.fillStyle = '#000'; x.fillStyle = col || '#000'; const s = x.fillStyle; if (s[0] === '#') return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; const m = s.match(/\d+/g) || [0, 0, 0]; return m.slice(0, 3).map(Number); }
+const AS_COLS = ['#8b3a2b', '#4a6b3a', '#d8c9a0'], AS_DDCOL = '#8a7a66';
+function assetTinted(id, img, mode, cols, land) {
+  const key = id + '|' + mode + '|' + (mode === 'custom' || mode === 'ddcolor' ? (cols || AS_COLS).join(',') : land);
+  let c = AS.tint[key]; if (c) return c;
+  c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  try {
+    const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+    if (mode === 'custom') {
+      const C = (cols || AS_COLS).map(asRgb);
+      for (let i = 0; i < a.length; i += 4) { const r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255; for (let k = 0; k < 3; k++) a[i + k] = Math.min(255, r * C[0][k] + g * C[1][k] + b * C[2][k]); }
+    } else if (mode === 'ddcolor') {
+      // Dungeondraft „custom color“: rote Teile nehmen die gewählte Farbe an, Schattierung bleibt
+      const C = asRgb((cols && cols[0]) || AS_DDCOL);
+      for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; if (r >= 26 && r - Math.max(g, b) > 10) { const l = r / 255, w = Math.min(1, (r - Math.max(g, b)) / 60); for (let k = 0; k < 3; k++) a[i + k] = a[i + k] * (1 - w) + C[k] * l * w; } }
+    } else {
+      const L = asRgb(land);
+      for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255 * 1.05; for (let k = 0; k < 3; k++) a[i + k] = Math.min(255, L[k] * l); }
+    }
+    x.putImageData(d, 0, 0);
+  } catch (e) { }
+  const keys = Object.keys(AS.tint); if (keys.length > 300) for (const k of keys.slice(0, 100)) delete AS.tint[k];
+  return AS.tint[key] = c;
+}
+function drawAssetStamp(c, o, st) {
+  const im = o.asset && assetImg(o.asset);
+  if (!im) {
+    const h = o.size / 2;
+    c.save(); c.strokeStyle = st.S.ink; c.globalAlpha = .6; c.setLineDash([o.size / 10, o.size / 14]); c.lineWidth = Math.max(1, o.size / 40); c.strokeRect(o.x - h, o.y - h, o.size, o.size);
+    c.setLineDash([]); c.fillStyle = st.S.ink; c.font = `${o.size * .3}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🎨', o.x, o.y); c.restore();
+    return;
+  }
+  let src = im;
+  if (o.amode === 'custom' || o.amode === 'sample' || o.amode === 'ddcolor') src = assetTinted(o.asset, im, o.amode, o.acol, st.land);
+  const a = im.width / im.height, w = a >= 1 ? o.size : o.size * a, h = a >= 1 ? o.size / a : o.size;
+  c.save(); c.translate(o.x, o.y); if (o.rot) c.rotate(o.rot * Math.PI / 180); if (o.flip) c.scale(-1, 1); c.drawImage(src, -w / 2, -h / 2, w, h); c.restore();
+}
+function usedAssets(p) {
+  const s = new Set(); if (!p) return s;
+  for (const m of Object.values(p.maps || { x: p })) for (const o of m.objects || []) if (o.kind === 'stamp' && o.sym === 'asset' && o.asset) s.add(o.asset);
+  return s;
+}
+async function assetsPreload() {
+  const ids = [...usedAssets(proj)];
+  await Promise.all(ids.map(id => { assetImg(id); return AS.bmp[id].p; }));
+}
+
+/* ----- Karte laden / speichern ----- */
+function assetsFromProject(p) {
+  const imgs = p && p.assetImgs; if (!imgs) return;
+  delete p.assetImgs;
+  const info = p.assetInfo || {}; delete p.assetInfo;
+  for (const [id, url] of Object.entries(imgs)) { AS.mem[id] = url; delete AS.bmp[id]; }
+  if (VIEWER) return;
+  // in den Browser-Speicher übernehmen, damit die Karte auch nach dem Neuladen vollständig ist
+  (async () => {
+    try {
+      const have = new Set((await asLoadList(), AS.list.map(a => a.id)));
+      const neu = Object.keys(imgs).filter(id => !have.has(id)); if (!neu.length) return;
+      const rows = [];
+      for (const id of neu) { const b = await (await fetch(imgs[id])).blob(); const i = info[id] || {}; rows.push({ id, b, i }); }
+      await asTx(['bilder', 'assets', 'thumbs', 'packs'], 'readwrite', t => {
+        const packs = {};
+        for (const r of rows) {
+          t.objectStore('bilder').put({ id: r.id, blob: r.b });
+          const pack = r.id.split('/')[0]; packs[pack] = packs[pack] || r.i.pack || pack;
+          t.objectStore('assets').put({ id: r.id, pack, name: r.i.name || asPretty(r.id.split('/').pop()), group: 'Aus Karten', mode: r.i.mode || 'normal', w: 0, h: 0, ow: r.i.ow || 0, oh: r.i.oh || 0, ausKarte: true });
+          t.objectStore('thumbs').put({ id: r.id, blob: r.b });
+        }
+        for (const [id, name] of Object.entries(packs)) { const s = t.objectStore('packs'); const q = s.get(id); q.onsuccess = () => { if (!q.result) s.put({ id, name, author: '', quelle: 'karte', zeit: Date.now(), anzahl: rows.filter(r => r.id.startsWith(id + '/')).length }); }; }
+      });
+      await asLoadList();
+    } catch (e) { }
+  })();
+}
+async function asDataUrl(id) {
+  if (AS.mem[id]) return AS.mem[id];
+  const r = await asGet('bilder', id); if (!r || !r.blob) return null;
+  return new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(r.blob); });
+}
+/* Fragt beim Speichern, ob die Asset-Bilder mit in die Datei sollen.
+   Rückgabe: null = abbrechen, false = ohne Bilder, {assetImgs, assetInfo} = mit Bildern */
+async function assetSaveChoice(p, art) {
+  const ids = [...usedAssets(p)]; if (!ids.length) return false;
+  const packs = [...new Set(ids.map(id => { const a = AS.byId && AS.byId[id]; const pk = AS.packs.find(x => x.id === id.split('/')[0]); return pk ? pk.name : (a && a.pack) || id.split('/')[0]; }))];
+  const html = art === 'html';
+  const v = await modal(html ? '🌐 HTML mit eigenen Assets' : '💾 Karte mit eigenen Assets',
+    `<p>Diese Karte nutzt <b>${ids.length}</b> Bild${ids.length === 1 ? '' : 'er'} aus eigenen Asset-Paketen (${esc(packs.join(', '))}).</p>
+     <p class="small"><b>Mit Bildern</b>: Die Datei zeigt die Karte überall vollständig. Die Bilder stecken dann aber in der Datei – nur für dich und deine Runde, nicht öffentlich weitergeben (z. B. nicht auf eine Website stellen), denn die Lizenzen der Pakete erlauben das meist nicht.</p>
+     <p class="small"><b>Ohne Bilder</b>: Die Datei enthält nur Verweise. In diesem Browser sieht alles aus wie jetzt, anderswo stehen an diesen Stellen Platzhalter 🎨.${html ? '' : ' Lädst du dort dieselben Pakete, erscheinen die Bilder wieder.'}</p>`,
+    [['Abbrechen', null], ['Ohne Bilder', 'ohne'], ['Mit Bildern (nur für mich)', 'mit', 'on']]);
+  if (!v) return null;
+  if (v === 'ohne') return false;
+  const imgs = {}, info = {};
+  for (const id of ids) { const u = await asDataUrl(id); if (u) imgs[id] = u; const a = AS.byId && AS.byId[id]; const pk = AS.packs.find(x => x.id === id.split('/')[0]); info[id] = { name: a ? a.name : '', pack: pk ? pk.name : '', mode: a ? a.mode : 'normal', ow: a ? a.ow : 0, oh: a ? a.oh : 0 }; }
+  return { assetImgs: imgs, assetInfo: info };
+}
+
+/* ----- Bedienung im Werkzeug „Symbole“ ----- */
+function assetPanelHtml() {
+  let h = `<div class="btnrow"><button id="asAdd" title="Dungeondraft-Pakete (.dungeondraft_pack), ZIPs oder einzelne Bilder">➕ Dateien laden…</button><button id="asDirB" title="Ganzen Ordner laden, z. B. deinen Wonderdraft-Ordner „assets“">📁 Ordner laden…</button>${AS.packs.length ? '<button id="asMan">🗂 Verwalten</button>' : ''}</div>`;
+  if (!AS.ready) return h + '<p class="small">Lade …</p>';
+  if (!AS.packs.length) return h + `<p class="small">Hier erscheinen Symbole aus deinen <b>Wonderdraft</b>-Paketen (Ordner <code>assets</code> oder ZIP), <b>Dungeondraft</b>-Paketen (<code>.dungeondraft_pack</code>) und eigene Bilder (PNG, WEBP, JPG). Sie bleiben nur in diesem Browser.</p>`;
+  const f = ui.asF || (ui.asF = { pack: '', group: '', q: '' });
+  const list = AS.list.filter(a => !f.pack || a.pack === f.pack);
+  const groups = [...new Set(list.map(a => a.group))].sort((a, b) => a.localeCompare(b, 'de'));
+  h += row('Paket', `<select id="asPack"><option value="">Alle (${AS.list.length})</option>${AS.packs.map(p => `<option value="${esc(p.id)}" ${f.pack === p.id ? 'selected' : ''}>${esc(p.name)} (${AS.list.filter(a => a.pack === p.id).length})</option>`).join('')}</select>`);
+  if (groups.length > 1) h += row('Gruppe', `<select id="asGroup"><option value="">Alle</option>${groups.map(g => `<option ${f.group === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`);
+  h += row('Suche', `<input id="asQ" value="${esc(f.q)}" placeholder="z. B. Fass, tree, house">`);
+  h += `<div class="grid" id="asGrid"></div><div id="asMore"></div>`;
+  const a = ui.asset && AS.byId[ui.asset];
+  if (a && ui.sym === 'asset') {
+    h += `<p class="small">Gewählt: <b>${esc(a.name)}</b>${a.mode === 'custom' || a.mode === 'ddcolor' ? ' · eigene Farben' : a.mode === 'sample' ? ' · nimmt die Landfarbe an' : ''}</p>`;
+    if (a.mode === 'custom') { const C = ui.acol || AS_COLS; h += row('Farben', C.map((c, i) => `<input type="color" data-acol="${i}" value="${c}">`).join(' ')); }
+    if (a.mode === 'ddcolor') h += row('Farbe', `<input type="color" id="asDdc" value="${ui.addc || AS_DDCOL}">`);
+    h += `<label class="chk"><input type="checkbox" id="asOrig" ${ui.aorig !== false ? 'checked' : ''}> Größe wie im Paket${a.pack.startsWith('dd-') ? ' (256 Pixel = 1 Rasterfeld)' : ''}</label><label class="chk"><input type="checkbox" id="asFlip" ${ui.aflip ? 'checked' : ''}> gespiegelt setzen</label>`;
+  }
+  return h;
+}
+function assetFiltered() {
+  const f = ui.asF || {}, q = (f.q || '').toLowerCase().trim();
+  return AS.list.filter(a => (!f.pack || a.pack === f.pack) && (!f.group || a.group === f.group) && (!q || (a.name + ' ' + a.group + ' ' + a.id).toLowerCase().includes(q)));
+}
+async function asThumbUrl(id) {
+  AS.turl = AS.turl || {};
+  if (AS.turl[id]) return AS.turl[id];
+  const r = await asGet('thumbs', id);
+  return AS.turl[id] = r && r.blob ? URL.createObjectURL(r.blob) : '';
+}
+function assetPanelBind() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.dungeondraft_pack,.zip,image/png,image/webp,image/jpeg';
+  inp.onchange = () => { const fs = Array.from(inp.files); inp.value = ''; assetsImport(fs); };
+  const dir = document.createElement('input'); dir.type = 'file'; dir.multiple = true; dir.webkitdirectory = true;
+  dir.onchange = () => { const fs = Array.from(dir.files).filter(f => /\.(png|webp|jpe?g|dungeondraft_pack|zip|json|txt|wonderdraft_symbols|dungeondraft_tags)$/i.test(f.name) || f.name === '.wonderdraft_symbols'); dir.value = ''; assetsImport(fs); };
+  const b1 = $('#asAdd'); if (b1) b1.onclick = () => inp.click();
+  const b2 = $('#asDirB'); if (b2) b2.onclick = () => dir.click();
+  const bm = $('#asMan'); if (bm) bm.onclick = assetManage;
+  if (!AS.ready) { asLoadList().then(() => { if (ui.tool === 'stamp' && ui.scat === 'eigene') buildToolOpts(); }); return; }
+  const f = ui.asF || (ui.asF = { pack: '', group: '', q: '' });
+  const sp = $('#asPack'); if (sp) sp.onchange = () => { f.pack = sp.value; f.group = ''; AS.page = 1; buildToolOpts(); };
+  const sg = $('#asGroup'); if (sg) sg.onchange = () => { f.group = sg.value; AS.page = 1; buildToolOpts(); };
+  const sq = $('#asQ'); if (sq) { let t; sq.oninput = () => { clearTimeout(t); t = setTimeout(() => { f.q = sq.value; AS.page = 1; fillAssetGrid(); }, 250); }; }
+  $$('[data-acol]').forEach(el => el.oninput = () => { ui.acol = (ui.acol || AS_COLS).slice(); ui.acol[+el.dataset.acol] = el.value; });
+  const dc = $('#asDdc'); if (dc) dc.oninput = () => ui.addc = dc.value;
+  const o1 = $('#asOrig'); if (o1) o1.onchange = () => ui.aorig = o1.checked;
+  const o2 = $('#asFlip'); if (o2) o2.onchange = () => ui.aflip = o2.checked;
+  fillAssetGrid();
+}
+function fillAssetGrid() {
+  const g = $('#asGrid'); if (!g) return;
+  const all = assetFiltered(), per = 48, list = all.slice(0, AS.page * per);
+  g.innerHTML = '';
+  for (const a of list) {
+    const b = document.createElement('button'); b.className = ui.sym === 'asset' && ui.asset === a.id ? 'on' : ''; b.title = a.name + ' – ' + a.group;
+    const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; b.append(im); b.append(a.name);
+    asThumbUrl(a.id).then(u => { if (u) im.src = u; });
+    b.onclick = () => { ui.sym = 'asset'; ui.asset = a.id; buildToolOpts(); };
+    g.append(b);
+  }
+  const m = $('#asMore'); if (m) m.innerHTML = all.length > list.length ? `<button id="asMoreB">Mehr zeigen (${all.length - list.length} weitere)</button>` : (all.length ? '' : '<p class="small">Nichts gefunden.</p>');
+  const mb = $('#asMoreB'); if (mb) mb.onclick = () => { AS.page++; fillAssetGrid(); };
+}
+async function assetManage() {
+  const QN = { dungeondraft: 'Dungeondraft', wonderdraft: 'Wonderdraft', bilder: 'Bilder', karte: 'aus einer Karte' };
+  const rows = AS.packs.map(p => `<div class="row" style="align-items:center"><span style="flex:1"><b>${esc(p.name)}</b><br><span class="small">${QN[p.quelle] || ''} · ${AS.list.filter(a => a.pack === p.id).length} Bilder${p.author ? ' · ' + esc(p.author) : ''}</span></span><button class="mini" data-asdel="${esc(p.id)}" style="float:none" title="Aus dem Browser entfernen">🗑</button></div>`).join('');
+  const pr = modal('🗂 Eigene Assets', `${rows}<p class="small">Entfernen löscht die Bilder nur aus diesem Browser, nicht deine Original-Dateien. Karten, die sie nutzen, zeigen dann Platzhalter 🎨.</p>`, [['Schließen', null, 'on']]);
+  $$('[data-asdel]').forEach(b => b.onclick = async () => {
+    const p = AS.packs.find(x => x.id === b.dataset.asdel);
+    closeModal(null);
+    if (!(await confirmBox('Paket entfernen?', `„${esc(p ? p.name : '')}“ aus diesem Browser entfernen?`))) { assetManage(); return; }
+    await asDeletePack(b.dataset.asdel); if (ui.asF && ui.asF.pack === b.dataset.asdel) ui.asF.pack = '';
+    buildToolOpts(); toast('Paket entfernt');
+  });
+  await pr;
+}
+/* Größe beim Setzen */
+function assetPlaceSize(a) {
+  if (ui.aorig === false || !a) return ui.ssize;
+  const m = Math.max(a.ow || a.w || 0, a.oh || a.h || 0); if (!m) return ui.ssize;
+  if (a.pack.startsWith('dd-')) return Math.max(4, Math.round(m / 256 * (doc.grid && doc.grid.size || 60)));
+  if (a.pack.startsWith('wd-')) return Math.max(4, Math.round(ui.ssize * clamp(m / 128, .8, 4)));
+  return ui.ssize;
+}
+function assetFillStamp(o) {
+  const a = AS.byId && AS.byId[ui.asset]; if (!a) { toast('Erst ein Asset wählen'); return false; }
+  o.asset = a.id; o.amode = a.mode; o.aname = a.name;
+  const pk = AS.packs.find(p => p.id === a.pack); if (pk) o.apack = pk.name;
+  if (a.mode === 'custom') o.acol = (ui.acol || AS_COLS).slice();
+  if (a.mode === 'ddcolor') o.acol = [ui.addc || AS_DDCOL];
+  if (ui.aflip) o.flip = true;
+  o.size = assetPlaceSize(a);
+  return true;
+}
+function assetSelHtml(o) {
+  let h = `<p class="small">🎨 <b>${esc(o.aname || 'Eigenes Asset')}</b>${o.apack ? ' · ' + esc(o.apack) : ''}${!assetImg(o.asset) && AS.bmp[o.asset] && AS.bmp[o.asset].fail ? '<br>⚠ Bild fehlt in diesem Browser – Paket über „Symbole → 🎨 Eigene Assets“ laden.' : ''}</p>`;
+  if (o.amode === 'ddcolor') h += row('Farbe', `<input type="color" data-sacol="0" value="${(o.acol && o.acol[0]) || AS_DDCOL}">`);
+  if (o.amode === 'custom') h += row('Farben', (o.acol || AS_COLS).map((c, i) => `<input type="color" data-sacol="${i}" value="${c}">`).join(' '));
+  h += `<label class="chk"><input type="checkbox" id="sFlip" ${o.flip ? 'checked' : ''}> gespiegelt</label>`;
+  return h;
+}
+function assetSelBind(o, live) {
+  $$('[data-sacol]').forEach(el => el.oninput = () => live(v => { o.acol = (o.acol || (o.amode === 'ddcolor' ? [AS_DDCOL] : AS_COLS)).slice(); o.acol[+el.dataset.sacol] = v; })(el.value));
+  const f = $('#sFlip'); if (f) f.onchange = () => commit(() => { if (f.checked) o.flip = true; else delete o.flip; });
+}
+if (!VIEWER) asLoadList().then(() => { if (typeof ui !== 'undefined' && ui.tool === 'stamp' && ui.scat === 'eigene') buildToolOpts(); });
+
 /* v0.16: Handy & Tablet – Kopfzeile „⋯ Mehr“, Werkzeuge unten, Optionen als Fenster von unten */
 const MOB_MQ = window.matchMedia('(max-width:900px)');
 function isMob() { return !VIEWER && MOB_MQ.matches; }
@@ -7906,6 +9026,7 @@ function wrapProject(d) {
 }
 function setProject(p, keepView) {
   proj = wrapProject(p);
+  assetsFromProject(proj);
   doc = proj.maps[proj.cur];
   pruneOrphans();
   showMap(keepView);
